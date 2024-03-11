@@ -45,7 +45,7 @@ class VoterInitialCodesTest {
 		verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		startVotingKey = ElectionSetupUtils.genStartVotingKey();
 		extendedAuthenticationFactor = String.join("", RANDOM.genUniqueDecimalStrings(4, 2));
-		ballotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH, 1).get(0);
+		ballotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH, 1).getFirst();
 	}
 
 	@Test
@@ -127,12 +127,12 @@ class VoterInitialCodesTest {
 	void constructWithWrongSizeBallotCastingKeyThrow() {
 		final String expectedErrorMessage = String.format("The ballot casting key should be a string of l_BCK decimal numbers. [l_BCK: %s]",
 				BCK_LENGTH);
-		final String tooShortBallotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH - 1, 1).get(0);
+		final String tooShortBallotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH - 1, 1).getFirst();
 		final IllegalArgumentException exception1 = assertThrows(IllegalArgumentException.class,
 				() -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, startVotingKey, extendedAuthenticationFactor,
 						tooShortBallotCastingKey));
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception1).getMessage());
-		final String tooLongBallotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH + 1, 1).get(0);
+		final String tooLongBallotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH + 1, 1).getFirst();
 		final IllegalArgumentException exception2 = assertThrows(IllegalArgumentException.class,
 				() -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, startVotingKey, extendedAuthenticationFactor,
 						tooLongBallotCastingKey));

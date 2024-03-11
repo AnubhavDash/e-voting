@@ -51,7 +51,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 		setupComponentLVCCAllowListPayload = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
 				longVoteCastReturnCodesAllowList);
 
-		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+		final byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
 		signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentLVCCAllowListPayload.setSignature(signature);

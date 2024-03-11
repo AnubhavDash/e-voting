@@ -20,8 +20,8 @@ import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralBoard;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
+import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 
 /**
  * Implementation of the interface which offers operations on the repository of electoral repository.

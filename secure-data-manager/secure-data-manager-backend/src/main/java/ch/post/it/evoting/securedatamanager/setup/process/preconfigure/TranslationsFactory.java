@@ -502,8 +502,8 @@ public class TranslationsFactory {
 				.collect(MoreCollectors.onlyElement());
 	}
 
-	private static Map<String, List<Translation>> mergeTranslations(Map<String, List<Translation>> electionTranslations,
-			Map<String, List<Translation>> voteTranslations) {
+	private static Map<String, List<Translation>> mergeTranslations(final Map<String, List<Translation>> electionTranslations,
+			final Map<String, List<Translation>> voteTranslations) {
 		return Stream.of(electionTranslations, voteTranslations)
 				.flatMap(map -> map.entrySet().stream())
 				.collect(Collectors.toMap(

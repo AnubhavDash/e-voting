@@ -30,12 +30,12 @@ import ch.post.it.evoting.domain.configuration.BallotDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
+import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
-import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
 
 import reactor.core.publisher.Mono;
 

@@ -18,11 +18,11 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 import reactor.core.publisher.Flux;
 

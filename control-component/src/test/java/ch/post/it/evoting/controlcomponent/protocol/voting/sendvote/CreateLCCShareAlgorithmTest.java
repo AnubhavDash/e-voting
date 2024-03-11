@@ -159,7 +159,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		void notDistinctCodes() {
 			final PartialChoiceReturnCodeAllowList pCCAllowlist = input.pCCAllowList();
 			final GroupVector<GqElement, GqGroup> notDistinctCodes = GroupVector.from(input.partialChoiceReturnCodes())
-					.append(input.partialChoiceReturnCodes().get(0));
+					.append(input.partialChoiceReturnCodes().getFirst());
 			final ZqElement ccrjReturnCodesGenerationSecretKey = input.ccrjReturnCodesGenerationSecretKey();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

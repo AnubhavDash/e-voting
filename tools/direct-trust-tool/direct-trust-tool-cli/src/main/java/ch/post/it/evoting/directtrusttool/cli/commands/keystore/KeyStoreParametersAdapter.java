@@ -28,7 +28,7 @@ public final class KeyStoreParametersAdapter {
 	 * @return the adapted parameters.
 	 */
 	public KeyStoreParametersContainer adapt(final Parameters receivedParameters) {
-		AuthorityInformation authorityInformation = AuthorityInformation.builder()
+		final AuthorityInformation authorityInformation = AuthorityInformation.builder()
 				.setCommonName(receivedParameters.getParam(CommandParameter.CERTIFICATE_COMMON_NAME.getParameterName()))
 				.setCountry(receivedParameters.getParam(CommandParameter.CERTIFICATE_COUNTRY.getParameterName()))
 				.setState(receivedParameters.getParam(CommandParameter.CERTIFICATE_STATE.getParameterName()))

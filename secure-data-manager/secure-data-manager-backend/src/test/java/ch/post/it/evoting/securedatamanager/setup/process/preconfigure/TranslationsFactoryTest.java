@@ -120,7 +120,7 @@ class TranslationsFactoryTest {
 		final List<Translation> standardBallotTranslations = standardBallotType.getBallotQuestion().getBallotQuestionInfo().stream()
 				.map(ballotQuestionInfo -> {
 					final LanguageType languageType = ballotQuestionInfo.getLanguage();
-					VoteTypeAttributeIds voteTypeAttributeIds = standardBallotAttributeIdsMap.get(standardBallotType.getQuestionIdentification());
+					final VoteTypeAttributeIds voteTypeAttributeIds = standardBallotAttributeIdsMap.get(standardBallotType.getQuestionIdentification());
 
 					final ObjectNode questionIdObject = OBJECT_MAPPER.createObjectNode()
 							.put(JsonConstants.QUESTION_TYPE_TEXT, ballotQuestionInfo.getBallotQuestion());

@@ -34,7 +34,7 @@ class WorkflowShelfServiceTest {
 	@SuppressWarnings("unchecked")
 	void happyPath() {
 		final String id = "uniqueId";
-		byte[] data = new byte[] { 1, 2, 3 };
+		final byte[] data = new byte[] { 1, 2, 3 };
 
 		when(serializer.serialize(any())).thenReturn(data);
 		when(serializer.deserialize(any(), eq(byte[].class))).thenReturn(data);

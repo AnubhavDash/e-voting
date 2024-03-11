@@ -75,12 +75,12 @@ public class ExactlyOnceCommandExecutor {
 
 		final byte[] result;
 		if (identicalCommandEntity.size() == 1) {
-			final byte[] requestPayload = identicalCommandEntity.get(0).getRequestPayload();
+			final byte[] requestPayload = identicalCommandEntity.getFirst().getRequestPayload();
 			// Check if the identical command request payload is the same as the new request payload.
 			if (Arrays.equals(requestContent, requestPayload)) {
 				LOGGER.warn("Request already processed, returning previously calculated payload. [correlationId: {}, contextId: {}, context: {}]",
 						correlationId, contextId, context);
-				return identicalCommandEntity.get(0).getResponsePayload();
+				return identicalCommandEntity.getFirst().getResponsePayload();
 			} else {
 				final String errorMessage = String.format(
 						"Similar request previously treated but for different request payload. [correlationId: %s, contextId: %s, context: %s, nodeId: %s]",

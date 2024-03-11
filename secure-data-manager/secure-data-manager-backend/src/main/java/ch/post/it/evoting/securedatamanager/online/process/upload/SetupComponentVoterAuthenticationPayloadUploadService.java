@@ -14,8 +14,8 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVoterAuthenticationPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVoterAuthenticationPayloadFileRepository;
 
 import reactor.core.publisher.Mono;
 

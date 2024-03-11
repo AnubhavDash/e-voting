@@ -40,11 +40,11 @@ public record MixDecryptOnlineRequestPayload(String electionEventId,
 		checkArgument(this.controlComponentShufflePayloads.size() == this.nodeId - 1,
 				"The must be exactly (nodeId-1) control component shuffle payloads.");
 		checkArgument(
-				this.controlComponentShufflePayloads.isEmpty() || this.controlComponentShufflePayloads.get(0).getElectionEventId()
+				this.controlComponentShufflePayloads.isEmpty() || this.controlComponentShufflePayloads.getFirst().getElectionEventId()
 						.equals(this.electionEventId),
 				"The election event id of the control component shuffle payloads and the mix decrypt online request payload must be the same.");
 		checkArgument(
-				this.controlComponentShufflePayloads.isEmpty() || this.controlComponentShufflePayloads.get(0).getBallotBoxId()
+				this.controlComponentShufflePayloads.isEmpty() || this.controlComponentShufflePayloads.getFirst().getBallotBoxId()
 						.equals(this.ballotBoxId),
 				"The ballot box id of the control component shuffle payloads and the mix decrypt online request payload must be the same.");
 		checkArgument(allEqual(this.controlComponentShufflePayloads.stream(), ControlComponentShufflePayload::getElectionEventId),

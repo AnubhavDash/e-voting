@@ -69,7 +69,7 @@ class VoterInitialCodesPayloadTest {
 		final List<VoterInitialCodes> voterInitialCodesWithDuplicateVoterIdentification = new ArrayList<>(voterInitialCodesList);
 		final VoterInitialCodes newVoterInitialCodes = generateVoterInitialCodes();
 		final VoterInitialCodes voterInitialCodesDuplicateVoterIdentification = new VoterInitialCodes(
-				voterInitialCodesList.get(0).voterIdentification(),
+				voterInitialCodesList.getFirst().voterIdentification(),
 				newVoterInitialCodes.votingCardId(), newVoterInitialCodes.verificationCardId(), newVoterInitialCodes.startVotingKey(),
 				newVoterInitialCodes.extendedAuthenticationFactor(), newVoterInitialCodes.ballotCastingKey());
 		voterInitialCodesWithDuplicateVoterIdentification.add(voterInitialCodesDuplicateVoterIdentification);
@@ -84,7 +84,7 @@ class VoterInitialCodesPayloadTest {
 		final List<VoterInitialCodes> voterInitialCodesWithDuplicateVotingCardId = new ArrayList<>(voterInitialCodesList);
 		final VoterInitialCodes newVoterInitialCodes = generateVoterInitialCodes();
 		final VoterInitialCodes voterInitialCodesDuplicateVotingCardId = new VoterInitialCodes(newVoterInitialCodes.voterIdentification(),
-				voterInitialCodesList.get(0).votingCardId(), newVoterInitialCodes.verificationCardId(), newVoterInitialCodes.startVotingKey(),
+				voterInitialCodesList.getFirst().votingCardId(), newVoterInitialCodes.verificationCardId(), newVoterInitialCodes.startVotingKey(),
 				newVoterInitialCodes.extendedAuthenticationFactor(), newVoterInitialCodes.ballotCastingKey());
 		voterInitialCodesWithDuplicateVotingCardId.add(voterInitialCodesDuplicateVotingCardId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -98,7 +98,7 @@ class VoterInitialCodesPayloadTest {
 		final List<VoterInitialCodes> voterInitialCodesWithDuplicateVerificationCardId = new ArrayList<>(voterInitialCodesList);
 		final VoterInitialCodes newVoterInitialCodes = generateVoterInitialCodes();
 		final VoterInitialCodes voterInitialCodesDuplicateVerificationCardId = new VoterInitialCodes(newVoterInitialCodes.voterIdentification(),
-				newVoterInitialCodes.votingCardId(), voterInitialCodesList.get(0).verificationCardId(), newVoterInitialCodes.startVotingKey(),
+				newVoterInitialCodes.votingCardId(), voterInitialCodesList.getFirst().verificationCardId(), newVoterInitialCodes.startVotingKey(),
 				newVoterInitialCodes.extendedAuthenticationFactor(), newVoterInitialCodes.ballotCastingKey());
 		voterInitialCodesWithDuplicateVerificationCardId.add(voterInitialCodesDuplicateVerificationCardId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -114,7 +114,7 @@ class VoterInitialCodesPayloadTest {
 		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String startVotingKey = ElectionSetupUtils.genStartVotingKey();
 		final String extendedAuthenticationFactor = String.join("", RANDOM.genUniqueDecimalStrings(4, 2));
-		final String ballotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH, 1).get(0);
+		final String ballotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH, 1).getFirst();
 		return new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, startVotingKey, extendedAuthenticationFactor,
 				ballotCastingKey);
 	}

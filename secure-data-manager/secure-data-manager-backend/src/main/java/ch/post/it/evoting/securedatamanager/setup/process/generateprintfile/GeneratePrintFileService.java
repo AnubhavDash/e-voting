@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.GENERATE_PRINT_FILE;
 
 import org.slf4j.Logger;
@@ -28,6 +29,8 @@ public class GeneratePrintFileService {
 	}
 
 	public void generatePrintFile(final String electionEventId) {
+		validateUUID(electionEventId);
+
 		LOGGER.info("Generating the print file. [electionEventId: {}]", electionEventId);
 
 		workflowCompletableFutureRunner.run(GENERATE_PRINT_FILE, () -> setupComponentEvotingPrintService.generatePrintFile(electionEventId));

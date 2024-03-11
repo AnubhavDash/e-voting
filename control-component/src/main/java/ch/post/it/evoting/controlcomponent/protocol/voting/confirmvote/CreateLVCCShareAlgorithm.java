@@ -53,7 +53,7 @@ public class CreateLVCCShareAlgorithm {
 	 * By contract the context ids are verified prior to calling this method.
 	 * </p>
 	 *
-	 * @param context the {@link CreateLVCCShareContext} Not null.
+	 * @param context the {@link LVCCHashContext} Not null.
 	 * @param input   the {@link CreateLVCCShareInput}. Not null.
 	 * @return the {@link CreateLVCCShareOutput}.
 	 * @throws NullPointerException     if any input parameter is null.

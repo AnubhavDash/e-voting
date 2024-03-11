@@ -73,7 +73,7 @@ public class DecryptPCCService {
 				.collect(Collectors.partitioningBy(payload -> payload.getPartiallyDecryptedEncryptedPCC().nodeId() == nodeId));
 
 		final ContextIds contextIds = controlComponentPartialDecryptPayloadsMap.get(true)
-				.get(0)
+				.getFirst()
 				.getPartiallyDecryptedEncryptedPCC()
 				.contextIds();
 
@@ -118,7 +118,7 @@ public class DecryptPCCService {
 	private DecryptPCCInput buildDecryptPCCInput(
 			final Map<Boolean, List<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap,
 			final ContextIds contextIds) {
-		final GroupVector<GqElement, GqGroup> exponentiatedGammas = controlComponentPartialDecryptPayloadsMap.get(true).get(0)
+		final GroupVector<GqElement, GqGroup> exponentiatedGammas = controlComponentPartialDecryptPayloadsMap.get(true).getFirst()
 				.getPartiallyDecryptedEncryptedPCC()
 				.exponentiatedGammas();
 

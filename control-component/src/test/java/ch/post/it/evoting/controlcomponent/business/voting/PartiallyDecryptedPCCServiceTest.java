@@ -57,7 +57,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	@Spy
-	private ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	@Mock
 	private VerificationCardService verificationCardService;

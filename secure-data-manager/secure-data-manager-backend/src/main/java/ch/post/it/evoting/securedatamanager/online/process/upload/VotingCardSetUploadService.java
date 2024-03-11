@@ -19,10 +19,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
+import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 
 /**
  * Service which will upload the information related to the voting card sets.

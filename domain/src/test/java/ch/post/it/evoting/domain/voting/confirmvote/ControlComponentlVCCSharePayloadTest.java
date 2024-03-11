@@ -51,7 +51,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 	@BeforeAll
 	static void setUpAll() {
 		encryptionGroup = SerializationUtils.getGqGroup();
-		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).get(0);
+		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).getFirst();
 
 		// Generate random bytes for signature content and create payload signature.
 		secureRandom.nextBytes(randomBytes);

@@ -78,7 +78,7 @@ public class PreConfigureService {
 				LOGGER.debug("Reading and saving configuration from elections_config file...");
 				preConfigureRepository.loadElectionEventInDatabase();
 				LOGGER.info("Successfully saved the elections_config. [electionEventId: {}]", electionEventId);
-			} catch (final IOException e) {
+					} catch (final IOException e) {
 				throw new UncheckedIOException(e);
 			}
 

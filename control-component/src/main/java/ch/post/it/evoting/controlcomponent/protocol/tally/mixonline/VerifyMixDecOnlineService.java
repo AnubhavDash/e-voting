@@ -68,8 +68,8 @@ public class VerifyMixDecOnlineService {
 		final List<ControlComponentShufflePayload> controlComponentShufflePayloadsCopy = checkNotNull(controlComponentShufflePayloads).stream()
 				.map(Preconditions::checkNotNull)
 				.toList();
-		final String electionEventId = controlComponentShufflePayloadsCopy.get(0).getElectionEventId();
-		final String ballotBoxId = controlComponentShufflePayloadsCopy.get(0).getBallotBoxId();
+		final String electionEventId = controlComponentShufflePayloadsCopy.getFirst().getElectionEventId();
+		final String ballotBoxId = controlComponentShufflePayloadsCopy.getFirst().getBallotBoxId();
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 

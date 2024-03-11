@@ -193,8 +193,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("wrong number of verifiable shuffles throws IllegalArgumentException")
 	void wrongNumberOfVerifiableShufflesThrows() {
-		final VerifiableDecryptions verifiableDecryptions = input.precedingVerifiableDecryptedVotes().get(0);
-		final VerifiableShuffle verifiableShuffle = input.precedingVerifiableShuffledVotes().get(0);
+		final VerifiableDecryptions verifiableDecryptions = input.precedingVerifiableDecryptedVotes().getFirst();
+		final VerifiableShuffle verifiableShuffle = input.precedingVerifiableShuffledVotes().getFirst();
 		final VerifyMixDecInput wrongShufflesInput = new VerifyMixDecInput(
 				input.initialCiphertexts(),
 				Arrays.asList(verifiableShuffle, verifiableShuffle),

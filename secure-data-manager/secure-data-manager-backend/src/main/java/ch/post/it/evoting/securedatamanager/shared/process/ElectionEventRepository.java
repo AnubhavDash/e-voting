@@ -21,8 +21,8 @@ import com.orientechnologies.orient.core.record.impl.ODocument;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
+import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 
 /**
  * Implementation of operations with election event.

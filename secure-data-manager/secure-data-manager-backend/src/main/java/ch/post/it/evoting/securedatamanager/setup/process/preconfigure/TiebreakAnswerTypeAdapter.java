@@ -15,7 +15,7 @@ public final class TiebreakAnswerTypeAdapter implements AnswerType {
 
 	final TiebreakAnswerType tiebreakAnswerType;
 
-	public TiebreakAnswerTypeAdapter(TiebreakAnswerType tiebreakAnswerType) {
+	public TiebreakAnswerTypeAdapter(final TiebreakAnswerType tiebreakAnswerType) {
 		this.tiebreakAnswerType = tiebreakAnswerType;
 	}
 

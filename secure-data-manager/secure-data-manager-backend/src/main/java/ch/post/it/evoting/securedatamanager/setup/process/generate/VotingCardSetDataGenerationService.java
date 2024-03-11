@@ -30,10 +30,10 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.CombineEncLongCodeSharesService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenCMTableOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenCMTableService;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -122,7 +122,7 @@ public class VotingCardSetDataGenerationService {
 				}).toList();
 
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
+		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream().parallel()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
 				.map(VerificationCardSetContext::getNumberOfVotingCards).collect(MoreCollectors.onlyElement());
 		final Set<String> treatedVerificationCardIds = returnCodesGenerationOutputChunks.stream()
@@ -145,10 +145,15 @@ public class VotingCardSetDataGenerationService {
 			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().returnCodesMappingTable());
 		});
 
-		return new ReturnCodesGenerationOutput.Builder().setElectionEventId(electionEventId).setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardIds(verificationCardIds).setShortVoteCastReturnCodes(shortVoteCastReturnCodes)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList).setReturnCodesMappingTable(returnCodesMappingTable)
-				.setShortChoiceReturnCodes(shortChoiceReturnCodes).build();
+		return new ReturnCodesGenerationOutput.Builder()
+				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardIds(verificationCardIds)
+				.setShortVoteCastReturnCodes(shortVoteCastReturnCodes)
+				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList)
+				.setReturnCodesMappingTable(returnCodesMappingTable)
+				.setShortChoiceReturnCodes(shortChoiceReturnCodes)
+				.build();
 	}
 
 	/**
@@ -165,7 +170,7 @@ public class VotingCardSetDataGenerationService {
 						+ "[electionEventId: %s, verificationCardSetId: %s, setupComponentChunkCount: %s, , controlComponentChunkCount: %s]",
 				electionEventId, verificationCardSetId, verificationDataPayloadChunkPaths.size(), nodeContributionsChunkPaths.size());
 
-		IntStream.range(0, nodeContributionsChunkPaths.size()).forEach(i -> {
+		IntStream.range(0, nodeContributionsChunkPaths.size()).parallel().forEach(i -> {
 			final Path nodeContributionChunkPath = nodeContributionsChunkPaths.get(i);
 			final Path verificationDataPayloadChunkPath = verificationDataPayloadChunkPaths.get(i);
 			final int nodeContributionsChunkId = nodeContributionsResponsesService.getChunkId(nodeContributionChunkPath);

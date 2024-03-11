@@ -36,7 +36,7 @@ public class MixDownloadService {
 	private final WorkflowService workflowService;
 	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final BallotBoxService ballotBoxService;
-	private MixDecryptOnlineService mixDecryptOnlineService;
+	private final MixDecryptOnlineService mixDecryptOnlineService;
 
 	public MixDownloadService(
 			final ExecutorService executorService,
@@ -109,7 +109,7 @@ public class MixDownloadService {
 							ballotBoxId);
 					throw new IllegalStateException(errorMessage, e);
 				}
-				
+
 				LOGGER.info("Poll mix status, [verificationCardSetId: {}]", ballotBoxId);
 				mixingStatus = mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId);
 				LOGGER.info("Mix status, [ballotBoxId: {}, status: {}]", ballotBoxId, mixingStatus);

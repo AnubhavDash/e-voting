@@ -58,15 +58,13 @@ public class GenerateService {
 	 * Return Codes payloads.
 	 *
 	 * @param electionEventId The id of the election event.
-	 * @return a boolean.
 	 */
 	public void generate(final String electionEventId) {
+		validateUUID(electionEventId);
 
 		LOGGER.info("Generating the voting card set. [electionEventId: {}]", electionEventId);
 
 		workflowService.notifyInProgress(GENERATE);
-
-		validateUUID(electionEventId);
 
 		// Retrieve all voting card sets not yet generated.
 		final List<String> downloadVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.VCS_DOWNLOADED);

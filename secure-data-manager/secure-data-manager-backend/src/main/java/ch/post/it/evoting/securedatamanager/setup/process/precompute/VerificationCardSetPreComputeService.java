@@ -17,13 +17,13 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatService;
-import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 /**
  * Service that deals with the pre-computation of voting card sets.
@@ -84,7 +84,7 @@ public class VerificationCardSetPreComputeService {
 
 		final String ballotBoxesByElectionEvent = ballotBoxService.listByElectionEvent(electionEventId);
 		final String ballotId = ballotBoxService.getBallotId(precomputeContext.ballotBoxId());
-		final String ballotAlias = ballotBoxService.listAliases(ballotId).get(0);
+		final String ballotAlias = ballotBoxService.listAliases(ballotId).getFirst();
 
 		// Build and persist payloads to request the return code generation (choice return codes and vote cast return code) from the control components.
 		votingCardSetPrecomputationPersistenceService.persistPreComputationPayloads(precomputeContext, genVerDatOutputs, ballotId, ballotAlias,

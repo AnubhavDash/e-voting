@@ -67,7 +67,7 @@ public class LongChoiceReturnCodesShareProcessor {
 	}
 
 	public boolean verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
-		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().get(0)
+		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().getFirst()
 				.getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String verificationCardId = contextIds.verificationCardId();
 
@@ -119,7 +119,7 @@ public class LongChoiceReturnCodesShareProcessor {
 	public ControlComponentLCCSharePayload generateControlComponentLCCSharePayload(
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
-		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.getFirst().getPartiallyDecryptedEncryptedPCC().contextIds();
 
 		// Validate election event state.
 		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
@@ -135,7 +135,7 @@ public class LongChoiceReturnCodesShareProcessor {
 		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
 
 		// Create and sign response payload.
-		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
+		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.getFirst().getEncryptionGroup();
 		final ControlComponentLCCSharePayload controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
 
 		controlComponentLCCSharePayload.setSignature(getPayloadSignature(controlComponentLCCSharePayload));

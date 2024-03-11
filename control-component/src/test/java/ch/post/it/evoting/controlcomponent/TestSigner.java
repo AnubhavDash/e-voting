@@ -22,13 +22,13 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 public class TestSigner {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
-	public TestSigner(Path keystoreLocation, Path keyStorePasswordLocation, Alias alias) throws IOException {
+	public TestSigner(final Path keystoreLocation, final Path keyStorePasswordLocation, final Alias alias) throws IOException {
 		final InputStream keyStoreStream = Files.newInputStream(keystoreLocation);
 		final char[] keyStorePassword = new String(Files.readAllBytes(keyStorePasswordLocation)).toCharArray();
 		signatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(keyStoreStream, "PKCS12", keyStorePassword, keystore -> true, alias);
 	}
 
-	public void sign(SignedPayload toSign, Hashable additionalContextData) throws SignatureException {
+	public void sign(final SignedPayload toSign, final Hashable additionalContextData) throws SignatureException {
 		final byte[] signature = signatureKeystoreService.generateSignature(toSign, additionalContextData);
 		toSign.setSignature(new CryptoPrimitivesSignature(signature));
 	}

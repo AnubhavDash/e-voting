@@ -7,6 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -272,7 +273,7 @@ class ExactlyOnceCommandExecutorIT {
 		final CompletionException completionException = assertThrows(CompletionException.class, allCompletableFuture::join);
 
 		// Assert the constraint violation happens because they have same (CONTEXT_ID, CONTEXT, NODE_ID).
-		assertTrue(completionException.getCause() instanceof DataIntegrityViolationException);
+		assertInstanceOf(DataIntegrityViolationException.class, completionException.getCause());
 		assertTrue(Throwables.getRootCause(completionException).getMessage()
 				.contains("ERROR: duplicate key value violates unique constraint \"command_uk\""));
 

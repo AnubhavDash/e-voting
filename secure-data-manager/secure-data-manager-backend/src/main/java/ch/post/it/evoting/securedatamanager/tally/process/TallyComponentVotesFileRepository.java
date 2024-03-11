@@ -60,7 +60,7 @@ public class TallyComponentVotesFileRepository {
 	 * @return the path where the file has been persisted.
 	 * @throws IllegalStateException if the payload file already exists
 	 */
-	public Path save(TallyComponentVotesPayload payload) {
+	public Path save(final TallyComponentVotesPayload payload) {
 		checkNotNull(payload);
 
 		try {
@@ -71,7 +71,7 @@ public class TallyComponentVotesFileRepository {
 			LOGGER.debug("Successfully persisted tally component votes payload. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, path: {}]",
 					payload.getElectionEventId(), payload.getBallotId(), payload.getBallotBoxId(), payloadPath);
 			return writePath;
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to serialize tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
 							payload.getElectionEventId(), payload.getBallotId(), payload.getBallotBoxId()), e);

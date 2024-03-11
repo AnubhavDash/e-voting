@@ -46,7 +46,7 @@ public final class ParametersMapGenerator {
 		return parameters;
 	}
 
-	public static Parameters mapToParameters(Map<String, String> map) {
+	public static Parameters mapToParameters(final Map<String, String> map) {
 		final Parameters parameters = new Parameters();
 		map.forEach(parameters::addParam);
 		return parameters;

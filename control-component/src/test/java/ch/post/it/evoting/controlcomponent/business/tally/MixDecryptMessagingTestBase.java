@@ -124,7 +124,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 
 		// Save cards.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		final String verificationCardSetId = verificationCardSetContexts.get(0).getVerificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContexts.getFirst().getVerificationCardSetId();
 		final List<VerificationCard> verificationCards = verificationCardIds.stream()
 				.map(verificationCardId -> new VerificationCard(verificationCardId, verificationCardSetId, elGamalGenerator.genRandomPublicKey(1)))
 				.toList();
@@ -135,7 +135,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 		confirmedVotes.forEach(encryptedVerifiableVoteService::save);
 		LOGGER.info("Encrypted verifiable votes saved.");
 
-		ballotBoxIdToMix = verificationCardSetContexts.get(0).getBallotBoxId();
+		ballotBoxIdToMix = verificationCardSetContexts.getFirst().getBallotBoxId();
 
 		// Save getMixnetInitialCiphertextsOutputs and provide all 4 controlComponentVotesHashPayloads.
 		setUpGetMixnetInitialCiphertexts(mixnetInitialCiphertextsService, getMixnetInitialCiphertextsAlgorithm, electionEventId);
@@ -168,7 +168,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 				.toList();
 
 		final String electionEventId = electionEventContext.electionEventId();
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
 		confirmedVotes = verificationCardIds.stream()
 				.limit(NUMBER_OF_CONFIRMED_VOTES)
 				.map(verificationCardId -> {

@@ -65,7 +65,7 @@ class VoterReturnCodesPayloadTest {
 			final List<ChoiceReturnCodeToEncodedVotingOptionEntry> entries =
 					IntStream.range(0, primeSize)
 							.mapToObj(idx -> new ChoiceReturnCodeToEncodedVotingOptionEntry(
-									random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, 1).get(0),
+									random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, 1).getFirst(),
 									primesGqElements.get(idx)))
 							.toList();
 

@@ -104,14 +104,14 @@ public class VerifyMixDecOnlineAlgorithm {
 		checkArgument(N_c_hat >= 2, "There must be at least two votes.");
 
 		// Operation.
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_1 = c_mix_pi_mix_vector.get(0).shuffledCiphertexts();
-		final ShuffleArgument pi_mix_1 = c_mix_pi_mix_vector.get(0).shuffleArgument();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_1 = c_mix_pi_mix_vector.getFirst().shuffledCiphertexts();
+		final ShuffleArgument pi_mix_1 = c_mix_pi_mix_vector.getFirst().shuffleArgument();
 		final boolean shuffleVerif_1 = mixnet.verifyShuffle(c_init_j, c_mix_1, pi_mix_1, EL_pk).isVerified();
 
 		final List<String> i_aux_1 = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(1));
 
-		final ElGamalMultiRecipientPublicKey EL_pk_1 = EL_pk_vector.get(0);
-		final VerifiableDecryptions c_dec_1_pi_dec_1 = c_dec_pi_dec_vector.get(0);
+		final ElGamalMultiRecipientPublicKey EL_pk_1 = EL_pk_vector.getFirst();
+		final VerifiableDecryptions c_dec_1_pi_dec_1 = c_dec_pi_dec_vector.getFirst();
 		final boolean decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix_1, EL_pk_1, c_dec_1_pi_dec_1, i_aux_1).isVerified();
 
 		record Verifs(boolean shuffleVerif_k, boolean decryptVerif_k) {

@@ -16,7 +16,7 @@ public class WorkflowShelfService {
 	private final WorkflowShelfRepository repository;
 	private final Serializer serializer;
 
-	public WorkflowShelfService(WorkflowShelfRepository repository, Serializer serializer) {
+	public WorkflowShelfService(final WorkflowShelfRepository repository, final Serializer serializer) {
 		this.repository = repository;
 		this.serializer = serializer;
 	}
@@ -33,9 +33,9 @@ public class WorkflowShelfService {
 		checkNotNull(id);
 		checkNotNull(data);
 
-		byte[] dataAsBytes = serializer.serialize(data);
+		final byte[] dataAsBytes = serializer.serialize(data);
 
-		WorkflowShelfEntity entity = new WorkflowShelfEntity(id, dataAsBytes);
+		final WorkflowShelfEntity entity = new WorkflowShelfEntity(id, dataAsBytes);
 
 		repository.save(entity);
 	}
@@ -49,7 +49,7 @@ public class WorkflowShelfService {
 	 * @return the data
 	 */
 	@Transactional
-	public <T> T pullFromShelf(final String id, Class<T> clazz) {
+	public <T> T pullFromShelf(final String id, final Class<T> clazz) {
 		checkNotNull(id);
 		checkNotNull(clazz);
 

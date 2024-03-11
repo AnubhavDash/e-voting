@@ -193,9 +193,9 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder
-						.setVerificationCardIds(Arrays.asList(VALID_ID))
-						.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext))
-						.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext))
+						.setVerificationCardIds(List.of(VALID_ID))
+						.setExponentiatedEncryptedPartialChoiceReturnCodes(Collections.singletonList(ciphertext))
+						.setExponentiatedEncryptedConfirmationKeys(Collections.singletonList(ciphertext))
 						.setNodeId(4).build()
 		);
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
@@ -252,7 +252,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 				.setChunkId(VALID_CHUNK_ID)
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID))
+				.setVerificationCardIds(List.of(VALID_ID))
 				.setNodeReturnCodesValues(nodeReturnCodesValues);
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 		assertTrue(ex.getMessage().startsWith("The verificationCardIds must match the verificationCardIds in the nodeReturnCodesValues."));

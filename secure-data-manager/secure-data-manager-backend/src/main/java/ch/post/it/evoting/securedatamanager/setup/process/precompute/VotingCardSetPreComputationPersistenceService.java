@@ -138,7 +138,7 @@ public class VotingCardSetPreComputationPersistenceService {
 				.parallel()
 				.map(VoterType::getExtendedAuthenticationKeys)
 				.map(ExtendedAuthenticationKeysType::getExtendedAuthenticationKey)
-				.map(extendedAuthenticationKeyTypes -> parseExtendedAuthenticationFactor(extendedAuthenticationKeyTypes.get(0)))
+				.map(extendedAuthenticationKeyTypes -> parseExtendedAuthenticationFactor(extendedAuthenticationKeyTypes.getFirst()))
 				.toList();
 		final List<String> verificationCardIds = genVerDatOutputs.stream()
 				.parallel()

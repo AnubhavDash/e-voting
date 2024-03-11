@@ -46,7 +46,7 @@ public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId
 		checkArgument(allEqual(controlComponentBallotBoxPayloads.stream(), ControlComponentBallotBoxPayload::getConfirmedEncryptedVotes),
 				"All control component ballot box payloads must have the same confirmed encrypted votes.");
 		checkArgument(
-				controlComponentBallotBoxPayloads.get(0).getEncryptionGroup().equals(controlComponentShufflePayloads.get(0).getEncryptionGroup()),
+				controlComponentBallotBoxPayloads.getFirst().getEncryptionGroup().equals(controlComponentShufflePayloads.getFirst().getEncryptionGroup()),
 				"The encryption group of the control component ballot box payloads and the control component shuffle payloads must be the same.");
 
 		checkArgument(allEqual(controlComponentShufflePayloads.stream(), ControlComponentShufflePayload::getElectionEventId),
@@ -56,14 +56,14 @@ public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId
 		checkArgument(allEqual(controlComponentShufflePayloads.stream(), ControlComponentShufflePayload::getEncryptionGroup),
 				"All control component shuffle payloads must have the same encryption group.");
 
-		checkArgument(controlComponentBallotBoxPayloads.get(0).getElectionEventId().equals(electionEventId),
+		checkArgument(controlComponentBallotBoxPayloads.getFirst().getElectionEventId().equals(electionEventId),
 				"The election event id of the mix decrypt online payload and the control component ballot box payloads must be the same.");
-		checkArgument(controlComponentShufflePayloads.get(0).getElectionEventId().equals(electionEventId),
+		checkArgument(controlComponentShufflePayloads.getFirst().getElectionEventId().equals(electionEventId),
 				"The election event id of the mix decrypt online payload and the control component shuffle payloads must be the same.");
 
-		checkArgument(controlComponentBallotBoxPayloads.get(0).getBallotBoxId().equals(ballotBoxId),
+		checkArgument(controlComponentBallotBoxPayloads.getFirst().getBallotBoxId().equals(ballotBoxId),
 				"The ballot box id of the mix decrypt online payload and the control component ballot box payloads must be the same.");
-		checkArgument(controlComponentShufflePayloads.get(0).getBallotBoxId().equals(ballotBoxId),
+		checkArgument(controlComponentShufflePayloads.getFirst().getBallotBoxId().equals(ballotBoxId),
 				"The  ballot box id of the mix decrypt online payload and the control component shuffle payloads must be the same.");
 	}
 }

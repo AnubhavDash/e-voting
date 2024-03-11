@@ -86,7 +86,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		verifyPayloadsConsistency(controlComponenthlVCCPayloads);
 
-		final ContextIds contextIds = controlComponenthlVCCPayloads.get(0).getConfirmationKey().contextIds();
+		final ContextIds contextIds = controlComponenthlVCCPayloads.getFirst().getConfirmationKey().contextIds();
 
 		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
@@ -108,7 +108,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		for (final ControlComponenthlVCCPayload controlComponenthlVCCPayload : controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads()) {
 
 			final CryptoPrimitivesSignature signature = controlComponenthlVCCPayload.getSignature();
-			final ContextIds contextIds = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().get(0).getConfirmationKey()
+			final ContextIds contextIds = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().getFirst().getConfirmationKey()
 					.contextIds();
 			final int payloadNodeId = controlComponenthlVCCPayload.getNodeId();
 
@@ -137,7 +137,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	private void verifyPayloadsConsistency(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
 		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloadsCopy = validate(controlComponenthlVCCPayloads);
 
-		final ConfirmationKey confirmationKey = controlComponenthlVCCPayloadsCopy.get(0).getConfirmationKey();
+		final ConfirmationKey confirmationKey = controlComponenthlVCCPayloadsCopy.getFirst().getConfirmationKey();
 		final ContextIds contextIds = confirmationKey.contextIds();
 
 		checkArgument(allEqual(controlComponenthlVCCPayloadsCopy.stream(), ControlComponenthlVCCPayload::getConfirmationKey),
@@ -153,7 +153,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(
 			final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloads.get(0);
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloads.getFirst();
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 

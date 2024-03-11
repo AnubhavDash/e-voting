@@ -84,8 +84,8 @@ public class EncryptedNodeLongReturnCodeSharesService {
 		return new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardIds(encryptedSingleNodeLongReturnCodeSharesChunks.get(0).getVerificationCardIds())
-				.setChunkId(encryptedSingleNodeLongReturnCodeSharesChunks.get(0).getChunkId())
+				.setVerificationCardIds(encryptedSingleNodeLongReturnCodeSharesChunks.getFirst().getVerificationCardIds())
+				.setChunkId(encryptedSingleNodeLongReturnCodeSharesChunks.getFirst().getChunkId())
 				.setNodeReturnCodesValues(encryptedSingleNodeLongReturnCodeSharesChunks)
 				.build();
 	}

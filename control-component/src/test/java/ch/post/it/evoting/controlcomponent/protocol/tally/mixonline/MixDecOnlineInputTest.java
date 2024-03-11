@@ -53,7 +53,7 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 		mixDecOnlineInputBuilder = new MixDecOnlineInput.Builder()
 				.setPartiallyDecryptedVotes(partiallyDecryptedVotes)
 				.setCcmjElectionSecretKey(ccmjElectionSecretKey)
-				.setEncryptedConfirmedVotesHash(controlComponentVotesHashPayloads.get(0).getEncryptedConfirmedVotesHash())
+				.setEncryptedConfirmedVotesHash(controlComponentVotesHashPayloads.getFirst().getEncryptedConfirmedVotesHash())
 				.setEncryptedConfirmedVotesHashes(
 						controlComponentVotesHashPayloads.stream().map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash).toList());
 	}

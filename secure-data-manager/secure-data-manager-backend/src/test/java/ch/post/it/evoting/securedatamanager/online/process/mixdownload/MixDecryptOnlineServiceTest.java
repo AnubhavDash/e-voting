@@ -272,7 +272,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		void downloadOnlineMixnetPayloadsTest() {
 
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(true);
-			String ballotId = "0fca7e83f8cf41acb2a48b67b2e37a71";
+			final String ballotId = "0fca7e83f8cf41acb2a48b67b2e37a71";
 			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
 			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.DOWNLOADED);
 

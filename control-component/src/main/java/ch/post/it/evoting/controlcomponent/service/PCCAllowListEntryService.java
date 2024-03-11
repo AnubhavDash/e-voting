@@ -63,7 +63,7 @@ public class PCCAllowListEntryService {
 			}
 		}
 
-		final int chunkId = pccAllowListEntryEntities.get(0).getChunkId();
+		final int chunkId = pccAllowListEntryEntities.getFirst().getChunkId();
 		LOGGER.debug("Saved pcc allow list chunk entity. [chunkId: {}]", chunkId);
 	}
 

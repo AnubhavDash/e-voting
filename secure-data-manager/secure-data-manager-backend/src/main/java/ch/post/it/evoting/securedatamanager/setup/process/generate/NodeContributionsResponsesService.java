@@ -81,9 +81,9 @@ public class NodeContributionsResponsesService {
 
 		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = nodeContributionsResponsesFileRepository.getControlComponentCodeSharesPayloads(
 				path);
-		final int chunkId = controlComponentCodeSharesPayloads.get(0).getChunkId();
-		final String electionEventId = controlComponentCodeSharesPayloads.get(0).getElectionEventId();
-		final String verificationCardSetId = controlComponentCodeSharesPayloads.get(0).getVerificationCardSetId();
+		final int chunkId = controlComponentCodeSharesPayloads.getFirst().getChunkId();
+		final String electionEventId = controlComponentCodeSharesPayloads.getFirst().getElectionEventId();
+		final String verificationCardSetId = controlComponentCodeSharesPayloads.getFirst().getVerificationCardSetId();
 		checkState(controlComponentCodeSharesPayloads.parallelStream().allMatch(this::verifySignature),
 				"All return code generation response payloads must have a valid signature. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 				electionEventId, verificationCardSetId, chunkId);

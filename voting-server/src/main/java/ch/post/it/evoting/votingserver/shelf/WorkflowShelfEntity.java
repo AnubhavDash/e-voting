@@ -28,7 +28,7 @@ public class WorkflowShelfEntity {
 
 	public WorkflowShelfEntity(final String id, final byte[] shelfData) {
 		checkNotNull(id);
-		byte[] dataCopy = Arrays.copyOf(checkNotNull(shelfData), shelfData.length);
+		final byte[] dataCopy = Arrays.copyOf(checkNotNull(shelfData), shelfData.length);
 
 		this.id = id;
 		this.shelfData = dataCopy;

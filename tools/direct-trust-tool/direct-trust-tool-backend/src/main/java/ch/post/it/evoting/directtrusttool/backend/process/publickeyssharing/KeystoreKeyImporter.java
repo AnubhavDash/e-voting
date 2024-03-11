@@ -47,7 +47,7 @@ public class KeystoreKeyImporter {
 				keyStore.store(baos, password.toCharArray());
 				return baos.toByteArray();
 			}
-		} catch (IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
+		} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 			throw new KeystoreImportationException(e);
 		}
 	}

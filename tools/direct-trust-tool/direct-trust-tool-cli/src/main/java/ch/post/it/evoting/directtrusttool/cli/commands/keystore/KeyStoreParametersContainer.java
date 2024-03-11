@@ -80,32 +80,32 @@ public final class KeyStoreParametersContainer {
 		private AuthorityInformation authorityInformation;
 		private int passwordLength;
 
-		public Builder setAlias(String alias) {
+		public Builder setAlias(final String alias) {
 			this.alias = alias;
 			return this;
 		}
 
-		public Builder setOutputPath(Path outputPath) {
+		public Builder setOutputPath(final Path outputPath) {
 			this.outputPath = outputPath;
 			return this;
 		}
 
-		public Builder setValidFrom(LocalDate validFrom) {
+		public Builder setValidFrom(final LocalDate validFrom) {
 			this.validFrom = validFrom;
 			return this;
 		}
 
-		public Builder setValidUntil(LocalDate validUntil) {
+		public Builder setValidUntil(final LocalDate validUntil) {
 			this.validUntil = validUntil;
 			return this;
 		}
 
-		public Builder setAuthorityInformation(AuthorityInformation authorityInformation) {
+		public Builder setAuthorityInformation(final AuthorityInformation authorityInformation) {
 			this.authorityInformation = authorityInformation;
 			return this;
 		}
 
-		public Builder setPasswordLength(int passwordLength) {
+		public Builder setPasswordLength(final int passwordLength) {
 			this.passwordLength = passwordLength;
 			return this;
 		}

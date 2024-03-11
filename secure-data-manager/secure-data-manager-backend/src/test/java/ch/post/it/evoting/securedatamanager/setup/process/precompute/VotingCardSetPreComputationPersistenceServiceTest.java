@@ -117,7 +117,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
 			hash, argon2, BaseEncodingFactory.createBase64());
 	@Spy
-	private GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = new GetVoterAuthenticationDataAlgorithm(
+	private final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = new GetVoterAuthenticationDataAlgorithm(
 			deriveCredentialIdAlgorithm, deriveBaseAuthenticationChallengeAlgorithm);
 	@Mock
 	private ElectionEventService electionEventService;

@@ -119,7 +119,7 @@ public class ContextIdExtractor {
 		checkState(!combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().isEmpty(),
 				"the combinedControlComponentPartialDecrypt does not contains any controlComponentPartialDecryptPayloads");
 
-		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().get(0)
+		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().getFirst()
 				.getPartiallyDecryptedEncryptedPCC().contextIds();
 
 		final String electionEventId = contextIds.electionEventId();
@@ -198,7 +198,7 @@ public class ContextIdExtractor {
 	public static String extract(final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload) {
 		checkNotNull(controlComponenthlVCCRequestPayload);
 
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().get(0);
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().getFirst();
 		final ConfirmationKey confirmationKey = controlComponenthlVCCPayload.getConfirmationKey();
 		final String unsuccessfulConfirmationAttemptCount = String.valueOf(controlComponenthlVCCPayload.getUnsuccessfulConfirmationAttemptCount());
 		final ContextIds contextIds = confirmationKey.contextIds();

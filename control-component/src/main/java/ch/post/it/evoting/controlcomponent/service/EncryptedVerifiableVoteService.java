@@ -117,7 +117,7 @@ public class EncryptedVerifiableVoteService {
 			return List.of();
 		}
 
-		final VerificationCardSetEntity verificationCardSetEntity = confirmedVoteEntities.get(0).getVerificationCardEntity()
+		final VerificationCardSetEntity verificationCardSetEntity = confirmedVoteEntities.getFirst().getVerificationCardEntity()
 				.getVerificationCardSetEntity();
 		final String electionEventId = verificationCardSetEntity.getElectionEventEntity().getElectionEventId();
 

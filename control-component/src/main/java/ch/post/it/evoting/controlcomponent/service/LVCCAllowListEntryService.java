@@ -63,7 +63,7 @@ public class LVCCAllowListEntryService {
 		}
 
 		LOGGER.info("Long vote cast return codes successfully saved. [verificationCardSetId: {}]",
-				castReturnCodeEntities.get(0).getVerificationCardSetEntity().getVerificationCardSetId());
+				castReturnCodeEntities.getFirst().getVerificationCardSetEntity().getVerificationCardSetId());
 	}
 
 	@Transactional

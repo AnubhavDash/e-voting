@@ -112,7 +112,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 		final ElectionEventContext electionEventContext = genElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
-		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
+		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().getFirst();
 		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);

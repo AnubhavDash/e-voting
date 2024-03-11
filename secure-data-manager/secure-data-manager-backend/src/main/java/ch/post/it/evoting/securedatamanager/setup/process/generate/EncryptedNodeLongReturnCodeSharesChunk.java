@@ -137,7 +137,7 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 					"All nodes must return the same verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 					verificationCardSetId);
 
-			final List<String> nodeVerificationCardIds = nodeReturnCodesValues.get(0).getVerificationCardIds();
+			final List<String> nodeVerificationCardIds = nodeReturnCodesValues.getFirst().getVerificationCardIds();
 			checkArgument(verificationCardIds.size() == nodeVerificationCardIds.size() && new HashSet<>(verificationCardIds).containsAll(
 							nodeVerificationCardIds),
 					"The verificationCardIds must match the verificationCardIds in the nodeReturnCodesValues. [electionEventId: %s, verificationCardSetId: %s]",

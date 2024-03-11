@@ -79,7 +79,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Arrays.asList(lVCC1, lVCC2, lVCC3));
 
-		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+		final byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
 		setupComponentLVCCAllowListPayload.setSignature(
 				new CryptoPrimitivesSignature(payloadHash));

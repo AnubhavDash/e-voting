@@ -86,7 +86,7 @@ public class BallotConfigService {
 		final JsonObject ballot = getValidBallot(electionEventId, ballotId);
 		final JsonObject modifiedBallot = removeBallotMetaData(ballot);
 
-		final String ballotBoxId = ballotBoxService.listBallotBoxIds(ballotId).get(0);
+		final String ballotBoxId = ballotBoxService.listBallotBoxIds(ballotId).getFirst();
 		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetIdByBallotBox(ballotBoxId);
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 				verificationCardSetId);

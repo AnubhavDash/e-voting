@@ -90,6 +90,7 @@ public class GenVerDatService {
 		// Build full-sized chunks (i.e. with `chunkSize` elements)
 		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
 		final List<GenVerDatOutput> genVerDatOutputs = IntStream.range(0, fullChunkCount)
+				.parallel()
 				.mapToObj(chunkId -> {
 
 					LOGGER.debug("Generating verification data... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,

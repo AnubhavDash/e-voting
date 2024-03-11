@@ -437,7 +437,7 @@ public class VotingCardListMapper {
 			return Optional.empty();
 		}
 
-		return Optional.of(choiceCodes.get(0));
+		return Optional.of(choiceCodes.getFirst());
 	}
 
 	private static List<String> getChoiceCodeListFromActualVotingOption(final String actualVotingOption,

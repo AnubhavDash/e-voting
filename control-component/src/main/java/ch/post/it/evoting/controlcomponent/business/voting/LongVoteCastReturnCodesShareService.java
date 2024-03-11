@@ -130,7 +130,7 @@ public class LongVoteCastReturnCodesShareService {
 
 		Validations.allEqual(longVoteCastReturnCodesShares.stream(), LongVoteCastReturnCodesShareEntity::getLongVoteCastReturnCodeShare);
 
-		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = longVoteCastReturnCodesShares.get(0);
+		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = longVoteCastReturnCodesShares.getFirst();
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 

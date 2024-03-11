@@ -147,9 +147,9 @@ public class VerifyBallotCCRInput {
 					encryptedPartialChoiceReturnCodes.getGroup());
 			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input GqGroups must be the same.");
 
-			checkArgument(gqGroups.get(0).hasSameOrderAs(exponentiationProof.getGroup()),
+			checkArgument(gqGroups.getFirst().hasSameOrderAs(exponentiationProof.getGroup()),
 					"The exponentiation proof must have the same group order than the other inputs.");
-			checkArgument(gqGroups.get(0).hasSameOrderAs(plaintextEqualityProof.getGroup()),
+			checkArgument(gqGroups.getFirst().hasSameOrderAs(plaintextEqualityProof.getGroup()),
 					"The plaintext equality proof must have the same group order than the other inputs.");
 
 			return new VerifyBallotCCRInput(encryptedVote, exponentiatedEncryptedVote,

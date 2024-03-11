@@ -218,7 +218,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 	void duplicatePartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions - 1);
-		final GroupVector<GqElement, GqGroup> pCC = partialChoiceReturnCodes.append(partialChoiceReturnCodes.get(0));
+		final GroupVector<GqElement, GqGroup> pCC = partialChoiceReturnCodes.append(partialChoiceReturnCodes.getFirst());
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_NO, Q2_YES, B
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 1, 3, 7);
@@ -371,7 +371,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		// Save election event context.
 		electionContextService.save(electionEventContext);
 
-		final String verificationCardSetId = verificationCardSetContexts.get(0).getVerificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContexts.getFirst().getVerificationCardSetId();
 		final VerificationData verificationData = genPcc(random, numberOfVoters, encodedVotingOptions, primesMappingTable, electionEventId);
 
 		// Save pcc allow list, which is normally done in the GenEncLongCodeSharesProcessor
@@ -380,10 +380,10 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 						partialChoiceCode, 0)).toList();
 		pccAllowListEntryService.saveAll(partialChoiceReturnCodeAllowList);
 
-		final String verificationCardId = verificationData.verificationCardIds().get(0);
+		final String verificationCardId = verificationData.verificationCardIds().getFirst();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final ElGamalMultiRecipientPrivateKey verificationCardSecretKey = new ElGamalMultiRecipientPrivateKey(
-				GroupVector.of(verificationData.verificationCardSecretKeys().get(0)));
+				GroupVector.of(verificationData.verificationCardSecretKeys().getFirst()));
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = ElGamalMultiRecipientKeyPair.from(verificationCardSecretKey,
 						gqGroup.getGenerator())
 				.getPublicKey();
@@ -426,14 +426,14 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final VerificationData verificationData = voteData.verificationData;
 		final EncryptedVerifiableVote vote = createVote(random, contextIds, selectedEncodedVotingOptions, electionPublicKey, ccrEncryptionKeyPairs,
-				verificationData.verificationCardSecretKeys.get(0), primesMappingTable);
+				verificationData.verificationCardSecretKeys.getFirst(), primesMappingTable);
 		encryptedVerifiableVoteService.save(vote);
 
 		// PartialDecryptPCC
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = genControlComponentPartialDecryptPayloads(
 				contextIds, primesMappingTable, electionPublicKey, ccrEncryptionKeyPairs, vote);
 
-		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC1 = controlComponentPartialDecryptPayloads.get(0)
+		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC1 = controlComponentPartialDecryptPayloads.getFirst()
 				.getPartiallyDecryptedEncryptedPCC();
 		partiallyDecryptedPCCService.save(partiallyDecryptedEncryptedPCC1);
 
@@ -444,7 +444,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		final String electionEventId = contextIds.electionEventId();
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, zqGroupGenerator.genRandomZqElementMember(),
-				ccrEncryptionKeyPairs.get(0));
+				ccrEncryptionKeyPairs.getFirst());
 		ccrjReturnCodesKeysService.save(ccrjReturnCodesKeys);
 
 		return objectMapper.writeValueAsBytes(combinedControlComponentPartialDecryptPayload);
@@ -546,7 +546,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		final ElGamalMultiRecipientCiphertext e2 = elGamal.getCiphertext(new ElGamalMultiRecipientMessage(pccId), rPrime,
 				ccrEncryptionPublicKey);
 
-		final ElGamalMultiRecipientCiphertext e1Tilde = ElGamalMultiRecipientCiphertext.create(e1.getGamma(), List.of(e1.getPhis().get(0)))
+		final ElGamalMultiRecipientCiphertext e1Tilde = ElGamalMultiRecipientCiphertext.create(e1.getGamma(), List.of(e1.getPhis().getFirst()))
 				.getCiphertextExponentiation(verificationCardSetSecretKey);
 		final GqElement e2TildePhi = e2.getPhis().stream().reduce(gqGroup.getIdentity(), GqElement::multiply);
 		final ElGamalMultiRecipientCiphertext e2Tilde = ElGamalMultiRecipientCiphertext.create(e2.getGamma(), List.of(e2TildePhi));
@@ -579,9 +579,9 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		).toList();
 
 		final ExponentiationProof piExp = zkp.genExponentiationProof(
-				GroupVector.from(List.of(gqGroup.getGenerator(), e1.getGamma(), e1.getPhis().get(0))),
+				GroupVector.from(List.of(gqGroup.getGenerator(), e1.getGamma(), e1.getPhis().getFirst())),
 				verificationCardSetSecretKey,
-				GroupVector.from(List.of(publicKId, e1Tilde.getGamma(), e1Tilde.getPhis().get(0))),
+				GroupVector.from(List.of(publicKId, e1Tilde.getGamma(), e1Tilde.getPhis().getFirst())),
 				iAux);
 
 		final GqElement pkCCRTilde = ccrEncryptionPublicKey.stream().limit(selectedVotingOptions.size())

@@ -51,7 +51,7 @@ public class VerifyLVCCHashService {
 		final Map<Boolean, List<ControlComponenthlVCCPayload>> controlComponenthlVCCPayloadsMap = validate(controlComponenthlVCCPayloads).stream()
 				.collect(Collectors.partitioningBy(payload -> payload.getNodeId() == nodeId));
 
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloadsMap.get(true).get(0);
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloadsMap.get(true).getFirst();
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardId = contextIds.verificationCardId();

@@ -41,7 +41,7 @@ public record SetupComponentCMTablePayloadChunks(List<SetupComponentCMTablePaylo
 				"All SetupComponentCMTablePayloads must have the same verification card set id.");
 
 		final List<Integer> chunkIds = payloadsCopy.stream().parallel().map(SetupComponentCMTablePayload::getChunkId).toList();
-		checkArgument(hasNoDuplicates(chunkIds) && chunkIds.get(0) == 0 && chunkIds.get(chunkIds.size() - 1) == chunkIds.size() - 1,
+		checkArgument(hasNoDuplicates(chunkIds) && chunkIds.getFirst() == 0 && chunkIds.getLast() == chunkIds.size() - 1,
 				"The SetupComponentCMTablePayloads' chunk ids are not consistent.");
 
 		this.payloads = payloadsCopy;
@@ -56,11 +56,11 @@ public record SetupComponentCMTablePayloadChunks(List<SetupComponentCMTablePaylo
 	}
 
 	public String getElectionEventId() {
-		return payloads.get(0).getElectionEventId();
+		return payloads.getFirst().getElectionEventId();
 	}
 
 	public String getVerificationCardSetId() {
-		return payloads.get(0).getVerificationCardSetId();
+		return payloads.getFirst().getVerificationCardSetId();
 	}
 
 }

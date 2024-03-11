@@ -81,7 +81,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 
 		electionEventContext = genElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
-		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
+		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().getFirst();
 		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 
 		// Save election event.
@@ -122,7 +122,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 
 		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onRequest(any());
 
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
 		assertEquals(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST, verificationCardSetService.getLongVoteCastReturnCodesAllowList(verificationCardSetId));
 
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =

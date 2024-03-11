@@ -17,7 +17,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.util.List;
@@ -154,7 +153,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		private final List<String> votingCardSetIds = List.of(votingCardSetId);
 
 		@BeforeEach
-		void setup() throws SignatureException, IOException {
+		void setup() throws SignatureException {
 
 			final List<String> verificationCardIds = Stream.generate(
 							() -> random.genRandomString(ID_LENGTH, base16Alphabet))

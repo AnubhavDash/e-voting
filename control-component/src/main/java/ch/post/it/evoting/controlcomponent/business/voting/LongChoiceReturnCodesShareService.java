@@ -69,7 +69,7 @@ public class LongChoiceReturnCodesShareService {
 	 * @return the Long Choice Return Codes share.
 	 */
 	LongChoiceReturnCodesShare computeLCCShares(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
-		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.getFirst().getPartiallyDecryptedEncryptedPCC().contextIds();
 
 		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
@@ -78,7 +78,7 @@ public class LongChoiceReturnCodesShareService {
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		checkArgument(controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup().equals(encryptionGroup),
+		checkArgument(controlComponentPartialDecryptPayloads.getFirst().getEncryptionGroup().equals(encryptionGroup),
 				"The control component partial decrypt payloads do not have the expected encryption group.");
 
 		LOGGER.debug("Starting decryption of the partially decrypted encrypted Choice Return Codes. [contextIds: {}]", contextIds);

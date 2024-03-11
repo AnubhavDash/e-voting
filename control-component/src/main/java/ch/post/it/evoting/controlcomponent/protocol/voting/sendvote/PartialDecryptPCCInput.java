@@ -139,7 +139,7 @@ public class PartialDecryptPCCInput {
 					encryptedPartialChoiceReturnCodes.getGroup(), ccrjChoiceReturnCodesEncryptionPublicKey.getGroup());
 			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input encryption groups must be the same.");
 
-			checkArgument(gqGroups.get(0).hasSameOrderAs(ccrjChoiceReturnCodesEncryptionSecretKey.getGroup()),
+			checkArgument(gqGroups.getFirst().hasSameOrderAs(ccrjChoiceReturnCodesEncryptionSecretKey.getGroup()),
 					"The secret key must have the same group order than the other inputs.");
 
 			// Keypair validation.
