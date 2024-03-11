@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -118,10 +117,7 @@ public class ChoiceReturnCodesService {
 	public void onPartiallyDecryptPccResponse(final String correlationId,
 			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(controlComponentPartialDecryptPayloads);
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadsCopy = controlComponentPartialDecryptPayloads.stream()
-				.map(Preconditions::checkNotNull).toList();
-		checkArgument(controlComponentPartialDecryptPayloadsCopy.size() == NODE_IDS.size());
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadsCopy = validate(controlComponentPartialDecryptPayloads);
 
 		final ContextShelf contextShelf = workflowShelfService.pullFromShelf(correlationId, ContextShelf.class);
 		final ContextIds contextIds = contextShelf.contextIds();
@@ -145,10 +141,7 @@ public class ChoiceReturnCodesService {
 	public void onLongChoiceReturnCodesSharesResponse(final String correlationId,
 			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(controlComponentLCCSharePayloads);
-		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloadsCopy = controlComponentLCCSharePayloads.stream()
-				.map(Preconditions::checkNotNull).toList();
-		checkArgument(controlComponentLCCSharePayloadsCopy.size() == NODE_IDS.size());
+		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloadsCopy = validate(controlComponentLCCSharePayloads);
 
 		final ContextShelf contextShelf = workflowShelfService.pullFromShelf(correlationId, ContextShelf.class);
 		final String rootCorrelationId = contextShelf.rootCorrelationId();

@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -62,7 +61,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
-			final Path tempDir) throws URISyntaxException, IOException {
+			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);

@@ -14,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
@@ -61,7 +60,7 @@ class ElectionEventContextPayloadServiceTest {
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
-			final Path tempDir) throws URISyntaxException, IOException {
+			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		electionEventContextPayload = genElectionEventContextPayload();

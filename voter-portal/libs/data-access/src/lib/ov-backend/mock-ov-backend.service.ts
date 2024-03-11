@@ -1,11 +1,20 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {RandomInt} from '@vp/util-testing';
-import {AuthenticateVoterResponse, BackendConfig, BackendError, Ballot, BallotUserData, ErrorStatus, Voter, VotingCardState,} from '@vp/util-types';
-import {firstValueFrom, of} from 'rxjs';
-import {delay, map} from 'rxjs/operators';
-import {BackendService} from '../backend.service';
+import { RandomInt } from '@vp/util-testing';
+import {
+	AuthenticateVoterResponse,
+	BackendConfig,
+	BackendError,
+	Ballot,
+	BallotUserData,
+	ErrorStatus,
+	Voter,
+	VotingCardState,
+} from '@vp/util-types';
+import { firstValueFrom, of } from 'rxjs';
+import { delay, map } from 'rxjs/operators';
+import { BackendService } from '../backend.service';
 import * as mockBallot from './mock-ballot.json';
 
 function generateId(length: number) {
@@ -79,7 +88,7 @@ class MockOvBackendService implements BackendService {
 		voter: Voter,
 		config: BackendConfig
 	): Promise<AuthenticateVoterResponse> {
-		if (voter.startVotingKey.substring(0, 1) === 's') {
+		if (voter.startVotingKey.startsWith('s')) {
 			const verifyResponse$ = of({
 				votingCardState: VotingCardState.Sent,
 				ballot: this.ballot,
@@ -89,7 +98,7 @@ class MockOvBackendService implements BackendService {
 			return firstValueFrom(verifyResponse$);
 		}
 
-		if (voter.startVotingKey.substring(0, 1) === 'c') {
+		if (voter.startVotingKey.startsWith('c')) {
 			const confirmResponse$ = of({
 				votingCardState: VotingCardState.Confirmed,
 				voteCastReturnCode: generateId(8),
@@ -141,11 +150,11 @@ class MockOvBackendService implements BackendService {
 		const confirmationCode$ = of(generateId(8)).pipe(
 			delay(500),
 			map((voteCastReturnCode) => {
-				if (confirmationKey.substring(0, 1) === '9') {
+				if (confirmationKey.startsWith('9')) {
 					throwBackendError({
 						errorStatus: ErrorStatus.ConnectionError,
 					});
-				} else if (confirmationKey.substring(0, 1) === '8') {
+				} else if (confirmationKey.startsWith('8')) {
 					throwBackendError({
 						numberOfRemainingAttempts: 3,
 						errorStatus: ErrorStatus.ConfirmationAttemptsExceeded,

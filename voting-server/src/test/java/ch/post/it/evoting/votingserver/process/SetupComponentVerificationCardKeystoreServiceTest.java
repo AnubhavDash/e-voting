@@ -44,14 +44,13 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 	private SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository;
 	private ElectionEventContextService electionEventContextService;
 	private SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
-	private VerificationCardService verificationCardSetService;
 
 	@BeforeEach
 	void setUp() {
 		setupComponentVerificationCardKeystoreRepository = Mockito.mock(SetupComponentVerificationCardKeystoreRepository.class);
 		electionEventContextService = Mockito.mock(ElectionEventContextService.class);
 		final ElectionEventService electionEventService = Mockito.mock(ElectionEventService.class);
-		verificationCardSetService = mock(VerificationCardService.class);
+		final VerificationCardService verificationCardSetService = mock(VerificationCardService.class);
 		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
 
 		doNothing().when(identifierValidationService).validateContextIds(any());

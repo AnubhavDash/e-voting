@@ -68,7 +68,7 @@ class ImportExportOrientDbServiceTest {
 	private ImportExportOrientDbService importExportOrientDbService;
 
 	@BeforeEach
-	public void setUp() throws URISyntaxException {
+	public void setUp() {
 		importExportOrientDbService = spy(new ImportExportOrientDbService(
 				electionEventRepository,
 				ballotBoxRepository,

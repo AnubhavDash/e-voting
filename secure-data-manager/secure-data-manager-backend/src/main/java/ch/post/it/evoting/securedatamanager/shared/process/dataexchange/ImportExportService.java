@@ -215,7 +215,7 @@ public class ImportExportService {
 		try {
 			final Path dbDump = directory.resolve(Constants.DBDUMP_FILE_NAME);
 			importExportOrientDbService.exportOrientDb(dbDump, electionEventId);
-		} catch (final IOException | ResourceNotFoundException e) {
+		} catch (final ResourceNotFoundException e) {
 			throw new IllegalStateException("Cannot export orient DB.", e);
 		}
 	}

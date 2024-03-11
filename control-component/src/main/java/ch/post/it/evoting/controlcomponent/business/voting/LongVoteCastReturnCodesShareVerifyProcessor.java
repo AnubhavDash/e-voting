@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -14,9 +14,7 @@ import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -137,26 +135,15 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	}
 
 	private void verifyPayloadsConsistency(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-		checkArgument(controlComponenthlVCCPayloads.size() == NODE_IDS.size(),
-				"There are not exactly the expected number of Control Component hlVCC Payloads. [expected: %s, received: %s]",
-				NODE_IDS.size(), controlComponenthlVCCPayloads.size());
+		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloadsCopy = validate(controlComponenthlVCCPayloads);
 
-		final ConfirmationKey confirmationKey = controlComponenthlVCCPayloads.get(0).getConfirmationKey();
+		final ConfirmationKey confirmationKey = controlComponenthlVCCPayloadsCopy.get(0).getConfirmationKey();
 		final ContextIds contextIds = confirmationKey.contextIds();
 
-		final List<Integer> payloadNodeIds = controlComponenthlVCCPayloads.stream()
-				.map(ControlComponenthlVCCPayload::getNodeId)
-				.toList();
-
-		final Set<Integer> payloadsNodeIdsSet = new HashSet<>(payloadNodeIds);
-		checkArgument(payloadsNodeIdsSet.equals(NODE_IDS),
-				"The Control Component hlVCC Payloads node ids do not match the expected node ids. [received: %s, expected: %s, contextIds: %s]",
-				payloadsNodeIdsSet, NODE_IDS, contextIds);
-
-		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), ControlComponenthlVCCPayload::getConfirmationKey),
+		checkArgument(allEqual(controlComponenthlVCCPayloadsCopy.stream(), ControlComponenthlVCCPayload::getConfirmationKey),
 				"The Long Vote Cast Return Codes Share hash payloads do not contain all the same confirmation key.[contextIds: %s]", contextIds);
 
-		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), payload -> payload.getConfirmationKey().contextIds()),
+		checkArgument(allEqual(controlComponenthlVCCPayloadsCopy.stream(), payload -> payload.getConfirmationKey().contextIds()),
 				"The Control Component hlVCC Payloads do not contain all the same context ids. [contextIds: %s]", contextIds);
 
 		// Verify that the confirmation key exists in the internal view.

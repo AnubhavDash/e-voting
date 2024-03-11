@@ -22,7 +22,7 @@ module.exports = (function () {
 		});
 
 		_.each(options, function (option) {
-			const isBlank = rawQuestion.blankAttributes && rawQuestion.blankAttributes.includes(option.attribute);
+			const isBlank = rawQuestion.blankAttributes?.includes(option.attribute);
 			const opt = new Option(option, isBlank);
 			opt.attrIndex = _.findIndex(rawContest.attributes, {
 				id: option.attribute,

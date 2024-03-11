@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 
 	private final boolean isVoterPortalEnabled;
-	private WebClientFactory webClientFactory;
+	private final WebClientFactory webClientFactory;
 
 	public SetupComponentVerificationCardKeystoresPayloadUploadRepository(
 			final WebClientFactory webClientFactory,

@@ -58,7 +58,7 @@ public interface EntityRepository {
 	/**
 	 * Deletes the entities matching the specified criteria.
 	 *
-	 * @param id the identifier
+	 * @param criteria the criteria
 	 * @throws DatabaseException failed to delete entity.
 	 */
 	void delete(Map<String, Object> criteria);

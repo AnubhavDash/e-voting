@@ -23,7 +23,7 @@ record SendVoteResponsePayload(List<String> shortChoiceReturnCodes) {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>{@code shortChoiceReturnCodes} is empty.</li>
-	 *                                      <li>the short Choice Return Codes are not digits of length {@value SHORT_CHOICE_RETURN_CODE_LENGTH}.</li>
+	 *                                      <li>the short Choice Return Codes are not digits of length {@link ch.post.it.evoting.evotinglibraries.domain.common.Constants#SHORT_VOTE_CAST_RETURN_CODE_LENGTH}.</li>
 	 *                                  </ul>
 	 */
 	SendVoteResponsePayload(final List<String> shortChoiceReturnCodes) {

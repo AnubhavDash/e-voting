@@ -11,7 +11,7 @@ import {
 	MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH
 } from "../voting-options-constants";
 
-const BASE64_REGEX: string = "^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{3}=|[A-Za-z0-9+\/]{2}={2})$";
+const BASE64_REGEX: string = "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$";
 const BASE16_ALPHABET: string = "a-fA-F0-9";
 
 /**
@@ -83,7 +83,7 @@ export function validateActualVotingOptions(actualVotingOptions: string[]): stri
 export function validateActualVotingOption(actualVotingOption: string): string {
 	checkNotNull(actualVotingOption);
 
-	const identifications: string[] = actualVotingOption.split("\|");
+	const identifications: string[] = actualVotingOption.split("|");
 	checkArgument(identifications.length === 1 || identifications.length === 2 || identifications.length === 3,
 		"The actual voting option should be either one, two or three identifications concatenated using |.");
 
@@ -122,7 +122,7 @@ export function validateSemanticInformation(semanticInformation: string): string
 export function validateCorrectnessInformation(correctnessInformation: string): string {
 	checkNotNull(correctnessInformation);
 
-	const identifications: string[] = correctnessInformation.split("\|");
+	const identifications: string[] = correctnessInformation.split("|");
 	checkArgument(identifications.length === 1 || identifications.length === 2,
 		"The correctness information should be either one identification or one prefix and one identification concatenated using |.");
 
@@ -180,7 +180,7 @@ export function validateNonBlankUCS(toValidate: string): string {
 export function validateXsToken(toValidate: string): string {
 	checkNotNull(toValidate);
 
-	return validateInAlphabet(toValidate, `^[\\w\-]{1,${MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}}$`);
+	return validateInAlphabet(toValidate, `^[\\w-]{1,${MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}}$`);
 }
 
 /**

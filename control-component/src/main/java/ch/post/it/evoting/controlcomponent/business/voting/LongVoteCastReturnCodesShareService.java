@@ -36,7 +36,6 @@ import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.utils.Validations;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
@@ -185,18 +184,6 @@ public class LongVoteCastReturnCodesShareService {
 			throw new UncheckedIOException(String.format("Failed to deserialize long vote cast return code share. [contextIds: %s]", contextIds), e);
 		}
 		return longVoteCastReturnCodeShare;
-	}
-
-	private ExponentiationProof deserializeExponentiationProof(final byte[] exponentiationProofBytes, final ContextIds contextIds,
-			final GqGroup encryptionGroup) {
-		final ExponentiationProof exponentiationProof;
-		try {
-			exponentiationProof = objectMapper.reader().withAttribute(GROUP, encryptionGroup)
-					.readValue(exponentiationProofBytes, ExponentiationProof.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize exponentiation proof. [contextIds: %s]", contextIds), e);
-		}
-		return exponentiationProof;
 	}
 
 }

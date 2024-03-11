@@ -4,7 +4,8 @@
 import {
 	Component,
 	Input,
-	OnChanges, OnDestroy,
+	OnChanges,
+	OnDestroy,
 	OnInit,
 	SimpleChanges,
 } from '@angular/core';
@@ -17,15 +18,17 @@ import {
 } from '@vp/util-types';
 import { Store } from '@ngrx/store';
 import { getContests, getContestsAndContestsUserData } from '@vp/ui-state';
-import {filter, retry, takeUntil} from 'rxjs/operators';
-import {Subject} from "rxjs";
+import { filter, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
 	selector: 'vp-candidate-selector',
 	templateUrl: './candidate-selector.component.html',
 	styleUrls: ['./candidate-selector.component.scss'],
 })
-export class CandidateSelectorComponent implements OnInit, OnChanges, OnDestroy {
+export class CandidateSelectorComponent
+	implements OnInit, OnChanges, OnDestroy
+{
 	@Input() electionContest!: ElectionContest;
 	@Input() contestUserData!: ContestUserData;
 	@Input() candidateIndex!: number;
@@ -35,7 +38,7 @@ export class CandidateSelectorComponent implements OnInit, OnChanges, OnDestroy 
 	primaryElectionContest?: Contest;
 	selectedInPrimary = false;
 	implicitlyEligible = false;
-	private destroy$ = new Subject<void>;
+	private destroy$ = new Subject<void>();
 
 	constructor(
 		private readonly store: Store,
@@ -47,7 +50,7 @@ export class CandidateSelectorComponent implements OnInit, OnChanges, OnDestroy 
 	}
 
 	get candidateMaxAllowedCumul() {
-		return this.candidate.allRepresentations?.length || 1;
+		return this.candidate.allRepresentations?.length ?? 1;
 	}
 
 	get isCumulAllowed() {
@@ -149,15 +152,19 @@ export class CandidateSelectorComponent implements OnInit, OnChanges, OnDestroy 
 			return;
 		}
 
-		this.store.select(getContests).pipe(takeUntil(this.destroy$)).subscribe((contests) => {
-			this.primaryElectionContest = contests?.find((contest) => {
-				return (
-					contest.candidatesQuestion?.primarySecondaryType === 'PRIMARY' &&
-					contest.candidatesQuestion?.electionGroupIdentification ===
-						this.electionContest.candidatesQuestion?.electionGroupIdentification
-				);
+		this.store
+			.select(getContests)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe((contests) => {
+				this.primaryElectionContest = contests?.find((contest) => {
+					return (
+						contest.candidatesQuestion?.primarySecondaryType === 'PRIMARY' &&
+						contest.candidatesQuestion?.electionGroupIdentification ===
+							this.electionContest.candidatesQuestion
+								?.electionGroupIdentification
+					);
+				});
 			});
-		});
 
 		let primaryElectionCandidateIndex = -1;
 		this.store
@@ -172,47 +179,9 @@ export class CandidateSelectorComponent implements OnInit, OnChanges, OnDestroy 
 			)
 			.subscribe(({ contests, contestsUserData }) => {
 				if (!contests || !contestsUserData) return;
-
-				// 1. find corresponding primary election (same electionGroupIdentification
-				if (!this.primaryElectionContest) return;
-
-				const primaryElectionIndex = contests.findIndex((contest) => {
-					return contest.id === this.primaryElectionContest?.id;
-				});
-
-				if (primaryElectionIndex < 0) return;
-
-				// 2. Get the candidates of the primary election selected by the user
-				const primaryElectionUserSelection =
-					contestsUserData[primaryElectionIndex].candidates;
-
-				if (!primaryElectionUserSelection) return;
-
-				// 3. Find the candidate in the primary election
-				const candidateInPrimaryElection = this.primaryElectionContest.lists
-					?.flatMap((candidateList) => {
-						return candidateList.candidates;
-					})
-					.find((candidate) => {
-						if (!candidate.alias || !this.candidate?.alias) return false;
-
-						return (
-							candidate.alias.split('|')[1] ===
-							this.candidate?.alias.split('|')[1]
-						);
-					});
-
-				if (!candidateInPrimaryElection) return;
-
-				// 4. Find the index of the candidate selection
-				primaryElectionCandidateIndex = primaryElectionUserSelection.findIndex(
-					(candidateUserData) => {
-						return (
-							candidateUserData.candidateId === candidateInPrimaryElection.id ||
-							(candidateUserData.writeIn &&
-								candidateInPrimaryElection.isWriteIn)
-						);
-					}
+				primaryElectionCandidateIndex = this.getPrimaryElectionCandidateIndex(
+					contests,
+					contestsUserData
 				);
 			});
 
@@ -242,5 +211,48 @@ export class CandidateSelectorComponent implements OnInit, OnChanges, OnDestroy 
 
 	selectCandidate() {
 		this.modal.close(this.candidate);
+	}
+
+	private getPrimaryElectionCandidateIndex(
+		contests: Contest[],
+		contestsUserData: ContestUserData[]
+	): number {
+		// 1. find corresponding primary election (same electionGroupIdentification
+		if (!this.primaryElectionContest) return -1;
+
+		const primaryElectionIndex = contests.findIndex((contest) => {
+			return contest.id === this.primaryElectionContest?.id;
+		});
+
+		if (primaryElectionIndex < 0) return -1;
+
+		// 2. Get the candidates of the primary election selected by the user
+		const primaryElectionUserSelection =
+			contestsUserData[primaryElectionIndex].candidates;
+
+		if (!primaryElectionUserSelection) return -1;
+
+		// 3. Find the candidate in the primary election
+		const candidateInPrimaryElection = this.primaryElectionContest.lists
+			?.flatMap((candidateList) => {
+				return candidateList.candidates;
+			})
+			.find((candidate) => {
+				if (!candidate.alias || !this.candidate?.alias) return false;
+
+				return (
+					candidate.alias.split('|')[1] === this.candidate?.alias.split('|')[1]
+				);
+			});
+
+		if (!candidateInPrimaryElection) return -1;
+
+		// 4. Find the index of the candidate selection
+		return primaryElectionUserSelection.findIndex((candidateUserData) => {
+			return (
+				candidateUserData.candidateId === candidateInPrimaryElection.id ||
+				(candidateUserData.writeIn && candidateInPrimaryElection.isWriteIn)
+			);
+		});
 	}
 }

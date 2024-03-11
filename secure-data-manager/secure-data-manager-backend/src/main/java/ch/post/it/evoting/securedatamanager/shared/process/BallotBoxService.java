@@ -241,7 +241,7 @@ public class BallotBoxService {
 	 *
 	 * @param ballotId the ballot identifier.
 	 * @return the ballot box ids.
-	 * @DatabaseException failed to list identifiers.
+	 * @throws DatabaseException if failed to list identifiers.
 	 */
 	public List<String> listBallotBoxIds(final String ballotId) {
 		validateUUID(ballotId);

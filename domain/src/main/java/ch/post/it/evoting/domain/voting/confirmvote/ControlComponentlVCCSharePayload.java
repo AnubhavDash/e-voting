@@ -23,13 +23,13 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
 
 @JsonDeserialize(using = ControlComponentlVCCSharePayloadDeserializer.class)
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "verificationCardId", "nodeId", "encryptionGroup", "longVoteCastReturnCodesShare",
 		"confirmationKey", "isVerified", "signature" })
-public class ControlComponentlVCCSharePayload implements SignedPayload {
+public class ControlComponentlVCCSharePayload implements SignedControlComponentPayload {
 
 	private final GqGroup encryptionGroup;
 

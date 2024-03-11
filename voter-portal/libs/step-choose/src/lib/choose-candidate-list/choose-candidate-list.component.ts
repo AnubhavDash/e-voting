@@ -16,7 +16,7 @@ import {
 	ElectionContest,
 	FAQSection,
 } from '@vp/util-types';
-import {Subject, Subscription, takeUntil} from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { filter, startWith } from 'rxjs/operators';
 import { getContestsAndContestsUserData } from '@vp/ui-state';
 import { Store } from '@ngrx/store';
@@ -35,7 +35,7 @@ export class ChooseCandidateListComponent
 	primaryElectionContest?: Contest;
 	cumulByCandidate!: Map<string, number>;
 	unoccupiedSeat: FormGroup | undefined;
-	private destroy$ = new Subject<void>;
+	private destroy$ = new Subject<void>();
 
 	constructor(
 		private readonly fAQService: FAQService,
@@ -61,7 +61,10 @@ export class ChooseCandidateListComponent
 
 	ngOnInit() {
 		this.candidates.valueChanges
-			.pipe(startWith(this.candidates.value as CandidateUserData[]), takeUntil(this.destroy$))
+			.pipe(
+				startWith(this.candidates.value as CandidateUserData[]),
+				takeUntil(this.destroy$)
+			)
 			.subscribe((candidatesUserData: CandidateUserData[]) => {
 				this.cumulByCandidate = this.getCumulByCandidate(candidatesUserData);
 				this.unoccupiedSeat = this.getUnoccupiedSeat();

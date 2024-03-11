@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -144,10 +145,19 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 	void notEnoughContributions() {
 		final List<ControlComponentPartialDecryptPayload> emptyList = Collections.emptyList();
 
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+		final IllegalArgumentException exceptionEmptyList = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(emptyList));
-		assertEquals("There must be the expected number of control component partial decrypt payloads.",
-				Throwables.getRootCause(exception).getMessage());
+		assertEquals("The list of Control Component payloads must not be empty.",
+				Throwables.getRootCause(exceptionEmptyList).getMessage());
+
+		final List<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 3)
+				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
+				.toList();
+
+		final IllegalArgumentException exceptionTooSmallList = assertThrows(IllegalArgumentException.class,
+				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
+		assertEquals(String.format("There must be exactly %s %ss.", NODE_IDS.size(), payloads.get(0).getClass().getSimpleName()),
+				Throwables.getRootCause(exceptionTooSmallList).getMessage());
 	}
 
 	@Test
@@ -169,7 +179,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
-		assertEquals("All control component partial decrypt payloads must have the same group.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("All ControlComponentPartialDecryptPayloads must have the same group.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -198,7 +208,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
-		assertEquals("The control component partial decrypt payloads must contain the expected node ids.",
+		assertEquals("A ControlComponentPartialDecryptPayload for each node id must be present.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 

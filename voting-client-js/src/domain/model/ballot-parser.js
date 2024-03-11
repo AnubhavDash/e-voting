@@ -56,12 +56,7 @@ module.exports = (function () {
 			const related = [attribute.id].concat(attribute.related);
 
 			_.each(related, function (rel) {
-				if (
-					attrMap[rel] &&
-					attrMap[rel].correctness &&
-					((attrMap[rel].correctness === true) ||
-						(attrMap[rel].correctness === "true"))
-				) {
+				if (attrMap[rel].correctness === true || attrMap[rel].correctness === "true") {
 					correctnessIds[prime].push(rel);
 				}
 			});

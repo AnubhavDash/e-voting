@@ -16,15 +16,20 @@ import {
 	ValidatorFn,
 	Validators,
 } from '@angular/forms';
-import {Store} from '@ngrx/store';
-import {FAQService} from '@vp/feature-faq';
+import { Store } from '@ngrx/store';
+import { FAQService } from '@vp/feature-faq';
 import {
 	getContestsAndContestsUserData,
 	getDefinedWriteInAlphabet,
 } from '@vp/ui-state';
-import {Candidate, CandidateUserData, ElectionContest, FAQSection, Nullable} from '@vp/util-types';
-import {Subject} from 'rxjs';
-import {takeUntil} from "rxjs/operators";
+import {
+	Candidate,
+	ElectionContest,
+	FAQSection,
+	Nullable,
+} from '@vp/util-types';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
 	selector: 'vp-candidate-write-in',
@@ -32,7 +37,7 @@ import {takeUntil} from "rxjs/operators";
 	styleUrls: ['./candidate-write-in.component.scss'],
 })
 export class CandidateWriteInComponent implements OnInit, OnDestroy {
-	@ViewChild('writeIn', {read: ElementRef}) writeInInput:
+	@ViewChild('writeIn', { read: ElementRef }) writeInInput:
 		| ElementRef<HTMLInputElement>
 		| undefined;
 	@Input() writeInControl!: FormControl;
@@ -44,13 +49,12 @@ export class CandidateWriteInComponent implements OnInit, OnDestroy {
 	writeInMaxLength = 95;
 	private writeInAlphabet: RegExp | undefined;
 	private primaryCandidatePresent: boolean | undefined;
-	private destroy$ = new Subject<void>;
+	private destroy$ = new Subject<void>();
 
 	constructor(
 		private readonly faqService: FAQService,
 		private readonly store: Store
-	) {
-	}
+	) {}
 
 	private get writeInValidator(): ValidatorFn {
 		return (control: AbstractControl): ValidationErrors | null => {
@@ -61,16 +65,19 @@ export class CandidateWriteInComponent implements OnInit, OnDestroy {
 				control.value.length > this.writeInMaxLength ||
 				!writeInFormat.test(control.value)
 			) {
-				return {incorrectFormat: true};
+				return { incorrectFormat: true };
 			}
 
 			if (this.writeInAlphabet && !this.writeInAlphabet.test(control.value)) {
-				return {incorrectCharacters: true};
+				return { incorrectCharacters: true };
 			}
 
-			if (this.electionContest.candidatesQuestion?.primarySecondaryType === "SECONDARY" &&
-				!this.primaryCandidatePresent) {
-				return {notSelectedInPrimary: true};
+			if (
+				this.electionContest.candidatesQuestion?.primarySecondaryType ===
+					'SECONDARY' &&
+				!this.primaryCandidatePresent
+			) {
+				return { notSelectedInPrimary: true };
 			}
 
 			return null;
@@ -95,30 +102,39 @@ export class CandidateWriteInComponent implements OnInit, OnDestroy {
 			this.writeInInput?.nativeElement.focus();
 		});
 
-		if (this.electionContest.candidatesQuestion?.primarySecondaryType !== "SECONDARY") {
+		if (
+			this.electionContest.candidatesQuestion?.primarySecondaryType !==
+			'SECONDARY'
+		) {
 			return;
 		}
 
-		const electionGroupIdentification = this.electionContest.candidatesQuestion?.electionGroupIdentification;
+		const electionGroupIdentification =
+			this.electionContest.candidatesQuestion?.electionGroupIdentification;
 
 		this.store
 			.select(getContestsAndContestsUserData)
 			.pipe(takeUntil(this.destroy$))
-			.subscribe(({contests, contestsUserData}) => {
+			.subscribe(({ contests, contestsUserData }) => {
 				if (!contests || !contestsUserData) return;
 
 				const primaryElectionContestIndex = contests.findIndex((contest) => {
-					return (contest.candidatesQuestion?.primarySecondaryType === "PRIMARY" &&
-						contest.candidatesQuestion.electionGroupIdentification === electionGroupIdentification);
-				})
+					return (
+						contest.candidatesQuestion?.primarySecondaryType === 'PRIMARY' &&
+						contest.candidatesQuestion.electionGroupIdentification ===
+							electionGroupIdentification
+					);
+				});
 
 				if (primaryElectionContestIndex < 0) return;
 
-				const contestUserData = contestsUserData[primaryElectionContestIndex]
+				const contestUserData = contestsUserData[primaryElectionContestIndex];
 
-				this.primaryCandidatePresent = !!contestUserData.candidates?.find((candidateUserData) => {
-					return candidateUserData.writeIn === this.writeInControl.value
-				})
+				this.primaryCandidatePresent = !!contestUserData.candidates?.find(
+					(candidateUserData) => {
+						return candidateUserData.writeIn === this.writeInControl.value;
+					}
+				);
 			});
 	}
 

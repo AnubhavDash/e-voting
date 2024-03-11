@@ -71,7 +71,7 @@ public class ImportExportOrientDbService {
 		this.workflowLogRepository = workflowLogRepository;
 	}
 
-	public void exportOrientDb(final Path dbDump, final String eeid) throws ResourceNotFoundException, IOException {
+	public void exportOrientDb(final Path dbDump, final String eeid) throws ResourceNotFoundException {
 		final JsonObjectBuilder dumpJsonBuilder = Json.createObjectBuilder();
 
 		final String electionEvent = electionEventRepository.find(eeid);

@@ -3,8 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static com.google.common.base.Preconditions.checkArgument;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Comparator;
@@ -16,8 +15,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.controlcomponent.domain.LongVoteCastReturnCodesAllowList;
 import ch.post.it.evoting.controlcomponent.service.LVCCAllowListEntryService;
@@ -51,14 +48,8 @@ public class VerifyLVCCHashService {
 	 */
 	public boolean verifyLVCCHash(final GqGroup encryptionGroup, final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
 		checkNotNull(encryptionGroup);
-		final Map<Boolean, List<ControlComponenthlVCCPayload>> controlComponenthlVCCPayloadsMap = checkNotNull(controlComponenthlVCCPayloads).stream()
-				.map(Preconditions::checkNotNull)
+		final Map<Boolean, List<ControlComponenthlVCCPayload>> controlComponenthlVCCPayloadsMap = validate(controlComponenthlVCCPayloads).stream()
 				.collect(Collectors.partitioningBy(payload -> payload.getNodeId() == nodeId));
-
-		checkArgument(controlComponenthlVCCPayloadsMap.get(true).size() == 1,
-				"Missing Control Component hlVCC Payload node contribution. [missing node id: %s]", nodeId);
-		checkArgument(controlComponenthlVCCPayloadsMap.get(false).size() == NODE_IDS.size() - 1,
-				"Missing Control Component hlVCC Payload node contribution for the other node ids. [nodeId: %s]", nodeId);
 
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloadsMap.get(true).get(0);
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();

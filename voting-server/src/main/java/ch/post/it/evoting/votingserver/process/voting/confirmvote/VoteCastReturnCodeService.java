@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static ch.post.it.evoting.votingserver.process.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -129,10 +128,7 @@ public class VoteCastReturnCodeService {
 	@Transactional
 	public void onControlComponenthlVCCPayload(final String correlationId, final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(controlComponenthlVCCPayloads);
-		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloadsCopy = controlComponenthlVCCPayloads.stream()
-				.map(Preconditions::checkNotNull).toList();
-		checkArgument(controlComponenthlVCCPayloadsCopy.size() == NODE_IDS.size());
+		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloadsCopy = validate(controlComponenthlVCCPayloads);
 
 		final ShelfElement shelfElement = workflowShelfService.pullFromShelf(correlationId, ShelfElement.class);
 		final ContextIds contextIds = shelfElement.contextIds();
@@ -157,11 +153,7 @@ public class VoteCastReturnCodeService {
 	public void onControlComponentlVCCSharePayloadResponse(final String correlationId,
 			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(controlComponentlVCCSharePayloads);
-		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadsCopy = controlComponentlVCCSharePayloads.stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		checkArgument(controlComponentlVCCSharePayloadsCopy.size() == NODE_IDS.size());
+		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadsCopy = validate(controlComponentlVCCSharePayloads);
 
 		final ShelfElement shelfElement = workflowShelfService.pullFromShelf(correlationId, ShelfElement.class);
 		final String rootCorrelationId = shelfElement.rootCorrelationId();

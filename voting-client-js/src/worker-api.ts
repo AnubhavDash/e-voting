@@ -54,7 +54,7 @@ self.onmessage = function handleRequestFromApi(workerMessage: MessageEvent): voi
 	const {operation, args} = workerMessage.data;
 	let response;
 	try {
-		response = WorkerApi[operation].apply(WorkerApi, Array.isArray(args) ? args : [args]);
+		response = WorkerApi[operation](...args);
 	} catch (error) {
 		throw new Error(`Error calling the Worker API. [operation: "${operation}, error:${error}]`);
 	}

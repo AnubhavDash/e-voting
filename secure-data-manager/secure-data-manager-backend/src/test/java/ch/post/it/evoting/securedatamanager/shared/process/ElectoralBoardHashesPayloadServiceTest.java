@@ -81,7 +81,6 @@ class ElectoralBoardHashesPayloadServiceTest {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class SaveTest {
 
-		private List<byte[]> electoralBoardHashes;
 		private ElectoralBoardHashesPayload electoralBoardHashesPayload;
 
 		private ElectoralBoardHashesPayloadService electoralBoardHashesPayloadServiceTemp;
@@ -101,7 +100,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 
 		@BeforeEach
 		void setUp() {
-			electoralBoardHashes = List.of(new byte[] { 9 }, new byte[] { 2 });
+			final List<byte[]> electoralBoardHashes = List.of(new byte[] { 9 }, new byte[] { 2 });
 			electoralBoardHashesPayload = new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
 		}
 

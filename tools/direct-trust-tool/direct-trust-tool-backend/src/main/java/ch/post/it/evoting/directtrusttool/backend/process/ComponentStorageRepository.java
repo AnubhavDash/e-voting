@@ -98,10 +98,6 @@ public class ComponentStorageRepository {
 				.collect(Collectors.toSet());
 	}
 
-	public boolean isPresent(final Key key) {
-		return fileRepository.isPresent(getKeyLocation(key));
-	}
-
 	public Optional<String> getString(final Key key) {
 		return getBytes(key).map(bytes -> new String(bytes, StandardCharsets.UTF_8));
 	}

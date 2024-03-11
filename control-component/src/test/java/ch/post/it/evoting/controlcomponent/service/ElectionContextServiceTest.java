@@ -31,7 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 @DisplayName("ElectionContextServiceTest")
 class ElectionContextServiceTest {
@@ -76,7 +75,7 @@ class ElectionContextServiceTest {
 		when(electionEventService.getEncryptionGroup(any())).thenReturn(encryptionGroup);
 
 		electionContextService = new ElectionContextService(ballotBoxService, electionEventService, electionContextRepository,
-				verificationCardSetService, new PrimesMappingTableAlgorithms());
+				verificationCardSetService);
 	}
 
 	@Test

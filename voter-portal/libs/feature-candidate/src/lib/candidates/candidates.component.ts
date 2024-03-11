@@ -1,11 +1,17 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, Input, OnInit, TemplateRef} from '@angular/core';
-import {FormArray, FormControl, FormGroup} from '@angular/forms';
-import {TranslateService} from '@ngx-translate/core';
-import {FAQService} from '@vp/feature-faq';
-import {Candidate, Contest, ContestUserData, ElectionContest, FAQSection,} from '@vp/util-types';
+import { Component, Input, OnInit, TemplateRef } from '@angular/core';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
+import { FAQService } from '@vp/feature-faq';
+import {
+	Candidate,
+	Contest,
+	ContestUserData,
+	ElectionContest,
+	FAQSection,
+} from '@vp/util-types';
 
 interface ICandidateTemplateContext {
 	candidate: Candidate | null;
@@ -36,7 +42,7 @@ export class CandidatesComponent implements OnInit {
 	private _contestUserData: ContestUserData | undefined;
 
 	get contestUserData(): ContestUserData | undefined {
-		return this._contestUserData || this.contestFormGroup?.value;
+		return this._contestUserData ?? this.contestFormGroup?.value;
 	}
 
 	@Input() set contestUserData(value: ContestUserData | undefined) {
@@ -83,7 +89,7 @@ export class CandidatesComponent implements OnInit {
 		}
 
 		return (
-			this.electionContest.blankCandidate?.details?.text ||
+			this.electionContest.blankCandidate?.details?.text ??
 			this.translate.instant('listandcandidates.nocandidatechosen')
 		);
 	}

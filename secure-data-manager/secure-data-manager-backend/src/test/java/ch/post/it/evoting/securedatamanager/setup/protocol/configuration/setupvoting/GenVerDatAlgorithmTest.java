@@ -49,7 +49,6 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 	private static GenVerDatContext context;
 	private static GqGroup gqGroup;
 	private static String electionEventId;
-	private static int numberOfEligibleVoters;
 	private static int maximumNumberOfVotingOptions;
 	private static ElGamalMultiRecipientPublicKey setupPublicKey;
 	private static PrimesMappingTable primesMappingTable;
@@ -59,7 +58,7 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		gqGroup = GroupTestData.getGroupP59();
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
-		numberOfEligibleVoters = 2;
+		final int numberOfEligibleVoters = 2;
 		maximumNumberOfVotingOptions = 3;
 		setupPublicKey = elGamalGenerator.genRandomPublicKey(maximumNumberOfVotingOptions);
 		primesMappingTable = genPrimesMappingTable(gqGroup, 2);

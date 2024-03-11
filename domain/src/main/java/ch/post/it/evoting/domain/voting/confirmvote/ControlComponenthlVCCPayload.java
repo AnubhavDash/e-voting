@@ -20,12 +20,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
 
 @JsonPropertyOrder({ "encryptionGroup", "nodeId", "hashLongVoteCastCodeShare", "confirmationKey", "unsuccessfulConfirmationAttemptCount",
 		"signature" })
 @JsonDeserialize(using = ControlComponenthlVCCSharePayloadDeserializer.class)
-public class ControlComponenthlVCCPayload implements SignedPayload {
+public class ControlComponenthlVCCPayload implements SignedControlComponentPayload {
 
 	private final GqGroup encryptionGroup;
 

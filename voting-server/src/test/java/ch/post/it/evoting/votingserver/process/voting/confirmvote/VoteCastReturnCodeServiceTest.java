@@ -95,7 +95,6 @@ class VoteCastReturnCodeServiceTest {
 	private static ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 	private static MessageHandler messageHandler;
 	private static InProgressMessageService inProgressMessageService;
-	private static ResponseCompletionService responseCompletionService;
 
 	private static VerificationCardStateService verificationCardStateService;
 	private ContextIds contextIds;
@@ -129,7 +128,7 @@ class VoteCastReturnCodeServiceTest {
 
 		inProgressMessageService = mock(InProgressMessageService.class);
 		workflowShelfService = mock(WorkflowShelfService.class);
-		responseCompletionService = mock(ResponseCompletionService.class);
+		final ResponseCompletionService responseCompletionService = mock(ResponseCompletionService.class);
 
 		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCService, electionEventService, verificationCardService,
 				signatureKeystoreService, messageHandler, serializer, workflowShelfService, responseCompletionService);

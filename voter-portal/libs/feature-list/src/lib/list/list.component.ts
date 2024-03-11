@@ -45,7 +45,7 @@ export class ListComponent implements OnChanges {
 		}
 
 		return (
-			this.electionContest.blankList?.details?.text ||
+			this.electionContest.blankList?.details?.text ??
 			this.translate.instant('listandcandidates.nolistchosen')
 		);
 	}

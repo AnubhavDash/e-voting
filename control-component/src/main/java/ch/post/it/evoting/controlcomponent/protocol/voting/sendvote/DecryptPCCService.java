@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -17,8 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
@@ -70,15 +68,9 @@ public class DecryptPCCService {
 		checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
 				"The group of the primes mapping table must be equal to the encryption group.");
 
-		final Map<Boolean, List<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap = checkNotNull(
+		final Map<Boolean, List<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap = validate(
 				controlComponentPartialDecryptPayloads).stream()
-				.map(Preconditions::checkNotNull)
 				.collect(Collectors.partitioningBy(payload -> payload.getPartiallyDecryptedEncryptedPCC().nodeId() == nodeId));
-
-		checkArgument(controlComponentPartialDecryptPayloadsMap.get(true).size() == 1,
-				"Missing Control Component Partial Decrypt Payload node contribution. [missing node id: %s]", nodeId);
-		checkArgument(controlComponentPartialDecryptPayloadsMap.get(false).size() == NODE_IDS.size() - 1,
-				"Missing Control Component Partial Decrypt Payload node contribution for the other node ids. [nodeId: %s]", nodeId);
 
 		final ContextIds contextIds = controlComponentPartialDecryptPayloadsMap.get(true)
 				.get(0)

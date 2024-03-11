@@ -61,7 +61,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final String electionEventId = "426b2de832ac4cf384af0f68bb2b5d20";
-	private final String ballotId = "0fca7e83f8cf41acb2a48b67b2e37a71";
 	private final String ballotBoxId = "64ea41b3881e4bef81a2cddab7597ecb";
 	private final int l = RANDOM.nextInt(5) + 1;
 
@@ -195,8 +194,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 		private final int N_NODE_IDS = 4;
 
-		private List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
-		private List<ControlComponentShufflePayload> controlComponentShufflePayloads;
 		private MixDecryptOnlinePayload mixDecryptOnlinePayload;
 
 		@BeforeEach
@@ -209,7 +206,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 			final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
 
-			controlComponentBallotBoxPayloads = new ArrayList<>();
+			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = new ArrayList<>();
 			for (int nodeId = 1; nodeId <= N_NODE_IDS; nodeId++) {
 				final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(gqGroup,
 						electionEventId,
@@ -219,7 +216,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 				controlComponentBallotBoxPayloads.add(controlComponentBallotBoxPayload);
 			}
 
-			controlComponentShufflePayloads = new ArrayList<>();
+			final List<ControlComponentShufflePayload> controlComponentShufflePayloads = new ArrayList<>();
 			for (int nodeId = 1; nodeId <= N_NODE_IDS; nodeId++) {
 				final ControlComponentShufflePayload mixnetShufflePayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId,
 						nodeId, verifiableShuffle, verifiableDecryptions);
@@ -275,6 +272,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		void downloadOnlineMixnetPayloadsTest() {
 
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(true);
+			String ballotId = "0fca7e83f8cf41acb2a48b67b2e37a71";
 			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
 			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.DOWNLOADED);
 

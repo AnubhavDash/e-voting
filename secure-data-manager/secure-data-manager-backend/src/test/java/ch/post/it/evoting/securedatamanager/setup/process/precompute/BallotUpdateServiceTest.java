@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
@@ -73,7 +72,7 @@ class BallotUpdateServiceTest {
 	}
 
 	@BeforeEach
-	void setup() throws IOException, URISyntaxException {
+	void setup() {
 		try (final JsonReader jsonReader = Json.createReader(new StringReader(JSON_BALLOT_1))) {
 
 			ballotObject1 = jsonReader.readObject();

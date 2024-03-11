@@ -18,7 +18,6 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 @Service
 public class ElectionContextService {
@@ -29,19 +28,16 @@ public class ElectionContextService {
 	private final ElectionEventService electionEventService;
 	private final ElectionContextRepository electionContextRepository;
 	private final VerificationCardSetService verificationCardSetService;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	public ElectionContextService(
 			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
 			final ElectionContextRepository electionContextRepository,
-			final VerificationCardSetService verificationCardSetService,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+			final VerificationCardSetService verificationCardSetService) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
 		this.electionContextRepository = electionContextRepository;
 		this.verificationCardSetService = verificationCardSetService;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	@Transactional

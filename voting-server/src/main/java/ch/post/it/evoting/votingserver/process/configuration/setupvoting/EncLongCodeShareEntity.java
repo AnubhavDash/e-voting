@@ -44,7 +44,7 @@ class EncLongCodeShareEntity {
 	}
 
 	public EncLongCodeShareEntity(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			int nodeId, final byte[] encLongCodeShare) {
+			final int nodeId, final byte[] encLongCodeShare) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		checkState(chunkId >= 0);
