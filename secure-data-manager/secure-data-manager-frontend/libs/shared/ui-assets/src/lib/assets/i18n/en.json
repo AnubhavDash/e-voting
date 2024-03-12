@@ -251,8 +251,8 @@
 		"instruction": "Please wait for the request CC keys to complete.",
 		"pageActions": {
 			"request": "Request",
-			"instruction": "Please start request CC keys.",
-			"processCompleted": "The request cc keys have been complete.."
+			"instruction": "Please start the Request Encryption Keys of the Control Components.",
+			"processCompleted": "The Request Encryption Keys of the Control Components has been completed."
 		}
 	},
 	"upload": {
@@ -264,7 +264,7 @@
 		"pageActions": {
 			"upload": "Upload",
 			"instruction": "Please start upload.",
-			"processCompleted": "The configuration have been uploaded.."
+			"processCompleted": "The configuration has been uploaded."
 		}
 	},
 	"constituteElectoralBoard": {
@@ -373,7 +373,7 @@
 		"name": "Ballot Box",
 		"from": "From",
 		"to": "To",
-		"grace": "Grace",
+		"grace": "Grace period",
 		"id": "Ballot Box ID",
 		"status": "Status",
 		"selectAll": "Select all available ballot boxes."
@@ -384,7 +384,7 @@
 			"TEST": "Test",
 			"REGULAR": "Regular"
 		},
-		"gracePeriod": "{{gracePeriod}}min",
+		"gracePeriod": "{{gracePeriod}} s",
 		"status": {
 			"uploaded": "Uploaded",
 			"mixing": "Mixing...",

@@ -384,7 +384,7 @@
 			"TEST": "Test",
 			"REGULAR": "Regolare"
 		},
-		"gracePeriod": "{{gracePeriod}}min",
+		"gracePeriod": "{{gracePeriod}} s",
 		"status": {
 			"uploaded": "Caricato",
 			"mixing": "Miscelazione in corso...",

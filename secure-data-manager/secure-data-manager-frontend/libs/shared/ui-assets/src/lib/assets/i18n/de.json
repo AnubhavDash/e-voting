@@ -62,9 +62,9 @@
 	"passwords": {
 		"boardMembers": {
 			"password": "Passwort:",
-			"activeMember": "Aktuelles Vorstandsmitglied ist:",
-			"membersWithoutPassword": "Nächste Vorstandsmitglieder",
-			"membersWithPassword": "Vorherige Vorstandsmitglieder",
+			"activeMember": "Aktuelles Mitglied ist:",
+			"membersWithoutPassword": "Nächste Mitglieder",
+			"membersWithPassword": "Vorherige Mitglieder",
 			"allPasswordsSet": "Alle Passwörter sind festgelegt. Bitte fahren Sie fort."
 		},
 		"creation": {
@@ -93,8 +93,8 @@
 	"components": {
 		"dropzone": {
 			"label": "Klicken Sie hier oder ziehen Sie eine Datei in diesen Bereich, um sie zu importieren",
-			"description": "Unterstützung für einen einzelnen oder Stapelimport. Maximale Dateigröße 2 MB.",
-			"ariaLabel": "Wählen Sie eine oder mehrere Dateien zum Import aus. Maximale Dateigröße beträgt 2 Megabyte.",
+			"description": "Unterstützung für einen einzelnen oder Stapelimport. Maximale Dateigrösse 2 MB.",
+			"ariaLabel": "Wählen Sie eine oder mehrere Dateien zum Import aus. Maximale Dateigrösse beträgt 2 Megabyte.",
 			"deleteButton": "Datei {{name}} löschen",
 			"maxExceeded": "Sie können maximal {{max}} Dateien auswählen.",
 			"incorrectTypes": "Sie können nur Dateien mit der Erweiterung(en) {{extensions}} auswählen."
@@ -128,8 +128,8 @@
 		}
 	},
 	"preConfigure": {
-		"title": "Vorkonfiguration des Wahlereignisses",
-		"instruction": "Bitte geben Sie einen Startwert ein und überprüfen Sie die unten stehenden Informationen, um mit der Vorkonfiguration der Wahl fortzufahren.",
+		"title": "Vorkonfiguration des Urnengangs",
+		"instruction": "Bitte geben Sie einen Seedwert ein und überprüfen Sie die unten stehenden Informationen, um mit der Vorkonfiguration des Urnengangs fortzufahren.",
 		"encryptionGroupSeed": {
 			"title": "Verschlüsselungsparameter-Seed",
 			"label": "Seed-Wert",
@@ -186,11 +186,11 @@
 		},
 		"export": {
 			"title": {
-				"1": "Wahlereignis exportieren [1]",
-				"2": "Wahlereignis exportieren [2]",
-				"3": "Wahlereignis exportieren [3]",
-				"4": "Wahlereignis exportieren [4]",
-				"5": "Wahlereignis exportieren [5]"
+				"1": "Urnengang exportieren [1]",
+				"2": "Urnengang exportieren [2]",
+				"3": "Urnengang exportieren [3]",
+				"4": "Urnengang exportieren [4]",
+				"5": "Urnengang exportieren [5]"
 			},
 			"instruction": "Bitte überprüfen Sie den Exportordner.",
 			"pageActions": {
@@ -209,11 +209,11 @@
 		},
 		"import": {
 			"title": {
-				"1": "Wahlereignis importieren [1]",
-				"2": "Wahlereignis importieren [2]",
-				"3": "Wahlereignis importieren [3]",
-				"4": "Wahlereignis importieren [4]",
-				"5": "Wahlereignis importieren [5]"
+				"1": "Urnengang importieren [1]",
+				"2": "Urnengang importieren [2]",
+				"3": "Urnengang importieren [3]",
+				"4": "Urnengang importieren [4]",
+				"5": "Urnengang importieren [5]"
 			},
 			"instruction": "Bitte wählen Sie die Exportdatei aus",
 			"from": {
@@ -247,7 +247,7 @@
 		}
 	},
 	"requestCcKeys": {
-		"title": "Verschlüsselungsschlüssel der Kontrollkomponenten anfordern",
+		"title": "Kontrollkomponenten-Schlüssel anfordern",
 		"instruction": "Bitte warten Sie, bis die Anforderung der CC-Schlüssel abgeschlossen ist.",
 		"pageActions": {
 			"request": "Anfordern",
@@ -324,26 +324,26 @@
 		}
 	},
 	"mixAndDownload": {
-		"title": "Mischen und Herunterladen von Wahlurnen",
-		"instruction": "Sie können Wahlurnen mischen und herunterladen, Test- und reguläre Wahlurnen exportieren.",
+		"title": "Mischen und Herunterladen von Urnen",
+		"instruction": "Sie können Urnen mischen und herunterladen, Test- und reguläre Urnen exportieren.",
 		"uploadedBoxesSection": {
-			"mixAndDownloadReady": "Bitte wählen Sie Wahlurnen zum Mischen und Herunterladen aus",
-			"mixAndDownload": "Wahlurnen mischen und herunterladen"
+			"mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
+			"mixAndDownload": "Urnen mischen und herunterladen"
 		},
 		"exportSection": {
-			"fullExportNotReady": "Zum vollständigen Export mischen und laden Sie bitte die verbleibenden regulären Wahlurnen herunter",
-			"fullExportReady": "Alle regulären Wahlurnen sind gemischt und heruntergeladen, bitte exportieren",
+			"fullExportNotReady": "Zum vollständigen Export mischen und laden Sie bitte die verbleibenden regulären Urnen herunter",
+			"fullExportReady": "Alle regulären Urnen sind gemischt und heruntergeladen, bitte exportieren",
 			"exportTemporary": "Temporärer Export",
 			"export": "Exportieren"
 		},
 		"confirmation": {
-			"title": "Bestätigen Sie das Mischen und Herunterladen von Wahlurnen",
-			"body": "Bestätigen Sie das Mischen und Herunterladen von Wahlurnen"
+			"title": "Bestätigen Sie das Mischen und Herunterladen von Urnen",
+			"body": "Bestätigen Sie das Mischen und Herunterladen von Urnen"
 		}
 	},
 	"authoriseDecrypt": {
-		"title": "Entschlüsselung des Wahlvorstands autorisieren",
-		"instruction": "Bitte geben Sie Ihr Passwort für den Wahlvorstand ein.",
+		"title": "Entschlüsselung der Wahlbehörde autorisieren",
+		"instruction": "Bitte geben Sie Ihr Passwort für die Wahlbehörde ein.",
 		"pageActions": {
 			"setAllPasswords": "Bitte geben Sie alle Passwörter ein.",
 			"allPasswordsSet": "Sie können jetzt entschlüsseln.",
@@ -351,40 +351,40 @@
 		}
 	},
 	"decrypt": {
-		"title": "Entschlüsselung von Wahlurnen",
-		"instruction": "Sie können entschlüsseln, Test- und reguläre Wahlurnen exportieren.",
+		"title": "Entschlüsselung der Urnen",
+		"instruction": "Sie können entschlüsseln, Test- und reguläre Urnen exportieren.",
 		"mixedAndDownloadedBoxesSection": {
-			"decryptionReady": "Bitte wählen Sie Wahlurnen zum Entschlüsseln aus",
-			"decryption": "Wahlurnen entschlüsseln"
+			"decryptionReady": "Bitte wählen Sie die Urnen zum Entschlüsseln aus",
+			"decryption": "Urnen entschlüsseln"
 		},
 		"tallySection": {
-			"fullTallyNotReady": "Um das Wahlergebnis zu erfassen, entschlüsseln Sie bitte die verbleibenden Wahlurnen.",
-			"fullTallyReady": "Alle Wahlurnen sind entschlüsselt. Bitte erfassen Sie das Wahlergebnis.",
-			"tallyTemporary": "Vorläufiges Ergebnis",
-			"tally": "Wahlergebnis"
+			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
+			"fullTallyReady": "Alle Urnen sind entschlüsselt. Bitte generieren Sie die Auszählungsdateien.",
+			"tallyTemporary": "Vorläufige Auszählung",
+			"tally": "Auszählung"
 		},
 		"confirmation": {
-			"title": "Bestätigen Sie das Entschlüsseln von Wahlurnen",
-			"body": "Bestätigen Sie das Entschlüsseln von Wahlurnen"
+			"title": "Bestätigen Sie das Entschlüsseln der Urnen",
+			"body": "Bestätigen Sie das Entschlüsseln der Urnen"
 		}
 	},
 	"ballotBoxList": {
 		"category": "Kategorie",
-		"name": "Wahlurne",
+		"name": "Urne",
 		"from": "Von",
 		"to": "Bis",
-		"grace": "Gnadenfrist",
-		"id": "Wahlurnen-ID",
+		"grace": "Karenzfrist",
+		"id": "Urnen-ID",
 		"status": "Status",
-		"selectAll": "Alle verfügbaren Wahlurnen auswählen."
+		"selectAll": "Alle verfügbaren Urnen auswählen."
 	},
 	"ballotBoxListItem": {
-		"select": "Wahlurnen auswählen: {{name}}.",
+		"select": "Urnen auswählen: {{name}}.",
 		"category": {
 			"TEST": "Test",
 			"REGULAR": "Regulär"
 		},
-		"gracePeriod": "{{gracePeriod}}min",
+		"gracePeriod": "{{gracePeriod}} s",
 		"status": {
 			"uploaded": "Hochgeladen",
 			"mixing": "Mischen...",
@@ -406,7 +406,7 @@
 	"manageSettings": {
 		"title": "Einstellungen verwalten",
 		"instruction": "Bitte füllen Sie die untenstehenden Einstellungen aus.",
-		"start": "Starten Sie SDM",
+		"start": "Starten Sie den SDM",
 		"starting": "SDM wird mit Ihren Einstellungen gestartet.",
 		"properties": {
 			"overallSection": {
@@ -414,26 +414,26 @@
 				"alias": "Alias der Einstellungen",
 				"mode": "Modus des Secure Data Managers",
 				"onlineHost": "Host des Wählerportals (nur ONLINE-Modus)",
-				"twoWaySSLLocation": "Speicherort des Zweiwege-SSL-Keystore (.p12-Datei)",
-				"twoWaySSLPwdLocation": "Speicherort des Zweiwege-SSL-Passworts (.txt-Datei)"
+				"twoWaySSLLocation": "Speicherort des 2-way-SSL-Keystores (.p12-Datei)",
+				"twoWaySSLPwdLocation": "Speicherort des 2-way-SSL-Passworts (.txt-Datei)"
 			},
 			"dataSection": {
 				"title": "Arbeitsbereich & Datenaustausch",
 				"workspaceFolder": "Arbeitsbereichsordner",
 				"outputFolder": "Ausgabeordner",
-				"exportPwd": "Verschlüsselungspasswort für SDM-Export/Import",
-				"verifierDatasetPwd": "Verschlüsselungspasswort für Prüfungsdatensatz",
-				"databasePwd": "Verschlüsselungspasswort für die Datenbank"
+				"exportPwd": "Verschlüsselungspasswort für den SDM-Export/Import",
+				"verifierDatasetPwd": "Verschlüsselungspasswort für das Verifier-Dataset",
+				"databasePwd": "Verschlüsselungspasswort für die SDM-Datenbank"
 			},
 			"directTrustSection": {
-				"title": "Direktes Vertrauen",
-				"directTrustLocation": "Speicherort des Direktvertrauens-Keystores (.p12-Datei)",
-				"directTrustPwdLocation": "Speicherort des Direktvertrauens-Passworts (.txt-Datei)"
+				"title": "Direct Trust",
+				"directTrustLocation": "Speicherort des Direct-Trust-Keystores (.p12-Datei)",
+				"directTrustPwdLocation": "Speicherort des Direct-Trust-Passworts (.txt-Datei)"
 			},
 			"chunksSection": {
 				"title": "Chunks",
 				"choiceCodeGenerationChunkSize": "Maximale Anzahl von Stimmkarten für jeden Chunk, der berechnet werden soll",
-				"chunkSizePlaceholder": "Geben Sie die Chunk-Größe ein"
+				"chunkSizePlaceholder": "Geben Sie die Chunk-Grösse ein"
 			}
 		}
 	}
