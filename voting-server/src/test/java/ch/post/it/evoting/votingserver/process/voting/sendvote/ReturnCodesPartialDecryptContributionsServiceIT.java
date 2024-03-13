@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.sendvote;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -128,7 +126,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 				.readValue(ccPartialDecryptPayloadsResource.getFile(), new TypeReference<>() {
 				});
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> ccPartialDecryptPayloads.get(nodeId - 1));
+		broadcastIntegrationTestService.respondWith(nodeId -> ccPartialDecryptPayloads.get(nodeId - 1));
 
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 120, SECONDS);
 
@@ -137,7 +135,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 				.readValue(ccLCCSharePayloadsResource.getFile(), new TypeReference<>() {
 				});
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> ccLCCSharePayloads.get(nodeId - 1));
+		broadcastIntegrationTestService.respondWith(nodeId -> ccLCCSharePayloads.get(nodeId - 1));
 
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}

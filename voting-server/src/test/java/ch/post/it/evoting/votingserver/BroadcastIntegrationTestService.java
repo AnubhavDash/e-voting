@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.votingserver;
 
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -81,22 +83,16 @@ public class BroadcastIntegrationTestService {
 	}
 
 	/**
-	 * Simulate CCs message consumer.
+	 * Simulate CCs message consumer. First consumes the message on all control-components and then responds to the voting-server address with the
+	 * {@code responsePayload}.
 	 *
-	 * @param requestQueuePattern  queue on which the simulated CCs should listen.
-	 * @param responseQueuePattern queue on which the simulated CCs should respond.
-	 * @param responsePayload      function of nodeId to response payload to create the response to be sent on the response queue.
+	 * @param responsePayload function of nodeId to response payload to create the response to be sent on the response queue.
 	 */
-	public void respondWith(final String requestQueuePattern, final String responseQueuePattern, final Function<Integer, Object> responsePayload) {
-		NODE_IDS.forEach((nodeId) -> {
-			final String responseQueue = responseQueuePattern.endsWith(".") ? responseQueuePattern + nodeId : responseQueuePattern;
-			respondWithForGivenNodeId(requestQueuePattern + nodeId, responseQueue, responsePayload, nodeId);
-		});
+	public void respondWith(final Function<Integer, Object> responsePayload) {
+		NODE_IDS.forEach((nodeId) -> respondWithForGivenNodeId(CONTROL_COMPONENT_QUEUE + nodeId, responsePayload, nodeId));
 	}
 
-	public void respondWithForGivenNodeId(final String requestQueue, final String responseQueue, final Function<Integer, Object> responsePayload,
-			final Integer nodeId) {
-
+	private void respondWithForGivenNodeId(final String requestQueue, final Function<Integer, Object> responsePayload, final Integer nodeId) {
 		final Message requestMessage = jmsTemplate.receive(requestQueue);
 		assert requestMessage != null;
 		LOGGER.info("Received request [queue: {}, nodeId: {}]", requestQueue, nodeId);
@@ -108,14 +104,13 @@ public class BroadcastIntegrationTestService {
 			final String payloadClass = payload.getClass().getName();
 			final String correlationId = requestMessage.getJMSCorrelationID();
 
-			jmsTemplate.convertAndSend(responseQueue, payloadBytes, jmsMessage -> {
+			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, payloadBytes, jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
 				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, payloadClass);
 				return jmsMessage;
 			});
 
-			LOGGER.info("Sent response [queue: {}, nodeId: {}, messageType : {}, correlationId : {}]", responseQueue, nodeId, payloadClass,
-					correlationId);
+			LOGGER.info("Sent response [nodeId: {}, messageType : {}, correlationId : {}]", nodeId, payloadClass, correlationId);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		} catch (final JMSException e) {

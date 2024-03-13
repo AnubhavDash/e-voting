@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -100,11 +98,7 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 					}
 				}).toList();
 
-		controlComponentCodeSharesPayloads.forEach(payload -> {
-			final int targetNodeId = payload.getNodeId();
-			broadcastIntegrationTestService.respondWithForGivenNodeId(CONTROL_COMPONENT + targetNodeId, VOTING_SERVER, nodeId -> payload,
-					targetNodeId);
-		});
+		broadcastIntegrationTestService.respondWith(nodeId -> controlComponentCodeSharesPayloads.get(nodeId - 1));
 
 		final String chunkCount = "1";
 

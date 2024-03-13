@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
-import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
-import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.votingserver.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.votingserver.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
@@ -53,7 +53,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.domain.SharedQueue;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
@@ -217,8 +216,6 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 
 		// Simulates Control Components answers, one for each node.
 		broadcastIntegrationTestService.respondWith(
-				CONTROL_COMPONENT,
-				VOTING_SERVER,
 				nodeId -> {
 					final ControlComponentVotesHashPayload controlComponentVotesHashPayload = new ControlComponentVotesHashPayload(electionEventId,
 							ballotBoxId, nodeId, encryptedConfirmedVotesHash);
@@ -240,7 +237,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 		return nodeId -> {
 
 			// Wait for request
-			final String queueName = SharedQueue.CONTROL_COMPONENT + nodeId;
+			final String queueName = CONTROL_COMPONENT_QUEUE + nodeId;
 			final Message requestMessage = jmsTemplate.receive(queueName);
 
 			LOGGER.debug("Message[nodeId: {}, queueName: {}]: {}", nodeId, queueName, requestMessage);
@@ -279,8 +276,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 						new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload, controlComponentShufflePayload));
 
 				// Send response
-				final String routingKey = SharedQueue.VOTING_SERVER;
-				jmsTemplate.convertAndSend(routingKey, responsePayload, jmsMessage -> {
+				jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responsePayload, jmsMessage -> {
 					jmsMessage.setJMSCorrelationID(correlationId);
 					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, MixDecryptOnlineResponsePayload.class.getName());
 					return jmsMessage;

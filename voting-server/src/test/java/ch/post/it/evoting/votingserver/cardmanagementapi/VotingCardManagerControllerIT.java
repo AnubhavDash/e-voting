@@ -30,7 +30,7 @@ import ch.post.it.evoting.votingserver.process.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.VotingCardDto;
 
 @WebFluxTest(controllers = VotingCardManagerController.class)
-class VotingCardManagerControllerTest {
+class VotingCardManagerControllerIT {
 
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static ObjectMapper objectMapper;

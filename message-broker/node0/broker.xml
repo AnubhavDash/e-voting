@@ -127,58 +127,76 @@
 
 		<!-- the maximum number of messages accepted before entering full address mode.
 				 if global-max-size is specified the full address mode will be specified by whatever hits it first. -->
+		<global-max-size>-1</global-max-size>
 		<global-max-messages>-1</global-max-messages>
 
+		<ha-policy>
+			<shared-store>
+				<primary>
+					<failover-on-shutdown>true</failover-on-shutdown>
+				</primary>
+			</shared-store>
+		</ha-policy>
+
 		<acceptors>
-
-			<!-- useEpoll means: it will use Netty epoll if you are on a system (Linux) that supports it -->
-			<!-- amqpCredits: The number of credits sent to AMQP producers -->
-			<!-- amqpLowCredits: The server will send the # credits specified at amqpCredits at this low mark -->
-			<!-- amqpDuplicateDetection: If you are not using duplicate detection, set this to false
-																	 as duplicate detection requires applicationProperties to be parsed on the server. -->
-			<!-- amqpMinLargeMessageSize: Determines how many bytes are considered large, so we start using files to hold their data.
-																		default: 102400, -1 would mean to disable large message control -->
-
-			<!-- Note: If an acceptor needs to be compatible with HornetQ and/or Artemis 1.x clients add
-								 "anycastPrefix=jms.queue.;multicastPrefix=jms.topic." to the acceptor url.
-								 See https://issues.apache.org/jira/browse/ARTEMIS-1644 for more information. -->
-
-
-			<!-- Acceptor for every supported protocol -->
-			<acceptor name="artemis">
-				tcp://0.0.0.0:61616?tcpSendBufferSize=1048576;tcpReceiveBufferSize=1048576;amqpMinLargeMessageSize=102400;protocols=CORE,AMQP,STOMP,HORNETQ,MQTT,OPENWIRE;useEpoll=true;amqpCredits=1000;amqpLowCredits=300;amqpDuplicateDetection=true;supportAdvisory=false;suppressInternalManagementObjects=false
-			</acceptor>
-
-			<!-- AMQP Acceptor.  Listens on default AMQP port for AMQP traffic.-->
-			<acceptor name="amqp">
-				tcp://0.0.0.0:5672?tcpSendBufferSize=1048576;tcpReceiveBufferSize=1048576;protocols=AMQP;useEpoll=true;amqpCredits=1000;amqpLowCredits=300;amqpMinLargeMessageSize=102400;amqpDuplicateDetection=true
-			</acceptor>
-
-			<!-- STOMP Acceptor. -->
-			<acceptor name="stomp">tcp://0.0.0.0:61613?tcpSendBufferSize=1048576;tcpReceiveBufferSize=1048576;protocols=STOMP;useEpoll=true</acceptor>
-
-			<!-- HornetQ Compatibility Acceptor.  Enables HornetQ Core and STOMP for legacy HornetQ clients. -->
-			<acceptor name="hornetq">tcp://0.0.0.0:5445?anycastPrefix=jms.queue.;multicastPrefix=jms.topic.;protocols=HORNETQ,STOMP;useEpoll=true</acceptor>
-
-			<!-- MQTT Acceptor -->
-			<acceptor name="mqtt">tcp://0.0.0.0:1883?tcpSendBufferSize=1048576;tcpReceiveBufferSize=1048576;protocols=MQTT;useEpoll=true</acceptor>
-
+			<acceptor name="node0">tcp://message-broker-1:61616</acceptor>
 		</acceptors>
 
+		<connectors>
+			<connector name="node0">tcp://message-broker-1:61616</connector>
+			<connector name="node1">tcp://message-broker-2:61616</connector>
+		</connectors>
+
+		<cluster-connections>
+			<cluster-connection name="my-cluster">
+				<connector-ref>node0</connector-ref>
+				<retry-interval>5000</retry-interval>
+				<use-duplicate-detection>true</use-duplicate-detection>
+				<message-load-balancing>ON_DEMAND</message-load-balancing>
+				<max-hops>1</max-hops>
+				<static-connectors>
+					<connector-ref>node1</connector-ref>
+				</static-connectors>
+			</cluster-connection>
+		</cluster-connections>
 
 		<security-settings>
 			<security-setting match="#">
-				<permission type="createNonDurableQueue" roles="amq"/>
-				<permission type="deleteNonDurableQueue" roles="amq"/>
-				<permission type="createDurableQueue" roles="amq"/>
-				<permission type="deleteDurableQueue" roles="amq"/>
-				<permission type="createAddress" roles="amq"/>
-				<permission type="deleteAddress" roles="amq"/>
-				<permission type="consume" roles="amq"/>
-				<permission type="browse" roles="amq"/>
-				<permission type="send" roles="amq"/>
+				<permission type="createNonDurableQueue" roles="admin"/>
+				<permission type="deleteNonDurableQueue" roles="admin"/>
+				<permission type="createDurableQueue" roles="admin"/>
+				<permission type="deleteDurableQueue" roles="admin"/>
+				<permission type="createAddress" roles="admin"/>
+				<permission type="deleteAddress" roles="admin"/>
+				<permission type="consume" roles="admin"/>
+				<permission type="browse" roles="admin"/>
+				<permission type="send" roles="admin"/>
 				<!-- we need this otherwise ./artemis data imp wouldn't work -->
-				<permission type="manage" roles="amq"/>
+				<permission type="manage" roles="admin"/>
+			</security-setting>
+			<security-setting match="voting-server">
+				<permission type="consume" roles="voting-server,admin"/>
+				<permission type="send" roles="control-component-1,control-component-2,control-component-3,control-component-4,admin"/>
+			</security-setting>
+			<security-setting match="broadcast-topic-exchange">
+				<permission type="consume" roles="voting-server,admin"/>
+				<permission type="send" roles="voting-server,admin"/>
+				<permission type="createNonDurableQueue" roles="admin"/>
+			</security-setting>
+			<security-setting match="control-components::control-component-1">
+				<permission type="consume" roles="control-component-1,admin"/>
+			</security-setting>
+			<security-setting match="control-components::control-component-2">
+				<permission type="consume" roles="control-component-2,admin"/>
+			</security-setting>
+			<security-setting match="control-components::control-component-3">
+				<permission type="consume" roles="control-component-3,admin"/>
+			</security-setting>
+			<security-setting match="control-components::control-component-4">
+				<permission type="consume" roles="control-component-4,admin"/>
+			</security-setting>
+			<security-setting match="control-components">
+				<permission type="send" roles="voting-server,admin"/>
 			</security-setting>
 		</security-settings>
 
@@ -195,42 +213,48 @@
 				<auto-create-queues>true</auto-create-queues>
 				<auto-create-addresses>true</auto-create-addresses>
 			</address-setting>
+			<address-setting match="voting-server">
+				<dead-letter-address>DLA.voting-server</dead-letter-address>
+			</address-setting>
+			<address-setting match="control-components">
+				<dead-letter-address>DLA.control-components</dead-letter-address>
+			</address-setting>
 			<!--default for catch all-->
 			<address-setting match="#">
 				<dead-letter-address>DLQ</dead-letter-address>
 				<expiry-address>ExpiryQueue</expiry-address>
+
 				<redelivery-delay>5000</redelivery-delay>
 				<redelivery-delay-multiplier>1.0</redelivery-delay-multiplier>
 				<max-redelivery-delay>10000</max-redelivery-delay>
 				<max-delivery-attempts>2</max-delivery-attempts>
-				<message-counter-history-day-limit>10</message-counter-history-day-limit>
-				<address-full-policy>PAGE</address-full-policy>
-				<auto-create-queues>true</auto-create-queues>
-				<auto-create-addresses>true</auto-create-addresses>
+
+				<auto-create-queues>false</auto-create-queues>
+				<auto-create-addresses>false</auto-create-addresses>
 				<auto-delete-queues>false</auto-delete-queues>
 				<auto-delete-addresses>false</auto-delete-addresses>
-
-				<!-- The size of each page file -->
-				<page-size-bytes>10M</page-size-bytes>
 
 				<!-- When we start applying the address-full-policy, e.g paging -->
 				<!-- Both are disabled by default, which means we will use the global-max-size/global-max-messages  -->
 				<max-size-bytes>-1</max-size-bytes>
 				<max-size-messages>-1</max-size-messages>
+				<address-full-policy>PAGE</address-full-policy><!-- The size of each page file -->
+				<page-size-bytes>10M</page-size-bytes>
 
 				<!-- When we read from paging into queues (memory) -->
-
 				<max-read-page-messages>-1</max-read-page-messages>
 				<max-read-page-bytes>20M</max-read-page-bytes>
 
 				<!-- Limit on paging capacity before starting to throw errors -->
-
 				<page-limit-bytes>-1</page-limit-bytes>
 				<page-limit-messages>-1</page-limit-messages>
+				<management-browse-page-size>200</management-browse-page-size>
+				<management-message-attribute-size-limit>5242880</management-message-attribute-size-limit>
 			</address-setting>
 		</address-settings>
 
 		<addresses>
+			<!-- Technical addresses -->
 			<address name="DLQ">
 				<anycast>
 					<queue name="DLQ"/>
@@ -241,25 +265,43 @@
 					<queue name="ExpiryQueue"/>
 				</anycast>
 			</address>
+			<!--	Dead Letter Addresses		-->
+			<address name="DLA.voting-server">
+				<anycast>
+					<queue name="DLA.voting-server"/>
+				</anycast>
+			</address>
+			<address name="DLA.control-components">
+				<anycast>
+					<queue name="DLA.control-components"/>
+				</anycast>
+			</address>
+			<!--	Addresses		-->
+			<address name="voting-server">
+				<anycast>
+					<queue name="voting-server"/>
+				</anycast>
+			</address>
+			<address name="control-components">
+				<multicast>
+					<queue name="control-component-1">
+						<filter string="(nodeId IS NULL) OR (nodeId='1')"/>
+					</queue>
+					<queue name="control-component-2">
+						<filter string="(nodeId IS NULL) OR (nodeId='2')"/>
+					</queue>
+					<queue name="control-component-3">
+						<filter string="(nodeId IS NULL) OR (nodeId='3')"/>
+					</queue>
+					<queue name="control-component-4">
+						<filter string="(nodeId IS NULL) OR (nodeId='4')"/>
+					</queue>
+				</multicast>
+			</address>
 			<address name="broadcast-topic-exchange">
 				<multicast/>
 			</address>
 		</addresses>
-
-
-		<!-- Uncomment the following if you want to use the Standard LoggingActiveMQServerPlugin pluging to log in events
-		<broker-plugins>
-			 <broker-plugin class-name="org.apache.activemq.artemis.core.server.plugin.impl.LoggingActiveMQServerPlugin">
-					<property key="LOG_ALL_EVENTS" value="true"/>
-					<property key="LOG_CONNECTION_EVENTS" value="true"/>
-					<property key="LOG_SESSION_EVENTS" value="true"/>
-					<property key="LOG_CONSUMER_EVENTS" value="true"/>
-					<property key="LOG_DELIVERING_EVENTS" value="true"/>
-					<property key="LOG_SENDING_EVENTS" value="true"/>
-					<property key="LOG_INTERNAL_EVENTS" value="true"/>
-			 </broker-plugin>
-		</broker-plugins>
-		-->
 
 	</core>
 </configuration>
