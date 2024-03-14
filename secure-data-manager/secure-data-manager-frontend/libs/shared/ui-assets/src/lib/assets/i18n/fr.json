@@ -110,23 +110,6 @@
 		"addElection": "Ajouter une élection",
 		"select": "Sélectionner"
 	},
-	"uploadPreConfiguration": {
-		"title": "Transférer le fichier de préconfiguration",
-		"instruction": "Veuillez télécharger le fichier de préconfiguration du scrutin.",
-		"preview": {
-			"title": "Aperçu du fichier de préconfiguration",
-			"alias": "Alias",
-			"date": "Date du concours",
-			"description": "Description"
-		},
-		"pageActions": {
-			"instruction": "Veuillez télécharger le fichier de préconfiguration.",
-			"inProgress": "Téléchargement du fichier de préconfiguration en cours...",
-			"complete": "Le fichier de préconfiguration a été téléchargé avec succès !",
-			"upload": "Transférer",
-			"error": "Le transfert du fichier de préconfiguration a échoué. Veuillez réessayer s'il vous plaît."
-		}
-	},
 	"preConfigure": {
 		"title": "Préconfiguration du scrutin",
 		"instruction": "Veuillez fournir une valeur de graine et vérifier les informations ci-dessous afin de procéder à la préconfiguration du scrutin.",
@@ -146,15 +129,30 @@
 		"eventSummary": {
 			"title": "Résumé du scrutin",
 			"alias": "Alias",
+			"seed": "Valeur de la graine",
 			"date": "Date",
 			"fromDate": "De",
-			"toDate": "À",
+			"toDate": "à",
 			"totalVoters": "Nombre total d'électeurs",
 			"administrationBoard": "Conseil d'administration"
 		},
+		"confirmation": "Je confirme que toutes les informations sont correctes.",
 		"pageActions": {
-			"preConfigure": "Préconfigurer",
-			"instruction": "Veuillez saisir une graine et vérifier le résumé du scrutin.",
+			"uploadFile": {
+				"instruction": "Sélectionnez le fichier à charger.",
+				"inProgress": "Chargement du fichier en cours...",
+				"upload": "Charges le fichier"
+			},
+			"enterSeed": {
+				"instruction": "Veuillez entrer une graine.",
+				"backToUpload": "Modifier le fichier",
+				"confirm": "Confirmer la graine"
+			},
+			"startPreConfiguration": {
+				"instruction": "Veuillez démarrer la préconfiguration.",
+				"cancel": "Annuler la préconfiguration",
+				"start": "Préconfigurer"
+			},
 			"inProgress": "Préconfiguration en cours...",
 			"complete": "La préconfiguration a été traitée avec succès !"
 		}

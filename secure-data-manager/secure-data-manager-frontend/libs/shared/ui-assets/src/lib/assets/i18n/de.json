@@ -110,23 +110,6 @@
 		"addElection": "Wahl hinzufügen",
 		"select": "Auswählen"
 	},
-	"uploadPreConfiguration": {
-		"title": "Vor-Konfigurationsdatei hochladen",
-		"instruction": "Bitte laden Sie die Vor-Konfigurationsdatei des Wahlereignisses hoch.",
-		"preview": {
-			"title": "Vorschau der Vor-Konfigurationsdatei",
-			"alias": "Alias",
-			"date": "Wahltermin",
-			"description": "Beschreibung"
-		},
-		"pageActions": {
-			"instruction": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
-			"inProgress": "Vor-Konfigurationsdatei wird hochgeladen...",
-			"complete": "Vor-Konfigurationsdatei wurde erfolgreich hochgeladen!",
-			"upload": "Hochladen",
-			"error": "The upload of the preconfiguration file has failed. Please try again."
-		}
-	},
 	"preConfigure": {
 		"title": "Vorkonfiguration des Urnengangs",
 		"instruction": "Bitte geben Sie einen Seedwert ein und überprüfen Sie die unten stehenden Informationen, um mit der Vorkonfiguration des Urnengangs fortzufahren.",
@@ -146,15 +129,30 @@
 		"eventSummary": {
 			"title": "Ereigniszusammenfassung",
 			"alias": "Alias",
+			"seed": "Startwert",
 			"date": "Datum",
 			"fromDate": "Von",
-			"toDate": "Bis",
+			"toDate": "bis",
 			"totalVoters": "Gesamtzahl der Wähler",
 			"administrationBoard": "Administrationsausschuss"
 		},
+		"confirmation": "Ich bestätige, dass alle Informationen korrekt sind.",
 		"pageActions": {
-			"preConfigure": "Vorkonfigurieren",
-			"instruction": "Bitte geben Sie einen Startwert ein und überprüfen Sie die Ereigniszusammenfassung.",
+			"uploadFile": {
+				"instruction": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
+				"inProgress": "Vor-Konfigurationsdatei wird hochgeladen...",
+				"upload": "Datei hochladen"
+			},
+			"enterSeed": {
+				"instruction": "Bitte geben Sie einen Startwert ein.",
+				"backToUpload": "Upload ändern",
+				"confirm": "Startwert bestätigen"
+			},
+			"startPreConfiguration": {
+				"instruction": "Bitte starten Sie die Vorkonfiguration.",
+				"cancel": "Vorkonfiguration abbrechen",
+				"start": "Vorkonfigurieren"
+			},
 			"inProgress": "Vorkonfiguration in Bearbeitung...",
 			"complete": "Vorkonfiguration wurde erfolgreich verarbeitet!"
 		}

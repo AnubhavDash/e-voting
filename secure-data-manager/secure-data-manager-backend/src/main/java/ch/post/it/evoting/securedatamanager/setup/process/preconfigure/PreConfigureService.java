@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import java.io.InputStream;
+
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkState;
@@ -105,5 +107,18 @@ public class PreConfigureService {
 			LOGGER.info("Successfully created the election event. [electionEventId: {}]", electionEventId);
 		});
 
+	}
+
+	/**
+	 * Uploads the configuration of the election event.
+	 *
+	 * @param configurationFileInputStream the configuration stream of the election event.
+	 */
+	public void uploadConfiguration(final InputStream configurationFileInputStream) {
+		LOGGER.debug("Uploading the configuration of the election event...");
+
+		cantonConfigConfigFileRepository.savePreConfiguration(configurationFileInputStream);
+
+		LOGGER.info("The configuration of the election event has been uploaded.");
 	}
 }

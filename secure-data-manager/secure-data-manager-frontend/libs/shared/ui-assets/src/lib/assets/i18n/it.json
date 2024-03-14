@@ -110,23 +110,6 @@
 		"addElection": "Aggiungi Elezione",
 		"select": "Seleziona"
 	},
-	"uploadPreConfiguration": {
-		"title": "Carica File di Preconfigurazione",
-		"instruction": "Si prega di caricare il file di preconfigurazione dell'evento elettorale.",
-		"preview": {
-			"title": "Anteprima del file di preconfigurazione",
-			"alias": "Alias",
-			"date": "Data della sfida",
-			"description": "Descrizione"
-		},
-		"pageActions": {
-			"instruction": "Si prega di caricare il file di preconfigurazione.",
-			"inProgress": "Caricamento del file di preconfigurazione in corso...",
-			"complete": "Il file di preconfigurazione è stato caricato con successo!",
-			"upload": "Carica",
-			"error": "The upload of the preconfiguration file has failed. Please try again."
-		}
-	},
 	"preConfigure": {
 		"title": "Preconfigurazione dell'Evento Elettorale",
 		"instruction": "Si prega di fornire un valore di seed e verificare le informazioni di seguito per procedere alla preconfigurazione dell'elezione.",
@@ -146,15 +129,30 @@
 		"eventSummary": {
 			"title": "Sommario evento",
 			"alias": "Alias",
+			"seed": "Seed",
 			"date": "Data",
 			"fromDate": "Da",
-			"toDate": "A",
+			"toDate": "a",
 			"totalVoters": "Numero totale di votanti",
 			"administrationBoard": "Scheda di amministrazione"
 		},
+		"confirmation": "Confermo che tutte le informazioni sono corrette.",
 		"pageActions": {
-			"preConfigure": "Preconfigura",
-			"instruction": "Si prega di inserire un seed e verificare il sommario dell'evento.",
+			"uploadFile": {
+				"instruction": "Si prega di caricare il file di preconfigurazione.",
+				"inProgress": "Caricamento del file di preconfigurazione in corso...",
+				"upload": "Carica il file"
+			},
+			"enterSeed": {
+				"instruction": "Si prega di inserire un valore di seed.",
+				"backToUpload": "Modifica il file",
+				"confirm": "Conferma il seed"
+			},
+			"startPreConfiguration": {
+				"instruction": "Si prega di avviare la preconfigurazione.",
+				"cancel": "Annulla la preconfigurazione",
+				"start": "Preconfigura"
+			},
 			"inProgress": "Preconfigurazione in corso...",
 			"complete": "La preconfigurazione è stata elaborata con successo!"
 		}
