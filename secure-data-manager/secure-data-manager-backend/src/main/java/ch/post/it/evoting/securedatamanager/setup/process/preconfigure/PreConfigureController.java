@@ -69,7 +69,7 @@ public class PreConfigureController {
 		try (final InputStream configurationFileInputStream = configurationFile.getInputStream()) {
 			preConfigureService.uploadConfiguration(configurationFileInputStream);
 		} catch (final Exception e) {
-			LOGGER.error("The upload of the configuration of the election event failed.");
+			LOGGER.error("The upload of the configuration of the election event failed.", e);
 			return;
 		}
 
