@@ -131,10 +131,42 @@
 			"alias": "Alias",
 			"seed": "Seed",
 			"date": "Data",
+			"contestDate": "Data di votatione:",
 			"fromDate": "Da",
 			"toDate": "a",
 			"totalVoters": "Numero totale di votanti",
-			"administrationBoard": "Scheda di amministrazione"
+			"electoralBoard": "Scheda di elezione",
+			"electoralBoardSummary": {
+				"id": "Id:",
+				"name": "Nome:",
+				"description": "Descrizione:"
+			},
+			"authorizations": "Autorizzazioni",
+			"authorizationSummary" : {
+				"fromDate": "Da:",
+				"toDate": "A:",
+				"gracePeriod": "Grace period:"
+			},
+			"elections": "Elezione",
+			"electionSummary": {
+				"id": "Id:",
+				"type": "Tipo:",
+				"electionType": {
+					"1": "Voto proporzionale",
+					"2": "Voto di maggioranza"
+				},
+				"description": "Descrizione:",
+				"numberOfMandates": "Numero di mandati:",
+				"candidateAccumulation": "Candidate accumulation:",
+				"writeInsAllowed": "Write-ins permesso:",
+				"domainOfInfluence": "Domain of influence:",
+				"countingCircles": "Counting circles:"
+			},
+			"votes": "Votes",
+			"ballotSummary": {
+				"id": "Id:",
+				"countingCircles": "Counting circles:"
+			}
 		},
 		"confirmation": "Confermo che tutte le informazioni sono corrette.",
 		"pageActions": {
@@ -155,15 +187,6 @@
 			},
 			"inProgress": "Preconfigurazione in corso...",
 			"complete": "La preconfigurazione è stata elaborata con successo!"
-		}
-	},
-	"boardConstitution": {
-		"title": "Costituzione della Scheda Amministrativa",
-		"instruction": "Si prega di impostare la propria password amministrativa.",
-		"pageActions": {
-			"setAllPasswords": "Si prega di impostare tutte le password.",
-			"allPasswordsSet": "È possibile costituire la scheda amministrativa.",
-			"constitute": "Costituisci"
 		}
 	},
 	"preCompute": {

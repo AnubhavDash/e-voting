@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.securedatamanager.shared.process.summary.ContestSummary;
 
 import org.springframework.web.bind.annotation.RequestParam;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
@@ -53,8 +53,8 @@ public class PreConfigureController {
 	}
 
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
-	public Configuration getConfiguration() {
-		return preConfigureService.getConfiguration();
+	public ContestSummary getContestSummary() {
+		return preConfigureService.getContestSummary();
 	}
 
 	@PostMapping("upload")

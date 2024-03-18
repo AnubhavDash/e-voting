@@ -31,11 +31,12 @@ import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableCantonConfigFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
+import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Repository
 @ConditionalOnProperty("role.isSetup")
-public class CantonConfigConfigFileRepository extends XmlFileRepository<Configuration> {
+public class CantonConfigConfigFileRepository extends XmlFileRepository<Configuration> implements CantonConfigFileRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CantonConfigConfigFileRepository.class);
 
 	private static final String CANTON_CONFIG_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;

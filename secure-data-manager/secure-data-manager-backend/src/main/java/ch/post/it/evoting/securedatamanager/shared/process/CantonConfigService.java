@@ -1,11 +1,10 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.setup.process;
+package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -13,17 +12,16 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 
 @Service
-@ConditionalOnProperty("role.isSetup")
-public class CantonConfigConfigService {
+public class CantonConfigService {
 
-	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
+	private final CantonConfigFileRepository cantonConfigFileRepository;
 
-	public CantonConfigConfigService(final CantonConfigConfigFileRepository cantonConfigConfigFileRepository) {
-		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
+	public CantonConfigService(final CantonConfigFileRepository cantonConfigFileRepository) {
+		this.cantonConfigFileRepository = cantonConfigFileRepository;
 	}
 
 	/**
-	 * Loads the canton config for the given election event id and validates its signature.
+	 * Loads the canton config for the given election event id.
 	 * <p>
 	 * The result of this method is cached.
 	 *
@@ -32,11 +30,11 @@ public class CantonConfigConfigService {
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	@Cacheable("cantonConfigConfigs")
+	@Cacheable("cantonConfigs")
 	public Configuration load(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return cantonConfigConfigFileRepository.load(electionEventId)
+		return cantonConfigFileRepository.load(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Could not find the requested canton config file. [electionEventId: %s]", electionEventId)));
 	}

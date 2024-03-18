@@ -131,10 +131,42 @@
 			"alias": "Alias",
 			"seed": "Valeur de la graine",
 			"date": "Date",
+			"contestDate": "Date du scrutin:",
 			"fromDate": "De",
 			"toDate": "à",
 			"totalVoters": "Nombre total d'électeurs",
-			"administrationBoard": "Conseil d'administration"
+			"electoralBoard": "Commission électorale",
+			"electoralBoardSummary": {
+				"id": "Id:",
+				"name": "Nom:",
+				"description": "Déscription:"
+			},
+			"authorizations": "Urnes",
+			"authorizationSummary" : {
+				"fromDate": "De:",
+				"toDate": "À:",
+				"gracePeriod": "Période de grâce:"
+			},
+			"elections": "Elections",
+			"electionSummary": {
+				"id": "Id:",
+				"type": "Type:",
+				"electionType": {
+					"1": "Scrutin à la proportionnelle",
+					"2": "Scrutin à la majorité"
+				},
+				"description": "Déscription:",
+				"numberOfMandates": "Nombre de mandats:",
+				"candidateAccumulation": "Accumulation des candidats:",
+				"writeInsAllowed": "Write-ins autorisés:",
+				"domainOfInfluence": "Domaine d'influence:",
+				"countingCircles": "Circonscription de dépouillement:"
+			},
+			"votes": "Votes",
+			"ballotSummary": {
+				"id": "Id:",
+				"countingCircles": "Circonscription de dépouillement:"
+			}
 		},
 		"confirmation": "Je confirme que toutes les informations sont correctes.",
 		"pageActions": {
@@ -157,18 +189,9 @@
 			"complete": "La préconfiguration a été traitée avec succès !"
 		}
 	},
-	"boardConstitution": {
-		"title": "Constitution du conseil d'administration",
-		"instruction": "Veuillez définir votre mot de passe administrateur.",
-		"pageActions": {
-			"setAllPasswords": "Veuillez définir tous les mots de passe.",
-			"allPasswordsSet": "Vous pouvez constituer le conseil d'administration.",
-			"constitute": "Constituer"
-		}
-	},
 	"preCompute": {
 		"title": "Précalcul des cartes de vote",
-		"instruction": "Veuillez démarrer le précalcul des jeux de cartes de vote.",
+		"instruction": "Veuillez démarrer le précalcul des cartes de vote.",
 		"pageActions": {
 			"preCompute": "Précalcul",
 			"instruction": "Veuillez démarrer le précalcul.",
@@ -277,7 +300,7 @@
 	},
 	"compute": {
 		"title": "Calcul des cartes de vote",
-		"instruction": "Veuillez démarrer le calcul des jeux de cartes de vote.",
+		"instruction": "Veuillez démarrer le calcul des cartes de vote.",
 		"pageActions": {
 			"compute": "Calculer",
 			"instruction": "Veuillez démarrer le calcul.",
@@ -287,8 +310,8 @@
 	},
 	"dataCollection": {
 		"title": {
-			"setup": "Collecte de données de configuration pour le vérificateur",
-			"tally": "Collecte de données de décompte pour le vérificateur"
+			"setup": "Collecte de données de configuration pour le verifier",
+			"tally": "Collecte de données de décompte pour le verifier"
 		},
 		"instruction": "Veuillez vérifier le dossier de sortie.",
 		"pageActions": {
@@ -420,7 +443,7 @@
 				"workspaceFolder": "Dossier de l'espace de travail",
 				"outputFolder": "Dossier de sortie",
 				"exportPwd": "Mot de passe de chiffrement de l'exportation/importation SDM",
-				"verifierDatasetPwd": "Mot de passe de chiffrement de l'ensemble de données du vérificateur",
+				"verifierDatasetPwd": "Mot de passe de chiffrement de l'ensemble de données du verifier",
 				"databasePwd": "Mot de passe de chiffrement de la base de données"
 			},
 			"directTrustSection": {
