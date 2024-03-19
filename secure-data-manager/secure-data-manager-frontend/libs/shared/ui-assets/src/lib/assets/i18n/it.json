@@ -66,11 +66,12 @@
 	},
 	"passwords": {
 		"boardMembers": {
-			"password": "Password:",
+			"password": "Password impostata:",
 			"activeMember": "Membro attivo attuale:",
 			"membersWithoutPassword": "Membri successivi della scheda",
 			"membersWithPassword": "Membri precedenti della scheda",
-			"allPasswordsSet": "Tutte le password sono impostate, si prega di continuare."
+			"allPasswordsSet": "Tutte le password sono impostate, si prega di continuare.",
+			"allPasswordsSetTitle": "Password"
 		},
 		"creation": {
 			"choosePassword": "Scegli password",
@@ -300,6 +301,7 @@
 			"setAllPasswords": "Si prega di impostare tutte le password.",
 			"allPasswordsSet": "È possibile costituire la scheda elettorale.",
 			"constitute": "Costituisci",
+			"instruction": "Si prega di avviare la costituzione del comitato elettorale.",
 			"complete": "La scheda elettorale è stata costituita con successo."
 		}
 	},

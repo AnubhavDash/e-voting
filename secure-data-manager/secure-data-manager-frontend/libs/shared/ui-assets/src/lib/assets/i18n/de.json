@@ -66,11 +66,12 @@
 	},
 	"passwords": {
 		"boardMembers": {
-			"password": "Passwort:",
+			"password": "Passwort gesetzt:",
 			"activeMember": "Aktuelles Mitglied ist:",
 			"membersWithoutPassword": "Nächste Mitglieder",
 			"membersWithPassword": "Vorherige Mitglieder",
-			"allPasswordsSet": "Alle Passwörter sind festgelegt. Bitte fahren Sie fort."
+			"allPasswordsSet": "Alle Passwörter sind festgelegt. Bitte fahren Sie fort.",
+			"allPasswordsSetTitle": "Passwort"
 		},
 		"creation": {
 			"choosePassword": "Passwort wählen",
@@ -300,6 +301,7 @@
 			"setAllPasswords": "Bitte setzen Sie alle Passwörter.",
 			"allPasswordsSet": "Sie können die Wahlbehörde konstituieren.",
 			"constitute": "Konstituieren",
+			"instruction": "Bitte beginnen Sie mit der Bildung des Wahlvorstands.",
 			"complete": "Die Wahlbehörde wurde erfolgreich konstituiert."
 		}
 	},

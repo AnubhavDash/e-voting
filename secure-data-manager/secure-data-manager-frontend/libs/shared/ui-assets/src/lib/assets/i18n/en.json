@@ -66,11 +66,12 @@
 	},
 	"passwords": {
 		"boardMembers": {
-			"password": "Password:",
+			"password": "Password set:",
 			"activeMember": "Current board member is:",
 			"membersWithoutPassword": "Next board members",
 			"membersWithPassword": "Previous board members",
-			"allPasswordsSet": "All passwords are set, please continue."
+			"allPasswordsSet": "All passwords are set, please continue.",
+			"allPasswordsSetTitle": "Password"
 		},
 		"creation": {
 			"choosePassword": "Choose password",
@@ -300,6 +301,7 @@
 			"setAllPasswords": "Please set all passwords.",
 			"allPasswordsSet": "You are able to constitute the electoral board.",
 			"constitute": "Constitute",
+			"instruction": "Please start the constitution of the electoral board.",
 			"complete": "The Electoral Board has been successfully constituted."
 		}
 	},

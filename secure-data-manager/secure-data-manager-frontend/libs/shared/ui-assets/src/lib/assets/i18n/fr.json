@@ -66,11 +66,12 @@
 	},
 	"passwords": {
 		"boardMembers": {
-			"password": "Mot de passe :",
+			"password": "Mot de passe défini:",
 			"activeMember": "Le membre actuel du conseil est :",
 			"membersWithoutPassword": "Membres suivants du conseil",
 			"membersWithPassword": "Anciens membres du conseil",
-			"allPasswordsSet": "Tous les mots de passe sont définis, veuillez continuer."
+			"allPasswordsSet": "Tous les mots de passe sont définis, veuillez continuer.",
+			"allPasswordsSetTitle": "Mot de passe"
 		},
 		"creation": {
 			"choosePassword": "Choisissez un mot de passe",
@@ -300,6 +301,7 @@
 			"setAllPasswords": "Veuillez définir tous les mots de passe.",
 			"allPasswordsSet": "Vous pouvez constituer la commission électorale.",
 			"constitute": "Constituer",
+			"instruction": "Veuillez commencer la constitution du bureau électoral.",
 			"complete": "La commission électorale a été constituée avec succès."
 		}
 	},
