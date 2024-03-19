@@ -13,6 +13,11 @@
 		"generic": "Qualcosa è andato storto. Contattare il supporto."
 	},
 	"header": {
+		"votingServerConnection": {
+			"title": "Connessione al voting server",
+			"connectedTo": "Connesso a:",
+			"notConnectionTo": "Nessuna connessione a:"
+		},
 		"languageSelector": {
 			"button": "Selezione lingua. Lingua corrente: {{name}}.",
 			"menu": "Cambia lingua"

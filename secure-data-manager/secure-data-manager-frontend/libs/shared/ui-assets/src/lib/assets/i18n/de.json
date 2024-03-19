@@ -13,6 +13,11 @@
 		"generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support."
 	},
 	"header": {
+		"votingServerConnection": {
+			"title": "Verbindung zum Voting Server",
+			"connectedTo": "Verbunden mit:",
+			"notConnectionTo": "Keine Verbindung zu:"
+		},
 		"languageSelector": {
 			"button": "Sprachauswahl. Aktuelle Sprache ist {{name}}.",
 			"menu": "Sprache ändern"
