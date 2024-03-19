@@ -99,7 +99,7 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 		final Path xmlFilePath = pathResolver.resolveInputPath().resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
 		final Path writePath = write(configuration, XsdConstants.CANTON_CONFIG_XSD, xmlFilePath);
 
-		LOGGER.debug("Preconfiguration file successfully saved. [path: {}]", writePath);
+		LOGGER.info("Preconfiguration file successfully saved. [path: {}]", writePath);
 	}
 
 	/**
