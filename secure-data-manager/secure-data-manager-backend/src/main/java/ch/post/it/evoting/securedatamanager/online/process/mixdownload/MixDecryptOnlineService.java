@@ -70,7 +70,10 @@ public class MixDecryptOnlineService {
 		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
 		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
 
-		if (!isTestBallotBox && LocalDateTime.now().isBefore(ballotBoxFinishDate)) {
+		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
+		final boolean beforeGracePeriod = LocalDateTime.now().isBefore(ballotBoxFinishDate.plusSeconds(gracePeriod));
+
+		if (!isTestBallotBox && beforeGracePeriod) {
 			LOGGER.error("The ballot box is not yet closed and cannot be mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
 					ballotBoxId);
 			return false;

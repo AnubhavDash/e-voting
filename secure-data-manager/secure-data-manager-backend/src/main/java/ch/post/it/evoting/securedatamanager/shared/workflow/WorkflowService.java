@@ -12,12 +12,14 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_BALLOT_BOX;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
@@ -178,9 +180,7 @@ public class WorkflowService {
 
 		// Notify subscribers.
 		final WorkflowState workflowState = this.getState(step, contextId);
-		if (workflowState == null) {
-			throw new IllegalStateException(String.format("Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId));
-		}
+		checkState(Objects.nonNull(workflowState), "Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId);
 		this.sendMessage(workflowState);
 
 		// Verify children states to determine parent state.
@@ -274,21 +274,22 @@ public class WorkflowService {
 		}
 	}
 
-	private List<BallotBox> getBallotBoxesByStep(final String electionEventId, final WorkflowStep workflowStep) {
-		return switch (workflowStep) {
-			case MIX_BALLOT_BOX, DOWNLOAD_BALLOT_BOX -> ballotBoxService.getBallotBoxes(electionEventId);
-			case DECRYPT_BALLOT_BOX -> ballotBoxService.getBallotBoxes(electionEventId);
-			default -> Collections.emptyList();
-		};
-	}
-
 	private boolean getChildStepReadiness(final WorkflowStep workflowStep, final String contextId) {
 		return switch (workflowStep) {
-			case MIX_BALLOT_BOX -> true;
+			case MIX_BALLOT_BOX -> isBallotBoxMixable(contextId);
 			case DOWNLOAD_BALLOT_BOX -> hasCompleteLog(MIX_BALLOT_BOX, contextId);
 			case DECRYPT_BALLOT_BOX -> hasCompleteLog(DOWNLOAD_BALLOT_BOX, contextId);
 			default -> false;
 		};
+	}
+
+	private boolean isBallotBoxMixable(final String ballotBoxId) {
+		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
+		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
+		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
+		final boolean afterGracePeriod = LocalDateTime.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
+		
+		return isTestBallotBox || afterGracePeriod;
 	}
 
 	private boolean hasCompleteLog(final WorkflowStep workflowStep, final String contextId) {
