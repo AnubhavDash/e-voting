@@ -40,17 +40,16 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EntityRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 /**
  * Saves the election configuration information to the corresponding repositories.
@@ -70,7 +69,6 @@ public class PreConfigureRepository {
 	private final BallotTextRepository ballotTextRepository;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ElectoralBoardRepository electoralBoardRepository;
-	private final AdministrationBoardRepository administrationBoardRepository;
 	private final ObjectReader jsonReader;
 	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
 	private final ObjectMapper objectMapper;
@@ -83,7 +81,6 @@ public class PreConfigureRepository {
 			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
-			final AdministrationBoardRepository administrationBoardRepository,
 			final ObjectReader jsonReader,
 			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository,
 			final ObjectMapper objectMapper,
@@ -94,7 +91,6 @@ public class PreConfigureRepository {
 		this.ballotTextRepository = ballotTextRepository;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
-		this.administrationBoardRepository = administrationBoardRepository;
 		this.jsonReader = jsonReader;
 		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
 		this.objectMapper = objectMapper;
@@ -176,9 +172,6 @@ public class PreConfigureRepository {
 			// save electoral boards
 			saveElectoralBoards(jsonBuilderResult, rootNode);
 
-			// save admin boards
-			saveAdminBoards(jsonBuilderResult, rootNode);
-
 			// because the relations ballot/ballotbox, votingcardset/ballot,
 			// electoralboard/ballotbox we needed to put them
 			// in the json
@@ -201,13 +194,6 @@ public class PreConfigureRepository {
 			}
 			return result.toString();
 		}
-	}
-
-	// save admin boards
-	private void saveAdminBoards(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ADMINISTRATION_BOARDS),
-				administrationBoardRepository, Status.class);
-		jsonBuilderResult.add(JsonConstants.ADMINISTRATION_BOARDS, jsonArraySaved);
 	}
 
 	// save electoral boards

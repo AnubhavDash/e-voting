@@ -26,7 +26,6 @@
 	"stepper": {
 		"UPLOAD_PRE_CONFIGURATION": "Carica",
 		"PRE_CONFIGURE": "Preconfigura",
-		"ADMIN_BOARD_CONSTITUTION": "Scheda amministrativa",
 		"PRE_COMPUTE": "Precompute",
 		"EXPORT_TO_ONLINE_1": "Esporta [1]",
 		"IMPORT_FROM_SETUP_1": "Importa [1]",
@@ -148,7 +147,7 @@
 				"description": "Descrizione:"
 			},
 			"authorizations": "Autorizzazioni",
-			"authorizationSummary" : {
+			"authorizationSummary": {
 				"fromDate": "Da:",
 				"toDate": "A:",
 				"gracePeriod": "Grace period:"

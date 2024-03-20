@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AdminBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -96,15 +95,6 @@ public class SummaryService {
 		final int voterTotal = configuration.getHeader().getVoterTotal();
 		final List<String> extendedAuthenticationType = contest.getExtendedAuthenticationKeys().getKeyName();
 
-		final AdminBoardType adminBoard = contest.getAdminBoard();
-		final AdminBoardSummary adminBoardSummary = new AdminBoardSummary.Builder()
-				.adminBoardId(adminBoard.getAdminBoardIdentification())
-				.adminBoardName(adminBoard.getAdminBoardName())
-				.adminBoardDescription(adminBoard.getAdminBoardDescription())
-				.threshold(adminBoard.getAdminBoardThresholdValue())
-				.members(adminBoard.getAdminBoardMembers().getAdminBoardMemberName())
-				.build();
-
 		final ElectoralBoardType electoralBoard = contest.getElectoralBoard();
 		final ElectoralBoardSummary electoralBoardSummary = new ElectoralBoardSummary.Builder()
 				.electoralBoardId(electoralBoard.getElectoralBoardIdentification())
@@ -133,7 +123,6 @@ public class SummaryService {
 				.withEvotingToDate(evotingToDate.toGregorianCalendar().getTime())
 				.withVoterTotal(voterTotal)
 				.withExtendedAuthenticationType(extendedAuthenticationType)
-				.withAdminBoard(adminBoardSummary)
 				.withElectoralBoard(electoralBoardSummary)
 				.withElectionGroups(electionGroupList)
 				.withVotes(voteList)
@@ -143,7 +132,8 @@ public class SummaryService {
 			final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(
 					electionEventService.findElectionEventId());
 			final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-			final List<VerificationCardSetSummary> verificationCardSetSummaryList = electionEventContext.verificationCardSetContexts().stream().map(this::getVerificationCardSetSummary)
+			final List<VerificationCardSetSummary> verificationCardSetSummaryList = electionEventContext.verificationCardSetContexts().stream()
+					.map(this::getVerificationCardSetSummary)
 					.toList();
 
 			final PreconfigureSummary preconfigureSummary = new PreconfigureSummary.Builder()

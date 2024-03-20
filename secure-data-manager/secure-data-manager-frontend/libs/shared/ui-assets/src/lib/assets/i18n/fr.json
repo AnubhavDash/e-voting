@@ -26,7 +26,6 @@
 	"stepper": {
 		"UPLOAD_PRE_CONFIGURATION": "Transférer",
 		"PRE_CONFIGURE": "Préconfigurer",
-		"ADMIN_BOARD_CONSTITUTION": "Constitution du conseil d'administration",
 		"PRE_COMPUTE": "Précalcul",
 		"EXPORT_TO_ONLINE_1": "Exporter [1]",
 		"IMPORT_FROM_SETUP_1": "Importer [1]",
@@ -148,7 +147,7 @@
 				"description": "Déscription:"
 			},
 			"authorizations": "Urnes",
-			"authorizationSummary" : {
+			"authorizationSummary": {
 				"fromDate": "De:",
 				"toDate": "À:",
 				"gracePeriod": "Période de grâce:"

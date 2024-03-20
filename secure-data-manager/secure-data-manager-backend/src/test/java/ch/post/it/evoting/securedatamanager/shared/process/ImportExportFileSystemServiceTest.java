@@ -9,7 +9,6 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_SETUP_COMPONENT_ADMIN_BOARD_HASHES_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -49,7 +48,6 @@ class ImportExportFileSystemServiceTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random random = RandomFactory.createRandom();
 	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private final String adminBoardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final List<String> verificationCardSetIds = List.of(
 			random.genRandomString(ID_LENGTH, base16Alphabet),
 			random.genRandomString(ID_LENGTH, base16Alphabet));
@@ -276,15 +274,11 @@ class ImportExportFileSystemServiceTest {
 
 		final String sdmConfigDirectory = "sdmConfig/";
 		final String configDirectory = "config/";
-		final String adminBoardsDirectory = configDirectory + "admin-boards/";
 		final String electionEventDirectory = String.format(configDirectory + "%s/", electionEventId);
 		final String online = electionEventDirectory + "ONLINE/";
 		final String offline = electionEventDirectory + "OFFLINE/";
 
 		files.add(new FileExportInformation(sdmConfigDirectory, SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG,
-				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD)));
-
-		files.add(new FileExportInformation(adminBoardsDirectory + adminBoardId + "/", CONFIG_SETUP_COMPONENT_ADMIN_BOARD_HASHES_PAYLOAD,
 				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD)));
 
 		files.addAll(getCustomerFiles(electionEventDirectory));

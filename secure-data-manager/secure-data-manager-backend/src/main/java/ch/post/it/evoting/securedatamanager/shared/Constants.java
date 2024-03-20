@@ -39,8 +39,6 @@ public final class Constants {
 
 	public static final String CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD = "setupComponentElectoralBoardHashesPayload.json";
 
-	public static final String CONFIG_SETUP_COMPONENT_ADMIN_BOARD_HASHES_PAYLOAD = "setupComponentAdminBoardHashesPayload.json";
-
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized.xml";
 
 	public static final String SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG = "elections_config.json";
@@ -98,8 +96,6 @@ public final class Constants {
 	public static final String SDM_CONFIG_DIR = SDM_DIR_NAME + "/sdmConfig";
 
 	public static final String CONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/config";
-
-	public static final String ADMIN_BOARDS_DIR = "admin-boards";
 
 	public static final String SDM_INPUT_FILES_BASE_DIR = SDM_DIR_NAME + "/input";
 

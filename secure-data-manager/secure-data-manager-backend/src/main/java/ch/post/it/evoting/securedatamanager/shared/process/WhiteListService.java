@@ -66,7 +66,6 @@ public class WhiteListService {
 	private List<Entry> getList(final String electionEventId) {
 
 		final String config = "config/";
-		final String adminBoardsDirectory = config + "admin-boards/";
 		final String electionEventDirectory = String.format("%s%s/", config, electionEventId);
 		final String customer = electionEventDirectory + "CUSTOMER/";
 		final String online = electionEventDirectory + "ONLINE/";
@@ -76,10 +75,6 @@ public class WhiteListService {
 				/*sdmConfig root*/
 				createEntry("sdmConfig/elections_config\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-
-				/* admin-boards directory*/
-				createEntry(adminBoardsDirectory + "[a-zA-Z0-9]{32}/setupComponentAdminBoardHashesPayload\\.json",
-						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
 				/*election root*/
 				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json",

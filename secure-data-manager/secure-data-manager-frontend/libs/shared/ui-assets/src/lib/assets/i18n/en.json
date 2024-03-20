@@ -26,7 +26,6 @@
 	"stepper": {
 		"UPLOAD_PRE_CONFIGURATION": "Upload",
 		"PRE_CONFIGURE": "Preconfigure",
-		"ADMIN_BOARD_CONSTITUTION": "Admin Board",
 		"PRE_COMPUTE": "Precompute",
 		"EXPORT_TO_ONLINE_1": "Export [1]",
 		"IMPORT_FROM_SETUP_1": "Import [1]",
@@ -148,7 +147,7 @@
 				"description": "Description:"
 			},
 			"authorizations": "Authorizations",
-			"authorizationSummary" : {
+			"authorizationSummary": {
 				"fromDate": "from:",
 				"toDate": "until:",
 				"gracePeriod": "Grace period:"

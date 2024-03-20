@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
-import static ch.post.it.evoting.securedatamanager.shared.process.Status.COMPUTED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IN_PROGRESS;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD;
 
@@ -44,7 +43,7 @@ public class DownloadService {
 
 		workflowService.notify(DOWNLOAD, IN_PROGRESS);
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, COMPUTED);
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
 
 		final List<CompletableFuture<Void>> downloadFutures = votingCardSetIds.stream()
 				.map(votingCardSetId -> (Runnable) () -> votingCardSetDownloadService.download(votingCardSetId, electionEventId))

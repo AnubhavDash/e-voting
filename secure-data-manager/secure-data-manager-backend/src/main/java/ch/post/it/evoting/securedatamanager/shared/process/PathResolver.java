@@ -97,22 +97,6 @@ public class PathResolver {
 	}
 
 	/**
-	 * Provides the election event directory path in the SDM workspace for the given election event.
-	 * <p>
-	 * The path corresponds to the location {@value Constants#CONFIG_FILES_BASE_DIR}/{@value Constants#ADMIN_BOARDS_DIR}/{@code adminBoardId}.
-	 *
-	 * @param adminBoardId the admin board id. Must be non-null and a valid UUID.
-	 * @return the admin board path in the SDM workspace.
-	 * @throws NullPointerException      if {@code adminBoardId} is null.
-	 * @throws FailedValidationException if {@code adminBoardId} is not valid.
-	 */
-	public Path resolveAdminBoardPath(final String adminBoardId) {
-		validateUUID(adminBoardId);
-
-		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, Constants.ADMIN_BOARDS_DIR, adminBoardId);
-	}
-
-	/**
 	 * Provides the offline directory path in the SDM workspace for the given election event.
 	 * <p>
 	 * The path corresponds to the location

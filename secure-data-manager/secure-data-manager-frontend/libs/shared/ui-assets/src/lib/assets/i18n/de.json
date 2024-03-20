@@ -26,7 +26,6 @@
 	"stepper": {
 		"UPLOAD_PRE_CONFIGURATION": "Hochladen",
 		"PRE_CONFIGURE": "Vorkonfigurieren",
-		"ADMIN_BOARD_CONSTITUTION": "Administrationsausschuss",
 		"PRE_COMPUTE": "Vorberechnen",
 		"EXPORT_TO_ONLINE_1": "Exportieren [1]",
 		"IMPORT_FROM_SETUP_1": "Importieren [1]",
@@ -148,7 +147,7 @@
 				"description": "Beschreibung:"
 			},
 			"authorizations": "Urnen",
-			"authorizationSummary" : {
+			"authorizationSummary": {
 				"fromDate": "Von:",
 				"toDate": "Bis:",
 				"gracePeriod": "Karenzfrist:"

@@ -24,7 +24,6 @@ public final class JsonConstants {
 	public static final String DATE_FROM = "dateFrom";
 	public static final String DATE_TO = "dateTo";
 	public static final String GRACE_PERIOD = "gracePeriod";
-	public static final String ADMINISTRATION_BOARD = "administrationBoard";
 
 	public static final String SETTINGS = "settings";
 	public static final String ELECTION_EVENT = "electionEvent";
@@ -46,9 +45,6 @@ public final class JsonConstants {
 	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
 	public static final String ELECTORAL_BOARDS = "electoralBoards";
-
-	public static final String ADMINISTRATION_BOARDS = "administrationBoards";
-	public static final String MINIMUM_THRESHOLD = "minimumThreshold";
 	public static final String BOARD_MEMBERS = "boardMembers";
 
 	public static final String TRANSLATIONS = "translations";

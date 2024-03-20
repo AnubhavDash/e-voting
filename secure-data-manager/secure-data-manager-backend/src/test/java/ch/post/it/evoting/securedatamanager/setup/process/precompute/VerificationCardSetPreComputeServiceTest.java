@@ -58,7 +58,6 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
 	private static final List<String> BALLOT_ALIAS_LIST = List.of("BE-CH-1|BE-MU-10001 + BE-CT-1|BE-MU-10001");
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -132,7 +131,7 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 		doNothing().when(votingCardSetPrecomputationPersistenceService).persistPreComputationPayloads(any(), any(), any(), any(), any());
 
 		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
-				VERIFICATION_CARD_SET_ID, ADMIN_BOARD_ID);
+				VERIFICATION_CARD_SET_ID);
 		assertDoesNotThrow(
 				() -> verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext));
 	}

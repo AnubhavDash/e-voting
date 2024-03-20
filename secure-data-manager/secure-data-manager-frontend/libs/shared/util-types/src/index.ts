@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-export * from './lib/administration-board';
 export * from './lib/ballot-box-category';
 export * from './lib/ballot-box';
 export * from './lib/app-tokens';

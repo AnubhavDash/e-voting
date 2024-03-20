@@ -87,7 +87,6 @@ public class PreComputeService {
 		// Voting card sets pre-computation
 		// Retrieve all voting card sets not yet pre-computed.
 		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
-		final String adminBoardId = electionEventService.findAdministrationBoardId(electionEventId);
 
 		// Run the pre-computations asynchronously.
 		final List<CompletableFuture<Void>> precomputeFutures = votingCardSetIds.stream()
@@ -99,7 +98,7 @@ public class PreComputeService {
 						final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
 
 						final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, ballotBoxId, votingCardSetId,
-								verificationCardSetId, adminBoardId);
+								verificationCardSetId);
 
 						verificationCardSetPreComputeService.preComputeVerificationCardSet(precomputeContext);
 					} catch (final ResourceNotFoundException e) {
