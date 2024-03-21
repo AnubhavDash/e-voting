@@ -18,9 +18,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
-import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
+import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
@@ -77,7 +77,7 @@ public class DataCollectionService {
 
 	public DatasetInfo getDatasetFilenameList() {
 		final String electionEventId = electionEventService.findElectionEventId();
-		final String sdmOutputFolderPath = verifierCollectorService.getSdmOutputFolderPath();
+		final String sdmOutputFolderPath = verifierCollectorService.getSdmOutputVerifierFolderPath();
 
 		if (ServerMode.SERVER_MODE_SETUP.equals(workflowService.getServerMode())) {
 			return new DatasetInfo(sdmOutputFolderPath,

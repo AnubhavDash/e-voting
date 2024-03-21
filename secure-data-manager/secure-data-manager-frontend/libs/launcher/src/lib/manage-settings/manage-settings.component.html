@@ -13,7 +13,13 @@
 		<button (click)="previous()" class="btn btn-link" type="button">
 			{{ 'common.previous' | translate }}
 		</button>
-		<button (click)="startSDM()" class="btn btn-primary" [disabled]="!settingsForm.valid" type="button">
+		<button (click)="delete()" [disabled]="settings?.id === -1" class="btn btn-outline-danger" type="button">
+			{{ 'common.delete' | translate }}
+		</button>
+		<button (click)="save()" [disabled]="!settingsForm.valid" class="btn btn-light" type="button">
+			{{ 'common.save' | translate }}
+		</button>
+		<button (click)="startSDM()" [disabled]="!settingsForm.valid" class="btn btn-primary" type="button">
 			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 			{{ 'manageSettings.start' | translate }}
 		</button>
@@ -26,7 +32,7 @@
 	  </span>
 		</div>
 		<p>
-			{{ 'manageSettings.starting' | translate }} [{{settingsForm.value.alias}}]
+			{{ 'manageSettings.starting' | translate }} [{{ settingsForm.value.alias }}]
 		</p>
 	</ng-template>
 </div>
@@ -38,29 +44,38 @@
 		</div>
 		<div class="card-body">
 			<div class="mb-3">
-				<label class="form-label" for="aliasInput">{{ 'manageSettings.properties.overallSection.alias' | translate }}</label>
-				<input formControlName="alias" class="form-control form-control" id="aliasInput" type="text"/>
+				<label class="form-label" for="modeInput">{{ 'manageSettings.properties.overallSection.mode' | translate }}</label>
+				<ul aria-labelledby="existingModes" class="list-unstyled">
+					<li *ngFor="let sdmMode of sdmModes" class="form-check d-flex align-items-center gap-2 my-3" data-test="mode">
+						<input [value]="sdmMode"
+							   class="form-check-input"
+							   formControlName="mode"
+							   id="mode--{{sdmMode}}"
+							   type="radio">
+						<label class="form-check-label fw-light fs-5" for="mode--{{sdmMode}}">
+							{{ sdmMode }}
+						</label>
+					</li>
+				</ul>
 			</div>
 			<div class="mb-3">
-				<label class="form-label" for="modeInput">{{ 'manageSettings.properties.overallSection.mode' | translate }}</label>
-				<select id="modeInput" class="form-select" formControlName="mode">
-					<option *ngFor="let sdmMode of sdmModes" [ngValue]="sdmMode">{{ sdmMode }}</option>
-				</select>
+				<label class="form-label" for="aliasInput">{{ 'manageSettings.properties.overallSection.alias' | translate }}</label>
+				<input class="form-control form-control" formControlName="alias" id="aliasInput" type="text"/>
 			</div>
 			<ng-container *ngIf="mode.value === 'ONLINE'">
 				<div class="mb-3">
 					<label class="form-label" for="onlineHostInput">{{ 'manageSettings.properties.overallSection.onlineHost' | translate }}</label>
-					<input formControlName="onlineHost" class="form-control form-control" id="onlineHostInput" type="text"/>
+					<input class="form-control form-control" formControlName="onlineHost" id="onlineHostInput" type="text"/>
 				</div>
 				<div class="mb-3">
 					<label class="form-label"
 						   for="twoWaySSLLocationInput">{{ 'manageSettings.properties.overallSection.twoWaySSLLocation' | translate }}</label>
-					<input formControlName="twoWaySSLLocation" class="form-control form-control" id="twoWaySSLLocationInput" type="text"/>
+					<input class="form-control form-control" formControlName="twoWaySSLLocation" id="twoWaySSLLocationInput" type="text"/>
 				</div>
 				<div class="mb-3">
 					<label class="form-label"
 						   for="twoWaySSLPwdLocationInput">{{ 'manageSettings.properties.overallSection.twoWaySSLPwdLocation' | translate }}</label>
-					<input formControlName="twoWaySSLPwdLocation" class="form-control form-control" id="twoWaySSLPwdLocationInput" type="text"/>
+					<input class="form-control form-control" formControlName="twoWaySSLPwdLocation" id="twoWaySSLPwdLocationInput" type="text"/>
 				</div>
 			</ng-container>
 		</div>
@@ -73,27 +88,27 @@
 		<div class="card-body">
 			<div class="mb-3">
 				<label class="form-label" for="workspaceInput">{{ 'manageSettings.properties.dataSection.workspaceFolder' | translate }}</label>
-				<input formControlName="workspaceFolder" class="form-control form-control" id="workspaceInput" type="text"/>
+				<input class="form-control form-control" formControlName="workspaceFolder" id="workspaceInput" type="text"/>
 			</div>
 			<div class="mb-3">
 				<label class="form-label"
 					   for="outputFolderInput">{{ 'manageSettings.properties.dataSection.outputFolder' | translate }}</label>
-				<input formControlName="outputFolder" class="form-control form-control" id="outputFolderInput" type="text"/>
+				<input class="form-control form-control" formControlName="outputFolder" id="outputFolderInput" type="text"/>
 			</div>
 			<div class="mb-3">
 				<label class="form-label"
-					   for="exportPwdInput">{{ 'manageSettings.properties.dataSection.exportPwd' | translate }}</label>
-				<input formControlName="exportPwd" class="form-control form-control" id="exportPwdInput" type="text"/>
+					   for="printFolderInput">{{ 'manageSettings.properties.dataSection.printFolder' | translate }}</label>
+				<input class="form-control form-control" formControlName="printFolder" id="printFolderInput" type="text"/>
 			</div>
 			<div class="mb-3">
 				<label class="form-label"
-					   for="verifierDatasetPwdInput">{{ 'manageSettings.properties.dataSection.verifierDatasetPwd' | translate }}</label>
-				<input formControlName="verifierDatasetPwd" class="form-control form-control" id="verifierDatasetPwdInput" type="text"/>
+					   for="verifierFolderInput">{{ 'manageSettings.properties.dataSection.verifierFolder' | translate }}</label>
+				<input class="form-control form-control" formControlName="verifierFolder" id="verifierFolderInput" type="text"/>
 			</div>
 			<div class="mb-3">
 				<label class="form-label"
-					   for="databasePwdInput">{{ 'manageSettings.properties.dataSection.databasePwd' | translate }}</label>
-				<input formControlName="databasePwd" class="form-control form-control" id="databasePwdInput" type="text"/>
+					   for="passwordInput">{{ 'manageSettings.properties.dataSection.password' | translate }}</label>
+				<input class="form-control form-control" formControlName="password" id="passwordInput" type="text"/>
 			</div>
 		</div>
 	</div>
@@ -106,17 +121,17 @@
 			<div class="mb-3">
 				<label class="form-label"
 					   for="directTrustLocationInput">{{ 'manageSettings.properties.directTrustSection.directTrustLocation' | translate }}</label>
-				<input formControlName="directTrustLocation" class="form-control form-control" id="directTrustLocationInput" type="text"/>
+				<input class="form-control form-control" formControlName="directTrustLocation" id="directTrustLocationInput" type="text"/>
 			</div>
 			<div class="mb-3">
 				<label class="form-label"
 					   for="directTrustPwdLocationInput">{{ 'manageSettings.properties.directTrustSection.directTrustPwdLocation' | translate }}</label>
-				<input formControlName="directTrustPwdLocation" class="form-control form-control" id="directTrustPwdLocationInput" type="text"/>
+				<input class="form-control form-control" formControlName="directTrustPwdLocation" id="directTrustPwdLocationInput" type="text"/>
 			</div>
 		</div>
 	</div>
 
-	<div class="card mb-4">
+	<div *ngIf="this.settingsForm.controls['mode'].value === 'SETUP'" class="card mb-4">
 		<div class="card-header">
 			{{ 'manageSettings.properties.chunksSection.title' | translate }}
 		</div>
@@ -124,10 +139,11 @@
 			<div class="mb-3">
 				<label class="form-label"
 					   for="choiceCodeGenerationChunkSizeInput">{{ 'manageSettings.properties.chunksSection.choiceCodeGenerationChunkSize' | translate }}</label>
-				<input formControlName="choiceCodeGenerationChunkSize"
-					   class="form-control form-control"
-					   id="choiceCodeGenerationChunkSizeInput"
-					   type="text"/>
+				<select class="form-select" formControlName="choiceCodeGenerationChunkSize" id="choiceCodeGenerationChunkSizeInput">
+					<option *ngFor="let chunkSize of chunkSizes"
+							[ngValue]="chunkSize.value">{{ 'manageSettings.properties.chunksSection.' + chunkSize.label | translate }}
+					</option>
+				</select>
 			</div>
 		</div>
 	</div>

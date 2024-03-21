@@ -37,22 +37,21 @@ public class VerifierCollectorService {
 	private final CompressionService compressionService;
 	private final ImportExportFileSystemService importExportFileSystemService;
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
-
-	private final Path sdmOutputFolderPath;
+	private final Path sdmOutputVerifierFolderPath;
 	private final char[] verifierExportZipPassword;
 
 	public VerifierCollectorService(
 			final CompressionService compressionService,
 			final ImportExportFileSystemService importExportFileSystemService,
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
-			@Value("${sdm.output.folder.path}")
-			final Path sdmOutputFolderPath,
+			@Value("${sdm.output.verifier.folder.path}")
+			final Path sdmOutputVerifierFolderPath,
 			@Value("${verifier.export.zip.password}")
 			final char[] verifierExportZipPassword) {
 		this.compressionService = compressionService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
-		this.sdmOutputFolderPath = sdmOutputFolderPath;
+		this.sdmOutputVerifierFolderPath = sdmOutputVerifierFolderPath;
 		this.verifierExportZipPassword = verifierExportZipPassword;
 		PasswordValidation.validate(this.verifierExportZipPassword, "verifier export zip");
 	}
@@ -68,7 +67,7 @@ public class VerifierCollectorService {
 
 			final String verifierExportTypeName = verifierExportType.toString().toLowerCase(Locale.ENGLISH);
 			final String datasetFilename = String.format("dataset-%s-%s.zip", verifierExportTypeName, electionEventId);
-			final Path filePath = sdmOutputFolderPath.resolve(datasetFilename);
+			final Path filePath = sdmOutputVerifierFolderPath.resolve(datasetFilename);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
 					final PipedInputStream zipPipedInputStream = new PipedInputStream(zipPipedOutputStream);
@@ -95,8 +94,8 @@ public class VerifierCollectorService {
 		return String.format("dataset-%s-%s.zip", verifierExportType, electionEventId);
 	}
 
-	public String getSdmOutputFolderPath() {
-		return sdmOutputFolderPath.toString();
+	public String getSdmOutputVerifierFolderPath() {
+		return sdmOutputVerifierFolderPath.toString();
 	}
 
 	private Path createTemporaryDirectory() {

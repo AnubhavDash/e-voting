@@ -448,9 +448,9 @@
 				"title": "Spazio di lavoro e scambio dati",
 				"workspaceFolder": "Cartella di lavoro",
 				"outputFolder": "Cartella di output",
-				"exportPwd": "Password di crittografia export/import SDM",
-				"verifierDatasetPwd": "Password di crittografia set di dati del verificatore",
-				"databasePwd": "Password di crittografia del database"
+				"printFolder": "Cartella di output dei file di stampa",
+				"verifierFolder": "Cartella di output dei file del verificatore",
+				"password": "Password di crittografia del database, export/import SDM e set di dati del verificatore"
 			},
 			"directTrustSection": {
 				"title": "Fiducia diretta",

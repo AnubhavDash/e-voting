@@ -448,9 +448,9 @@
 				"title": "Espace de travail et échange de données",
 				"workspaceFolder": "Dossier de l'espace de travail",
 				"outputFolder": "Dossier de sortie",
-				"exportPwd": "Mot de passe de chiffrement de l'exportation/importation SDM",
-				"verifierDatasetPwd": "Mot de passe de chiffrement de l'ensemble de données du verifier",
-				"databasePwd": "Mot de passe de chiffrement de la base de données"
+				"printFolder": "Dossier de sortie des données d'impression",
+				"verifierFolder": "Dossier de sortie des données du verifier",
+				"password": "Mot de passe de chiffrement de la base de données, de l'exportation/importation SDM et de l'ensemble de données du verifier"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

@@ -14,10 +14,10 @@
 		<button (click)="addSettings()" class="btn btn-link" type="button">
 			{{ 'selectSettings.add' | translate }}
 		</button>
-		<button [disabled]="selectedSettings === null" (click)="copySettings()" class="btn btn-link" type="button">
+		<button (click)="copySettings()" [disabled]="selectedSettings === null" class="btn btn-link" type="button">
 			{{ 'selectSettings.copy' | translate }}
 		</button>
-		<button [disabled]="selectedSettings === null" (click)="selectSettings()" class="btn btn-primary" type="button">
+		<button (click)="selectSettings()" [disabled]="selectedSettings === null" class="btn btn-primary" type="button">
 			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 			{{ 'selectSettings.select' | translate }}
 		</button>
@@ -34,7 +34,7 @@
 				   id="settings--{{settings.id}}"
 				   type="radio">
 			<label class="form-check-label fw-light fs-5" for="settings--{{settings.id}}">
-				{{settings.alias}} [{{settings.mode}}]
+				{{ settings.alias }} [{{ settings.mode }}]
 			</label>
 		</li>
 	</ul>

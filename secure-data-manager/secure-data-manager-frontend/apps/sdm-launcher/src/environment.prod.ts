@@ -5,7 +5,7 @@ import localeDeCH from '@angular/common/locales/de-CH';
 import localeEnGB from '@angular/common/locales/en-GB';
 import localeFrCH from '@angular/common/locales/fr-CH';
 import localeItCH from '@angular/common/locales/it-CH';
-import { Environment } from '@sdm/shared-util-types';
+import {Environment} from '@sdm/shared-util-types';
 
 export const environment: Environment = {
   production: true,

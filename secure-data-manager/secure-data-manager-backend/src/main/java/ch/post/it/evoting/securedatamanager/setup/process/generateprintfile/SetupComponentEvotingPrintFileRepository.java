@@ -32,15 +32,15 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList
 public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<VotingCardList> {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintFileRepository.class);
 
-	private final Path sdmOutputFolderPath;
+	private final Path sdmOutputPrintFolderPath;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 
 	public SetupComponentEvotingPrintFileRepository(
-			@Value("${sdm.output.folder.path}")
-			final Path sdmOutputFolderPath,
+			@Value("${sdm.output.print.folder.path}")
+			final Path sdmOutputPrintFolderPath,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig) {
-		this.sdmOutputFolderPath = sdmOutputFolderPath;
+		this.sdmOutputPrintFolderPath = sdmOutputPrintFolderPath;
 		this.signatureKeystoreServiceSdmConfig = signatureKeystoreServiceSdmConfig;
 	}
 
@@ -67,7 +67,7 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 		LOGGER.debug("Saving file {}... [electionEventId: {}]", SETUP_COMPONENT_EVOTING_PRINT_XML, electionEventId);
 
 		final String extendedFilename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, votingCardList.getContest().getContestIdentification());
-		final Path xmlFilePath = sdmOutputFolderPath.resolve(extendedFilename);
+		final Path xmlFilePath = sdmOutputPrintFolderPath.resolve(extendedFilename);
 
 		final Path writePath = write(votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD, xmlFilePath);
 

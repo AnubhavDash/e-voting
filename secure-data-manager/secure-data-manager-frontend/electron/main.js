@@ -1,11 +1,11 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-const {BrowserWindow, app, screen, ipcMain, Menu} = require('electron');
-const {dirname, join} = require("path");
-const {format} = require("url");
-const {spawn} = require("child_process");
-const {getModeConfig} = require("./utils");
+const { BrowserWindow, app, screen, ipcMain, Menu } = require('electron');
+const { dirname, join } = require('path');
+const { format } = require('url');
+const { spawn } = require('child_process');
+const { getModeConfig } = require('./utils');
 
 /**
  * Electron main process.
@@ -18,136 +18,146 @@ const exePath = dirname(process.execPath);
 let sdmFrontendWindow = null;
 let sdmBackendProcess = null;
 
-
 /**
  * Bootstraps the application.
  */
-const gotTheLock = app.requestSingleInstanceLock()
+const gotTheLock = app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
-	app.quit()
+  app.quit();
 } else {
-	app.on('second-instance', (event, commandLine, workingDirectory) => {
+  app.on('second-instance', (event, commandLine, workingDirectory) => {
+    // Someone tried to run a second instance, we should focus our window.
+    if (sdmFrontendWindow) {
+      if (sdmFrontendWindow.isMinimized()) sdmFrontendWindow.restore();
+      sdmFrontendWindow.focus();
+    }
+  });
 
-		// Someone tried to run a second instance, we should focus our window.
-		if (sdmFrontendWindow) {
-			if (sdmFrontendWindow.isMinimized()) sdmFrontendWindow.restore()
-			sdmFrontendWindow.focus()
-		}
-	})
+  app.whenReady().then(() => {
+    // Window size & configuration
+    const workAreaSize = screen.getPrimaryDisplay().workAreaSize;
+    const width = Math.min(1280, workAreaSize.width || 1280);
+    const height = Math.min(900, workAreaSize.height || 900);
+    sdmFrontendWindow = new BrowserWindow({
+      width: width,
+      height: height,
+      webPreferences: {
+        nodeIntegration: true,
+        preload: join(__dirname, 'preload.js'),
+        enableRemoteModule: true,
+      },
+    });
+    sdmFrontendWindow.setIcon(join(__dirname, 'assets', 'favicon.ico'));
 
-	app.whenReady().then(() => {
-		// Window size & configuration
-		const workAreaSize = screen.getPrimaryDisplay().workAreaSize;
-		const width = Math.min(1280, workAreaSize.width || 1280);
-		const height = Math.min(900, workAreaSize.height || 900);
-		sdmFrontendWindow = new BrowserWindow({
-			width: width,
-			height: height,
-			webPreferences: {
-				nodeIntegration: true,
-				preload: join(__dirname, 'preload.js'),
-				enableRemoteModule: true
-			}
-		});
-		sdmFrontendWindow.setIcon(join(__dirname, 'assets', 'favicon.ico'));
+    // Menu configuration
+    const menu = Menu.buildFromTemplate([
+      {
+        label: 'File',
+        submenu: [
+          {
+            label: 'Toggle developer tools',
+            click() {
+              sdmFrontendWindow.webContents.toggleDevTools();
+            },
+            accelerator: 'F12',
+          },
+          {
+            label: 'Exit',
+            click() {
+              app.quit();
+            },
+          },
+        ],
+      },
+    ]);
+    sdmFrontendWindow.setMenu(menu);
 
-		// Menu configuration
-		const menu = Menu.buildFromTemplate([{
-			label: 'File',
-			submenu: [
-				{
-					label: 'Toggle developer tools', click() {
-						sdmFrontendWindow.webContents.toggleDevTools();
-					},
-					accelerator: 'F12'
-				},
-				{
-					label: 'Exit', click() {
-						app.quit();
-					}
-				}
-			]
-		}]);
-		sdmFrontendWindow.setMenu(menu);
+    // Open settings app
+    const modeConfig = getModeConfig('LAUNCHER');
 
-		// Open settings app
-		const modeConfig = getModeConfig('SETTINGS');
+    // Handle app window close event (shutdown backend process)
+    sdmFrontendWindow.on('close', function (e) {
+      shutdownBackendProcess(e, true);
+    });
 
-		// Handle app window close event (shutdown backend process)
-		sdmFrontendWindow.on('close', function (e) {
-			shutdownBackendProcess(e, true);
-		});
-
-		loadWindowContent(modeConfig);
-	})
+    loadWindowContent(modeConfig);
+  });
 }
 
 /**
  * Handles the window content loading.
  */
 const loadWindowContent = (modeConfig) => {
-	if (app.isPackaged) {
-		// Production
-		sdmFrontendWindow.loadURL(
-			format({
-				pathname: join(__dirname, '..', 'apps', modeConfig.app, 'index.html'),
-				protocol: 'file:',
-				slashes: true,
-			}),
-		);
-	} else {
-		// Development
-		sdmFrontendWindow.loadURL(modeConfig.clientUrl);
-	}
-}
+  if (app.isPackaged) {
+    // Production
+    sdmFrontendWindow.loadURL(
+      format({
+        pathname: join(__dirname, '..', 'apps', modeConfig.app, 'index.html'),
+        protocol: 'file:',
+        slashes: true,
+      }),
+    );
+  } else {
+    // Development
+    sdmFrontendWindow.loadURL(modeConfig.clientUrl);
+  }
+};
 
 /**
  * Handles SDM backend startup.
  * Called from preload with "startup-sdm-backend" event.
  */
 ipcMain.on('startup-sdm-backend', (event, args) => {
-	const modeConfig = getModeConfig(args.mode);
+  const modeConfig = getModeConfig(args.mode);
 
-	let batArgs = `-p profile_${args.profileId}`;
-	batArgs += args.debug ? ` -d ${modeConfig.debugPort}` : '';
-	batArgs += args.useWindow ? ' -w' : '';
+  let batArgs = `-p profile_${args.profileId}`;
+  batArgs += args.debug ? ` -d ${modeConfig.debugPort}` : '';
+  batArgs += args.useWindow ? ' -w' : '';
 
-	sdmBackendProcess = spawn('cmd.exe', ['/c', `backend-server.bat startup ${batArgs}`], {cwd: exePath + '/resources/'});
+  sdmBackendProcess = spawn(
+    'cmd.exe',
+    ['/c', `backend-server.bat startup ${batArgs}`],
+    { cwd: exePath + '/resources/' },
+  );
 
-	event.returnValue = {pid: sdmBackendProcess.pid};
-})
+  event.returnValue = { pid: sdmBackendProcess.pid };
+});
 
 /**
  * Handles SDM frontend startup.
  * Called from preload with "startup-sdm-frontend" event.
  */
 ipcMain.on('startup-sdm-frontend', (event, args) => {
-	const modeConfig = getModeConfig(args.mode);
+  const modeConfig = getModeConfig(args.mode);
 
-	// Load app in window
-	loadWindowContent(modeConfig);
+  // Load app in window
+  loadWindowContent(modeConfig);
 
-	// Handle app window close event (shutdown backend process)
-	sdmFrontendWindow.on('close', function (e) {
-		shutdownBackendProcess(e, args.useWindow);
-	});
+  // Handle app window close event (shutdown backend process)
+  sdmFrontendWindow.on('close', function (e) {
+    shutdownBackendProcess(e, args.useWindow);
+  });
 
-	event.returnValue = `${modeConfig.mode} Frontend`;
-})
+  event.returnValue = `${modeConfig.mode} Frontend`;
+});
 
 const shutdownBackendProcess = (e, useWindow) => {
-	if (sdmBackendProcess) {
-		e.preventDefault();
+  if (sdmBackendProcess) {
+    e.preventDefault();
 
-		let batArgs = `-i ${sdmBackendProcess.pid}`;
-		batArgs += useWindow ? ' -w' : '';
+    let batArgs = `-i ${sdmBackendProcess.pid}`;
+    batArgs += useWindow ? ' -w' : '';
 
-		const shutdownProcess = spawn('cmd.exe', ['/c', `backend-server.bat shutdown ${batArgs}`], {cwd: exePath + '/resources/'});
+    const shutdownProcess = spawn(
+      'cmd.exe',
+      ['/c', `backend-server.bat shutdown ${batArgs}`],
+      { cwd: exePath + '/resources/' },
+    );
 
-		sdmBackendProcess = null;
-		shutdownProcess.on('exit', function () {
-			sdmFrontendWindow.close(); // recall window close method.
-		})
-	}
-}
+    sdmBackendProcess = null;
+    shutdownProcess.on('exit', function () {
+      sdmFrontendWindow.close(); // recall window close method.
+    });
+  }
+};

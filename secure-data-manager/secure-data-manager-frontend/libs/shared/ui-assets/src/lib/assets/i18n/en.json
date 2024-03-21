@@ -448,9 +448,9 @@
 				"title": "Workspace & Data Exchange",
 				"workspaceFolder": "Workspace folder",
 				"outputFolder": "Output folder",
-				"exportPwd": "SDM Export/Import encryption password",
-				"verifierDatasetPwd": "Verifier dataset encryption password",
-				"databasePwd": "Database encryption password"
+				"printFolder": "Output folder for the print data",
+				"verifierFolder": "Output folder for the verifier data",
+				"password": "Password for database, SDM import/export and verifier dataset encryption"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

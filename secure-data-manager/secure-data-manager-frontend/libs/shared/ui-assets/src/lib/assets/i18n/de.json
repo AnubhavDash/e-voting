@@ -448,9 +448,9 @@
 				"title": "Arbeitsbereich & Datenaustausch",
 				"workspaceFolder": "Arbeitsbereichsordner",
 				"outputFolder": "Ausgabeordner",
-				"exportPwd": "Verschlüsselungspasswort für den SDM-Export/Import",
-				"verifierDatasetPwd": "Verschlüsselungspasswort für das Verifier-Dataset",
-				"databasePwd": "Verschlüsselungspasswort für die SDM-Datenbank"
+				"printFolder": "Ausgabeordner für Druck-Daten",
+				"verifierFolder": "Ausgabeordner für Verifier-Daten",
+				"password": "Verschlüsselungspasswort für die SDM-Datenbank, den SDM-Export/Import und das Verifier-Dataset"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",
