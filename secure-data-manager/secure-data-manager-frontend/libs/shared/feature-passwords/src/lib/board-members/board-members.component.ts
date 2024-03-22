@@ -3,11 +3,13 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { BoardMember } from '@sdm/shared-util-types';
 import { PolicyComponent } from '@sdm/shared-ui-components';
 import { ReactiveFormsModule } from '@angular/forms';
+import { PasswordAbstractComponent } from '../password-abstract.component';
+import { PasswordCreationComponent } from '@sdm/shared-feature-passwords';
 
 @Component({
   selector: 'sdm-board-members',
@@ -26,9 +28,10 @@ export class BoardMembersComponent implements OnInit, OnChanges {
   @Input({ required: true }) passwords!: ReadonlyMap<BoardMember['id'], string>;
 
   membersWithPassword!: BoardMember[];
-  membersWithoutPassword!: BoardMember[];
 
   showActiveMember = false;
+
+  constructor(private passwordCreationComponent: PasswordCreationComponent) {}
 
   ngOnInit() {
     // so that the active board member is announced by screen readers after page load
@@ -39,14 +42,16 @@ export class BoardMembersComponent implements OnInit, OnChanges {
 
   ngOnChanges() {
     this.membersWithPassword = [];
-    this.membersWithoutPassword = [];
 
     this.boardMembers.forEach((member) => {
       if (this.passwords.has(member.id)) {
         this.membersWithPassword.push(member);
-      } else {
-        this.membersWithoutPassword.push(member);
       }
     });
+  }
+
+  changeActiveMember(activeMember: BoardMember) {
+    this.activeMember = activeMember;
+    this.passwordCreationComponent.changeActiveMember(this.activeMember);
   }
 }

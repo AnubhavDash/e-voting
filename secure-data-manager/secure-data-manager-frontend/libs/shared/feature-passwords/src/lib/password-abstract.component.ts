@@ -1,9 +1,16 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, EventEmitter, Input, OnChanges, Output, SimpleChanges} from '@angular/core';
-import {FormControl} from '@angular/forms';
-import {BoardMember} from '@sdm/shared-util-types';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { BoardMember } from '@sdm/shared-util-types';
 
 @Component({
   selector: 'sdm-password-abstract',
@@ -31,7 +38,7 @@ export abstract class PasswordAbstractComponent implements OnChanges {
     this.updateActiveMember();
   }
 
-  protected updateActiveMember() {
+  public updateActiveMember() {
     const memberWithoutPassword = this.boardMembers.find(
       (member) => !this.passwords.has(member.id),
     );
@@ -41,5 +48,9 @@ export abstract class PasswordAbstractComponent implements OnChanges {
     }
 
     this.activeMember = memberWithoutPassword;
+  }
+
+  public changeActiveMember(activeMember: BoardMember) {
+    this.activeMember = activeMember;
   }
 }
