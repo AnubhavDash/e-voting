@@ -91,7 +91,7 @@ public class VerifierCollectorService {
 	}
 
 	public String getExportFilename(final VerifierExportType verifierExportType, final String electionEventId) {
-		return String.format("dataset-%s-%s.zip", verifierExportType, electionEventId);
+		return String.format("dataset-%s-%s.zip", verifierExportType.toString().toLowerCase(Locale.ENGLISH), electionEventId);
 	}
 
 	public String getSdmOutputVerifierFolderPath() {

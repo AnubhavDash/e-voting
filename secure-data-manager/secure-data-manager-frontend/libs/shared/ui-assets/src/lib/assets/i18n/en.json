@@ -7,7 +7,9 @@
 		"previous": "Previous",
 		"next": "Next",
 		"cancel": "Cancel",
-		"confirm": "Confirm"
+		"confirm": "Confirm",
+		"save": "Save",
+		"delete": "Delete"
 	},
 	"error": {
 		"generic": "Something went wrong. Contact with Support."
@@ -460,7 +462,9 @@
 			"chunksSection": {
 				"title": "Chunks",
 				"choiceCodeGenerationChunkSize": "Maximum number voting cards for each chunk to be computed",
-				"chunkSizePlaceholder": "Enter chunk size"
+				"chunkSizePlaceholder": "Enter chunk size",
+				"normalElectionEvent": "Normal Election Event",
+				"bigElectionEvent": "Big Election Event"
 			}
 		}
 	}

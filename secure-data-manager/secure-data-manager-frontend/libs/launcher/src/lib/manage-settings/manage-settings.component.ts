@@ -1,19 +1,13 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import {CommonModule} from '@angular/common';
+import {Component, OnInit} from '@angular/core';
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators,} from '@angular/forms';
+import {Router, RouterLink} from '@angular/router';
+import {TranslateModule} from '@ngx-translate/core';
 
-import { Settings } from '@sdm/shared-util-types';
+import {Settings} from '@sdm/shared-util-types';
 
 @Component({
   selector: 'sdm-select-settings',
@@ -58,8 +52,8 @@ export class ManageSettingsComponent implements OnInit {
         twoWaySSLLocation: [''],
         twoWaySSLPwdLocation: [''],
         outputFolder: ['', { validators: [Validators.required] }],
-        printFolder: ['', { validators: [Validators.required] }],
-        verifierFolder: ['', { validators: [Validators.required] }],
+        printFolder: [''],
+        verifierFolder: [''],
         workspaceFolder: ['', { validators: [Validators.required] }],
         password: ['', { validators: [Validators.required] }],
         choiceCodeGenerationChunkSize: [100],
@@ -70,6 +64,10 @@ export class ManageSettingsComponent implements OnInit {
     );
   }
 
+  get mode(): FormControl<string> {
+    return this.settingsForm.controls.mode;
+  }
+
   modeValidator(form: FormGroup) {
     const mode = form.controls['mode'].value;
     const onlineHost = form.controls['onlineHost'].value;
@@ -78,6 +76,8 @@ export class ManageSettingsComponent implements OnInit {
       form.controls['directTrustPwdLocation'].value;
     const choiceCodeGenerationChunkSize =
       form.controls['choiceCodeGenerationChunkSize'].value;
+    const printFolder = form.controls['printFolder'].value;
+    const verifierFolder = form.controls['verifierFolder'].value;
 
     if (mode === 'ONLINE' && (!onlineHost || onlineHost.trim() === '')) {
       return { onlineHostRequired: true };
@@ -94,6 +94,14 @@ export class ManageSettingsComponent implements OnInit {
 
     if (mode === 'SETUP' && choiceCodeGenerationChunkSize.trim() === '') {
       return { choiceCodeGenerationChunkSizeRequired: true };
+    }
+
+    if ((mode === 'SETUP' || mode === 'TALLY') && verifierFolder.trim() === '') {
+      return { verifierFolderRequired: true };
+    }
+
+    if (mode === 'SETUP' && printFolder.trim() === '') {
+      return { printFolderRequired: true };
     }
 
     return null;
@@ -123,6 +131,26 @@ export class ManageSettingsComponent implements OnInit {
     this.router.navigate(['select-settings']);
   }
 
+  startSDM() {
+    this.saveSettings(true);
+  }
+
+  save() {
+    this.saveSettings(false);
+    (async () => {
+      await this.delay(100);
+      this.router.navigate(['select-settings']);
+    })();
+  }
+
+  delete() {
+    window.SettingsApi?.deleteSettings(this.settings?.id ?? -1);
+    (async () => {
+      await this.delay(100);
+      this.router.navigate(['select-settings']);
+    })();
+  }
+
   private saveSettings(startSDM: boolean) {
     this.startingSDM = true;
     let settings: Settings = {
@@ -150,31 +178,7 @@ export class ManageSettingsComponent implements OnInit {
     window.SettingsApi?.saveSettings(settings, startSDM);
   }
 
-  startSDM() {
-    this.saveSettings(true);
-  }
-
   private delay(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
-  save() {
-    this.saveSettings(false);
-    (async () => {
-      await this.delay(100);
-      this.router.navigate(['select-settings']);
-    })();
-  }
-
-  delete() {
-    window.SettingsApi?.deleteSettings(this.settings?.id ?? -1);
-    (async () => {
-      await this.delay(100);
-      this.router.navigate(['select-settings']);
-    })();
-  }
-
-  get mode(): FormControl<string> {
-    return this.settingsForm.controls.mode;
   }
 }

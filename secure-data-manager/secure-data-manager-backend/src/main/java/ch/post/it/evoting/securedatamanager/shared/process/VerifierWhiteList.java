@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -37,8 +38,9 @@ public final class VerifierWhiteList {
 		final String ballotBoxesFolder = join(onlineFolder, Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS,
 				folderRegex, Constants.CONFIG_DIR_NAME_BALLOTBOXES);
 
+		final Path contextPath = Path.of(Constants.CONTEXT);
 		final Path setupPath = Path.of(Constants.SETUP);
-		final Path verificationCardSetsPath = setupPath.resolve(Constants.VERIFICATION_CARD_SETS);
+		final UnaryOperator<Path> verificationCardSetsPath = basePath -> basePath.resolve(Constants.VERIFICATION_CARD_SETS);
 
 		final Path tallyPath = Path.of(Constants.TALLY);
 		final Path ballotBoxesPath = tallyPath.resolve(Constants.BALLOT_BOXES);
@@ -46,19 +48,22 @@ public final class VerifierWhiteList {
 		switch (verifierExportType) {
 		case CONTEXT -> {
 			return List.of(
-					createEntry(join(electionEventFolder, "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"), setupPath, false),
-					createEntry(join(electionEventFolder, "electionEventContextPayload\\.json"), setupPath, false),
-					createEntry(join(electionEventFolder, "setupComponentPublicKeysPayload\\.json"), setupPath, false),
+					createEntry(join(electionEventFolder, "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"), contextPath, false),
+					createEntry(join(electionEventFolder, "electionEventContextPayload\\.json"), contextPath, false),
+					createEntry(join(electionEventFolder, "setupComponentPublicKeysPayload\\.json"), contextPath, false),
 
-					createEntry(join(inputFolder, "configuration-anonymized\\.xml"), setupPath, false),
+					createEntry(join(inputFolder, "configuration-anonymized\\.xml"), contextPath, false),
 
-					createEntry(join(voteVerificationFolder, "setupComponentTallyDataPayload\\.json"), verificationCardSetsPath, true)
+					createEntry(join(voteVerificationFolder, "setupComponentTallyDataPayload\\.json"), verificationCardSetsPath.apply(contextPath),
+							true)
 			);
 		}
 		case SETUP -> {
 			return List.of(
-					createEntry(join(voteVerificationFolder, "controlComponentCodeSharesPayload\\.[0-9]+\\.json"), verificationCardSetsPath, true),
-					createEntry(join(voteVerificationFolder, "setupComponentVerificationDataPayload\\.[0-9]+\\.json"), verificationCardSetsPath, true)
+					createEntry(join(voteVerificationFolder, "controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
+							verificationCardSetsPath.apply(setupPath), true),
+					createEntry(join(voteVerificationFolder, "setupComponentVerificationDataPayload\\.[0-9]+\\.json"),
+							verificationCardSetsPath.apply(setupPath), true)
 			);
 		}
 		case TALLY -> {

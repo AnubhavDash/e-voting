@@ -85,6 +85,8 @@ public final class Constants {
 
 	public static final String SDM_DIR_NAME = "sdm";
 
+	public static final String CONTEXT = "context/";
+
 	public static final String SETUP = "setup/";
 
 	public static final String TALLY = "tally/";

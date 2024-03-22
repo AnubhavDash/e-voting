@@ -7,7 +7,9 @@
 		"previous": "Zurück",
 		"next": "Weiter",
 		"cancel": "Abbrechen",
-		"confirm": "Bestätigen"
+		"confirm": "Bestätigen",
+		"save": "Speichern",
+		"delete": "Löschen"
 	},
 	"error": {
 		"generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support."
@@ -460,7 +462,9 @@
 			"chunksSection": {
 				"title": "Chunks",
 				"choiceCodeGenerationChunkSize": "Maximale Anzahl von Stimmkarten für jeden Chunk, der berechnet werden soll",
-				"chunkSizePlaceholder": "Geben Sie die Chunk-Grösse ein"
+				"chunkSizePlaceholder": "Geben Sie die Chunk-Grösse ein",
+				"normalElectionEvent": "Normale Wahl",
+				"bigElectionEvent": "Große Wahl"
 			}
 		}
 	}

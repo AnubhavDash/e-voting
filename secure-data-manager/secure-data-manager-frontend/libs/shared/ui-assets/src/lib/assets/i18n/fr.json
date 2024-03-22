@@ -7,7 +7,9 @@
 		"previous": "Précédent",
 		"next": "Suivant",
 		"cancel": "Annuler",
-		"confirm": "Confirmer"
+		"confirm": "Confirmer",
+		"save": "Enregistrer",
+		"delete": "Supprimer"
 	},
 	"error": {
 		"generic": "Quelque chose s'est mal passé. Contactez le support."
@@ -460,7 +462,9 @@
 			"chunksSection": {
 				"title": "Chunks",
 				"choiceCodeGenerationChunkSize": "Nombre maximal de cartes de vote pour chaque chunk à calculer",
-				"chunkSizePlaceholder": "Entrez la taille du chunk"
+				"chunkSizePlaceholder": "Entrez la taille du chunk",
+				"normalElectionEvent": "Élection normale",
+				"bigElectionEvent": "Grande élection"
 			}
 		}
 	}

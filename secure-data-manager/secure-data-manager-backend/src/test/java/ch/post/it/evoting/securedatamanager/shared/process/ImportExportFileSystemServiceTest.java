@@ -297,12 +297,12 @@ class ImportExportFileSystemServiceTest {
 	private List<FileExportInformation> getCustomerFiles(final String electionEventDirectory) {
 		final String customer = electionEventDirectory + "CUSTOMER/";
 		final String input = customer + "input/";
-		final String setup = "setup/";
+		final String context = "context/";
 		final String tally = "tally/";
 
 		return List.of(
 				new FileExportInformation(input, CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED,
-						setup,
+						context,
 						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation("", "eCH-0110_ELECTION_DEV.xml",
@@ -318,37 +318,39 @@ class ImportExportFileSystemServiceTest {
 	}
 
 	private List<FileExportInformation> getElectionDirectoryFiles(final String electionEventDirectory) {
-		final String setup = "setup/";
+		final String context = "context/";
 
 		return List.of(
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.0.json"), // unwanted file
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.1.json",
-						setup,
+						context,
 						List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.2.json",
-						setup,
+						context,
 						List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.3.json",
-						setup,
+						context,
 						List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.4.json",
-						setup,
+						context,
 						List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.5.json"), // unwanted file
 
 				new FileExportInformation(electionEventDirectory, CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD,
-						setup,
+						context,
 						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 						VerifierExportType.CONTEXT)
 		);
 	}
 
 	private List<FileExportInformation> getVerificationCardSetDirectoryFiles(final String online) {
-		final String verificationCardSets = "setup/verification_card_sets/";
+		final String context = "context/";
+		final String setup = "setup/";
+		final String verificationCardSets = "verification_card_sets/";
 
 		return verificationCardSetIds.stream()
 				.flatMap(verificationCardSetId -> {
@@ -357,11 +359,11 @@ class ImportExportFileSystemServiceTest {
 
 					return Stream.of(
 							new FileExportInformation(voteVerificationDirectory, "controlComponentCodeSharesPayload.0.json",
-									verificationCardSetsDirectory,
+									setup + verificationCardSetsDirectory,
 									List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 									VerifierExportType.SETUP),
 							new FileExportInformation(voteVerificationDirectory, "controlComponentCodeSharesPayload.1.json",
-									verificationCardSetsDirectory,
+									setup + verificationCardSetsDirectory,
 									List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 									VerifierExportType.SETUP),
 							new FileExportInformation(voteVerificationDirectory, "setupComponentCMTablePayload.0.json",
@@ -374,18 +376,18 @@ class ImportExportFileSystemServiceTest {
 									List.of(SyncExportPhase.AFTER_GENERATE_SIGN)
 							),
 							new FileExportInformation(voteVerificationDirectory, CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD,
-									verificationCardSetsDirectory,
+									context + verificationCardSetsDirectory,
 									List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 									VerifierExportType.CONTEXT),
 							new FileExportInformation(voteVerificationDirectory, CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD,
 									List.of(SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN)
 							),
 							new FileExportInformation(voteVerificationDirectory, "setupComponentVerificationDataPayload.0.json",
-									verificationCardSetsDirectory,
+									setup + verificationCardSetsDirectory,
 									List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE),
 									VerifierExportType.SETUP),
 							new FileExportInformation(voteVerificationDirectory, "setupComponentVerificationDataPayload.1.json",
-									verificationCardSetsDirectory,
+									setup + verificationCardSetsDirectory,
 									List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE),
 									VerifierExportType.SETUP),
 							new FileExportInformation(voteVerificationDirectory, "setupComponentVoterAuthenticationDataPayload.json",

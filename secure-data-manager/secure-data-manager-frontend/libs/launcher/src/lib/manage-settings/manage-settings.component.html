@@ -95,12 +95,12 @@
 					   for="outputFolderInput">{{ 'manageSettings.properties.dataSection.outputFolder' | translate }}</label>
 				<input class="form-control form-control" formControlName="outputFolder" id="outputFolderInput" type="text"/>
 			</div>
-			<div class="mb-3">
+			<div *ngIf="mode.value === 'SETUP'" class="mb-3">
 				<label class="form-label"
 					   for="printFolderInput">{{ 'manageSettings.properties.dataSection.printFolder' | translate }}</label>
 				<input class="form-control form-control" formControlName="printFolder" id="printFolderInput" type="text"/>
 			</div>
-			<div class="mb-3">
+			<div *ngIf="mode.value !== 'ONLINE'" class="mb-3">
 				<label class="form-label"
 					   for="verifierFolderInput">{{ 'manageSettings.properties.dataSection.verifierFolder' | translate }}</label>
 				<input class="form-control form-control" formControlName="verifierFolder" id="verifierFolderInput" type="text"/>
