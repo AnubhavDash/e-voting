@@ -32,6 +32,7 @@ import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 
 @Service
@@ -39,43 +40,42 @@ public class ImportExportService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportService.class);
 	private static final byte[] ASSOCIATED_DATA = new byte[] {};
+
+	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
 	private final ElectionEventService electionEventService;
 	private final ImportExportOrientDbService importExportOrientDbService;
 	private final ImportExportFileSystemService importExportFileSystemService;
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
 	private final char[] importExportZipPassword;
-	private final Path sdmOutputFolderPath;
 
 	public ImportExportService(
+			final PathResolver pathResolver,
 			final CompressionService compressionService,
 			final ElectionEventService electionEventService,
 			final ImportExportOrientDbService importExportOrientDbService,
 			final ImportExportFileSystemService importExportFileSystemService,
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
-			@Value("${sdm.output.folder.path}")
-			final Path sdmOutputFolderPath,
 			@Value("${import.export.zip.password}")
 			final char[] importExportZipPassword
 	) {
+		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
 		this.electionEventService = electionEventService;
 		this.importExportOrientDbService = importExportOrientDbService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
-		this.sdmOutputFolderPath = sdmOutputFolderPath;
 		this.importExportZipPassword = importExportZipPassword;
 		PasswordValidation.validate(this.importExportZipPassword, "import export zip");
 	}
 
-	public void importSdmData(final InputStream inputStream) {
+	public void importElectionEventData(final InputStream inputStream) {
 		checkNotNull(inputStream);
 		try (final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword, ASSOCIATED_DATA)) {
 			final Path unzipDirectory = unzip(decryptedStream);
-			final Path sdmDirectory = unzipDirectory.resolve(Constants.SDM_DIR_NAME);
 
 			importOrientDb(unzipDirectory);
-			importExportFileSystemService.importFileSystem(sdmDirectory);
+			importExportFileSystemService.importFileSystem(unzipDirectory);
 
 			deleteDirectory(unzipDirectory);
 		} catch (final IOException e) {
@@ -83,52 +83,18 @@ public class ImportExportService {
 		}
 	}
 
-	public void exportSdmData(final OutputStream outputStream, final String electionEventId) {
-		checkNotNull(outputStream);
-		validateUUID(electionEventId);
-
-		final Path zipDirectory = createTemporaryDirectory();
-		final Path filesystem = zipDirectory.resolve(Constants.SDM_DIR_NAME);
-
-		try {
-			Files.createDirectories(filesystem);
-
-			exportOrientDb(zipDirectory, electionEventId);
-			importExportFileSystemService.exportFileSystem(electionEventId, filesystem);
-
-			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
-					final PipedInputStream zipPipedInputStream = new PipedInputStream(zipPipedOutputStream)) {
-				final Thread t = new Thread(() -> {
-					try {
-						compressionService.zipDirectory(zipPipedOutputStream, zipDirectory);
-					} catch (final IOException e) {
-						throw new UncheckedIOException(e);
-					}
-				});
-				t.start();
-				streamedEncryptionDecryptionService.encrypt(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
-			}
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Error during export.", e);
-		}
-		deleteDirectory(zipDirectory);
-	}
-
 	public void exportElectionEventData(final String electionEventId, final int exchangeIndex) {
 		validateUUID(electionEventId);
 
 		final Path zipDirectory = createTemporaryDirectory();
-		final Path filesystem = zipDirectory.resolve(Constants.SDM_DIR_NAME);
 
 		try {
-			Files.createDirectories(filesystem);
-
 			exportOrientDb(zipDirectory, electionEventId);
-			importExportFileSystemService.exportFileSystem(electionEventId, filesystem);
+			importExportFileSystemService.exportFileSystem(electionEventId, zipDirectory);
 
 			final String electionEventExportFilename = getExportFilename(electionEventId, exchangeIndex, null);
-			final Path filePath = sdmOutputFolderPath.resolve(electionEventExportFilename);
-			
+			final Path filePath = pathResolver.resolveOutputPath().resolve(electionEventExportFilename);
+
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
 					final PipedInputStream zipPipedInputStream = new PipedInputStream(zipPipedOutputStream);
 					final OutputStream outputStream = new FileOutputStream(filePath.toString())) {
@@ -147,10 +113,6 @@ public class ImportExportService {
 		}
 
 		deleteDirectory(zipDirectory);
-	}
-
-	public String getSdmOutputFolderPath() {
-		return sdmOutputFolderPath.toString();
 	}
 
 	public String getExportFilename(final String electionEventId, final int exchangeIndex, final String exportDate) {

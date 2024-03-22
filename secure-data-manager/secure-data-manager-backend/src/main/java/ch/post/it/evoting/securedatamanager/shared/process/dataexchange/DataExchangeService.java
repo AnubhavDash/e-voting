@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
@@ -24,14 +25,18 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 @Service
 public class DataExchangeService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DataExchangeService.class);
+
+	private final PathResolver pathResolver;
 	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
 	private final ImportExportService importExportService;
 
 	public DataExchangeService(
+			final PathResolver pathResolver,
 			final ExecutorService executorService,
 			final WorkflowService workflowService,
 			final ImportExportService importExportService) {
+		this.pathResolver = pathResolver;
 		this.executorService = executorService;
 		this.workflowService = workflowService;
 		this.importExportService = importExportService;
@@ -65,7 +70,7 @@ public class DataExchangeService {
 		workflowService.notify(importWorkflowStep, WorkflowStatus.IN_PROGRESS);
 
 		try (final InputStream inputStream = zip.getInputStream()) {
-			importExportService.importSdmData(inputStream);
+			importExportService.importElectionEventData(inputStream);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -75,7 +80,7 @@ public class DataExchangeService {
 	}
 
 	public ExportInfo getExportInfo(final String electionEventId, final int exchangeIndex) {
-		return new ExportInfo(importExportService.getSdmOutputFolderPath(),
+		return new ExportInfo(pathResolver.resolveOutputPath().toString(),
 				importExportService.getExportFilename(electionEventId, exchangeIndex, "yyyyMMdd_HHmm"));
 	}
 }

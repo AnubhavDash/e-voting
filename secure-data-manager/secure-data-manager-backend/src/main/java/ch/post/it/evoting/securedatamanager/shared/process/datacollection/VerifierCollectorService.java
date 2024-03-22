@@ -27,6 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionD
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
 import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 
 @Service
@@ -34,24 +35,24 @@ public class VerifierCollectorService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifierCollectorService.class);
 	private static final byte[] ASSOCIATED_DATA = new byte[] {};
 
+	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
 	private final ImportExportFileSystemService importExportFileSystemService;
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
-	private final Path sdmOutputVerifierFolderPath;
+
 	private final char[] verifierExportZipPassword;
 
 	public VerifierCollectorService(
+			final PathResolver pathResolver,
 			final CompressionService compressionService,
 			final ImportExportFileSystemService importExportFileSystemService,
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
-			@Value("${sdm.output.verifier.folder.path}")
-			final Path sdmOutputVerifierFolderPath,
 			@Value("${verifier.export.zip.password}")
 			final char[] verifierExportZipPassword) {
+		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
-		this.sdmOutputVerifierFolderPath = sdmOutputVerifierFolderPath;
 		this.verifierExportZipPassword = verifierExportZipPassword;
 		PasswordValidation.validate(this.verifierExportZipPassword, "verifier export zip");
 	}
@@ -67,7 +68,7 @@ public class VerifierCollectorService {
 
 			final String verifierExportTypeName = verifierExportType.toString().toLowerCase(Locale.ENGLISH);
 			final String datasetFilename = String.format("dataset-%s-%s.zip", verifierExportTypeName, electionEventId);
-			final Path filePath = sdmOutputVerifierFolderPath.resolve(datasetFilename);
+			final Path filePath = pathResolver.resolveVerifierOutputPath().resolve(datasetFilename);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
 					final PipedInputStream zipPipedInputStream = new PipedInputStream(zipPipedOutputStream);
@@ -92,10 +93,6 @@ public class VerifierCollectorService {
 
 	public String getExportFilename(final VerifierExportType verifierExportType, final String electionEventId) {
 		return String.format("dataset-%s-%s.zip", verifierExportType.toString().toLowerCase(Locale.ENGLISH), electionEventId);
-	}
-
-	public String getSdmOutputVerifierFolderPath() {
-		return sdmOutputVerifierFolderPath.toString();
 	}
 
 	private Path createTemporaryDirectory() {

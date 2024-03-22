@@ -58,7 +58,7 @@ public class ImportExportFileSystemService {
 		checkNotNull(usbDirectory);
 		checkArgument(Files.isDirectory(usbDirectory), "usbDirectory is not a directory. [%s]", usbDirectory);
 
-		final Path localSdmDirectory = pathResolver.resolveSdmPath();
+		final Path localSdmDirectory = pathResolver.resolveWorkspacePath();
 
 		checkArgument(Files.isDirectory(localSdmDirectory), "localSdmDirectory is not a directory. [%s]", localSdmDirectory);
 
@@ -98,13 +98,11 @@ public class ImportExportFileSystemService {
 		checkNotNull(usbDirectory);
 		checkArgument(Files.isDirectory(usbDirectory), "usbDirectory is not a directory. [%s]", usbDirectory);
 
-		final Path localSdmDirectory = pathResolver.resolveSdmPath();
-
-		checkArgument(Files.isDirectory(localSdmDirectory), "localSdmDirectory is not a directory. [%s]", localSdmDirectory);
+		final Path workspace = pathResolver.resolveWorkspacePath();
 
 		whiteListService.getExportList(electionEventId).stream()
-				.flatMap(pattern -> getEligibleFiles(localSdmDirectory, pattern).stream())
-				.forEach(file -> copyFile().accept(localSdmDirectory.resolve(file), usbDirectory.resolve(file)));
+				.flatMap(pattern -> getEligibleFiles(workspace, pattern).stream())
+				.forEach(file -> copyFile().accept(workspace.resolve(file), usbDirectory.resolve(file)));
 	}
 
 	public void collectForVerifier(final VerifierExportType verifierExportType, final String electionEventId, final Path zipDirectory) {
@@ -112,20 +110,18 @@ public class ImportExportFileSystemService {
 		validateUUID(electionEventId);
 		checkNotNull(zipDirectory);
 
-		final Path sdmDirectory = pathResolver.resolveSdmPath();
-		checkArgument(Files.isDirectory(sdmDirectory), "sdmDirectory is not a directory. [%s]", sdmDirectory);
-
-		final Path sdmOuputPath = pathResolver.resolveSdmOutputPath();
+		final Path workspacePath = pathResolver.resolveWorkspacePath();
+		final Path outputPath = pathResolver.resolveOutputPath();
 
 		record FileEntry(Path root, Path file, VerifierWhiteList.VerifierEntry verifierEntry) {
 		}
 
 		VerifierWhiteList.getList(verifierExportType, electionEventId).stream()
 				.flatMap(verifierEntry -> Stream.concat(
-						getEligibleFiles(sdmDirectory, verifierEntry.pattern()).stream()
-								.map(file -> new FileEntry(sdmDirectory, file, verifierEntry)),
-						getEligibleFiles(sdmOuputPath, verifierEntry.pattern()).stream()
-								.map(file -> new FileEntry(sdmOuputPath, file, verifierEntry))))
+						getEligibleFiles(workspacePath, verifierEntry.pattern()).stream()
+								.map(file -> new FileEntry(workspacePath, file, verifierEntry)),
+						getEligibleFiles(outputPath, verifierEntry.pattern()).stream()
+								.map(file -> new FileEntry(outputPath, file, verifierEntry))))
 				.parallel()
 				.forEach(fileEntry -> {
 					final Path file = fileEntry.file();

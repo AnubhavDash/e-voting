@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
@@ -29,13 +30,19 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 public class DataCollectionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DataCollectionService.class);
 
+	private final PathResolver pathResolver;
 	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
 	private final ElectionEventService electionEventService;
 	private final VerifierCollectorService verifierCollectorService;
 
-	public DataCollectionService(final ExecutorService executorService, final WorkflowService workflowService,
-			final ElectionEventService electionEventService, final VerifierCollectorService verifierCollectorService) {
+	public DataCollectionService(
+			final PathResolver pathResolver,
+			final ExecutorService executorService,
+			final WorkflowService workflowService,
+			final ElectionEventService electionEventService,
+			final VerifierCollectorService verifierCollectorService) {
+		this.pathResolver = pathResolver;
 		this.executorService = executorService;
 		this.workflowService = workflowService;
 		this.electionEventService = electionEventService;
@@ -77,14 +84,13 @@ public class DataCollectionService {
 
 	public DatasetInfo getDatasetFilenameList() {
 		final String electionEventId = electionEventService.findElectionEventId();
-		final String sdmOutputFolderPath = verifierCollectorService.getSdmOutputVerifierFolderPath();
-
+		final String verifierOutputFolderPath = pathResolver.resolveVerifierOutputPath().toString();
 		if (ServerMode.SERVER_MODE_SETUP.equals(workflowService.getServerMode())) {
-			return new DatasetInfo(sdmOutputFolderPath,
+			return new DatasetInfo(verifierOutputFolderPath,
 					Arrays.asList(verifierCollectorService.getExportFilename(VerifierExportType.CONTEXT, electionEventId),
 							verifierCollectorService.getExportFilename(VerifierExportType.SETUP, electionEventId)));
 		} else {
-			return new DatasetInfo(sdmOutputFolderPath,
+			return new DatasetInfo(verifierOutputFolderPath,
 					Collections.singletonList(verifierCollectorService.getExportFilename(VerifierExportType.TALLY, electionEventId)));
 		}
 

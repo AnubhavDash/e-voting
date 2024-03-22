@@ -15,23 +15,22 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
 public class PreComputeService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreComputeService.class);
+
 	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
 	private final BallotRepository ballotRepository;
 	private final BallotConfigService ballotConfigService;
-	private final ElectionEventService electionEventService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final FixedBaseOptimizationsService fixedBaseOptimizationsService;
 	private final VerificationCardSetPreComputeService verificationCardSetPreComputeService;
@@ -41,7 +40,6 @@ public class PreComputeService {
 			final WorkflowService workflowService,
 			final BallotRepository ballotRepository,
 			final BallotConfigService ballotConfigService,
-			final ElectionEventService electionEventService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final FixedBaseOptimizationsService fixedBaseOptimizationsService,
 			final VerificationCardSetPreComputeService verificationCardSetPreComputeService) {
@@ -49,7 +47,6 @@ public class PreComputeService {
 		this.workflowService = workflowService;
 		this.ballotRepository = ballotRepository;
 		this.ballotConfigService = ballotConfigService;
-		this.electionEventService = electionEventService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.fixedBaseOptimizationsService = fixedBaseOptimizationsService;
 		this.verificationCardSetPreComputeService = verificationCardSetPreComputeService;

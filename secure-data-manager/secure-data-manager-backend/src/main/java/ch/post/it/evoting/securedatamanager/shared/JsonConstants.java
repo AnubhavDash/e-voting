@@ -80,10 +80,6 @@ public final class JsonConstants {
 
 	public static final String G = "g";
 
-	public static final String ENCRYPTION_PARAMETERS = "encryptionParameters";
-
-	public static final String SERVER_MODE = "serverMode";
-
 	public static final String RESULT = "result";
 
 	public static final String DETAILS = "details";

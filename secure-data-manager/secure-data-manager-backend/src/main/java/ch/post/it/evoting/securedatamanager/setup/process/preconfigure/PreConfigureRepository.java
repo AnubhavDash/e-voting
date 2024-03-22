@@ -10,7 +10,6 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -61,7 +60,7 @@ public class PreConfigureRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreConfigureRepository.class);
 
 	private static final String EMPTY_SIGNATURE = "";
-	private static final String ERROR_SAVING_DUPLICATED = "Error saving entity: {0}. It is duplicated.";
+	private static final String ERROR_SAVING_DUPLICATED = "Error saving entity: {}. It is duplicated.";
 
 	private final ElectionEventRepository electionEventRepository;
 	private final BallotBoxRepository ballotBoxRepository;
@@ -98,7 +97,7 @@ public class PreConfigureRepository {
 	}
 
 	/**
-	 * Creates the elections_config using the configuration-anonymized and saves it. Saves the customer input files: configuration-anonymized and
+	 * Creates the elections_config using the configuration-anonymized and saves it. Saves the input files: configuration-anonymized and
 	 * encryptionParameters.
 	 *
 	 * @return the generated election event id.
@@ -115,7 +114,7 @@ public class PreConfigureRepository {
 
 		// Create and save elections_config
 		final ObjectNode electionsConfig = ElectionsConfigFactory.createElectionsConfig(configuration);
-		final Path electionsConfigPath = pathResolver.resolveSdmConfigPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
+		final Path electionsConfigPath = pathResolver.resolveConfigurationPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
 		try {
 			final byte[] electionsConfigBytes = objectMapper.writeValueAsBytes(electionsConfig);
 			Files.write(electionsConfigPath, electionsConfigBytes);
@@ -124,12 +123,7 @@ public class PreConfigureRepository {
 			throw new UncheckedIOException("Failed to serialize elections_config.", e);
 		}
 
-		// Copy the input file to sdm/{ee}/CUSTOMER/input
 		final String electionEventId = electionsConfig.get(JsonConstants.ELECTION_EVENTS).get(0).get(JsonConstants.ID).asText();
-		cantonConfigConfigFileRepository.save(electionEventId, configuration);
-
-		// Rename the input file to {ee}-configuration-anonymized
-		cantonConfigConfigFileRepository.renameConfigurationFile(electionEventId);
 
 		LOGGER.info("Election pre-configuration completed.");
 
@@ -147,7 +141,7 @@ public class PreConfigureRepository {
 		final JsonObjectBuilder jsonBuilderResult = Json.createObjectBuilder();
 
 		// load json from file
-		final Path electionsConfigPath = pathResolver.resolveSdmConfigPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
+		final Path electionsConfigPath = pathResolver.resolveConfigurationPath().resolve(Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG);
 		try (final InputStream is = Files.newInputStream(electionsConfigPath)) {
 
 			final JsonNode rootNode = jsonReader.readTree(is);
@@ -236,7 +230,7 @@ public class PreConfigureRepository {
 			} catch (final ORecordDuplicatedException e) {
 				// duplicated error
 				final String entityName = ballotTextRepository.getClass().getName();
-				LOGGER.error(MessageFormat.format(ERROR_SAVING_DUPLICATED, entityName, e));
+				LOGGER.error(ERROR_SAVING_DUPLICATED, entityName, e);
 			}
 		}
 
@@ -299,7 +293,7 @@ public class PreConfigureRepository {
 			} catch (final ORecordDuplicatedException e) {
 				// duplicated error
 				final String entityName = repository.getClass().getName();
-				LOGGER.error(MessageFormat.format(ERROR_SAVING_DUPLICATED, entityName, e));
+				LOGGER.error(ERROR_SAVING_DUPLICATED, entityName, e);
 			}
 		}
 		return jsonArraySaved;
