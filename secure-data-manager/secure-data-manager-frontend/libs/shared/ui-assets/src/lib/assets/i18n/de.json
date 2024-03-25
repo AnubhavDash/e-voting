@@ -229,7 +229,7 @@
 				"4": "Urnengang importieren [4]",
 				"5": "Urnengang importieren [5]"
 			},
-			"instruction": "Bitte wählen Sie die Exportdatei aus",
+			"instruction": "Bitte wählen Sie die entsprechende Importdatei aus, um den Vorgang fortzusetzen.",
 			"from": {
 				"1": "aus Setup.",
 				"2": "aus Online.",
@@ -240,7 +240,14 @@
 			"pageActions": {
 				"import": "Importieren",
 				"complete": "Import wurde erfolgreich verarbeitet!",
-				"instruction": "Bitte wählen Sie die Exportdatei aus Online.",
+				"instruction": "Bitte wählen Sie die angeforderte Importdatei aus.",
+				"importNumber": {
+					"1": "[1]",
+					"2": "[2]",
+					"3": "[3]",
+					"4": "[4]",
+					"5": "[5]"
+				},
 				"inProgress": "Import läuft..."
 			}
 		}

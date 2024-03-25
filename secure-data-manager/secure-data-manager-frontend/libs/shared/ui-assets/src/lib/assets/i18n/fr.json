@@ -229,7 +229,7 @@
 				"4": "Importer scrutin [4]",
 				"5": "Importer scrutin[5]"
 			},
-			"instruction": "Veuillez sélectionner le fichier exporté",
+			"instruction": "Veuillez sélectionner le fichier d'importation correspondant pour continuer le processus.",
 			"from": {
 				"1": "depuis la configuration.",
 				"2": "depuis en ligne.",
@@ -240,7 +240,14 @@
 			"pageActions": {
 				"import": "Importer",
 				"complete": "L'importation a été traitée avec succès !",
-				"instruction": "Veuillez sélectionner le fichier exporté depuis en ligne.",
+				"instruction": "Veuillez sélectionner le fichier d'importation requis.",
+				"importNumber": {
+					"1": "[1]",
+					"2": "[2]",
+					"3": "[3]",
+					"4": "[4]",
+					"5": "[5]"
+				},
 				"inProgress": "Importation en cours..."
 			}
 		}

@@ -229,7 +229,7 @@
 				"4": "Importa Evento Elettorale [4]",
 				"5": "Importa Evento Elettorale [5]"
 			},
-			"instruction": "Si prega di selezionare il file di esportazione",
+			"instruction": "Si prega di selezionare il file di importazione corrispondente per continuare il processo.",
 			"from": {
 				"1": "da Setup.",
 				"2": "da Online.",
@@ -240,7 +240,14 @@
 			"pageActions": {
 				"import": "Importa",
 				"complete": "L'importazione è stata elaborata con successo!",
-				"instruction": "Si prega di selezionare il file di esportazione da Online.",
+				"instruction": "Si prega di selezionare il file di importazione richiesto.",
+				"importNumber": {
+					"1": "[1]",
+					"2": "[2]",
+					"3": "[3]",
+					"4": "[4]",
+					"5": "[5]"
+				},
 				"inProgress": "Importazione in corso..."
 			}
 		}

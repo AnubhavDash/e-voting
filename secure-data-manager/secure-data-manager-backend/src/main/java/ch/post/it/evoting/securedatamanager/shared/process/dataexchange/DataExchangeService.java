@@ -69,14 +69,22 @@ public class DataExchangeService {
 		LOGGER.debug("Importing SDM data... [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
 		workflowService.notify(importWorkflowStep, WorkflowStatus.IN_PROGRESS);
 
-		try (final InputStream inputStream = zip.getInputStream()) {
+		CompletableFuture.runAsync(
+				() -> {
+					try (final InputStream inputStream = zip.getInputStream()) {
 			importExportService.importElectionEventData(inputStream);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
-
-		workflowService.notify(importWorkflowStep, WorkflowStatus.COMPLETE);
-		LOGGER.info("SDM data successfully imported. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
+					} catch (final IOException e) {
+						throw new UncheckedIOException(e);
+					}
+				}, executorService
+		).thenRun(() -> {
+			workflowService.notify(importWorkflowStep, WorkflowStatus.COMPLETE);
+			LOGGER.info("SDM data successfully imported. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
+		}).exceptionally(throwable -> {
+			LOGGER.info("SDM data import failed. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
+			workflowService.notify(importWorkflowStep, WorkflowStatus.ERROR);
+			throw new IllegalStateException(String.format("The workflow step [%s] failed.", importWorkflowStep.name()), throwable);
+		});
 	}
 
 	public ExportInfo getExportInfo(final String electionEventId, final int exchangeIndex) {

@@ -229,7 +229,7 @@
 				"4": "Import Election Event [4]",
 				"5": "Import Election Event [5]"
 			},
-			"instruction": "Please select the export file",
+			"instruction": "Please select the corresponding import file to continue the process.",
 			"from": {
 				"1": "from Setup.",
 				"2": "from Online.",
@@ -240,7 +240,14 @@
 			"pageActions": {
 				"import": "Import",
 				"complete": "Import has been successfully processed!",
-				"instruction": "Please select the export file from Online.",
+				"instruction": "Please select to requested import file",
+				"importNumber": {
+					"1": "[1]",
+					"2": "[2]",
+					"3": "[3]",
+					"4": "[4]",
+					"5": "[5]"
+				},
 				"inProgress": "Import in progress..."
 			}
 		}
