@@ -40,6 +40,7 @@ import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0110Factory;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0222Factory;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableResultsFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
+import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -90,7 +91,7 @@ class TallyComponentFilesServiceTest {
 
 		ballotBoxes.forEach(
 				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox.ballotId, ballotBox.ballotBoxId)).thenReturn(
-						testFolderPath.resolve("ballot_boxes").resolve(ballotBox.ballotBoxId)));
+						testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBox.ballotBoxId)));
 
 		cantonConfigTallyService = new CantonConfigService(new CantonConfigTallyFileRepository(pathResolverMock, signatureKeystoreMock));
 

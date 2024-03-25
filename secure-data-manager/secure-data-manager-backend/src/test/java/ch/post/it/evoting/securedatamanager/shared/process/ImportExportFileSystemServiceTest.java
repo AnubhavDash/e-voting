@@ -41,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.securedatamanager.shared.Constants;
 
 @ExtendWith(MockitoExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
@@ -269,9 +270,9 @@ class ImportExportFileSystemServiceTest {
 		final String electionEventDirectory = String.format("%s/", electionEventId);
 		final String context = "context/";
 		final String setup = "setup/";
-		final String verificationCardSets = VerifierWhiteList.VERIFICATION_CARD_SETS + "/";
+		final String verificationCardSets = Constants.VERIFICATION_CARD_SETS + "/";
 		final String tally = "tally/";
-		final String ballotBoxes = tally + VerifierWhiteList.BALLOT_BOXES + "/";
+		final String ballotBoxes = tally + Constants.BALLOT_BOXES + "/";
 
 		files.add(new FileExportInformation(configurationDirectory, SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG,
 				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD)));

@@ -12,16 +12,9 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
-import com.google.common.annotations.VisibleForTesting;
-
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
 public final class VerifierWhiteList {
-
-	@VisibleForTesting
-	static final String BALLOT_BOXES = "ballot_boxes";
-	@VisibleForTesting
-	static final String VERIFICATION_CARD_SETS = "verification_card_sets";
 
 	private static final String CONTEXT = "context";
 	private static final String SETUP = "setup";
@@ -48,10 +41,10 @@ public final class VerifierWhiteList {
 		final Path contextPath = Path.of(CONTEXT);
 
 		final Path setupPath = Path.of(SETUP);
-		final UnaryOperator<Path> verificationCardSetsPath = basePath -> basePath.resolve(VERIFICATION_CARD_SETS);
+		final UnaryOperator<Path> verificationCardSetsPath = basePath -> basePath.resolve(Constants.VERIFICATION_CARD_SETS);
 
 		final Path tallyPath = Path.of(TALLY);
-		final Path ballotBoxesPath = tallyPath.resolve(BALLOT_BOXES);
+		final Path ballotBoxesPath = tallyPath.resolve(Constants.BALLOT_BOXES);
 
 		switch (verifierExportType) {
 		case CONTEXT -> {
