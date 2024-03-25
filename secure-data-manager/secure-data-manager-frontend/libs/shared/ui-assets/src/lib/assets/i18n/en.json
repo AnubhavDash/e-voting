@@ -7,9 +7,7 @@
 		"previous": "Previous",
 		"next": "Next",
 		"cancel": "Cancel",
-		"confirm": "Confirm",
-		"save": "Save",
-		"delete": "Delete"
+		"confirm": "Confirm"
 	},
 	"error": {
 		"generic": "Something went wrong. Contact with Support."
@@ -52,18 +50,6 @@
 		"DECRYPT": "Decrypt",
 		"GENERATE_TALLY_FILES": "Tally",
 		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
-	},
-	"progress": {
-		"title": "Progress",
-		"startedAt": "Started:",
-		"notStarted": "Not Started",
-		"runTime": "Run time:",
-		"finishedAt": "Finished:",
-		"metric": {
-			"info": "Metrics processor",
-			"cpuUsed": "CPU used:",
-			"memoryUsed": "Memory used:"
-		}
 	},
 	"passwords": {
 		"boardMembers": {
@@ -424,35 +410,46 @@
 		}
 	},
 	"selectSettings": {
-		"title": "Select Settings",
-		"instruction": "Please select your settings below. If your settings does not appear, you are also able to add a new one.",
-		"existingSettings": "Existing Settings:",
-		"noSettings": "No existing settings. Please add a new one.",
-		"add": "Add new",
-		"copy": "Copy",
-		"select": "Select"
+		"title": "Select election event",
+		"instruction": "Please select your settings below.",
+		"existingSettings": "Existing election event:",
+		"pageActions": {
+			"selectInstruction": "Please select election event.",
+			"add": "Add new",
+			"copy": "Copy",
+			"select": "Select",
+			"addSettingsInstruction": "No existing configuration, please add a new one.",
+			"addSettings": "Add configuration"
+		}
 	},
 	"manageSettings": {
-		"title": "Manage Settings",
-		"instruction": "Please fill the settings below.",
-		"start": "Start SDM",
-		"starting": "SDM is starting with your settings.",
+		"title": "Manage election event properties",
+		"instruction": "Verify the SDM configuration for the election event below.",
+		"pageActions": {
+			"instruction": "Please check the configuration.",
+			"delete": "Delete",
+			"save": "Save",
+			"start": "Start SDM",
+			"starting": "SDM is starting with your configuration."
+		},
 		"properties": {
 			"overallSection": {
 				"title": "Overall",
-				"alias": "Alias of the settings",
+				"alias": "Election event seed",
 				"mode": "Mode of the Secure Data Manager",
-				"onlineHost": "Voter Portal Host (ONLINE Mode only)",
+				"onlineHost": "Voter Portal URL (ONLINE Mode only)",
+				"votingServerUrl": "Voting Server URL (ONLINE Mode only)",
 				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
 				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)"
 			},
 			"dataSection": {
 				"title": "Workspace & Data Exchange",
 				"workspaceFolder": "Workspace folder",
-				"outputFolder": "Output folder",
-				"printFolder": "Output folder for the print data",
-				"verifierFolder": "Output folder for the verifier data",
-				"password": "Password for database, SDM import/export and verifier dataset encryption"
+				"outputFolder": "Export folder",
+				"printFolder": "Print data folder",
+				"verifierFolder": "Verifier data folder",
+				"disFolder": "DIS data folder",
+				"password": "Encryption password for database, SDM import/export and verifier dataset"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",
@@ -462,9 +459,8 @@
 			"chunksSection": {
 				"title": "Chunks",
 				"choiceCodeGenerationChunkSize": "Maximum number voting cards for each chunk to be computed",
-				"chunkSizePlaceholder": "Enter chunk size",
-				"normalElectionEvent": "Normal Election Event",
-				"bigElectionEvent": "Big Election Event"
+				"normalElectionEvent": "100 (Normal event size)",
+				"bigElectionEvent": "20 (Big event size)"
 			}
 		}
 	}

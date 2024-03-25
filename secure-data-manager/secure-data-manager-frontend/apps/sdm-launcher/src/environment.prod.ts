@@ -8,30 +8,30 @@ import localeItCH from '@angular/common/locales/it-CH';
 import {Environment} from '@sdm/shared-util-types';
 
 export const environment: Environment = {
-  production: true,
-  workflowEnabled: false,
-  backendPath: '',
-  remoteServerAvailable: false,
-  locales: [
-    {
-      id: 'de',
-      name: 'Deutsch',
-      data: localeDeCH,
-    },
-    {
-      id: 'fr',
-      name: 'Français',
-      data: localeFrCH,
-    },
-    {
-      id: 'it',
-      name: 'Italiano',
-      data: localeItCH,
-    },
-    {
-      id: 'en',
-      name: 'English',
-      data: localeEnGB,
-    },
-  ],
+	production: true,
+	workflowEnabled: false,
+	backendPath: '',
+	remoteServerAvailable: false,
+	locales: [
+		{
+			id: 'de',
+			name: 'Deutsch',
+			data: localeDeCH,
+		},
+		{
+			id: 'fr',
+			name: 'Français',
+			data: localeFrCH,
+		},
+		{
+			id: 'it',
+			name: 'Italiano',
+			data: localeItCH,
+		},
+		{
+			id: 'en',
+			name: 'English',
+			data: localeEnGB,
+		},
+	],
 };

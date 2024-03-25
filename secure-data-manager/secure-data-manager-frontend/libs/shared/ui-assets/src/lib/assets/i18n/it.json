@@ -7,9 +7,7 @@
 		"previous": "Precedente",
 		"next": "Avanti",
 		"cancel": "Annulla",
-		"confirm": "Conferma",
-		"save": "Salvare",
-		"delete": "Eliminare"
+		"confirm": "Conferma"
 	},
 	"error": {
 		"generic": "Qualcosa è andato storto. Contattare il supporto."
@@ -52,18 +50,6 @@
 		"DECRYPT": "Decritta",
 		"GENERATE_TALLY_FILES": "Conteggio",
 		"TALLY_DATA_COLLECTION": "Verificatore (Tally)"
-	},
-	"progress": {
-		"title": "Progresso",
-		"startedAt": "Inizio:",
-		"notStarted": "Non Iniziato",
-		"runTime": "Durata:",
-		"finishedAt": "Fine:",
-		"metric": {
-			"info": "Processore di metriche",
-			"cpuUsed": "CPU utilizzata:",
-			"memoryUsed": "Memoria utilizzata:"
-		}
 	},
 	"passwords": {
 		"boardMembers": {
@@ -424,47 +410,57 @@
 		}
 	},
 	"selectSettings": {
-		"title": "Seleziona impostazioni",
-		"instruction": "Seleziona le tue impostazioni qui sotto. Se le tue impostazioni non appaiono, puoi anche aggiungerne di nuove.",
-		"existingSettings": "Impostazioni esistenti:",
-		"noSettings": "Nessuna impostazione esistente. Aggiungi una nuova.",
-		"add": "Aggiungi nuovo",
-		"copy": "Copia",
-		"select": "Seleziona"
+		"title": "Seleziona evento elettorale",
+		"instruction": "Si prega di selezionare le impostazioni di seguito.",
+		"existingSettings": "Evento elettorale esistente:",
+		"pageActions": {
+			"selectInstruction": "Si prega di selezionare un evento elettorale.",
+			"add": "Aggiungi nuovo",
+			"copy": "Copia",
+			"select": "Seleziona",
+			"addSettingsInstruction": "Nessuna configurazione esistente, si prega di aggiungerne una nuova.",
+			"addSettings": "Aggiungi configurazione"
+		}
 	},
 	"manageSettings": {
-		"title": "Gestisci impostazioni",
-		"instruction": "Compila le impostazioni qui sotto.",
-		"start": "Avvia SDM",
-		"starting": "SDM si avvia con le tue impostazioni.",
+		"title": "Gestisci proprietà dell'evento elettorale",
+		"instruction": "Verifica la configurazione SDM per l'evento elettorale di seguito.",
+		"pageActions": {
+			"instruction": "Si prega di controllare la configurazione.",
+			"delete": "Elimina",
+			"save": "Salva",
+			"start": "Avvia SDM",
+			"starting": "SDM sta partendo con la tua configurazione."
+		},
 		"properties": {
 			"overallSection": {
-				"title": "Generale",
-				"alias": "Alias delle impostazioni",
+				"title": "Complessivo",
+				"alias": "Seed dell'evento elettorale",
 				"mode": "Modalità del SDM",
-				"onlineHost": "Host del portale dei votanti (solo modalità ONLINE)",
-				"twoWaySSLLocation": "Posizione keystore SSL bidirezionale (.p12)",
-				"twoWaySSLPwdLocation": "Posizione password SSL bidirezionale (.txt)"
+				"onlineHost": "URL del portale dei votanti (solo modalità ONLINE)",
+				"votingServerUrl": "URL del Server di Voto (solo modalità ONLINE)",
+				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
+				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)"
 			},
 			"dataSection": {
-				"title": "Spazio di lavoro e scambio dati",
-				"workspaceFolder": "Cartella di lavoro",
-				"outputFolder": "Cartella di output",
-				"printFolder": "Cartella di output dei file di stampa",
-				"verifierFolder": "Cartella di output dei file del verificatore",
-				"password": "Password di crittografia del database, export/import SDM e set di dati del verificatore"
+				"title": "Spazio di Lavoro e Scambio Dati",
+				"workspaceFolder": "Cartella dello Spazio di Lavoro",
+				"outputFolder": "Cartella di Esportazione",
+				"printFolder": "Cartella dei Dati di Stampa",
+				"verifierFolder": "Cartella dei Dati del Verifier",
+				"disFolder": "Cartella dei Dati del DIS",
+				"password": "Password di cifratura per database, import/export SDM e insieme di dati del Verifier"
 			},
 			"directTrustSection": {
-				"title": "Fiducia diretta",
-				"directTrustLocation": "Posizione keystore fiducia diretta (.p12)",
-				"directTrustPwdLocation": "Posizione password fiducia diretta (.txt)"
+				"title": "Direct Trust",
+				"directTrustLocation": "Posizione del Direct Trust Keystore (.p12)",
+				"directTrustPwdLocation": "Posizione della password del Direct Trust Keystore (.txt)"
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Numero massimo di schede di voto per ogni chunk da calcolare",
-				"chunkSizePlaceholder": "Inserisci la dimensione del chunk",
-				"normalElectionEvent": "Elezione normale",
-				"bigElectionEvent": "Grande elezione"
+				"choiceCodeGenerationChunkSize": "Numero massimo di schede elettorali da calcolare per ogni chunk",
+				"normalElectionEvent": "100 (Dimensione evento normale)",
+				"bigElectionEvent": "20 (Dimensione evento grande)"
 			}
 		}
 	}

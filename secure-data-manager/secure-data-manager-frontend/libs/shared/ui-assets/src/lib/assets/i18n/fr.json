@@ -7,9 +7,7 @@
 		"previous": "Précédent",
 		"next": "Suivant",
 		"cancel": "Annuler",
-		"confirm": "Confirmer",
-		"save": "Enregistrer",
-		"delete": "Supprimer"
+		"confirm": "Confirmer"
 	},
 	"error": {
 		"generic": "Quelque chose s'est mal passé. Contactez le support."
@@ -52,18 +50,6 @@
 		"DECRYPT": "Déchiffrer",
 		"GENERATE_TALLY_FILES": "Dépouillement",
 		"TALLY_DATA_COLLECTION": "Vérifier (Dépouillement)"
-	},
-	"progress": {
-		"title": "Progrès",
-		"startedAt": "Commencé :",
-		"notStarted": "Non démarré",
-		"runTime": "Durée d'exécution :",
-		"finishedAt": "Terminé :",
-		"metric": {
-			"info": "Processeur de métriques",
-			"cpuUsed": "CPU utilisé :",
-			"memoryUsed": "Mémoire utilisée :"
-		}
 	},
 	"passwords": {
 		"boardMembers": {
@@ -424,35 +410,46 @@
 		}
 	},
 	"selectSettings": {
-		"title": "Sélectionner les paramètres",
-		"instruction": "Veuillez sélectionner vos paramètres ci-dessous. Si vos paramètres n'apparaissent pas, vous pouvez également en ajouter de nouveaux.",
-		"existingSettings": "Paramètres existants :",
-		"noSettings": "Aucun paramètre existant. Veuillez en ajouter un nouveau.",
-		"add": "Ajouter nouveau",
-		"copy": "Copier",
-		"select": "Sélectionner"
+		"title": "Sélectionner un événement électoral",
+		"instruction": "Veuillez sélectionner vos paramètres ci-dessous.",
+		"existingSettings": "Événement électoral existant :",
+		"pageActions": {
+			"selectInstruction": "Veuillez sélectionner un événement électoral.",
+			"add": "Ajouter nouveau",
+			"copy": "Copier",
+			"select": "Sélectionner",
+			"addSettingsInstruction": "Aucune configuration existante, veuillez en ajouter une nouvelle.",
+			"addSettings": "Ajouter une configuration"
+		}
 	},
 	"manageSettings": {
-		"title": "Gérer les paramètres",
-		"instruction": "Veuillez remplir les paramètres ci-dessous.",
-		"start": "Démarrer SDM",
-		"starting": "SDM démarre avec vos paramètres.",
+		"title": "Gérer les propriétés de l'événement électoral",
+		"instruction": "Vérifiez la configuration SDM pour l'événement électoral ci-dessous.",
+		"pageActions": {
+			"instruction": "Veuillez vérifier la configuration.",
+			"delete": "Supprimer",
+			"save": "Enregistrer",
+			"start": "Démarrer SDM",
+			"starting": "SDM démarre avec votre configuration."
+		},
 		"properties": {
 			"overallSection": {
 				"title": "Général",
-				"alias": "Alias des paramètres",
-				"mode": "Mode du SDM",
+				"alias": "Graine de l'événement électoral",
+				"mode": "Mode du Gestionnaire de données sécurisé",
 				"onlineHost": "Hôte du portail électoral (mode ONLINE uniquement)",
+				"votingServerUrl": "URL du serveur de vote (mode ONLINE uniquement)",
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
 				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
 			},
 			"dataSection": {
-				"title": "Espace de travail et échange de données",
+				"title": "Espace de travail & Échange de données",
 				"workspaceFolder": "Dossier de l'espace de travail",
-				"outputFolder": "Dossier de sortie",
-				"printFolder": "Dossier de sortie des données d'impression",
-				"verifierFolder": "Dossier de sortie des données du verifier",
-				"password": "Mot de passe de chiffrement de la base de données, de l'exportation/importation SDM et de l'ensemble de données du verifier"
+				"outputFolder": "Dossier d'exportation",
+				"printFolder": "Dossier des données d'impression",
+				"verifierFolder": "Dossier des données du Verifier",
+				"disFolder": "Dossier des données du DIS",
+				"password": "Mot de passe de chiffrement pour la base de données, l'import/export SDM et les datasets du Verifier"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",
@@ -461,10 +458,9 @@
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Nombre maximal de cartes de vote pour chaque chunk à calculer",
-				"chunkSizePlaceholder": "Entrez la taille du chunk",
-				"normalElectionEvent": "Élection normale",
-				"bigElectionEvent": "Grande élection"
+				"choiceCodeGenerationChunkSize": "Nombre maximal de bulletins de vote à calculer pour chaque fragment",
+				"normalElectionEvent": "100 (Taille d'événement normale)",
+				"bigElectionEvent": "20 (Taille d'événement important)"
 			}
 		}
 	}

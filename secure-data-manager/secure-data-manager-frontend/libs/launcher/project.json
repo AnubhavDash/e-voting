@@ -1,10 +1,10 @@
 {
-	"name": "settings",
+	"name": "launcher",
 	"$schema": "../../node_modules/nx/schemas/project-schema.json",
-	"sourceRoot": "libs/settings/src",
+	"sourceRoot": "libs/launcher/src",
 	"prefix": "sdm",
 	"tags": [
-		"scope:settings",
+		"scope:launcher",
 		"type:process"
 	],
 	"projectType": "library",
@@ -15,7 +15,7 @@
 				"{workspaceRoot}/coverage/{projectRoot}"
 			],
 			"options": {
-				"jestConfig": "libs/settings/jest.config.ts",
+				"jestConfig": "libs/launcher/jest.config.ts",
 				"passWithNoTests": true
 			},
 			"configurations": {
@@ -32,8 +32,8 @@
 			],
 			"options": {
 				"lintFilePatterns": [
-					"libs/settings/**/*.ts",
-					"libs/settings/**/*.html"
+					"libs/launcher/**/*.ts",
+					"libs/launcher/**/*.html"
 				]
 			}
 		}

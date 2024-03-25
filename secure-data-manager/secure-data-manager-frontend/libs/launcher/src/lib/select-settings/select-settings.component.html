@@ -9,17 +9,22 @@
 </p>
 
 <ng-container *ngIf="settingsList.length > 0; else noSettings">
-
-	<div class="page-actions">
+	<div class="alert alert-info page-actions">
+		<i class="bi bi-cursor" aria-hidden="true"></i>
+		<p>
+			{{ 'selectSettings.pageActions.selectInstruction' | translate }}
+		</p>
 		<button (click)="addSettings()" class="btn btn-link" type="button">
-			{{ 'selectSettings.add' | translate }}
+			<i aria-hidden="true" class="bi bi-plus-circle"></i>
+			{{ 'selectSettings.pageActions.add' | translate }}
 		</button>
 		<button (click)="copySettings()" [disabled]="selectedSettings === null" class="btn btn-link" type="button">
-			{{ 'selectSettings.copy' | translate }}
+			<i aria-hidden="true" class="bi bi-copy"></i>
+			{{ 'selectSettings.pageActions.copy' | translate }}
 		</button>
 		<button (click)="selectSettings()" [disabled]="selectedSettings === null" class="btn btn-primary" type="button">
 			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-			{{ 'selectSettings.select' | translate }}
+			{{ 'selectSettings.pageActions.select' | translate }}
 		</button>
 	</div>
 
@@ -39,16 +44,16 @@
 		</li>
 	</ul>
 </ng-container>
-<ng-template #noSettings>
 
-	<div class="page-actions">
+<ng-template #noSettings>
+	<div class="alert alert-info page-actions">
+		<i class="bi bi-cursor" aria-hidden="true"></i>
+		<p>
+			{{ 'selectSettings.pageActions.addSettingsInstruction' | translate }}
+		</p>
 		<button (click)="addSettings()" class="btn btn-primary" type="button">
-			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-			{{ 'selectSettings.addSettings' | translate }}
+			<i aria-hidden="true" class="bi bi-plus-circle"></i>
+			{{ 'selectSettings.pageActions.addSettings' | translate }}
 		</button>
 	</div>
-
-	<p class="fw-light fs-5">
-		{{ 'selectSettings.noSettings' | translate }}
-	</p>
 </ng-template>
