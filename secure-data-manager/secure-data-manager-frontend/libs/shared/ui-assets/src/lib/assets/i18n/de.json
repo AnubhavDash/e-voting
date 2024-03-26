@@ -105,7 +105,7 @@
 	},
 	"preConfigure": {
 		"title": "Vorkonfiguration des Urnengangs",
-		"instruction": "Bitte geben Sie einen Seedwert ein und überprüfen Sie die unten stehenden Informationen, um mit der Vorkonfiguration des Urnengangs fortzufahren.",
+		"instruction": "Bitte geben Sie einen Seedwert ein und überprüfen Sie die untenstehenden Informationen, um mit der Vorkonfiguration des Urnengangs fortzufahren.",
 		"encryptionGroupSeed": {
 			"title": "Verschlüsselungsparameter-Seed",
 			"label": "Seed-Wert",
@@ -122,7 +122,7 @@
 		"eventSummary": {
 			"title": "Zusammenfassung des Urnengangs",
 			"alias": "Alias",
-			"seed": "Startwert",
+			"seed": "Seed-Wert",
 			"date": "Datum",
 			"contestDate": "Datum des Urnengangs:",
 			"fromDate": "Von",
@@ -169,9 +169,9 @@
 				"upload": "Datei hochladen"
 			},
 			"enterSeed": {
-				"instruction": "Bitte geben Sie einen Startwert ein.",
+				"instruction": "Bitte geben Sie einen Seed-Wert ein.",
 				"backToUpload": "Upload ändern",
-				"confirm": "Startwert bestätigen"
+				"confirm": "Seed-Wert bestätigen"
 			},
 			"startPreConfiguration": {
 				"instruction": "Bitte starten Sie die Vorkonfiguration.",
@@ -211,11 +211,11 @@
 				"export": "Exportieren",
 				"complete": "Export wurde erfolgreich erstellt.",
 				"goTo": {
-					"1": "Gehe zu Online-PC",
-					"2": "Gehe zu Setup-PC",
-					"3": "Gehe zu Online-PC",
-					"4": "Gehe zu Online-PC",
-					"5": "Gehe zu Tally-PC"
+					"1": "Gehen Sie zum Online-PC",
+					"2": "Gehen Sie zum Setup-PC",
+					"3": "Gehen Sie zum Online-PC",
+					"4": "Gehen Sie zum Online-PC",
+					"5": "Gehen Sie zum Tally-PC"
 				},
 				"instruction": "Bitte überprüfen Sie den Exportordner.",
 				"inProgress": "Export läuft..."
@@ -317,7 +317,7 @@
 		"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
 		"pageActions": {
 			"collect": "Sammlung",
-			"complete": "Dataset(s) wurde erfolgreich erstellt.",
+			"complete": "Dataset(s) wurde(n) erfolgreich erstellt.",
 			"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
 			"inProgress": "Datensammlung läuft..."
 		},
