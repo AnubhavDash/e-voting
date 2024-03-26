@@ -7,7 +7,10 @@
 		"previous": "Précédent",
 		"next": "Suivant",
 		"cancel": "Annuler",
-		"confirm": "Confirmer"
+		"confirm": "Confirmer",
+		"save": "Enregistrer",
+		"delete": "Supprimer",
+		"close": "Fermer"
 	},
 	"error": {
 		"generic": "Quelque chose s'est mal passé. Contactez le support.",

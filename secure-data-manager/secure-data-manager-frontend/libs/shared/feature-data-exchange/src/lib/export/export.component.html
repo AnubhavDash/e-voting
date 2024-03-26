@@ -62,15 +62,6 @@
 		{{ 'dataExchange.exportInfo.title' | translate }}
 	</div>
 	<div class="card-body">
-		<dl class="row mb-0">
-			<dt class="col-sm-3">
-				{{ 'dataExchange.exportInfo.targetFolder' | translate }}
-			</dt>
-			<dd class="col-sm-9">{{ exportInfo?.outputFolder }}</dd>
-			<dt class="col-sm-3">
-				{{ 'dataExchange.exportInfo.filename' | translate }}
-			</dt>
-			<dd class="col-sm-9">{{ exportInfo?.exportFilename }}</dd>
-		</dl>
+		<sdm-export-information [exchangeIndex]="exchangeIndex"></sdm-export-information>
 	</div>
 </div>

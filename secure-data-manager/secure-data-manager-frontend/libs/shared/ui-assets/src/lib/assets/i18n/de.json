@@ -7,7 +7,10 @@
 		"previous": "Zurück",
 		"next": "Weiter",
 		"cancel": "Abbrechen",
-		"confirm": "Bestätigen"
+		"confirm": "Bestätigen",
+		"save": "Speichern",
+		"delete": "Löschen",
+		"close": "Schliessen"
 	},
 	"error": {
 		"generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support.",

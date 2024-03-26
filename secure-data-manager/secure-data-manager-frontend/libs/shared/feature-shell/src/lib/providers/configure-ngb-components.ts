@@ -2,7 +2,10 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-import {NgbModalConfig, NgbProgressbarConfig} from '@ng-bootstrap/ng-bootstrap';
+import {
+  NgbModalConfig,
+  NgbProgressbarConfig,
+} from '@ng-bootstrap/ng-bootstrap';
 
 export const configureNgbComponents =
 	(progressbarConfig: NgbProgressbarConfig, modalConfig: NgbModalConfig) =>
@@ -16,4 +19,5 @@ export const configureNgbComponents =
 			modalConfig.keyboard = false;
 			modalConfig.backdrop = 'static';
 			modalConfig.size = 'lg';
+			modalConfig.centered = true;
 		};
