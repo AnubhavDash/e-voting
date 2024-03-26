@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.workflow;
 
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.NONE;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.valueOf;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IDLE;
@@ -141,39 +143,32 @@ public class WorkflowService {
 				// End log exists and is after start log, returns COMPLETE or ERROR state
 				if (COMPLETE.name().equals(endLog.status())) {
 					readiness.set(true);
+					return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
+							startLog.contextId(), NONE);
 				}
-				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
-						startLog.contextId());
+				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), ERROR, startLog.contextId(), valueOf(endLog.exceptionCode()));
+
 			} else {
 				// End log not exists, returns IN_PROGRESS state
-				return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId());
+				return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId(), NONE);
 			}
 		} else {
 			// No start log for current step, decides if state is READY or IDLE based on readiness.
 			if (readiness.get()) {
 				readiness.set(false);
-				return new WorkflowState(workflowStep, null, null, READY, contextId);
+				return new WorkflowState(workflowStep, null, null, READY, contextId, NONE);
 			} else {
-				return new WorkflowState(workflowStep, null, null, IDLE, contextId);
+				return new WorkflowState(workflowStep, null, null, IDLE, contextId, NONE);
 			}
 		}
 	}
 
-	/**
-	 * Notify with an empty contextId. For all steps but children steps.
-	 */
-	public void notify(final WorkflowStep step, final WorkflowStatus status) {
-		notify(step, status, "");
-	}
-
-	/**
-	 * Notify with contextId.
-	 */
-	public void notify(final WorkflowStep step, final WorkflowStatus status, final String contextId) {
-		workflowLogService.saveLog(step, status, contextId);
+	private void notify(final WorkflowStep step, final WorkflowStatus status, final String contextId, final WorkflowExceptionCode exceptionCode) {
+		workflowLogService.saveLog(step, status, contextId, exceptionCode);
 
 		if (ERROR.equals(status)) {
-			LOGGER.error("Workflow failed. [step: {}, status: {}, contextId: {}] has failed.", step, status, contextId);
+			LOGGER.error("Workflow failed. [step: {}, status: {}, contextId: {}, exceptionCode: {}] has failed.", step, status, contextId,
+					exceptionCode.name());
 		} else {
 			LOGGER.info("Workflow notification. [step: {}, status: {}, contextId: {}].", step, status, contextId);
 		}
@@ -199,7 +194,7 @@ public class WorkflowService {
 					});
 			if (allComplete) {
 				// Notify parent step as COMPLETE.
-				notify(step.getParent(), COMPLETE);
+				notify(step.getParent(), COMPLETE, "", NONE);
 				return;
 			}
 
@@ -214,9 +209,34 @@ public class WorkflowService {
 
 			// If not, then other children are necessarily ready so parent is READY.
 			if (!inProgress) {
-				notify(step.getParent(), READY);
+				notify(step.getParent(), READY, "", NONE);
 			}
 		}
+	}
+
+	public void notifyInProgress(final WorkflowStep step, final String contextId) {
+		notify(step, IN_PROGRESS, contextId, NONE);
+	}
+
+	public void notifyInProgress(final WorkflowStep step) {
+		notifyInProgress(step, "");
+
+	}
+
+	public void notifyComplete(final WorkflowStep step, final String contextId) {
+		notify(step, COMPLETE, contextId, NONE);
+	}
+
+	public void notifyComplete(final WorkflowStep step) {
+		notifyComplete(step, "");
+	}
+
+	public void notifyError(final WorkflowStep step, final String contextId, final WorkflowExceptionCode exceptionCode) {
+		notify(step, ERROR, contextId, exceptionCode);
+	}
+
+	public void notifyError(final WorkflowStep step, final WorkflowExceptionCode exceptionCode) {
+		notifyError(step, "", exceptionCode);
 	}
 
 	public ServerMode getServerMode() {
@@ -288,7 +308,7 @@ public class WorkflowService {
 		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
 		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
 		final boolean afterGracePeriod = LocalDateTime.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
-		
+
 		return isTestBallotBox || afterGracePeriod;
 	}
 

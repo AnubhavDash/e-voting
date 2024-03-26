@@ -10,7 +10,9 @@
 		"confirm": "Confirm"
 	},
 	"error": {
-		"generic": "Something went wrong. Contact with Support."
+		"generic": "Something went wrong. Please contact support.",
+		"TIME_OUT": "The operation has timed out. Please try again.",
+		"CONNECTION_ERROR": "The connection to the server has failed. Please check the connection and try again."
 	},
 	"header": {
 		"votingServerConnection": {
@@ -179,7 +181,12 @@
 				"start": "Preconfigure"
 			},
 			"inProgress": "Preconfiguration in progress...",
-			"complete": "Preconfiguration has been processed successfully!"
+			"complete": "Preconfiguration has been processed successfully!",
+			"error": {
+				"default": "The preconfiguration of the election event has failed. Please try again.",
+				"IO_EXCEPTION": "The file could not be read. Please check the file and try again.",
+				"UNCHECKED_IO_EXCEPTION": "The file upload has failed. Please check that the input folder exists and try again."
+			}
 		}
 	},
 	"preCompute": {
@@ -189,7 +196,11 @@
 			"preCompute": "Precompute",
 			"instruction": "Please start precompute.",
 			"inProgress": "Precomputation in progress...",
-			"processCompleted": "Precomputation has been processed successfully!"
+			"processCompleted": "Precomputation has been processed successfully!",
+			"error": {
+				"DEFAULT": "The pre-computation of the voting card sets has failed. Please try again.",
+				"NEGATIVE_CHUNK_SIZE": "The pre-computation could not be started. Please check the chunk size and try again."
+			}
 		}
 	},
 	"dataExchange": {
@@ -218,7 +229,12 @@
 					"5": "Go to Tally-PC"
 				},
 				"instruction": "Please verify the export folder.",
-				"inProgress": "Export in progress..."
+				"inProgress": "Export in progress...",
+				"error": {
+					"DEFAULT": "The export of the election event has failed. Please try again.",
+					"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
+					"OUTPUT_FOLDER_MISSING": "The export has failed. Please check that the output folder exists and try again."
+				}
 			}
 		},
 		"import": {
@@ -248,7 +264,11 @@
 					"4": "[4]",
 					"5": "[5]"
 				},
-				"inProgress": "Import in progress..."
+				"inProgress": "Import in progress...",
+				"error": {
+					"DEFAULT": "The import of the election event has failed. Please try again.",
+					"CHECK_ZIP_PASSWORD": "The import of the election event has failed. Please check the zip password and try again."
+				}
 			}
 		}
 	},
@@ -264,7 +284,8 @@
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate.",
-			"processCompleted": "All the voting cards have been generated."
+			"processCompleted": "All the voting cards have been generated.",
+			"error": "The generation of the voting cards has failed. Please try again."
 		}
 	},
 	"requestCcKeys": {
@@ -273,7 +294,8 @@
 		"pageActions": {
 			"request": "Request",
 			"instruction": "Please start the Request Encryption Keys of the Control Components.",
-			"processCompleted": "The Request Encryption Keys of the Control Components has been completed."
+			"processCompleted": "The Request Encryption Keys of the Control Components has been completed.",
+			"error": "The request of the encryption keys of the control components has failed. Please try again."
 		}
 	},
 	"upload": {
@@ -285,7 +307,8 @@
 		"pageActions": {
 			"upload": "Upload",
 			"instruction": "Please start upload.",
-			"processCompleted": "The configuration has been uploaded."
+			"processCompleted": "The configuration has been uploaded.",
+			"error": "The upload of the configuration has failed. Please try again."
 		}
 	},
 	"constituteElectoralBoard": {
@@ -296,7 +319,8 @@
 			"allPasswordsSet": "You are able to constitute the electoral board.",
 			"constitute": "Constitute",
 			"instruction": "Please start the constitution of the electoral board.",
-			"complete": "The Electoral Board has been successfully constituted."
+			"complete": "The Electoral Board has been successfully constituted.",
+			"error": "The constitution of the electoral board has failed. Please try again."
 		}
 	},
 	"compute": {
@@ -306,7 +330,8 @@
 			"compute": "Compute",
 			"instruction": "Please start compute.",
 			"inProgress": "Computation in progress...",
-			"processCompleted": "Computation has been processed successfully!"
+			"processCompleted": "Computation has been processed successfully!",
+			"error": "The computation of the voting card sets has failed. Please try again."
 		}
 	},
 	"dataCollection": {
@@ -319,7 +344,12 @@
 			"collect": "Collect",
 			"complete": "Dataset(s) has been successfully created.",
 			"instruction": "Please verify the output folder.",
-			"inProgress": "Data collection in progress..."
+			"inProgress": "Data collection in progress...",
+			"error": {
+				"DEFAULT": "The data collection has failed.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
+				"OUTPUT_FOLDER_MISSING": "The data collection has failed. Please check that the verifier-output folder exists and try again."
+			}
 		},
 		"datasetInfo": {
 			"title": "Dataset info",
@@ -333,7 +363,8 @@
 		"pageActions": {
 			"download": "Download",
 			"instruction": "Please start download.",
-			"complete": "Voting cards have been successfully downloaded."
+			"complete": "Voting cards have been successfully downloaded.",
+			"error": "The download of the voting cards has failed. Please try again."
 		}
 	},
 	"generatePrintFile": {
@@ -342,7 +373,13 @@
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate print file.",
-			"complete": "Print file has been successfully generated."
+			"complete": "Print file has been successfully generated.",
+			"error": {
+				"DEFAULT": "The generation of the print file has failed.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
+				"OUTPUT_FOLDER_MISSING": "The generation of the print file has failed. Please check that the print output folder exists and try again.",
+				"CONFIGURATION_ANONYMIZED_MISSING": "The generation of the print file has failed. Please check that the configuration-anonymized.xml exists and try again."
+			}
 		}
 	},
 	"mixAndDownload": {

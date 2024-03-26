@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.process.WhiteListService.MAX_DEPTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -56,7 +57,7 @@ public class ImportExportFileSystemService {
 	 */
 	public void importFileSystem(final Path usbDirectory) {
 		checkNotNull(usbDirectory);
-		checkArgument(Files.isDirectory(usbDirectory), "usbDirectory is not a directory. [%s]", usbDirectory);
+		checkArgument(Files.isDirectory(usbDirectory), USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE + "[%s]", usbDirectory);
 
 		final Path localSdmDirectory = pathResolver.resolveWorkspacePath();
 

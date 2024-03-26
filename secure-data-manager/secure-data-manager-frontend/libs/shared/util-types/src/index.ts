@@ -18,6 +18,7 @@ export * from './lib/locale';
 export * from './lib/measurement';
 export * from './lib/metric';
 export * from './lib/sdm-route';
+export * from './lib/workflow-exception-code';
 export * from './lib/workflow-state';
 export * from './lib/workflow-status';
 export * from './lib/workflow-step';

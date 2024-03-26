@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -146,7 +147,7 @@ public class ImportExportService {
 			compressionService.unzipToDirectory(inputStream, unzipDirectory);
 			return unzipDirectory;
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Cannot unzip the file.", e);
+			throw new UncheckedIOException(CANNOT_UNZIP_FILE_MESSAGE, e);
 		}
 	}
 

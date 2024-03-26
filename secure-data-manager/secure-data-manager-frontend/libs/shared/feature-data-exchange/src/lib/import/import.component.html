@@ -9,18 +9,25 @@
 	{{ 'dataExchange.import.instruction' | translate }}
 </p>
 
-<sdm-page-actions>
+<sdm-page-actions #pageActionsComponent>
 	<i aria-hidden="true" class="bi bi-upload" onReady></i>
+	<p onError>
+		{{ 'dataExchange.import.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
+	</p>
 	<p onReady>
 		{{ 'dataExchange.import.pageActions.instruction' | translate }} {{ 'dataExchange.import.pageActions.importNumber.' + exchangeIndex | translate }}
 	</p>
 
 	<input onReady type="file" id="selectedFile" style="display: none;" (change)="onFileSelected($event)"/>
 
-	<button class="btn btn-primary" onReady type="button" onclick="document.getElementById('selectedFile').click();">
-		<i class="bi bi-arrow-right-circle"></i>
-		{{ 'dataExchange.import.pageActions.import' | translate }}
-	</button>
+	<ng-container onReady [ngTemplateOutlet]="importButton"></ng-container>
+	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="importButton"></ng-container>
+	<ng-template #importButton>
+		<button class="btn btn-primary" type="button" onclick="document.getElementById('selectedFile').click();">
+			<i class="bi bi-arrow-right-circle"></i>
+			{{ 'dataExchange.import.pageActions.import' | translate }}
+		</button>
+	</ng-template>
 
 	<div class="spinner" onProgress>
 		<span aria-hidden="true" class="spinner-border"></span>

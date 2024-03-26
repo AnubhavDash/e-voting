@@ -9,15 +9,23 @@
 	{{ 'dataExchange.export.instruction' | translate }}
 </p>
 
-<sdm-page-actions>
+<sdm-page-actions #pageActionsComponent>
 	<i aria-hidden="true" class="bi bi-eye" onReady></i>
+	<p onError>
+		{{ 'dataExchange.export.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
+	</p>
 	<p onReady>
 		{{ 'dataExchange.export.pageActions.instruction' | translate }}
 	</p>
-	<button (click)="export()" class="btn btn-primary" onReady type="button">
-		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-		{{ 'dataExchange.export.pageActions.export' | translate }}
-	</button>
+
+	<ng-container onReady [ngTemplateOutlet]="exportButton"></ng-container>
+	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="exportButton"></ng-container>
+	<ng-template #exportButton>
+		<button (click)="export()" class="btn btn-primary" type="button">
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			{{ 'dataExchange.export.pageActions.export' | translate }}
+		</button>
+	</ng-template>
 
 	<div class="spinner" onProgress>
 		<span aria-hidden="true" class="spinner-border"></span>

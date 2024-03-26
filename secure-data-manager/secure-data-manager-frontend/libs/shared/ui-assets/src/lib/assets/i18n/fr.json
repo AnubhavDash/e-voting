@@ -10,7 +10,9 @@
 		"confirm": "Confirmer"
 	},
 	"error": {
-		"generic": "Quelque chose s'est mal passé. Contactez le support."
+		"generic": "Quelque chose s'est mal passé. Contactez le support.",
+		"TIME_OUT": "La demande a expiré. Veuillez réessayer s'il vous plaît.",
+		"CONNECTION_ERROR": "Une erreur de connexion s'est produite. Veuillez vérifier votre connexion et réessayer."
 	},
 	"header": {
 		"votingServerConnection": {
@@ -179,7 +181,12 @@
 				"start": "Préconfigurer"
 			},
 			"inProgress": "Préconfiguration en cours...",
-			"complete": "La préconfiguration a été traitée avec succès !"
+			"complete": "La préconfiguration a été traitée avec succès !",
+			"error": {
+				"DEFAULT": "La préconfiguration a échoué. Veuillez réessayer s'il vous plaît.",
+				"IO_EXCEPTION": "La lecture du fichier a échoué. Veuillez vérifier le fichier et réessayer.",
+				"UNCHECKED_IO_EXCEPTION": "Le téléversement a échoué. Veuillez vérifier que le dossier input existe et réessayer."
+			}
 		}
 	},
 	"preCompute": {
@@ -189,7 +196,11 @@
 			"preCompute": "Précalcul",
 			"instruction": "Veuillez démarrer le précalcul.",
 			"inProgress": "Précalcul en cours...",
-			"processCompleted": "Le précalcul a été traité avec succès !"
+			"processCompleted": "Le précalcul a été traité avec succès !",
+			"error": {
+				"DEFAULT": "Le précalcul a échoué. Veuillez réessayer s'il vous plaît.",
+				"NEGATIVE_CHUNK_SIZE": "Le précalcul n'a pas pu être démarré. Veuillez vérifier la taille du chunk et réessayer."
+			}
 		}
 	},
 	"dataExchange": {
@@ -218,7 +229,12 @@
 					"5": "Aller à Tally-PC"
 				},
 				"instruction": "Veuillez vérifier le dossier d'exportation.",
-				"inProgress": "Exportation en cours..."
+				"inProgress": "Exportation en cours...",
+				"error": {
+					"DEFAULT": "L'exportation a échoué. Veuillez réessayer s'il vous plaît.",
+					"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
+					"OUTPUT_FOLDER_MISSING": "L'exportation a échoué. Veuillez vérifier que le dossier output existe et réessayer."
+				}
 			}
 		},
 		"import": {
@@ -248,7 +264,11 @@
 					"4": "[4]",
 					"5": "[5]"
 				},
-				"inProgress": "Importation en cours..."
+				"inProgress": "Importation en cours...",
+				"error": {
+					"DEFAULT": "L'import a échoué. Veuillez réessayer s'il vous plaît.",
+					"CHECK_ZIP_PASSWORD": "L'import a échoué. Veuillez vérifier le mot de passe du fichier zip et réessayer."
+				}
 			}
 		}
 	},
@@ -264,7 +284,8 @@
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez démarrer la génération.",
-			"processCompleted": "Toutes les cartes de vote ont été générées."
+			"processCompleted": "Toutes les cartes de vote ont été générées.",
+			"error": "La génération a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"requestCcKeys": {
@@ -281,11 +302,12 @@
 			"1": "Transférer la configuration 1",
 			"2": "Transférer la configuration 2"
 		},
-		"instruction": "Veuillez patienter pendant que la configuration est téléchargée.",
+		"instruction": "Veuillez patienter pendant que la configuration est téléversée.",
 		"pageActions": {
 			"upload": "Transférer",
-			"instruction": "Veuillez démarrer le téléchargement.",
-			"processCompleted": "La configuration a été téléchargée."
+			"instruction": "Veuillez démarrer le téléversement.",
+			"processCompleted": "La configuration a été téléversée.",
+			"error": "Le transfer a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"constituteElectoralBoard": {
@@ -296,7 +318,8 @@
 			"allPasswordsSet": "Vous pouvez constituer la commission électorale.",
 			"constitute": "Constituer",
 			"instruction": "Veuillez commencer la constitution du bureau électoral.",
-			"complete": "La commission électorale a été constituée avec succès."
+			"complete": "La commission électorale a été constituée avec succès.",
+			"error": "La constitution a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"compute": {
@@ -306,7 +329,8 @@
 			"compute": "Calculer",
 			"instruction": "Veuillez démarrer le calcul.",
 			"inProgress": "Calcul en cours...",
-			"processCompleted": "Le calcul a été traité avec succès !"
+			"processCompleted": "Le calcul a été traité avec succès !",
+			"error": "Le calcul a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"dataCollection": {
@@ -319,7 +343,12 @@
 			"collect": "Collecter",
 			"complete": "Le(s) jeu(x) de données a/ont été créé(s) avec succès.",
 			"instruction": "Veuillez vérifier le dossier de sortie.",
-			"inProgress": "Collecte de données en cours..."
+			"inProgress": "Collecte de données en cours...",
+			"error": {
+				"DEFAULT": "La collecte de données a échoué.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
+				"OUTPUT_FOLDER_MISSING": "La collecte de données a échoué. Veuillez vérifier que le dossier verifier-output existe et réessayer."
+			}
 		},
 		"datasetInfo": {
 			"title": "Informations sur le jeu de données",
@@ -333,7 +362,8 @@
 		"pageActions": {
 			"download": "Télécharger",
 			"instruction": "Veuillez commencer le téléchargement.",
-			"complete": "Les cartes de vote ont été téléchargées avec succès."
+			"complete": "Les cartes de vote ont été téléchargées avec succès.",
+			"error": "Le téléchargement a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"generatePrintFile": {
@@ -342,7 +372,13 @@
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez commencer la génération du fichier d'impression.",
-			"complete": "Le fichier d'impression a été généré avec succès."
+			"complete": "Le fichier d'impression a été généré avec succès.",
+			"error": {
+				"DEFAULT": "La génération a échoué.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
+				"OUTPUT_FOLDER_MISSING": "La génération a échoué. Veuillez vérifier que le dossier print-output existe et réessayer.",
+				"CONFIGURATION_ANONYMIZED_MISSING": "La génération a échoué. Veuillez vérifier que le fichier configuration-anonymized.xml existe et réessayer."
+			}
 		}
 	},
 	"mixAndDownload": {

@@ -10,7 +10,9 @@
 		"confirm": "Conferma"
 	},
 	"error": {
-		"generic": "Qualcosa è andato storto. Contattare il supporto."
+		"generic": "Qualcosa è andato storto. Contattare il supporto.",
+		"TIME_OUT": "La richiesta è scaduta. Si prega di riprovare.",
+		"CONNECTION_ERROR": "Errore di connessione. Si prega di riprovare."
 	},
 	"header": {
 		"votingServerConnection": {
@@ -179,7 +181,12 @@
 				"start": "Preconfigura"
 			},
 			"inProgress": "Preconfigurazione in corso...",
-			"complete": "La preconfigurazione è stata elaborata con successo!"
+			"complete": "La preconfigurazione è stata elaborata con successo!",
+			"error": {
+				"DEFAULT": "La preconfigurazione non è riuscita. Riprovare.",
+				"IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare.",
+				"UNCHECKED_IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare."
+			}
 		}
 	},
 	"preCompute": {
@@ -189,7 +196,11 @@
 			"preCompute": "Precompute",
 			"instruction": "Si prega di avviare la precomputazione.",
 			"inProgress": "Precomputazione in corso...",
-			"processCompleted": "La precomputazione è stata elaborata con successo!"
+			"processCompleted": "La precomputazione è stata elaborata con successo!",
+			"error": {
+				"DEFAULT": "La precomputazione non è riuscita. Riprovare.",
+				"NEGATIVE_CHUNK_SIZE": "La dimensione del chunk non può essere negativa."
+			}
 		}
 	},
 	"dataExchange": {
@@ -218,7 +229,12 @@
 					"5": "Vai a Tally-PC"
 				},
 				"instruction": "Si prega di verificare la cartella di esportazione.",
-				"inProgress": "Esportazione in corso..."
+				"inProgress": "Esportazione in corso...",
+				"error": {
+					"DEFAULT": "L'esportazione non è riuscita. Riprovare.",
+					"BAD_SDM_OUTPUT_FOLDER_PATH": "L'esportazione non è riuscita. Si prega di verificare che la cartella di output esista e riprovare.",
+					"OUTPUT_FOLDER_MISSING": "L'esportazione non è riuscita. Si prega di verificare che la cartella di output esista e riprovare."
+				}
 			}
 		},
 		"import": {
@@ -248,7 +264,11 @@
 					"4": "[4]",
 					"5": "[5]"
 				},
-				"inProgress": "Importazione in corso..."
+				"inProgress": "Importazione in corso...",
+				"error": {
+					"DEFAULT": "L'importatione non è riuscita. Riprovare.",
+					"CHECK_ZIP_PASSWORD": "L'importazione non è riuscita. Si prega di verificare la password del file ZIP e riprovare."
+				}
 			}
 		}
 	},
@@ -264,7 +284,8 @@
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione.",
-			"processCompleted": "Tutte le schede elettorali sono state generate."
+			"processCompleted": "Tutte le schede elettorali sono state generate.",
+			"error": "La generazione non è riuscita. Riprovare."
 		}
 	},
 	"requestCcKeys": {
@@ -273,7 +294,8 @@
 		"pageActions": {
 			"request": "Richiesta",
 			"instruction": "Si prega di avviare la richiesta delle chiavi CC.",
-			"processCompleted": "La richiesta delle chiavi CC è stata completata."
+			"processCompleted": "La richiesta delle chiavi CC è stata completata.",
+			"error": "La richiesta delle chiavi CC non è riuscita. Riprovare."
 		}
 	},
 	"upload": {
@@ -285,7 +307,8 @@
 		"pageActions": {
 			"upload": "Carica",
 			"instruction": "Si prega di avviare il caricamento.",
-			"processCompleted": "La configurazione è stata caricata."
+			"processCompleted": "La configurazione è stata caricata.",
+			"error": "Il caricamento della configurazione non è riuscito. Riprovare."
 		}
 	},
 	"constituteElectoralBoard": {
@@ -296,7 +319,8 @@
 			"allPasswordsSet": "È possibile costituire la scheda elettorale.",
 			"constitute": "Costituisci",
 			"instruction": "Si prega di avviare la costituzione del comitato elettorale.",
-			"complete": "La scheda elettorale è stata costituita con successo."
+			"complete": "La scheda elettorale è stata costituita con successo.",
+			"error": "La costituzione della scheda elettorale non è riuscita. Riprovare."
 		}
 	},
 	"compute": {
@@ -306,7 +330,8 @@
 			"compute": "Calcola",
 			"instruction": "Si prega di avviare il calcolo.",
 			"inProgress": "Calcolo in corso...",
-			"processCompleted": "Il calcolo è stato elaborato con successo!"
+			"processCompleted": "Il calcolo è stato elaborato con successo!",
+			"error": "Il calcolo non è riuscito. Riprovare."
 		}
 	},
 	"dataCollection": {
@@ -319,7 +344,11 @@
 			"collect": "Raccogli",
 			"complete": "Il/i dataset è/sono stato/i creato/i con successo.",
 			"instruction": "Si prega di verificare la cartella di output.",
-			"inProgress": "Raccolta dati in corso..."
+			"inProgress": "Raccolta dati in corso...",
+			"error": {
+				"DEFAULT":"La raccolta dati non è riuscita.",
+				"OUTPUT_FOLDER_MISSING": "La raccolta dati non è riuscita. Si prega di verificare che la cartella di output dei file del verificatore esista e riprovare."
+			}
 		},
 		"datasetInfo": {
 			"title": "Informazioni sul dataset",
@@ -333,7 +362,8 @@
 		"pageActions": {
 			"download": "Scarica",
 			"instruction": "Si prega di avviare il download.",
-			"complete": "Le schede elettorali sono state scaricate con successo."
+			"complete": "Le schede elettorali sono state scaricate con successo.",
+			"error": "Il download non è riuscito. Riprovare."
 		}
 	},
 	"generatePrintFile": {
@@ -342,7 +372,13 @@
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione del file di stampa.",
-			"complete": "Il file di stampa è stato generato con successo."
+			"complete": "Il file di stampa è stato generato con successo.",
+			"error": {
+				"DEFAULT": "La generazione del file di stampa non è riuscita.",
+				"BAD_SDM_OUTPUT_FOLDER_PATH": "La generazione del file di stampa non è riuscita. Si prega di verificare la cartella di output e riprovare.",
+				"OUTPUT_FOLDER_MISSING": "La generazione del file di stampa non è riuscita. Si prega di verificare che la cartella di output dei file di stampa esista e riprovare.",
+				"CONFIGURATION_ANONYMIZED_MISSING": "La generazione del file di stampa non è riuscita. Si prega di verificare che il file configuration-anonymized.xml esista e riprovare."
+			}
 		}
 	},
 	"mixAndDownload": {

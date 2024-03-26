@@ -54,6 +54,24 @@ public final class Constants {
 	public static final String VERIFICATION_CARD_SETS = "verificationCardSets";
 	public static final String VOTING_CARD_SETS = "votingCardSets";
 
+	// ////////////////////////////////////
+	//
+	// exception messages
+	//
+	// ////////////////////////////////////
+
+	public static final String CANNOT_UNZIP_FILE_MESSAGE = "Cannot unzip the file.";
+	public static final String UNSUCCESSFUL_RESPONSE_MESSAGE = "Unsuccessful response";
+	public static final String GET_STATUS_UNSUCCESSFUL_MESSAGE = "Get status unsuccessful.";
+	public static final String START_ONLINE_MIXING_FAILED_MESSAGE = "Failed to start online mixing.";
+	public static final String BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE = "The ballot box can not be mixed.";
+	public static final String TOO_SMALL_CHUNK_SIZE_MESSAGE = "The chunk size must be strictly positive.";
+	public static final String USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE = "usbDirectory is not a directory.";
+	public static final String CONFIG_FILE_MISSING_MESSAGE = "Could not find the requested canton config file.";
+	public static final String BALLOT_BOX_NOT_CLOSED_MESSAGE = "The ballot box is not yet closed and cannot be mixed.";
+	public static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
+	public static final String UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE = "Upload Election Event Context and request for the Control Components keys failed.";
+
 	private Constants() {
 	}
 

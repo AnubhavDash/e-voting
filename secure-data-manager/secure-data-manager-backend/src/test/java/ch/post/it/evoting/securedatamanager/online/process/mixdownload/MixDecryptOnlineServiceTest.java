@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
+import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -56,7 +57,6 @@ import reactor.core.publisher.Mono;
 @DisplayName("Use MixDecryptOnlineService to ")
 class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
-	private static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 	private static final int N = 2;
 	private static final SecureRandom RANDOM = new SecureRandom();
 

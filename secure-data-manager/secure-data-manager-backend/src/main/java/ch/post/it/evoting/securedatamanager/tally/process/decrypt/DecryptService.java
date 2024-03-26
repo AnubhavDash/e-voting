@@ -4,9 +4,6 @@
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IN_PROGRESS;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT_BALLOT_BOX;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -28,6 +25,8 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.tally.process.VerifyElectoralBoardPasswordService;
 
@@ -39,6 +38,7 @@ public class DecryptService {
 	private final WorkflowService workflowService;
 	private final BallotBoxService ballotBoxService;
 	private final MixOfflineFacade mixOfflineFacade;
+	private final WorkflowExceptionHandler workflowExceptionHandler;
 	private final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService;
 
 	public DecryptService(
@@ -46,11 +46,13 @@ public class DecryptService {
 			final WorkflowService workflowService,
 			final BallotBoxService ballotBoxService,
 			final MixOfflineFacade mixOfflineFacade,
+			final WorkflowExceptionHandler workflowExceptionHandler,
 			final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService) {
 		this.executorService = executorService;
 		this.workflowService = workflowService;
 		this.ballotBoxService = ballotBoxService;
 		this.mixOfflineFacade = mixOfflineFacade;
+		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.verifyElectoralBoardPasswordService = verifyElectoralBoardPasswordService;
 	}
 
@@ -68,11 +70,11 @@ public class DecryptService {
 						verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex,
 								electoralBoardPasswords.get(memberIndex))));
 
-		workflowService.notify(DECRYPT, IN_PROGRESS);
+		workflowService.notifyInProgress(DECRYPT);
 
 		final List<CompletableFuture<Void>> futures = ballotBoxIdsCopy.stream()
 				.map(ballotBoxId -> (Runnable) () -> {
-					workflowService.notify(DECRYPT_BALLOT_BOX, IN_PROGRESS, ballotBoxId);
+					workflowService.notifyInProgress(DECRYPT_BALLOT_BOX, ballotBoxId);
 
 					// Copy the passwords. This copy will be wiped later by the process.
 					final List<char[]> passwords = electoralBoardPasswords.stream().map(char[]::clone).toList();
@@ -81,10 +83,13 @@ public class DecryptService {
 					try {
 						mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, passwords);
 					} catch (final CheckedIllegalStateException e) {
-						workflowService.notify(DECRYPT_BALLOT_BOX, ERROR, ballotBoxId);
-						throw new IllegalStateException(e);
+						workflowService.notifyError(DECRYPT_BALLOT_BOX, ballotBoxId, WorkflowExceptionCode.DEFAULT);
+						final String errorMessage = String.format("The final mixing and decryption of the ballot box failed. [electionEventId: %s, ballotBoxId: %s",
+								electionEventId,
+								ballotBoxId);
+						throw new IllegalStateException(errorMessage, e);
 					}
-					workflowService.notify(DECRYPT_BALLOT_BOX, COMPLETE, ballotBoxId);
+					workflowService.notifyComplete(DECRYPT_BALLOT_BOX, ballotBoxId);
 
 				})
 				.map(task -> CompletableFuture.runAsync(task, executorService))
@@ -99,7 +104,8 @@ public class DecryptService {
 				.exceptionally(throwable -> {
 					// Wipe the passwords after usage.
 					electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
-					workflowService.notify(DECRYPT, ERROR);
+					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DECRYPT, throwable);
+					workflowService.notifyError(DECRYPT, exceptionCode);
 					LOGGER.error("Some ballot box mix or download failed. [electionEventId: {}}]", electionEventId, throwable);
 					return null;
 				});

@@ -9,7 +9,7 @@
 	{{ 'preConfigure.instruction' | translate }}
 </p>
 
-<sdm-page-actions [forceInProgress]="isLoadingConfiguration">
+<sdm-page-actions [forceInProgress]="isLoadingConfiguration" #pageActionsComponent>
 	<!-- Upload pre-configuration file -->
 	<ng-container *ngIf="!contestSummary" onReady>
 		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
@@ -96,6 +96,16 @@
 		</div>
 		<p>
 			{{ 'preConfigure.pageActions.inProgress' | translate }}
+		</p>
+	</ng-container>
+
+	<!-- Pre-configuration error -->
+	<ng-container onError>
+		<p *ngIf="!pageActionsComponent.hasErrorFeedback">
+			{{ 'preConfigure.pageActions.error.default' | translate }}
+		</p>
+		<p *ngIf="pageActionsComponent.hasErrorFeedback">
+			{{ 'preConfigure.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
 		</p>
 	</ng-container>
 
