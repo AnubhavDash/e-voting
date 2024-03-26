@@ -45,6 +45,7 @@
 		<sdm-ballot-box-list
 				[ballotBoxes]="exportableBallotBoxes"
 				[describedById]="'exportable-ballot-box-list-desc'"
+				[showIdle]="false"
 		></sdm-ballot-box-list>
 	</section>
 
@@ -62,6 +63,7 @@
 				(ballotBoxesSelected)="selectedBallotBoxes = $event"
 				[ballotBoxes]="decryptableBallotBoxes"
 				[describedById]="'decryptable-ballot-box-list-desc'"
+				[showIdle]="false"
 		></sdm-ballot-box-list>
 	</section>
 </ng-container>

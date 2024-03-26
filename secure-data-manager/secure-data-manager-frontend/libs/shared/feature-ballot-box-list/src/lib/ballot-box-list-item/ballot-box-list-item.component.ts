@@ -42,6 +42,7 @@ export class BallotBoxListItemComponent implements OnChanges {
   globalStatus?: WorkflowStatus;
   indicatorClass?: string;
   @Input({ required: true }) ballotBox!: BallotBox;
+  @Input({ required: true }) isShownWhenIdle!: boolean;
   @Input() isSelected?: boolean;
   @Output() selectedChange = new EventEmitter<boolean>();
   @Output() isSelectable = new EventEmitter<boolean>();
@@ -57,6 +58,10 @@ export class BallotBoxListItemComponent implements OnChanges {
     this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
       this.currentStep = data['workflowStep'];
     });
+  }
+
+  @HostBinding('class.d-none') get isHidden(): boolean {
+    return !this.isShownWhenIdle && this.globalStatus === WorkflowStatus.Idle;
   }
 
   private get allStatuses(): (WorkflowStatus | undefined)[] {
