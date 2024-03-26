@@ -24,6 +24,16 @@
         <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
         {{ 'download.pageActions.download' | translate }}
     </button>
+    <button
+            (click)="download()"
+            class="btn btn-primary"
+            data-test="download"
+            onError
+            type="button"
+    >
+        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+        {{ 'download.pageActions.download' | translate }}
+    </button>
 
     <div class="spinner" onProgress>
         <span aria-hidden="true" class="spinner-border"></span>

@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
@@ -22,18 +23,18 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
 public class DownloadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DownloadService.class);
 
-	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
+	private final ExecutorService singleThreadExecutorService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final VotingCardSetDownloadService votingCardSetDownloadService;
 
 	public DownloadService(
-			final ExecutorService executorService,
 			final WorkflowService workflowService,
+			final ExecutorService singleThreadExecutorService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetDownloadService votingCardSetDownloadService) {
-		this.executorService = executorService;
 		this.workflowService = workflowService;
+		this.singleThreadExecutorService = singleThreadExecutorService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetDownloadService = votingCardSetDownloadService;
 	}
@@ -43,11 +44,21 @@ public class DownloadService {
 
 		workflowService.notify(DOWNLOAD, IN_PROGRESS);
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTED);
 
 		final List<CompletableFuture<Void>> downloadFutures = votingCardSetIds.stream()
-				.map(votingCardSetId -> (Runnable) () -> votingCardSetDownloadService.download(votingCardSetId, electionEventId))
-				.map(downloadTask -> CompletableFuture.runAsync(downloadTask, executorService))
+				.map(votingCardSetId -> {
+					final Runnable downloadTask = () -> votingCardSetDownloadService.download(votingCardSetId, electionEventId);
+
+					return CompletableFuture.runAsync(downloadTask, singleThreadExecutorService)
+							.whenComplete(((unused, throwable) -> {
+								if (throwable != null) {
+									LOGGER.info("The voting card set download has failed. [votingCardSetId: {}]", votingCardSetId, throwable);
+								} else {
+									LOGGER.info("The voting card set has been successfully downloaded. [votingCardSetId: {}]", votingCardSetId);
+								}
+							}));
+				})
 				.toList();
 
 		CompletableFuture.allOf(downloadFutures.toArray(new CompletableFuture[] {}))
@@ -58,10 +69,8 @@ public class DownloadService {
 				.exceptionally(throwable -> {
 					workflowService.notify(DOWNLOAD, WorkflowStatus.ERROR);
 					LOGGER.error("The workflow step [{}] has failed.", DOWNLOAD.name());
-					throw new IllegalStateException(
-							String.format("The workflow step [%s] failed.", DOWNLOAD.name()), throwable);
+					throw new IllegalStateException(String.format("The workflow step [%s] failed.", DOWNLOAD.name()), throwable);
 				});
-
 	}
 
 }

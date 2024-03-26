@@ -63,9 +63,10 @@ public class VotingCardSetDownloadService {
 		validateUUID(votingCardSetId);
 		validateUUID(electionEventId);
 
-		LOGGER.info("Downloading the computed values. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
-
 		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+
+		LOGGER.info("Downloading the computed values. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]", electionEventId,
+				votingCardSetId, verificationCardSetId);
 
 		try {
 			deleteNodeContributions(electionEventId, verificationCardSetId);
