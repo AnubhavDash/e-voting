@@ -4,7 +4,9 @@ import {
   ElementRef,
   EventEmitter,
   Input,
+  OnChanges,
   Output,
+  SimpleChanges,
   ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -23,8 +25,8 @@ import { BallotBoxListItemComponent } from '../ballot-box-list-item/ballot-box-l
   ],
   templateUrl: './ballot-box-list.component.html',
 })
-export class BallotBoxListComponent {
-  @ViewChild('mainCheckbox') mainCheckbox!: ElementRef<HTMLInputElement>;
+export class BallotBoxListComponent implements OnChanges {
+  @ViewChild('mainCheckbox') mainCheckbox?: ElementRef<HTMLInputElement>;
   @Input({ required: true }) ballotBoxes!: Set<BallotBox>;
   @Input({ required: true }) describedById!: string;
   @Input() showIdle = true;
@@ -40,12 +42,34 @@ export class BallotBoxListComponent {
     return this.selectedBallotBoxes.size !== 0;
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (!changes['ballotBoxes']) return;
+
+    const ballotBoxes = Array.from(this.ballotBoxes);
+
+    // clear all ballot boxes and add them back in the correct order
+    this.ballotBoxes.clear();
+
+    ballotBoxes
+      .sort((a, b) => {
+        // first sort by category: test ballot boxes before regular ballot boxes
+        if (a.test !== b.test) return a.test ? -1 : 1;
+
+        // then sort by title: alphabetical order
+        return a.defaultTitle.localeCompare(b.defaultTitle);
+      })
+      .forEach((ballotBox) => {
+        this.ballotBoxes.add(ballotBox);
+      });
+  }
+
   toggleFromSelectableList(ballotBox: BallotBox, isSelectable: boolean) {
     setTimeout(() => {
       if (isSelectable) {
         this.selectableBallotBoxes.add(ballotBox);
       } else {
         this.selectableBallotBoxes.delete(ballotBox);
+        this.selectOrUnselect(ballotBox, false);
       }
     });
   }
@@ -61,20 +85,18 @@ export class BallotBoxListComponent {
     );
   }
 
-  selectOrUnselect(ballotBox: BallotBox, shouldSelectAll: boolean) {
-    if (shouldSelectAll) {
+  selectOrUnselect(ballotBox: BallotBox, shouldSelect: boolean) {
+    if (shouldSelect) {
       this.selectedBallotBoxes.add(ballotBox);
     } else {
       this.selectedBallotBoxes.delete(ballotBox);
     }
 
-    console.log(
-      'selectOrUnselect',
-      Array.from(this.selectedBallotBoxes.values()),
-    );
     this.ballotBoxesSelected.emit(
       Array.from(this.selectedBallotBoxes.values()),
     );
+
+    if (!this.mainCheckbox) return;
 
     this.mainCheckbox.nativeElement.indeterminate =
       this.someSelected && !this.allSelected;

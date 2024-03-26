@@ -27,7 +27,7 @@ import {
 import { combineLatest, filter, map, pipe, startWith } from 'rxjs';
 
 @Component({
-  // should be a selector for proper table displayed
+  // should be a selector for proper table display
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'tr[sdm-ballot-box-list-item]',
   standalone: true,
@@ -40,7 +40,7 @@ export class BallotBoxListItemComponent implements OnChanges {
   downloadStatus?: WorkflowStatus;
   decryptionStatus?: WorkflowStatus;
   globalStatus?: WorkflowStatus;
-  indicatorClass?: string;
+  indicatorClass = '';
   @Input({ required: true }) ballotBox!: BallotBox;
   @Input({ required: true }) isShownWhenIdle!: boolean;
   @Input() isSelected?: boolean;
