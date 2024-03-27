@@ -181,7 +181,8 @@
 			"uploadFile": {
 				"instruction": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
 				"inProgress": "Vor-Konfigurationsdatei wird hochgeladen...",
-				"upload": "Datei hochladen"
+				"upload": "Datei hochladen",
+				"error": "Die hochgeladene Vor-Konfigurationsdatei ist ungültig. Wählen Sie eine andere Vor-Konfigurationsdatei zum Hochladen aus."
 			},
 			"enterSeed": {
 				"instruction": "Bitte geben Sie einen Seed-Wert ein.",

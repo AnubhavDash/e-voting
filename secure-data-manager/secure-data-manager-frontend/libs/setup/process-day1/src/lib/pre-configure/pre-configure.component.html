@@ -9,7 +9,7 @@
 	{{ 'preConfigure.instruction' | translate }}
 </p>
 
-<sdm-page-actions [forceInProgress]="isLoadingConfiguration" #pageActionsComponent>
+<sdm-page-actions #pageActionsComponent [forceError]="isUploadError" [forceInProgress]="isLoadingConfiguration">
 	<!-- Upload pre-configuration file -->
 	<ng-container *ngIf="!contestSummary" onReady>
 		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
@@ -35,6 +35,19 @@
 		<p>
 			{{ 'preConfigure.pageActions.uploadFile.inProgress' | translate }}
 		</p>
+	</ng-container>
+
+	<ng-container *ngIf="!contestSummary" onError>
+		<i aria-hidden="true" class="bi bi-x-circle"></i>
+		<p>
+			{{ 'preConfigure.pageActions.uploadFile.error' | translate }}
+		</p>
+
+		<label class="btn btn-primary" for="preConfigurationFile2">
+			<i aria-hidden="true" class="bi bi-upload"></i>
+			{{ 'preConfigure.pageActions.uploadFile.upload' | translate }}
+		</label>
+		<input (change)="uploadPreConfigurationFile($event)" accept=".xml" class="visually-hidden" id="preConfigurationFile2" type="file"/>
 	</ng-container>
 
 	<!-- Enter encryption group seed -->
@@ -102,7 +115,7 @@
 	</ng-container>
 
 	<!-- Pre-configuration error -->
-	<ng-container onError>
+	<ng-container *ngIf="contestSummary" onError>
 		<p *ngIf="!pageActionsComponent.hasErrorFeedback">
 			{{ 'preConfigure.pageActions.error.default' | translate }}
 		</p>
@@ -386,7 +399,7 @@
 				</dl>
 
 				<ul class="list-group">
-					<li class="list-group-item list-group-item-light" *ngFor="let question of ballot.questions">
+					<li *ngFor="let question of ballot.questions" class="list-group-item list-group-item-light">
 						<div class="d-flex gap-2">
 							<p>
 								{{ question.questionNumber }}.
@@ -401,7 +414,7 @@
 								</ul>
 
 								<div class="row">
-									<div class="col d-flex gap-2" *ngFor="let answer of question.answers">
+									<div *ngFor="let answer of question.answers" class="col d-flex gap-2">
 										<p>{{ answer.answerPosition }}.</p>
 
 										<ul class="list-unstyled">
@@ -468,9 +481,9 @@
 			<input
 					[(ngModel)]="isSummaryValid"
 					class="form-check-input"
+					id="validateSummary"
 					type="checkbox"
 					value=""
-					id="validateSummary"
 			/>
 			<label class="form-check-label" for="validateSummary">
 				{{  'preConfigure.confirmation' | translate }}

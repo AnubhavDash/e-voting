@@ -55,7 +55,7 @@ public class PreConfigureController {
 	}
 
 	@PostMapping("upload")
-	public void uploadConfiguration(
+	public boolean uploadConfiguration(
 			@RequestParam("file")
 			final MultipartFile configurationFile
 	) {
@@ -64,12 +64,12 @@ public class PreConfigureController {
 		LOGGER.debug("Uploading the configuration of the election event...");
 
 		try (final InputStream configurationFileInputStream = configurationFile.getInputStream()) {
-			preConfigureService.uploadConfiguration(configurationFileInputStream);
+			preConfigureService.uploadConfiguration(configurationFileInputStream, configurationFile.getOriginalFilename());
+			LOGGER.info("The configuration of the election event has been uploaded.");
+			return true;
 		} catch (final Exception e) {
 			LOGGER.error("The upload of the configuration of the election event failed.", e);
-			return;
+			return false;
 		}
-
-		LOGGER.info("The configuration of the election event has been uploaded.");
 	}
 }

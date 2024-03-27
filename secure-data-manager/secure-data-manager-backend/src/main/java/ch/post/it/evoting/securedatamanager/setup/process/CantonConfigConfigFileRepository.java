@@ -12,6 +12,10 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -67,6 +71,7 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 
 		final Configuration configuration = read(configurationFileInputStream, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
+		checkState(isValidEvotingToDate(configuration), "The election event period should not be finished yet.");
 
 		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
 		final Path writePath = write(configuration, XsdConstants.CANTON_CONFIG_XSD, xmlFilePath);
@@ -112,8 +117,8 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 	}
 
 	/**
-	 * Loads the canton config from the {@value Constants#CONFIGURATION} directory for the pre-configuration phase and validates it against
-	 * the related XSD. The canton config is located in the {@value CANTON_CONFIG_XML} file and the related XSD in
+	 * Loads the canton config from the {@value Constants#CONFIGURATION} directory for the pre-configuration phase and validates it against the
+	 * related XSD. The canton config is located in the {@value CANTON_CONFIG_XML} file and the related XSD in
 	 * {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
 	 * If the canton config file or the related XSD does not exist this method returns an empty Optional.
@@ -137,6 +142,7 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 
 		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
+		checkState(isValidEvotingToDate(configuration), "The election event period should not be finished yet.");
 
 		LOGGER.debug("File successfully loaded. [file: {}]", CANTON_CONFIG_XML);
 
@@ -154,4 +160,11 @@ public class CantonConfigConfigFileRepository extends XmlFileRepository<Configur
 		}
 	}
 
+	private boolean isValidEvotingToDate(final Configuration configuration) {
+		final LocalDateTime evotingToDate = OffsetDateTime.parse(configuration.getContest().getEvotingToDate().toXMLFormat(),
+						DateTimeFormatter.ISO_DATE_TIME)
+				.atZoneSameInstant(ZoneId.systemDefault())
+				.toLocalDateTime();
+		return evotingToDate.isAfter(LocalDateTime.now());
+	}
 }

@@ -58,6 +58,7 @@ export class PreConfigureComponent {
   authorizationsByElectionId = new Map<string, AuthorizationSummary[]>();
   authorizationsByBallotId = new Map<string, AuthorizationSummary[]>();
   isLoadingConfiguration: boolean = false;
+  isUploadError: boolean = false;
 
   encryptionSeed: string | null = null;
   encryptionSeedControl: FormControl<string>;
@@ -103,17 +104,6 @@ export class PreConfigureComponent {
       });
   }
 
-  uploadPreConfigurationFile(e: Event) {
-    const { files } = e.target as HTMLInputElement;
-    if (!files?.length) return;
-
-    this.isLoadingConfiguration = true;
-    this.preConfigureService.upload(files[0]).subscribe((contestSummary) => {
-      this.setContestSummary(contestSummary);
-      this.isLoadingConfiguration = false;
-    });
-  }
-
   get eventName() {
     if (!this.contestSummary) return '';
     return (
@@ -122,14 +112,32 @@ export class PreConfigureComponent {
     );
   }
 
+  uploadPreConfigurationFile(e: Event) {
+    this.isUploadError = false;
+    const { files } = e.target as HTMLInputElement;
+    if (!files?.length) return;
+
+    this.isLoadingConfiguration = true;
+    this.preConfigureService.upload(files[0]).subscribe((isUploadValid) => {
+      this.isLoadingConfiguration = false;
+      if (isUploadValid) {
+        this.getContestSummary();
+      } else {
+        this.isUploadError = !isUploadValid;
+      }
+    });
+  }
+
+  getContestSummary(): void {
+    this.preConfigureService
+      .getContestSummary()
+      .subscribe((contestSummary) => (this.contestSummary = contestSummary));
+  }
+
   authorizationType(authorization: AuthorizationSummary): string {
     return authorization.isTest
       ? BallotBoxCategory.Test
       : BallotBoxCategory.Regular;
-  }
-
-  private sortByName(a: AuthorizationSummary, b: AuthorizationSummary): number {
-    return a.authorizationName.localeCompare(b.authorizationName);
   }
 
   confirmEncryptionSeed() {
@@ -165,6 +173,10 @@ export class PreConfigureComponent {
     if (!this.encryptionSeed || !this.isSummaryValid) return;
 
     this.preConfigureService.preConfigureElectionEvent(this.encryptionSeed);
+  }
+
+  private sortByName(a: AuthorizationSummary, b: AuthorizationSummary): number {
+    return a.authorizationName.localeCompare(b.authorizationName);
   }
 
   private clearContestSummary() {

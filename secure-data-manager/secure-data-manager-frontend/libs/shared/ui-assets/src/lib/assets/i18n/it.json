@@ -181,7 +181,8 @@
 			"uploadFile": {
 				"instruction": "Si prega di caricare il file di preconfigurazione.",
 				"inProgress": "Caricamento del file di preconfigurazione in corso...",
-				"upload": "Carica il file"
+				"upload": "Carica il file",
+				"error": "Il file di preconfigurazione caricato non è valido. Seleziona un altro file da caricare."
 			},
 			"enterSeed": {
 				"instruction": "Si prega di inserire un valore di seed.",
@@ -359,7 +360,7 @@
 			"instruction": "Si prega di verificare la cartella di output.",
 			"inProgress": "Raccolta dati in corso...",
 			"error": {
-				"DEFAULT":"La raccolta dati non è riuscita.",
+				"DEFAULT": "La raccolta dati non è riuscita.",
 				"OUTPUT_FOLDER_MISSING": "La raccolta dati non è riuscita. Si prega di verificare che la cartella di output dei file del verificatore esista e riprovare."
 			}
 		},

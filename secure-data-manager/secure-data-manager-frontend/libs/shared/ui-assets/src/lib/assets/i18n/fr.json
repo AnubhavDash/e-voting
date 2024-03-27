@@ -181,7 +181,8 @@
 			"uploadFile": {
 				"instruction": "Sélectionnez le fichier à charger.",
 				"inProgress": "Chargement du fichier en cours...",
-				"upload": "Charges le fichier"
+				"upload": "Charges le fichier",
+				"error": "Le fichier chargé n'est pas valide. Sélectionnez un autre fichier à charger."
 			},
 			"enterSeed": {
 				"instruction": "Veuillez entrer une graine.",

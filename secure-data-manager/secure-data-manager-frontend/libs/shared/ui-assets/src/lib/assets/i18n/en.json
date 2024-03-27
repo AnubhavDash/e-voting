@@ -181,7 +181,8 @@
 			"uploadFile": {
 				"instruction": "Select file to upload.",
 				"inProgress": "File upload in progress...",
-				"upload": "Upload file"
+				"upload": "Upload file",
+				"error": "The uploaded file is not valid. Select another file to upload."
 			},
 			"enterSeed": {
 				"instruction": "Please enter a seed.",
