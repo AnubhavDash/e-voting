@@ -131,7 +131,7 @@ export class PreConfigureComponent {
   getContestSummary(): void {
     this.preConfigureService
       .getContestSummary()
-      .subscribe((contestSummary) => (this.contestSummary = contestSummary));
+      .subscribe((contestSummary) => this.setContestSummary(contestSummary));
   }
 
   authorizationType(authorization: AuthorizationSummary): string {
