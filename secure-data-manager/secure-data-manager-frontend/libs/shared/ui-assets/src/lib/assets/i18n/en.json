@@ -125,46 +125,56 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Event summary",
-			"alias": "Alias",
-			"seed": "Seed Value",
-			"date": "Date",
-			"contestDate": "Contest date:",
-			"fromDate": "From",
-			"toDate": "to",
-			"totalVoters": "Total number of voters",
-			"electoralBoard": "Electoral Board",
-			"electoralBoardSummary": {
-				"id": "Id:",
-				"name": "Name:",
-				"description": "Description:"
+			"electionEvent": {
+				"title": "Election Event",
+				"alias": "Alias",
+				"name": "Name",
+				"seed": "Seed Value",
+				"contestDate": "Contest Date",
+				"electionDate": "Voting Date",
+				"gracePeriod": "Grace Period",
+				"totalVoters": "Total Number of Voters",
+				"extendedFactor": {
+					"title": "Extended Authorization Factor",
+					"birthDate": "Date of Birth",
+					"birthYear": "Year of Birth"
+				}
 			},
-			"authorizations": "Authorizations",
-			"authorizationSummary": {
-				"fromDate": "from:",
-				"toDate": "until:",
-				"gracePeriod": "Grace period:"
+			"electoralBoard": {
+				"title": "Electoral Board",
+				"id": "Id",
+				"name": "Name",
+				"description": "Description",
+				"boardMembers": "Board Members"
 			},
-			"elections": "Elections",
-			"electionSummary": {
-				"id": "Id:",
-				"type": "Type:",
-				"electionType": {
+			"authorizations": {
+				"title": "Authorizations",
+				"name": "Name",
+				"type": "Type",
+				"date": "Date",
+				"numberOfVoters": "Number of Voters"
+			},
+			"elections": {
+				"title": "Elections",
+				"id": "Id",
+				"description": "Description",
+				"type": {
+					"title": "Type",
 					"1": "Proportional election",
 					"2": "Majority election"
 				},
-				"description": "Description:",
-				"numberOfMandates": "Number of mandates:",
-				"candidateAccumulation": "Candidate accumulation:",
-				"writeInsAllowed": "Write-ins allowed:",
-				"domainOfInfluence": "Domain of influence:",
-				"countingCircles": "Counting circles:"
+				"numberOfMandates": "Number of Mandates",
+				"candidateAccumulation": "Candidate Accumulation",
+				"writeInsAllowed": "Write-ins Allowed",
+				"authorizations": "Authorizations"
 			},
-			"votes": "Votes",
-			"ballotSummary": {
-				"id": "Id:",
-				"countingCircles": "Counting circles:"
-			}
+			"votes": {
+				"title": "Votes",
+				"ballotId": "Id",
+				"authorizations": "Authorizations"
+			},
+			"dateFrom": "From",
+			"dateTo": "to"
 		},
 		"confirmation": "I confirm that all the information are correct.",
 		"pageActions": {

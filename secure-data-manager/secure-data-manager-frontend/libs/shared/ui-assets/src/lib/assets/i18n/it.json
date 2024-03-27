@@ -125,46 +125,56 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Sommario evento",
-			"alias": "Alias",
-			"seed": "Seed",
-			"date": "Data",
-			"contestDate": "Data di votatione:",
-			"fromDate": "Da",
-			"toDate": "a",
-			"totalVoters": "Numero totale di votanti",
-			"electoralBoard": "Scheda di elezione",
-			"electoralBoardSummary": {
-				"id": "Id:",
-				"name": "Nome:",
-				"description": "Descrizione:"
+			"electionEvent": {
+				"title": "Scheda elettorale",
+				"alias": "Alias",
+				"name": "Nome",
+				"seed": "Seed",
+				"contestDate": "Data di votatione",
+				"electionDate": "Data delle elezioni",
+				"gracePeriod": "Periodo di grazia",
+				"totalVoters": "Numero totale di votanti",
+				"extendedFactor": {
+					"title": "Fattore di autorizzazione esteso",
+					"birthDate": "Data di nascita",
+					"birthYear": "Anno di nascita"
+				}
 			},
-			"authorizations": "Autorizzazioni",
-			"authorizationSummary": {
-				"fromDate": "Da:",
-				"toDate": "A:",
-				"gracePeriod": "Grace period:"
+			"electoralBoard": {
+				"title": "Scheda di elezione",
+				"id": "ID",
+				"name": "Nome",
+				"description": "Descrizione",
+				"boardMembers": "Membri della scheda"
 			},
-			"elections": "Elezione",
-			"electionSummary": {
-				"id": "Id:",
-				"type": "Tipo:",
-				"electionType": {
+			"authorizations": {
+				"title": "Autorizzazioni",
+				"name": "Nome",
+				"type": "Tipo",
+				"date": "Data",
+				"numberOfVoters": "Numero di votanti"
+			},
+			"elections": {
+				"title": "Elezione",
+				"id": "ID",
+				"description": "Descrizione",
+				"type": {
+					"title": "Tipo",
 					"1": "Voto proporzionale",
 					"2": "Voto di maggioranza"
 				},
-				"description": "Descrizione:",
-				"numberOfMandates": "Numero di mandati:",
-				"candidateAccumulation": "Candidate accumulation:",
-				"writeInsAllowed": "Write-ins permesso:",
-				"domainOfInfluence": "Domain of influence:",
-				"countingCircles": "Counting circles:"
+				"numberOfMandates": "Numero di mandati",
+				"candidateAccumulation": "Accumulo dei candidati",
+				"writeInsAllowed": "Write-ins permesso",
+				"authorizations": "Autorizzazioni"
 			},
-			"votes": "Votes",
-			"ballotSummary": {
-				"id": "Id:",
-				"countingCircles": "Counting circles:"
-			}
+			"votes": {
+				"title": "Voti",
+				"ballotId": "ID",
+				"authorizations": "Autorizzazioni"
+			},
+			"dateFrom": "Da",
+			"dateTo": "a"
 		},
 		"confirmation": "Confermo che tutte le informazioni sono corrette.",
 		"pageActions": {

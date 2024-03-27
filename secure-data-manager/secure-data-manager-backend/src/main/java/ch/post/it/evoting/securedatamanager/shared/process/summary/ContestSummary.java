@@ -19,6 +19,7 @@ public class ContestSummary {
 	private final Date contestDate;
 	private final Date evotingFromDate;
 	private final Date evotingToDate;
+	private final int gracePeriod;
 	private final int voterTotal;
 	private final List<String> extendedAuthenticationType;
 	private final ElectoralBoardSummary electoralBoard;
@@ -40,11 +41,12 @@ public class ContestSummary {
 	 * @param votes              the votes.
 	 * @param authorizations     the authorizations.
 	 */
-	public ContestSummary(final String contestId,
+	private ContestSummary(final String contestId,
 			final Map<String, String> contestDescription,
 			final Date contestDate,
 			final Date evotingFromDate,
 			final Date evotingToDate,
+			final int gracePeriod,
 			final int voterTotal,
 			final List<String> extendedAuthenticationType,
 			final ElectoralBoardSummary electoralBoard,
@@ -57,6 +59,8 @@ public class ContestSummary {
 		this.contestDate = checkNotNull(contestDate);
 		this.evotingFromDate = checkNotNull(evotingFromDate);
 		this.evotingToDate = checkNotNull(evotingToDate);
+		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
+		this.gracePeriod = gracePeriod;
 		checkArgument(voterTotal > 0, "There must be at least one voter.");
 		this.voterTotal = voterTotal;
 		this.extendedAuthenticationType = checkNotNull(extendedAuthenticationType);
@@ -85,6 +89,10 @@ public class ContestSummary {
 
 	public Date getEvotingToDate() {
 		return evotingToDate;
+	}
+
+	public int getGracePeriod() {
+		return gracePeriod;
 	}
 
 	public int getVoterTotal() {
@@ -121,6 +129,7 @@ public class ContestSummary {
 		private Date contestDate;
 		private Date evotingFromDate;
 		private Date evotingToDate;
+		private int gracePeriod;
 		private int voterTotal;
 		private List<String> extendedAuthenticationType;
 		private ElectoralBoardSummary electoralBoard;
@@ -151,6 +160,11 @@ public class ContestSummary {
 
 		public Builder withEvotingToDate(final Date evotingToDate) {
 			this.evotingToDate = evotingToDate;
+			return this;
+		}
+
+		public Builder withGracePeriod(final int gracePeriod) {
+			this.gracePeriod = gracePeriod;
 			return this;
 		}
 
@@ -190,7 +204,7 @@ public class ContestSummary {
 		}
 
 		public ContestSummary build() {
-			return new ContestSummary(contestId, contestDescription, contestDate, evotingFromDate, evotingToDate, voterTotal,
+			return new ContestSummary(contestId, contestDescription, contestDate, evotingFromDate, evotingToDate, gracePeriod, voterTotal,
 					extendedAuthenticationType, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary);
 		}
 	}

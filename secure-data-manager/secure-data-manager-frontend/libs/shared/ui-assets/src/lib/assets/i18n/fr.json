@@ -125,46 +125,56 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Résumé du scrutin",
-			"alias": "Alias",
-			"seed": "Valeur de la graine",
-			"date": "Date",
-			"contestDate": "Date du scrutin:",
-			"fromDate": "De",
-			"toDate": "à",
-			"totalVoters": "Nombre total d'électeurs",
-			"electoralBoard": "Commission électorale",
-			"electoralBoardSummary": {
-				"id": "Id:",
-				"name": "Nom:",
-				"description": "Déscription:"
+			"electionEvent": {
+				"title": "Scrutin",
+				"alias": "Alias",
+				"name": "Nom",
+				"seed": "Valeur de la graine",
+				"contestDate": "Date du scrutin",
+				"electionDate": "Date du vote",
+				"gracePeriod": "Période de grâce",
+				"totalVoters": "Nombre total d'électeurs",
+				"extendedFactor": {
+					"title": "Facteur d'autorisation étendu",
+					"birthDate": "Date de naissance",
+					"birthYear": "Année de naissance"
+				}
 			},
-			"authorizations": "Urnes",
-			"authorizationSummary": {
-				"fromDate": "De:",
-				"toDate": "À:",
-				"gracePeriod": "Période de grâce:"
+			"electoralBoard": {
+				"title": "Commission électorale",
+				"id": "Identifiant",
+				"name": "Nom",
+				"description": "Description",
+				"boardMembers": "Membres de la commission"
 			},
-			"elections": "Elections",
-			"electionSummary": {
-				"id": "Id:",
-				"type": "Type:",
-				"electionType": {
+			"authorizations": {
+				"title": "Urnes",
+				"name": "Nom",
+				"type": "Type",
+				"date": "Date",
+				"numberOfVoters": "Nombre d'électeurs"
+			},
+			"elections": {
+				"title": "Élections",
+				"id": "Identifiant",
+				"description": "Description",
+				"type": {
+					"title": "Type",
 					"1": "Scrutin à la proportionnelle",
 					"2": "Scrutin à la majorité"
 				},
-				"description": "Déscription:",
-				"numberOfMandates": "Nombre de mandats:",
-				"candidateAccumulation": "Accumulation des candidats:",
-				"writeInsAllowed": "Write-ins autorisés:",
-				"domainOfInfluence": "Domaine d'influence:",
-				"countingCircles": "Circonscription de dépouillement:"
+				"numberOfMandates": "Nombre de mandats",
+				"candidateAccumulation": "Accumulation des candidats",
+				"writeInsAllowed": "Write-ins autorisés",
+				"authorizations": "Urnes"
 			},
-			"votes": "Votes",
-			"ballotSummary": {
-				"id": "Id:",
-				"countingCircles": "Circonscription de dépouillement:"
-			}
+			"votes": {
+				"title": "Votes",
+				"ballotId": "Identifiant",
+				"authorizations": "Urnes"
+			},
+			"dateFrom": "De",
+			"dateTo": "à"
 		},
 		"confirmation": "Je confirme que toutes les informations sont correctes.",
 		"pageActions": {

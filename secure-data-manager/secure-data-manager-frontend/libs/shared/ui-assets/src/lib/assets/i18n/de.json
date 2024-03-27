@@ -125,46 +125,56 @@
 			}
 		},
 		"eventSummary": {
-			"title": "Zusammenfassung des Urnengangs",
-			"alias": "Alias",
-			"seed": "Seed-Wert",
-			"date": "Datum",
-			"contestDate": "Datum des Urnengangs:",
-			"fromDate": "Von",
-			"toDate": "bis",
-			"totalVoters": "Gesamtzahl der Wähler",
-			"electoralBoard": "Wahlbehörde",
-			"electoralBoardSummary": {
-				"id": "Id:",
-				"name": "Name:",
-				"description": "Beschreibung:"
+			"electionEvent": {
+				"title": "Urnengang",
+				"alias": "Alias",
+				"name": "Name",
+				"seed": "Seed-Wert",
+				"contestDate": "Datum des Urnengangs",
+				"electionDate": "Datum der Wahlen",
+				"gracePeriod": "Karenzfrist",
+				"totalVoters": "Gesamtzahl der Wähler",
+				"extendedFactor": {
+					"title": "Erweiterte Autorisierungsfaktor",
+					"birthDate": "Geburtsdatum",
+					"birthYear": "Geburtsjahr"
+				}
 			},
-			"authorizations": "Urnen",
-			"authorizationSummary": {
-				"fromDate": "Von:",
-				"toDate": "Bis:",
-				"gracePeriod": "Karenzfrist:"
+			"electoralBoard": {
+				"title": "Wahlbehörde",
+				"id": "Id",
+				"name": "Name",
+				"description": "Beschreibung",
+				"boardMembers": "Mitglieder der Wahlbehörde"
 			},
-			"elections": "Wahlen",
-			"electionSummary": {
-				"id": "Id:",
-				"type": "Typ:",
-				"electionType": {
+			"authorizations": {
+				"title": "Urnen",
+				"name": "Name",
+				"type": "Typ",
+				"date": "Datum",
+				"numberOfVoters": "Anzahl Wähler"
+			},
+			"elections": {
+				"title": "Wahlen",
+				"id": "Id",
+				"description": "Beschreibung",
+				"type": {
+					"title": "Typ",
 					"1": "Proporzwahl",
 					"2": "Majorzwahl"
 				},
-				"description": "Description:",
-				"numberOfMandates": "Anzahl der Mandate:",
-				"candidateAccumulation": "Akkumulierung:",
-				"writeInsAllowed": "WriteIns erlaubt:",
-				"domainOfInfluence": "Einflussbereich:",
-				"countingCircles": "Auszählungskreise:"
+				"numberOfMandates": "Anzahl der Mandate",
+				"candidateAccumulation": "Akkumulierung",
+				"writeInsAllowed": "WriteIns erlaubt",
+				"authorizations": "Urnen"
 			},
-			"votes": "Abstimmungen",
-			"ballotSummary": {
-				"id": "Id:",
-				"countingCircles": "Auszählungskreise:"
-			}
+			"votes": {
+				"title": "Abstimmungen",
+				"ballotId": "Id",
+				"authorizations": "Urnen"
+			},
+			"dateFrom": "Von",
+			"dateTo": "bis"
 		},
 		"confirmation": "Ich bestätige, dass alle Informationen korrekt sind.",
 		"pageActions": {
