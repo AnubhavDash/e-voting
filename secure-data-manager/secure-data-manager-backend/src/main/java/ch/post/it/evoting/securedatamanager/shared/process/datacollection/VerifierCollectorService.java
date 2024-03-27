@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.datacollection;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.FileOutputStream;
@@ -14,6 +16,8 @@ import java.io.PipedOutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -26,6 +30,7 @@ import org.springframework.util.FileSystemUtils;
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
@@ -37,6 +42,7 @@ public class VerifierCollectorService {
 
 	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
+	private final ElectionEventService electionEventService;
 	private final ImportExportFileSystemService importExportFileSystemService;
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
 
@@ -45,12 +51,14 @@ public class VerifierCollectorService {
 	public VerifierCollectorService(
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
+			final ElectionEventService electionEventService,
 			final ImportExportFileSystemService importExportFileSystemService,
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
 			@Value("${verifier.export.zip.password}")
 			final char[] verifierExportZipPassword) {
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
+		this.electionEventService = electionEventService;
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
 		this.verifierExportZipPassword = verifierExportZipPassword;
@@ -64,10 +72,10 @@ public class VerifierCollectorService {
 		final Path zipDirectory = createTemporaryDirectory();
 
 		try {
-			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, zipDirectory);
+			final String electionEventAlias = validateNonBlankUCS(electionEventService.getElectionEventAlias(electionEventId));
+			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, electionEventAlias, zipDirectory);
 
-			final String verifierExportTypeName = verifierExportType.toString().toLowerCase(Locale.ENGLISH);
-			final String datasetFilename = String.format("dataset-%s-%s.zip", verifierExportTypeName, electionEventId);
+			final String datasetFilename = getExportFilename(verifierExportType, electionEventId);
 			final Path filePath = pathResolver.resolveVerifierOutputPath().resolve(datasetFilename);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
@@ -91,8 +99,14 @@ public class VerifierCollectorService {
 		deleteDirectory(zipDirectory);
 	}
 
-	public String getExportFilename(final VerifierExportType verifierExportType, final String electionEventId) {
-		return String.format("dataset-%s-%s.zip", verifierExportType.toString().toLowerCase(Locale.ENGLISH), electionEventId);
+	public String getExportFilename(final VerifierExportType verifierExportType, final String electionEventAlias) {
+		final String verifierExportTypeName = verifierExportType.toString().toLowerCase(Locale.ENGLISH);
+
+		final LocalDateTime timestamp = LocalDateTime.now();
+		final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
+		final String exportTime = timestamp.format(timeFormatter);
+
+		return String.format("dataset-%s-%s-%s.zip", verifierExportTypeName, electionEventAlias, exportTime);
 	}
 
 	private Path createTemporaryDirectory() {

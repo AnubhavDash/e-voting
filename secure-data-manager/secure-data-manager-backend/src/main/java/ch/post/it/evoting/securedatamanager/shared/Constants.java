@@ -72,6 +72,13 @@ public final class Constants {
 	public static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 	public static final String UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE = "Upload Election Event Context and request for the Control Components keys failed.";
 
+	// ////////////////////////////////////
+	//
+	// pattern
+	//
+	// ////////////////////////////////////
+	public static final String DATE_TIME_FORMAT_PATTERN = "uuuuMMdd_HHmm";
+	
 	private Constants() {
 	}
 

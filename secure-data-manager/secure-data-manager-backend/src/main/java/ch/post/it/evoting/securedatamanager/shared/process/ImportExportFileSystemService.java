@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.process.WhiteListService.MAX_DEPTH;
@@ -106,9 +107,11 @@ public class ImportExportFileSystemService {
 				.forEach(file -> copyFile().accept(workspace.resolve(file), usbDirectory.resolve(file)));
 	}
 
-	public void collectForVerifier(final VerifierExportType verifierExportType, final String electionEventId, final Path zipDirectory) {
+	public void collectForVerifier(final VerifierExportType verifierExportType, final String electionEventId, final String electionEventAlias,
+			final Path zipDirectory) {
 		checkNotNull(verifierExportType);
 		validateUUID(electionEventId);
+		validateNonBlankUCS(electionEventAlias);
 		checkNotNull(zipDirectory);
 
 		final Path workspacePath = pathResolver.resolveWorkspacePath();
@@ -117,7 +120,7 @@ public class ImportExportFileSystemService {
 		record FileEntry(Path root, Path file, VerifierWhiteList.VerifierEntry verifierEntry) {
 		}
 
-		VerifierWhiteList.getList(verifierExportType, electionEventId).stream()
+		VerifierWhiteList.getList(verifierExportType, electionEventId, electionEventAlias).stream()
 				.flatMap(verifierEntry -> Stream.concat(
 						getEligibleFiles(workspacePath, verifierEntry.pattern()).stream()
 								.map(file -> new FileEntry(workspacePath, file, verifierEntry)),

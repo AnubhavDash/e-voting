@@ -3,10 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -117,14 +118,12 @@ public class ImportExportService {
 	}
 
 	public String getExportFilename(final String electionEventId, final int exchangeIndex, final String exportDate) {
-		final String electionEventAlias = electionEventService.getElectionEventAlias(electionEventId);
-		checkState(electionEventAlias != null && !electionEventAlias.isBlank(), "The election event alias is blank. [electionEventId: %s]",
-				electionEventId);
+		final String electionEventAlias = validateNonBlankUCS(electionEventService.getElectionEventAlias(electionEventId));
 
 		final String exportTime;
 		if (exportDate == null) {
 			final LocalDateTime timestamp = LocalDateTime.now();
-			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm");
+			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
 			exportTime = timestamp.format(timeFormatter);
 		} else {
 			exportTime = exportDate;

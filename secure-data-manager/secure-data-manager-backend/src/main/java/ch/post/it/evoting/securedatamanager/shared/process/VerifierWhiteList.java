@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -29,9 +30,11 @@ public final class VerifierWhiteList {
 	 * @return the list of entries needed to be exported for the Verifier.
 	 */
 	@SuppressWarnings("java:S1192") // Suppress duplication warning for patterns.
-	public static List<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId) {
+	public static List<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId,
+			final String electionEventAlias) {
 		checkNotNull(verifierExportType);
 		validateUUID(electionEventId);
+		validateNonBlankUCS(electionEventAlias);
 
 		final String folderRegex = "[a-zA-Z0-9]{32}";
 
@@ -45,6 +48,7 @@ public final class VerifierWhiteList {
 
 		final Path tallyPath = Path.of(TALLY);
 		final Path ballotBoxesPath = tallyPath.resolve(Constants.BALLOT_BOXES);
+		final UnaryOperator<String> tallyFilesFormat = prefix -> String.format("%s_%s\\.xml", prefix, electionEventAlias);
 
 		switch (verifierExportType) {
 		case CONTEXT -> {
@@ -71,9 +75,9 @@ public final class VerifierWhiteList {
 			return List.of(
 
 					// The 3 following exist at the root of the output folder.
-					createEntry("evoting-decrypt_.+\\.xml", tallyPath, false),
-					createEntry("eCH-0110_.+\\.xml", tallyPath, false),
-					createEntry("eCH-0222_.+\\.xml", tallyPath, false),
+					createEntry(tallyFilesFormat.apply("evoting-decrypt"), tallyPath, false),
+					createEntry(tallyFilesFormat.apply("eCH-0110"), tallyPath, false),
+					createEntry(tallyFilesFormat.apply("eCH-0222"), tallyPath, false),
 
 					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
 					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),

@@ -48,6 +48,7 @@ import ch.post.it.evoting.securedatamanager.shared.Constants;
 class ImportExportFileSystemServiceTest {
 
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String ELECTION_EVENT_ALIAS = "ELECTION_DEV";
 	private final Random random = RandomFactory.createRandom();
 	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final List<String> verificationCardSetIds = List.of(
@@ -179,7 +180,7 @@ class ImportExportFileSystemServiceTest {
 		initializeSourceDirectory(workspace);
 
 		// when
-		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.CONTEXT, electionEventId, usbDirectory);
+		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.CONTEXT, electionEventId, ELECTION_EVENT_ALIAS, usbDirectory);
 
 		// then
 		validateTargetDirectory(usbDirectory, VerifierExportType.CONTEXT);
@@ -191,7 +192,7 @@ class ImportExportFileSystemServiceTest {
 		initializeSourceDirectory(workspace);
 
 		// when
-		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.SETUP, electionEventId, usbDirectory);
+		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.SETUP, electionEventId, ELECTION_EVENT_ALIAS, usbDirectory);
 
 		// then
 		validateTargetDirectory(usbDirectory, VerifierExportType.SETUP);
@@ -203,7 +204,7 @@ class ImportExportFileSystemServiceTest {
 		initializeSourceDirectory(workspace);
 
 		// when
-		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.TALLY, electionEventId, usbDirectory);
+		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.TALLY, electionEventId, ELECTION_EVENT_ALIAS, usbDirectory);
 
 		// then
 		validateTargetDirectory(usbDirectory, VerifierExportType.TALLY);
@@ -282,15 +283,18 @@ class ImportExportFileSystemServiceTest {
 						context,
 						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 						VerifierExportType.CONTEXT),
-				new FileExportInformation("", "eCH-0110_ELECTION_DEV.xml",
+				new FileExportInformation("", "eCH-0110_" + ELECTION_EVENT_ALIAS + ".xml",
 						tally,
 						VerifierExportType.TALLY),
-				new FileExportInformation("", "eCH-0222_ELECTION_DEV.xml",
+				new FileExportInformation("", "eCH-0110_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml"), // unwanted file
+				new FileExportInformation("", "eCH-0222_" + ELECTION_EVENT_ALIAS + ".xml",
 						tally,
 						VerifierExportType.TALLY),
-				new FileExportInformation("", "evoting-decrypt_ELECTION_DEV.xml",
+				new FileExportInformation("", "eCH-0222_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml"), // unwanted file
+				new FileExportInformation("", "evoting-decrypt_" + ELECTION_EVENT_ALIAS + ".xml",
 						tally,
-						VerifierExportType.TALLY)
+						VerifierExportType.TALLY),
+				new FileExportInformation("", "evoting-decrypt_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml") // unwanted file
 		));
 
 		files.addAll(List.of(

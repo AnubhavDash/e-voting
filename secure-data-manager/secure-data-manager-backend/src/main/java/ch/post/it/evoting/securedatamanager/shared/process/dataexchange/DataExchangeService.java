@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
+import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.*;
 
 import java.io.InputStream;
@@ -95,6 +96,6 @@ public class DataExchangeService {
 
 	public ExportInfo getExportInfo(final String electionEventId, final int exchangeIndex) {
 		return new ExportInfo(pathResolver.resolveOutputPath().toString(),
-				importExportService.getExportFilename(electionEventId, exchangeIndex, "yyyyMMdd_HHmm"));
+				importExportService.getExportFilename(electionEventId, exchangeIndex, DATE_TIME_FORMAT_PATTERN));
 	}
 }
