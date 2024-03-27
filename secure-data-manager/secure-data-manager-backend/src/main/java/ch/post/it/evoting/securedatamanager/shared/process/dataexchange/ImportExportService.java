@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -28,14 +29,19 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.ImportExportFileSystemService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 @Service
 public class ImportExportService {
@@ -50,6 +56,9 @@ public class ImportExportService {
 	private final ImportExportFileSystemService importExportFileSystemService;
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
 	private final char[] importExportZipPassword;
+	private final ObjectMapper objectMapper;
+	private final ElectionEventRepository electionEventRepository;
+	private final WorkflowService workflowService;
 
 	public ImportExportService(
 			final PathResolver pathResolver,
@@ -59,8 +68,10 @@ public class ImportExportService {
 			final ImportExportFileSystemService importExportFileSystemService,
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
 			@Value("${import.export.zip.password}")
-			final char[] importExportZipPassword
-	) {
+			final char[] importExportZipPassword,
+			final ObjectMapper objectMapper,
+			final WorkflowService workflowService,
+			final ElectionEventRepository electionEventRepository) {
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
 		this.electionEventService = electionEventService;
@@ -68,13 +79,35 @@ public class ImportExportService {
 		this.importExportFileSystemService = importExportFileSystemService;
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
 		this.importExportZipPassword = importExportZipPassword;
+		this.objectMapper = objectMapper;
+		this.electionEventRepository = electionEventRepository;
 		PasswordValidation.validate(this.importExportZipPassword, "import export zip");
+		this.workflowService = workflowService;
 	}
 
 	public void importElectionEventData(final InputStream inputStream) {
 		checkNotNull(inputStream);
+
 		try (final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword, ASSOCIATED_DATA)) {
 			final Path unzipDirectory = unzip(decryptedStream);
+
+			final ImportExportManifest manifest;
+			try {
+				manifest = objectMapper.readValue(Files.readAllBytes(unzipDirectory.resolve(Constants.IMPORT_EXPORT_MANIFEST)),
+						ImportExportManifest.class);
+			} catch (final IOException e) {
+				throw new UncheckedIOException("Cannot read the manifest file.", e);
+			}
+
+			final WorkflowStep importStep = WorkflowStep.getImportStep(manifest.exchangeIndex());
+			checkNotNull(importStep, "Exchange index does not match an import step. [exchangeIndex:%s] " + manifest.exchangeIndex());
+
+			checkState(workflowService.isStepInProgress(importStep) ||
+							workflowService.isStepComplete(importStep) && workflowService.isStepReady(importStep.getNextStep()),
+					"Not in a step where import is allowed. [currentWorkflowStep:%s]", workflowService.getCurrentWorkflowStep());
+
+			checkState(importStep.shouldDatabaseBeEmtpy() || electionEventRepository.listIds().contains(manifest.electionEventId()),
+					"The election event does not exists in the existing database. [electionEventId: %s]", manifest.electionEventId());
 
 			importOrientDb(unzipDirectory);
 			importExportFileSystemService.importFileSystem(unzipDirectory);
@@ -89,6 +122,13 @@ public class ImportExportService {
 		validateUUID(electionEventId);
 
 		final Path zipDirectory = createTemporaryDirectory();
+
+		final ImportExportManifest manifest = new ImportExportManifest(electionEventId, exchangeIndex);
+		try {
+			Files.write(zipDirectory.resolve(Constants.IMPORT_EXPORT_MANIFEST), objectMapper.writeValueAsBytes(manifest));
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Cannot write the manifest file.", e);
+		}
 
 		try {
 			exportOrientDb(zipDirectory, electionEventId);

@@ -118,6 +118,14 @@ public class WorkflowService {
 				}).toList();
 	}
 
+	public WorkflowStep getCurrentWorkflowStep() {
+		return getWorkflowStateList().stream()
+				.filter(workflowState -> workflowState.status().equals(READY))
+				.map(WorkflowState::step)
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("Cannot determine the current workflow step."));
+	}
+
 	private WorkflowState buildState(final WorkflowStep workflowStep, final String contextId, final List<WorkflowLog> workflowLogs,
 			final AtomicBoolean readiness) {
 		// Look up for start log
@@ -261,6 +269,10 @@ public class WorkflowService {
 
 	public boolean isStepReady(final WorkflowStep step) {
 		return stepHasStatus(step, WorkflowStatus.READY);
+	}
+
+	public boolean isStepInProgress(final WorkflowStep step) {
+		return stepHasStatus(step, IN_PROGRESS);
 	}
 
 	private boolean stepHasStatus(final WorkflowStep step, final WorkflowStatus workflowStatus) {
