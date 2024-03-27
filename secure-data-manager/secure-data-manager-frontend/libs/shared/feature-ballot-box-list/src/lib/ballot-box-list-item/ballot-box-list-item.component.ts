@@ -136,10 +136,12 @@ export class BallotBoxListItemComponent implements OnChanges {
 
   private getIndicatorClass() {
     switch (this.globalStatus) {
-      case WorkflowStatus.Idle:
-        return 'bg-danger border-danger text-white';
+      case WorkflowStatus.Ready:
+        return 'bg-info border-info';
       case WorkflowStatus.Complete:
         return 'bg-success border-success text-white';
+      case WorkflowStatus.Error:
+        return 'bg-danger border-danger text-white';
       default:
         return 'bg-dark-subtle border-dark-subtle';
     }

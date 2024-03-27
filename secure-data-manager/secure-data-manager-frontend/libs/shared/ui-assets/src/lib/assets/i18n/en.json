@@ -428,7 +428,9 @@
 		"instruction": "You are able to decrypt, export test and regular ballot boxes.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Please select ballot boxes to decrypt",
-			"decryption": "Decrypt Ballot Boxes"
+			"decryption": "Decrypt Ballot Boxes",
+			"decryptionInProgress": "Decryption in progress...",
+			"decryptionError": "Decryption has failed."
 		},
 		"tallySection": {
 			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes",
@@ -464,7 +466,8 @@
 			"downloading": "Downloading...",
 			"mixedAndDownloaded": "Mixed and Downloaded",
 			"decrypting": "Decrypting...",
-			"decrypted": "Decrypted"
+			"decrypted": "Decrypted",
+			"error": "Error"
 		}
 	},
 	"selectSettings": {

@@ -148,14 +148,21 @@ public class WorkflowService {
 					.orElse(null);
 
 			if (endLog != null && endLog.logDate().isAfter(startLog.logDate())) {
-				// End log exists and is after start log, returns COMPLETE or ERROR state
+				// End log exists and is after start log, returns COMPLETE, ERROR or READY state.
+				// READY state is when forcing parent to go IN_PROGRESS->READY when not all children are COMPLETE.
+
+				// ERROR.
+				if (ERROR.name().equals(endLog.status())) {
+					return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), ERROR, startLog.contextId(),
+							valueOf(endLog.exceptionCode()));
+				}
+				// Next step will be READY.
 				if (COMPLETE.name().equals(endLog.status())) {
 					readiness.set(true);
-					return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
-							startLog.contextId(), NONE);
 				}
-				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), ERROR, startLog.contextId(), valueOf(endLog.exceptionCode()));
-
+				// COMPLETE or READY.
+				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
+						startLog.contextId(), NONE);
 			} else {
 				// End log not exists, returns IN_PROGRESS state
 				return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId(), NONE);
@@ -215,7 +222,7 @@ public class WorkflowService {
 						return false;
 					});
 
-			// If not, then other children are necessarily ready so parent is READY.
+			// If no child is in progress, parent is not in progress anymore and must be forced to return to READY state by sending a notification.
 			if (!inProgress) {
 				notify(step.getParent(), READY, "", NONE);
 			}

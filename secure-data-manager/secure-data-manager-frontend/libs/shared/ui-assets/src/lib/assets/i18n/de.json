@@ -428,7 +428,9 @@
 		"instruction": "Sie können entschlüsseln, Test- und reguläre Urnen exportieren.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Bitte wählen Sie die Urnen zum Entschlüsseln aus",
-			"decryption": "Urnen entschlüsseln"
+			"decryption": "Urnen entschlüsseln",
+			"decryptionInProgress": "Entschlüsselung läuft...",
+			"decryptionError": "Entschlüsselung fehlgeschlagen."
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
@@ -464,7 +466,8 @@
 			"downloading": "Herunterladen...",
 			"mixedAndDownloaded": "Gemischt und Heruntergeladen",
 			"decrypting": "Entschlüsseln...",
-			"decrypted": "Entschlüsselt"
+			"decrypted": "Entschlüsselt",
+			"error": "Fehler"
 		}
 	},
 	"selectSettings": {

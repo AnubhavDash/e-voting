@@ -150,7 +150,7 @@ class MixOfflineFacadeTest {
 		void mixFacadeThrowsWhenBallotBoxIsNotDownloaded() throws SignatureException {
 			when(ballotBoxService.isDownloaded(ballotBoxId)).thenReturn(false);
 			when(signatureKeystoreSdmTallyService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-			assertThrows(CheckedIllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS));
+			assertThrows(IllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS));
 		}
 	}
 

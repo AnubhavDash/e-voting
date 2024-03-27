@@ -99,10 +99,8 @@ public class MixOfflineFacade {
 	 * @param electionEventId                the id of the election event for which we want to mix a ballot box. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                    the id of the ballot box to mix. Must be non-null and a valid UUID.
 	 * @param electoralBoardMembersPasswords the list of electoral board members' password. Not null
-	 * @throws CheckedIllegalStateException if the ballot box has not been downloaded prior.
 	 */
-	public void mixOffline(final String electionEventId, final String ballotBoxId, final List<char[]> electoralBoardMembersPasswords)
-			throws CheckedIllegalStateException {
+	public void mixOffline(final String electionEventId, final String ballotBoxId, final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 		checkNotNull(electoralBoardMembersPasswords);
@@ -146,14 +144,10 @@ public class MixOfflineFacade {
 				ballotBoxId);
 	}
 
-	private void validateConsistency(final String electionEventId, final String ballotId, final String ballotBoxId)
-			throws CheckedIllegalStateException {
-
-		if (!ballotBoxService.isDownloaded(ballotBoxId)) {
-			throw new CheckedIllegalStateException(String.format(
-					"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotId: %s, ballotBoxId: %S]",
-					electionEventId, ballotId, ballotBoxId));
-		}
+	private void validateConsistency(final String electionEventId, final String ballotId, final String ballotBoxId) {
+		checkState(ballotBoxService.isDownloaded(ballotBoxId),
+				"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotId: %s, ballotBoxId: %S]", electionEventId,
+				ballotId, ballotBoxId);
 
 		validateMixIsAllowed(electionEventId, ballotBoxId, LocalDateTime::now);
 		validateBallotBoxConsistency(electionEventId);

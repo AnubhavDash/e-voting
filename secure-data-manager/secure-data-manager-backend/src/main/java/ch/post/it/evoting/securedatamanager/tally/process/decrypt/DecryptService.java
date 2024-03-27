@@ -33,7 +33,9 @@ import ch.post.it.evoting.securedatamanager.tally.process.VerifyElectoralBoardPa
 @Service
 @ConditionalOnProperty("role.isTally")
 public class DecryptService {
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(DecryptService.class);
+
 	private final ExecutorService executorService;
 	private final WorkflowService workflowService;
 	private final BallotBoxService ballotBoxService;
@@ -58,60 +60,108 @@ public class DecryptService {
 
 	public void decrypt(final String electionEventId, final List<String> ballotBoxIds, final List<char[]> electoralBoardPasswords) {
 		validateUUID(electionEventId);
-		final List<String> ballotBoxIdsCopy = ballotBoxIds.stream().map(Validations::validateUUID).toList();
+		final List<String> ballotBoxIdsCopy = checkNotNull(ballotBoxIds).stream().map(Validations::validateUUID).toList();
 
-		LOGGER.info("Decrypting ballot boxes... [electionEventId: {}]", electionEventId);
-
-		// Passwords validation
-		checkNotNull(electoralBoardPasswords);
-		electoralBoardPasswords.forEach(Preconditions::checkNotNull);
-		IntStream.range(0, electoralBoardPasswords.size()).parallel()
-				.forEach(memberIndex -> checkArgument(
-						verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex,
-								electoralBoardPasswords.get(memberIndex))));
-
-		workflowService.notifyInProgress(DECRYPT);
-
-		final List<CompletableFuture<Void>> futures = ballotBoxIdsCopy.stream()
-				.map(ballotBoxId -> (Runnable) () -> {
-					workflowService.notifyInProgress(DECRYPT_BALLOT_BOX, ballotBoxId);
-
-					// Copy the passwords. This copy will be wiped later by the process.
-					final List<char[]> passwords = electoralBoardPasswords.stream().map(char[]::clone).toList();
-					checkArgument(passwords.size() >= 2);
-
-					try {
-						mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, passwords);
-					} catch (final CheckedIllegalStateException e) {
-						workflowService.notifyError(DECRYPT_BALLOT_BOX, ballotBoxId, WorkflowExceptionCode.DEFAULT);
-						final String errorMessage = String.format("The final mixing and decryption of the ballot box failed. [electionEventId: %s, ballotBoxId: %s",
-								electionEventId,
-								ballotBoxId);
-						throw new IllegalStateException(errorMessage, e);
-					}
-					workflowService.notifyComplete(DECRYPT_BALLOT_BOX, ballotBoxId);
-
-				})
-				.map(task -> CompletableFuture.runAsync(task, executorService))
+		final List<char[]> electoralBoardPasswordsCopy = checkNotNull(electoralBoardPasswords).stream()
+				.map(Preconditions::checkNotNull)
+				.map(char[]::clone)
 				.toList();
+		electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
 
-		CompletableFuture.allOf(futures.toArray(new CompletableFuture[] {}))
-				.thenRun(() -> {
-					// Wipe the passwords after usage.
-					electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
-					LOGGER.info("All requested ballot boxes have been mixed and downloaded. [electionEventId: {}]", electionEventId);
-				})
-				.exceptionally(throwable -> {
-					// Wipe the passwords after usage.
-					electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
-					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DECRYPT, throwable);
-					workflowService.notifyError(DECRYPT, exceptionCode);
-					LOGGER.error("Some ballot box mix or download failed. [electionEventId: {}}]", electionEventId, throwable);
-					return null;
-				});
+		checkArgument(electoralBoardPasswordsCopy.size() >= 2, "There must be at least two passwords.");
+
+		validatePasswords(electionEventId, electoralBoardPasswordsCopy.stream().map(char[]::clone).toList())
+				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIdsCopy, electoralBoardPasswordsCopy));
 	}
 
 	public List<BallotBox> getBallotBoxes(final String electionEventId) {
 		return ballotBoxService.getBallotBoxes(electionEventId);
 	}
+
+	/**
+	 * Validates the electoral board passwords and returns a future that completes normally when all passwords have been validated or exceptionally if
+	 * any validation failed.
+	 */
+	private CompletableFuture<Void> validatePasswords(final String electionEventId, final List<char[]> electoralBoardPasswords) {
+		workflowService.notifyInProgress(DECRYPT);
+		LOGGER.debug("Validating electoral board passwords... [electionEventId: {}]", electionEventId);
+
+		return CompletableFuture.allOf(IntStream.range(0, electoralBoardPasswords.size())
+						.mapToObj(memberIndex -> {
+							final Runnable verificationTask = () -> {
+								final List<char[]> electoralBoardPasswordsCopy = electoralBoardPasswords.stream().map(char[]::clone).toList();
+
+								checkArgument(verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(
+										electionEventId, memberIndex, electoralBoardPasswordsCopy.get(memberIndex)), "The password is invalid.");
+							};
+
+							return CompletableFuture.runAsync(verificationTask, executorService)
+									.whenComplete((verificationResult, throwable) -> {
+										if (throwable != null) {
+											LOGGER.error(
+													"Verification of electoral board password has failed. [electionEventId: {}, memberIndex: {}]",
+													electionEventId, memberIndex, throwable);
+										} else {
+											LOGGER.debug("Verification of electoral board password successful. [electionEventId: {} memberIndex: {}]",
+													electionEventId, memberIndex);
+										}
+									});
+						})
+						.toArray(CompletableFuture[]::new))
+				.whenComplete((unused, throwable) -> {
+					// Wipe the passwords after usage.
+					electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+
+					if (throwable != null) {
+						LOGGER.error("Verification of electoral board passwords has failed. [electionEventId: {}]", electionEventId);
+					} else {
+						LOGGER.info("Verification of electoral board passwords successful. [electionEventId: {}]", electionEventId);
+					}
+				});
+	}
+
+	/**
+	 * Decrypts the ballot boxes asynchronously.
+	 */
+	private void performDecrypt(final String electionEventId, final List<String> ballotBoxIdsCopy, final List<char[]> electoralBoardPasswords) {
+		LOGGER.debug("Decrypting ballot boxes... [electionEventId: {}]", electionEventId);
+
+		final List<CompletableFuture<Void>> futures = ballotBoxIdsCopy.stream()
+				.map(ballotBoxId -> {
+					final Runnable decryptTask = () -> {
+						final List<char[]> electoralBoardPasswordsCopy = electoralBoardPasswords.stream().map(char[]::clone).toList();
+						workflowService.notifyInProgress(DECRYPT_BALLOT_BOX, ballotBoxId);
+						mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswordsCopy);
+					};
+
+					return CompletableFuture.runAsync(decryptTask, executorService)
+							.whenComplete((unused, throwable) -> {
+								if (throwable != null) {
+									workflowService.notifyError(DECRYPT_BALLOT_BOX, ballotBoxId, WorkflowExceptionCode.DEFAULT);
+									LOGGER.error("Decryption of ballot box failed. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
+											ballotBoxId, throwable);
+								} else {
+									workflowService.notifyComplete(DECRYPT_BALLOT_BOX, ballotBoxId);
+									LOGGER.info("Decryption of ballot box successful. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
+											ballotBoxId);
+								}
+							});
+				})
+				.toList();
+
+		CompletableFuture.allOf(futures.toArray(new CompletableFuture[] {}))
+				.whenComplete((unused, throwable) -> {
+					// Wipe the passwords after usage.
+					electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+
+					if (throwable != null) {
+						final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DECRYPT, throwable);
+						workflowService.notifyError(DECRYPT, exceptionCode);
+						LOGGER.error("The workflow step [{}] has failed.", DECRYPT.name());
+					} else {
+						LOGGER.info("The workflow step [{}] has been successfully processed.", DECRYPT.name());
+					}
+				});
+	}
+
 }

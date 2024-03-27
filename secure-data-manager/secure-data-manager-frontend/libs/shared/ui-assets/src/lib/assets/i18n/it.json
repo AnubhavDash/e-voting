@@ -427,7 +427,9 @@
 		"instruction": "È possibile decrittare, esportare cabine elettorali di test e regolari.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Si prega di selezionare le cabine elettorali da decrittare",
-			"decryption": "Decrittazione Cabine Elettorali"
+			"decryption": "Decrittazione Cabine Elettorali",
+			"decryptionInProgress": "Decrittazione in corso...",
+			"decryptionError": "La decrittazione non è riuscita."
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
@@ -463,7 +465,8 @@
 			"downloading": "Scaricamento in corso...",
 			"mixedAndDownloaded": "Miscelato e Scaricato",
 			"decrypting": "Decrittazione in corso...",
-			"decrypted": "Decrittato"
+			"decrypted": "Decrittato",
+			"error": "Errore"
 		}
 	},
 	"selectSettings": {

@@ -427,7 +427,9 @@
 		"instruction": "Vous pouvez déchiffrer, exporter des urnes de test et régulières.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Veuillez sélectionner les urnes à déchiffrer",
-			"decryption": "Déchiffrer les urnes"
+			"decryption": "Déchiffrer les urnes",
+			"decryptionInProgress": "Déchiffrement en cours...",
+			"decryptionError": "Le déchiffrement a échoué."
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",
@@ -463,7 +465,8 @@
 			"downloading": "Téléchargement...",
 			"mixedAndDownloaded": "Mélangée et téléchargée",
 			"decrypting": "Déchiffrer...",
-			"decrypted": "Déchiffrée"
+			"decrypted": "Déchiffrée",
+			"error": "Erreur"
 		}
 	},
 	"selectSettings": {
