@@ -64,7 +64,9 @@ export class PreConfigureComponent {
   encryptionSeedControl: FormControl<string>;
   encryptionSeedPolicies = ['prefix', 'date', 'suffix', 'delimiter'];
 
+  isContestConfirmed = false;
   isSummaryValid = false;
+
   wasPreConfigurationStarted = false;
 
   constructor(
@@ -145,6 +147,11 @@ export class PreConfigureComponent {
     this.encryptionSeed = this.encryptionSeedControl.value;
   }
 
+  confirmContest() {
+    if (!this.isSummaryValid) return;
+    this.isContestConfirmed = this.isSummaryValid;
+  }
+
   hasError(policy: string): boolean {
     const errors = this.encryptionSeedControl.errors;
     if (!errors?.['seed']) return false;
@@ -167,6 +174,7 @@ export class PreConfigureComponent {
     this.encryptionSeed = null;
 
     this.isSummaryValid = false;
+    this.isContestConfirmed = false;
   }
 
   preConfigure() {

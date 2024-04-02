@@ -110,7 +110,12 @@
 	},
 	"preConfigure": {
 		"title": "Vorkonfiguration des Urnengangs",
-		"instruction": "Bitte geben Sie einen Seedwert ein und überprüfen Sie die untenstehenden Informationen, um mit der Vorkonfiguration des Urnengangs fortzufahren.",
+		"instruction": {
+			"upload": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
+			"validateContest": "Bitte überprüfen Sie die Informationen und bestätigen Sie die Vorkonfiguration.",
+			"enterSeed": "Bitte geben Sie einen Seed-Wert ein.",
+			"startPreConfiguration": "Bitte starten Sie die Vorkonfiguration."
+		},
 		"encryptionGroupSeed": {
 			"title": "Verschlüsselungsparameter-Seed",
 			"label": "Seed-Wert",
@@ -184,9 +189,14 @@
 				"upload": "Datei hochladen",
 				"error": "Die hochgeladene Vor-Konfigurationsdatei ist ungültig. Wählen Sie eine andere Vor-Konfigurationsdatei zum Hochladen aus."
 			},
+			"validateContest": {
+				"instruction": "Bitte überprüfen Sie die Informationen und bestätigen Sie die Vorkonfiguration.",
+				"cancel": "Vorkonfiguration abbrechen",
+				"confirm": "Vorkonfiguration bestätigen"
+			},
 			"enterSeed": {
 				"instruction": "Bitte geben Sie einen Seed-Wert ein.",
-				"backToUpload": "Upload ändern",
+				"cancel": "Vorkonfiguration abbrechen",
 				"confirm": "Seed-Wert bestätigen"
 			},
 			"startPreConfiguration": {

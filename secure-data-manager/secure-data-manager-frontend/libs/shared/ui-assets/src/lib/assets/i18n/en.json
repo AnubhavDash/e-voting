@@ -110,7 +110,12 @@
 	},
 	"preConfigure": {
 		"title": "Preconfiguration of Election Event",
-		"instruction": "Please provide a seed value and verify the information below in order to proceed to the preconfiguration of the election.",
+		"instruction": {
+			"upload": "Please upload the election event configuration file.",
+			"validateContest": "Please validate the election event configuration.",
+			"enterSeed": "Please enter the seed value.",
+			"startPreConfiguration": "Please start the preconfiguration."
+		},
 		"encryptionGroupSeed": {
 			"title": "Encryption parameter seed",
 			"label": "Seed value",
@@ -184,9 +189,14 @@
 				"upload": "Upload file",
 				"error": "The uploaded file is not valid. Select another file to upload."
 			},
+			"validateContest": {
+				"instruction": "Please validate the Election event contest.",
+				"cancel": "Cancel preconfiguration",
+				"confirm": "Confirm Election Event"
+			},
 			"enterSeed": {
 				"instruction": "Please enter a seed.",
-				"backToUpload": "Change upload",
+				"cancel": "Cancel preconfiguration",
 				"confirm": "Confirm seed"
 			},
 			"startPreConfiguration": {

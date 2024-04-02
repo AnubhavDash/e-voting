@@ -110,7 +110,12 @@
 	},
 	"preConfigure": {
 		"title": "Préconfiguration du scrutin",
-		"instruction": "Veuillez fournir une valeur de graine et vérifier les informations ci-dessous afin de procéder à la préconfiguration du scrutin.",
+		"instruction": {
+			"upload": "Veuillez téléverser le fichier de configuration.",
+			"validateContest": "Veuillez valider le scrutin.",
+			"enterSeed": "Veuillez entrer un Seed.",
+			"startPreConfiguration": "Veuillez démarrer la préconfiguration."
+		},
 		"encryptionGroupSeed": {
 			"title": "Graine du paramètre de chiffrement",
 			"label": "Valeur de la graine",
@@ -129,7 +134,7 @@
 				"title": "Scrutin",
 				"alias": "Alias",
 				"name": "Nom",
-				"seed": "Valeur de la graine",
+				"seed": "Valeur du seed",
 				"contestDate": "Date du scrutin",
 				"electionDate": "Période du scrutin",
 				"gracePeriod": "Période de grâce",
@@ -184,10 +189,15 @@
 				"upload": "Charges le fichier",
 				"error": "Le fichier chargé n'est pas valide. Sélectionnez un autre fichier à charger."
 			},
+			"validateContest": {
+				"instruction": "Veuillez valider le scrutin.",
+				"cancel": "Annuler la préconfiguration",
+				"confirm": "Confirmer le scrutin"
+			},
 			"enterSeed": {
-				"instruction": "Veuillez entrer une graine.",
-				"backToUpload": "Modifier le fichier",
-				"confirm": "Confirmer la graine"
+				"instruction": "Veuillez entrer un Seed.",
+				"cancel": "Annuler la préconfiguration",
+				"confirm": "Confirmer le Seed"
 			},
 			"startPreConfiguration": {
 				"instruction": "Veuillez démarrer la préconfiguration.",

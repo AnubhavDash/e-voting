@@ -110,7 +110,12 @@
 	},
 	"preConfigure": {
 		"title": "Preconfigurazione dell'Evento Elettorale",
-		"instruction": "Si prega di fornire un valore di seed e verificare le informazioni di seguito per procedere alla preconfigurazione dell'elezione.",
+		"instruction": {
+			"upload": "Si prega di caricare il file di preconfigurazione.",
+			"validateContest": "Si prega di validare l'evento elettorale.",
+			"enterSeed": "Si prega di inserire un valore di seed.",
+			"startPreConfiguration": "Si prega di avviare la preconfigurazione."
+		},
 		"encryptionGroupSeed": {
 			"title": "Seme del parametro di crittografia",
 			"label": "Valore seed",
@@ -184,9 +189,14 @@
 				"upload": "Carica il file",
 				"error": "Il file di preconfigurazione caricato non è valido. Seleziona un altro file da caricare."
 			},
+			"validateContest": {
+				"instruction": "Si prega di validare l'evento elettorale.",
+				"cancel": "Annulla la preconfigurazione",
+				"confirm": "Conferma l'evento elettorale"
+			},
 			"enterSeed": {
 				"instruction": "Si prega di inserire un valore di seed.",
-				"backToUpload": "Modifica il file",
+				"cancel": "Annulla la preconfigurazione",
 				"confirm": "Conferma il seed"
 			},
 			"startPreConfiguration": {
