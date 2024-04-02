@@ -21,7 +21,7 @@
 		"votingServerConnection": {
 			"title": "Verbindung zum Voting Server",
 			"connectedTo": "Verbunden mit:",
-			"notConnectionTo": "Keine Verbindung zu:"
+			"noConnectionTo": "Keine Verbindung zu:"
 		},
 		"languageSelector": {
 			"button": "Sprachauswahl. Aktuelle Sprache ist {{name}}.",
