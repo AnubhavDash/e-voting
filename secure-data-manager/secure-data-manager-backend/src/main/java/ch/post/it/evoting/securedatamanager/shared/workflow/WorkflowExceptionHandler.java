@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.shared.workflow;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_NOT_CLOSED_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_MANIFEST_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.GET_STATUS_UNSUCCESSFUL_MESSAGE;
@@ -21,7 +22,6 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExcep
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONNECTION_ERROR;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.DEFAULT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.NEGATIVE_CHUNK_SIZE;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.NONE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.OUTPUT_FOLDER_MISSING;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.TIME_OUT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.VOTER_PORTAL_NOT_ENABLED;
@@ -53,13 +53,15 @@ public class WorkflowExceptionHandler {
 			return handleExportException(toCheck);
 		}
 		case IMPORT_FROM_SETUP_1, IMPORT_FROM_ONLINE_2, IMPORT_FROM_SETUP_3, IMPORT_FROM_SETUP_4, IMPORT_FROM_ONLINE_5 -> {
-			if (toCheck instanceof UncheckedIOException && toCheck.getMessage().equals(CANNOT_UNZIP_FILE_MESSAGE)) {
+			final Throwable cause = toCheck.getCause();
+			if (cause instanceof UncheckedIOException && (cause.getMessage().equals(CANNOT_UNZIP_FILE_MESSAGE) || cause.getMessage()
+					.equals(CANNOT_READ_MANIFEST_FILE_MESSAGE))) {
 				return CHECK_ZIP_PASSWORD;
 			}
-			if (toCheck instanceof IllegalArgumentException && toCheck.getMessage().startsWith(USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE)) {
+			if (cause instanceof IllegalArgumentException && toCheck.getMessage().startsWith(USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE)) {
 				return CHECK_ZIP_PASSWORD;
 			}
-			return NONE;
+			return DEFAULT;
 		}
 		case REQUEST_CC_KEYS -> {
 			return handleConnectionException(toCheck, UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE);

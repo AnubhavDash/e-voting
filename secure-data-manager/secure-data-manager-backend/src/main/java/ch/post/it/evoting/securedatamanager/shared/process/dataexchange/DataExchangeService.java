@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.*;
 
 import java.io.InputStream;
 import java.util.concurrent.CompletableFuture;
@@ -75,13 +74,9 @@ public class DataExchangeService {
 		CompletableFuture.runAsync(
 				() -> {
 					try (final InputStream inputStream = zip.getInputStream()) {
-			importExportService.importElectionEventData(inputStream);
+						importExportService.importElectionEventData(inputStream);
 					} catch (final Throwable e) {
-			final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(importWorkflowStep, e);
-						if (!exceptionCode.equals(NONE)) {
-				workflowService.notifyError(importWorkflowStep, exceptionCode);
-				throw new IllegalStateException("The import of the election event failed.", e);
-			}
+						throw new IllegalStateException("The import of the election event failed.", e);
 					}
 				}, executorService
 		).thenRun(() -> {
@@ -89,7 +84,8 @@ public class DataExchangeService {
 			LOGGER.info("SDM data successfully imported. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
 		}).exceptionally(throwable -> {
 			LOGGER.info("SDM data import failed. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
-			workflowService.notifyError(importWorkflowStep, DEFAULT);
+			final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(importWorkflowStep, throwable);
+			workflowService.notifyError(importWorkflowStep, exceptionCode);
 			throw new IllegalStateException(String.format("The workflow step [%s] failed.", importWorkflowStep.name()), throwable);
 		});
 	}

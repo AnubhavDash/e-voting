@@ -63,6 +63,7 @@ public final class Constants {
 	// ////////////////////////////////////
 
 	public static final String CANNOT_UNZIP_FILE_MESSAGE = "Cannot unzip the file.";
+	public static final String CANNOT_READ_MANIFEST_FILE_MESSAGE = "Cannot read the manifest file.";
 	public static final String UNSUCCESSFUL_RESPONSE_MESSAGE = "Unsuccessful response";
 	public static final String GET_STATUS_UNSUCCESSFUL_MESSAGE = "Get status unsuccessful.";
 	public static final String START_ONLINE_MIXING_FAILED_MESSAGE = "Failed to start online mixing.";

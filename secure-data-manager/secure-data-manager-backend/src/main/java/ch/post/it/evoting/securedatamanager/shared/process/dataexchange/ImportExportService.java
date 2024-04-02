@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_MANIFEST_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -96,7 +97,7 @@ public class ImportExportService {
 				manifest = objectMapper.readValue(Files.readAllBytes(unzipDirectory.resolve(Constants.IMPORT_EXPORT_MANIFEST)),
 						ImportExportManifest.class);
 			} catch (final IOException e) {
-				throw new UncheckedIOException("Cannot read the manifest file.", e);
+				throw new UncheckedIOException(CANNOT_READ_MANIFEST_FILE_MESSAGE, e);
 			}
 
 			final WorkflowStep importStep = WorkflowStep.getImportStep(manifest.exchangeIndex());
