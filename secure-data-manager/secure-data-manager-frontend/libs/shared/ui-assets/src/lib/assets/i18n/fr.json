@@ -393,6 +393,11 @@
 				"OUTPUT_FOLDER_MISSING": "La génération a échoué. Veuillez vérifier que le dossier print-output existe et réessayer.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "La génération a échoué. Veuillez vérifier que le fichier configuration-anonymized.xml existe et réessayer."
 			}
+		},
+		"printInfo": {
+			"title": "Print information",
+			"targetFolder": "Dossier cible",
+			"filename": "Nom de fichier"
 		}
 	},
 	"mixAndDownload": {

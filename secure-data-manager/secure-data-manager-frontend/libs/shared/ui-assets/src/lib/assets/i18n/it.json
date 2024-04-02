@@ -393,6 +393,11 @@
 				"OUTPUT_FOLDER_MISSING": "La generazione del file di stampa non è riuscita. Si prega di verificare che la cartella di output dei file di stampa esista e riprovare.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "La generazione del file di stampa non è riuscita. Si prega di verificare che il file configuration-anonymized.xml esista e riprovare."
 			}
+		},
+		"printInfo": {
+			"title": "Informazioni di stampa",
+			"targetFolder": "Cartella di destinazione",
+			"filename": "Nome del file"
 		}
 	},
 	"mixAndDownload": {

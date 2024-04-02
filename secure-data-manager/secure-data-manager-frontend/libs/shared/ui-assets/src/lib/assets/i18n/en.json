@@ -394,6 +394,11 @@
 				"OUTPUT_FOLDER_MISSING": "The generation of the print file has failed. Please check that the print output folder exists and try again.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "The generation of the print file has failed. Please check that the configuration-anonymized.xml exists and try again."
 			}
+		},
+		"printInfo": {
+			"title": "Print info",
+			"targetFolder": "Target folder",
+			"filename": "Filename"
 		}
 	},
 	"mixAndDownload": {

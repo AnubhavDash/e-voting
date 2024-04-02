@@ -63,9 +63,10 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 
 		LOGGER.debug("Setup component evoting print successfully signed. [electionEventId: {}]", electionEventId);
 
-		LOGGER.debug("Saving file {}... [electionEventId: {}]", SETUP_COMPONENT_EVOTING_PRINT_XML, electionEventId);
-
 		final String extendedFilename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, votingCardList.getContest().getContestIdentification());
+
+		LOGGER.debug("Saving file {}... [electionEventId: {}]", extendedFilename, electionEventId);
+
 		final Path xmlFilePath = pathResolver.resolvePrintingOutputPath().resolve(extendedFilename);
 		final Path writePath = write(votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD, xmlFilePath);
 
