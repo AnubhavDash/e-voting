@@ -131,11 +131,11 @@
 				"name": "Nom",
 				"seed": "Valeur de la graine",
 				"contestDate": "Date du scrutin",
-				"electionDate": "Date du vote",
+				"electionDate": "Période du scrutin",
 				"gracePeriod": "Période de grâce",
 				"totalVoters": "Nombre total d'électeurs",
 				"extendedFactor": {
-					"title": "Facteur d'autorisation étendu",
+					"title": "Caractéristique d'authentification étendue",
 					"birthDate": "Date de naissance",
 					"birthYear": "Année de naissance"
 				}
@@ -470,11 +470,11 @@
 		}
 	},
 	"selectSettings": {
-		"title": "Sélectionner un événement électoral",
+		"title": "Sélectionner un scrutin",
 		"instruction": "Veuillez sélectionner vos paramètres ci-dessous.",
-		"existingSettings": "Événement électoral existant :",
+		"existingSettings": "Scrutins existants:",
 		"pageActions": {
-			"selectInstruction": "Veuillez sélectionner un événement électoral.",
+			"selectInstruction": "Veuillez sélectionner un scrutin.",
 			"add": "Ajouter nouveau",
 			"copy": "Copier",
 			"select": "Sélectionner",
@@ -483,8 +483,8 @@
 		}
 	},
 	"manageSettings": {
-		"title": "Gérer les propriétés de l'événement électoral",
-		"instruction": "Vérifiez la configuration SDM pour l'événement électoral ci-dessous.",
+		"title": "Gérer les propriétés du scrutin",
+		"instruction": "Vérifiez la configuration SDM pour le scrutin ci-dessous.",
 		"pageActions": {
 			"instruction": "Veuillez vérifier la configuration.",
 			"delete": "Supprimer",
@@ -495,10 +495,10 @@
 		"properties": {
 			"overallSection": {
 				"title": "Général",
-				"alias": "Graine de l'événement électoral",
-				"mode": "Mode du Gestionnaire de données sécurisé",
-				"onlineHost": "Hôte du portail électoral (mode ONLINE uniquement)",
-				"votingServerUrl": "URL du serveur de vote (mode ONLINE uniquement)",
+				"alias": "Graine du scrutin",
+				"mode": "Mode du Secure Data Manager",
+				"onlineHost": "Hôte du portail de vote (mode ONLINE uniquement)",
+				"votingServerUrl": "URL du voting server (mode ONLINE uniquement)",
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
 				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
 			},
@@ -506,7 +506,7 @@
 				"title": "Espace de travail & Échange de données",
 				"workspaceFolder": "Dossier de l'espace de travail",
 				"outputFolder": "Dossier d'exportation",
-				"printFolder": "Dossier des données d'impression",
+				"printFolder": "Dossier du fichier d'impression",
 				"verifierFolder": "Dossier des données du Verifier",
 				"disFolder": "Dossier des données du DIS",
 				"password": "Mot de passe de chiffrement pour la base de données, l'import/export SDM et les datasets du Verifier"
@@ -518,9 +518,9 @@
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Nombre maximal de bulletins de vote à calculer pour chaque fragment",
-				"normalElectionEvent": "100 (Taille d'événement normale)",
-				"bigElectionEvent": "20 (Taille d'événement important)"
+				"choiceCodeGenerationChunkSize": "Nombre maximal de cartes de vote à calculer pour chaque chunk",
+				"normalElectionEvent": "100 (Scrutin normal)",
+				"bigElectionEvent": "20 (Scrutin important)"
 			}
 		}
 	}

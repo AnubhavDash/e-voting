@@ -75,7 +75,7 @@
 				"digit": "Es muss mindestens 1 Ziffer enthalten.",
 				"specialChar": "Es muss mindestens 1 Sonderzeichen enthalten.",
 				"lowerCaseChar": "Es muss mindestens 1 Kleinbuchstaben enthalten.",
-				"uppercaseChar": "Es muss mindestens 1 Großbuchstaben enthalten.",
+				"uppercaseChar": "Es muss mindestens 1 Grossbuchstaben enthalten.",
 				"confirmed": "Es muss mit der Eingabe des Passworts \"Bestätigen\" übereinstimmen."
 			}
 		},
@@ -131,11 +131,11 @@
 				"name": "Name",
 				"seed": "Seed-Wert",
 				"contestDate": "Datum des Urnengangs",
-				"electionDate": "Datum der Wahlen",
+				"electionDate": "Periode des Urnengangs",
 				"gracePeriod": "Karenzfrist",
-				"totalVoters": "Gesamtzahl der Wähler",
+				"totalVoters": "Gesamtzahl Stimmberechtigte",
 				"extendedFactor": {
-					"title": "Erweiterte Autorisierungsfaktor",
+					"title": "Erweitertes Authentifizierungsmerkmal",
 					"birthDate": "Geburtsdatum",
 					"birthYear": "Geburtsjahr"
 				}
@@ -471,11 +471,11 @@
 		}
 	},
 	"selectSettings": {
-		"title": "Wahlereignis auswählen",
+		"title": "Urnengang auswählen",
 		"instruction": "Bitte wählen Sie Ihre Einstellungen unten aus.",
-		"existingSettings": "Bestehendes Wahlereignis:",
+		"existingSettings": "Bestehende Urnengänge:",
 		"pageActions": {
-			"selectInstruction": "Bitte wählen Sie ein Wahlereignis aus.",
+			"selectInstruction": "Bitte wählen Sie einen Urnengang aus.",
 			"add": "Neues hinzufügen",
 			"copy": "Kopieren",
 			"select": "Auswählen",
@@ -484,8 +484,8 @@
 		}
 	},
 	"manageSettings": {
-		"title": "Verwalten Sie die Eigenschaften des Wahlereignisses",
-		"instruction": "Überprüfen Sie die SDM-Konfiguration für das Wahlereignis unten.",
+		"title": "Verwalten Sie die Eigenschaften des Urnengangs",
+		"instruction": "Überprüfen Sie die SDM-Konfiguration des Urnengangs.",
 		"pageActions": {
 			"instruction": "Bitte überprüfen Sie die Konfiguration.",
 			"delete": "Löschen",
@@ -496,10 +496,10 @@
 		"properties": {
 			"overallSection": {
 				"title": "Gesamt",
-				"alias": "Seed des Wahlereignisses",
+				"alias": "Seed-Wert des Urnengangs",
 				"mode": "Modus des Secure Data Managers",
-				"onlineHost": "URL des Wählerportals (nur ONLINE-Modus)",
-				"votingServerUrl": "URL des Wahl-Servers (NUR ONLINE-Modus)",
+				"onlineHost": "URL des Wahl- und Abstimmungsportals (nur ONLINE-Modus)",
+				"votingServerUrl": "URL des Voting Servers (NUR ONLINE-Modus)",
 				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)"
 			},
@@ -507,9 +507,9 @@
 				"title": "Arbeitsbereich & Datenaustausch",
 				"workspaceFolder": "Arbeitsbereichsordner",
 				"outputFolder": "Exportordner",
-				"printFolder": "Druckdatenordner",
+				"printFolder": "Ordner für die Druckdatei",
 				"verifierFolder": "Ordner für Verifier-Daten",
-				"disFolder": "Ordner für DIS-Daten",
+				"disFolder": "Ordner der DIS-Daten",
 				"password": "Verschlüsselungspasswort für SDM-Datenbank, den SDM Import/Export und das Verifier-Dataset"
 			},
 			"directTrustSection": {
@@ -519,9 +519,9 @@
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Maximale Anzahl von Wahlkarten, die für jeden Chunk berechnet werden sollen",
-				"normalElectionEvent": "100 (Normale Ereignisgröße)",
-				"bigElectionEvent": "20 (Große Ereignisgröße)"
+				"choiceCodeGenerationChunkSize": "Maximale Anzahl Stimmrechtsausweise, die für jeden Chunk berechnet werden sollen",
+				"normalElectionEvent": "100 (Normaler Urnengang)",
+				"bigElectionEvent": "20 (Grosser Urnengang)"
 			}
 		}
 	}

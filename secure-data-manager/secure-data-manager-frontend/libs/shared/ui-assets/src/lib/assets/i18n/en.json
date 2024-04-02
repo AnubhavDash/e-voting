@@ -131,11 +131,11 @@
 				"name": "Name",
 				"seed": "Seed Value",
 				"contestDate": "Contest Date",
-				"electionDate": "Voting Date",
+				"electionDate": "Contest period",
 				"gracePeriod": "Grace Period",
 				"totalVoters": "Total Number of Voters",
 				"extendedFactor": {
-					"title": "Extended Authorization Factor",
+					"title": "Extended Authentication Factor",
 					"birthDate": "Date of Birth",
 					"birthYear": "Year of Birth"
 				}
@@ -519,9 +519,9 @@
 			},
 			"chunksSection": {
 				"title": "Chunks",
-				"choiceCodeGenerationChunkSize": "Maximum number voting cards for each chunk to be computed",
-				"normalElectionEvent": "100 (Normal event size)",
-				"bigElectionEvent": "20 (Big event size)"
+				"choiceCodeGenerationChunkSize": "Maximum number of voting cards for each chunk to be computed",
+				"normalElectionEvent": "100 (Normal election event size)",
+				"bigElectionEvent": "20 (Big election event size)"
 			}
 		}
 	}
