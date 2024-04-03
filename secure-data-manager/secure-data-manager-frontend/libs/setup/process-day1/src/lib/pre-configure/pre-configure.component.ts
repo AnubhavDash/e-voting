@@ -30,7 +30,7 @@ import { PreConfigureService } from './pre-configure.service';
 import { SeedValidator } from './seed.validator';
 import { ProgressComponent } from '@sdm/shared-feature-progress';
 import { SummaryService, WorkflowStateService } from '@sdm/shared-ui-services';
-import { filter, mergeMap, take } from 'rxjs';
+import { filter, mergeMap, partition, share, take, tap } from 'rxjs';
 import { MarkdownPipe } from 'ngx-markdown';
 
 @Component({
@@ -120,20 +120,23 @@ export class PreConfigureComponent {
     if (!files?.length) return;
 
     this.isLoadingConfiguration = true;
-    this.preConfigureService.upload(files[0]).subscribe((isUploadValid) => {
-      this.isLoadingConfiguration = false;
-      if (isUploadValid) {
-        this.getContestSummary();
-      } else {
-        this.isUploadError = !isUploadValid;
-      }
-    });
-  }
+    const [success$, fail$] = partition(
+      this.preConfigureService.upload(files[0]).pipe(
+        tap(() => {
+          this.isLoadingConfiguration = false;
+        }),
+        share(),
+      ),
+      (isUploadValid) => isUploadValid,
+    );
 
-  getContestSummary(): void {
-    this.preConfigureService
-      .getContestSummary()
+    success$
+      .pipe(mergeMap(() => this.preConfigureService.getContestSummary()))
       .subscribe((contestSummary) => this.setContestSummary(contestSummary));
+
+    fail$.subscribe(() => {
+      this.isUploadError = true;
+    });
   }
 
   authorizationType(authorization: AuthorizationSummary): string {
