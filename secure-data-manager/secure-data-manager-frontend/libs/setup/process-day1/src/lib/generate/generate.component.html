@@ -29,6 +29,9 @@
 	<p onError>
 		{{ 'generate.pageActions.error' | translate }}
 	</p>
+	<button onError (click)="generate()" class="btn btn-primary" type="button">
+		{{ 'generate.pageActions.generate' | translate }}
+	</button>
 
 	<i onComplete aria-hidden="true" class="bi bi-check-circle"></i>
 	<p onComplete>
