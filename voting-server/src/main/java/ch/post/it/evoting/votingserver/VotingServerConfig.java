@@ -13,8 +13,6 @@ import org.quartz.JobDetail;
 import org.quartz.SimpleScheduleBuilder;
 import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,8 +56,6 @@ import ch.post.it.evoting.votingserver.process.KeystoreRepository;
 @Configuration
 @EnableJpaRepositories
 public class VotingServerConfig {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(VotingServerConfig.class);
 
 	@Bean
 	public ObjectMapper objectMapper() {
