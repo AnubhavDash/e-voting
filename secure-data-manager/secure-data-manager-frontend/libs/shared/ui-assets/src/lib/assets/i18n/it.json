@@ -399,7 +399,6 @@
 			"complete": "Il file di stampa è stato generato con successo.",
 			"error": {
 				"DEFAULT": "La generazione del file di stampa non è riuscita.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "La generazione del file di stampa non è riuscita. Si prega di verificare la cartella di output e riprovare.",
 				"OUTPUT_FOLDER_MISSING": "La generazione del file di stampa non è riuscita. Si prega di verificare che la cartella di output dei file di stampa esista e riprovare.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "La generazione del file di stampa non è riuscita. Si prega di verificare che il file configuration-anonymized.xml esista e riprovare."
 			}

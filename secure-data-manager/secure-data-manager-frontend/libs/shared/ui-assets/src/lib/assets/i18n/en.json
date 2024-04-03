@@ -400,7 +400,6 @@
 			"complete": "Print file has been successfully generated.",
 			"error": {
 				"DEFAULT": "The generation of the print file has failed.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "The file could not be written. Please check the output folder path and try again.",
 				"OUTPUT_FOLDER_MISSING": "The generation of the print file has failed. Please check that the print output folder exists and try again.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "The generation of the print file has failed. Please check that the configuration-anonymized.xml exists and try again."
 			}

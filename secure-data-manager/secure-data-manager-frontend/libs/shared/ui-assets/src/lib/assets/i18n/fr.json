@@ -399,7 +399,6 @@
 			"complete": "Le fichier d'impression a été généré avec succès.",
 			"error": {
 				"DEFAULT": "La génération a échoué.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "L'écriture du fichier a échoué. Veuillez vérifier le dossier de sortie et réessayer.",
 				"OUTPUT_FOLDER_MISSING": "La génération a échoué. Veuillez vérifier que le dossier print-output existe et réessayer.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "La génération a échoué. Veuillez vérifier que le fichier configuration-anonymized.xml existe et réessayer."
 			}

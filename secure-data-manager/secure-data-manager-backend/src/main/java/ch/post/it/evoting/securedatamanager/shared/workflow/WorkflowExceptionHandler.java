@@ -8,6 +8,7 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_N
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_MANIFEST_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.FAILED_TO_CREATE_XML_OUTPUT_FILE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.GET_STATUS_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TOO_SMALL_CHUNK_SIZE_MESSAGE;
@@ -73,6 +74,9 @@ public class WorkflowExceptionHandler {
 		case GENERATE_PRINT_FILE -> {
 			if (toCheck instanceof IllegalStateException && toCheck.getMessage().startsWith(CONFIG_FILE_MISSING_MESSAGE)) {
 				return CONFIGURATION_ANONYMIZED_MISSING;
+			}
+			if (toCheck instanceof IllegalStateException && toCheck.getMessage().equals(FAILED_TO_CREATE_XML_OUTPUT_FILE)) {
+				return OUTPUT_FOLDER_MISSING;
 			}
 			return DEFAULT;
 		}

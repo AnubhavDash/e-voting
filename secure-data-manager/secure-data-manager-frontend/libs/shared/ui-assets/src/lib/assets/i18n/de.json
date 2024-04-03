@@ -400,7 +400,6 @@
 			"complete": "Die Druckdatei wurde erfolgreich generiert.",
 			"error": {
 				"DEFAULT": "Die Generierung ist fehlgeschlagen.",
-				"BAD_SDM_OUTPUT_FOLDER_PATH": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie den Dateipfad und versuchen Sie es erneut.",
 				"OUTPUT_FOLDER_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, dass der print-output-Order existiert und versuchen Sie es erneut.",
 				"CONFIGURATION_ANONYMIZED_MISSING": "Die Generierung ist fehlgeschlagen. Bitte überprüfen Sie, ob die configuration-anonymized.xml vorhanden ist und versuchen Sie es erneut."
 			}
