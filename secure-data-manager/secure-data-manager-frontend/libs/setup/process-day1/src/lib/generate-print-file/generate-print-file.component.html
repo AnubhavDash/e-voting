@@ -56,20 +56,20 @@
 
 <sdm-progress/>
 
-<div class="card mb-5">
+<div class="card">
 	<div class="card-header">
 		{{ 'generatePrintFile.printInfo.title' | translate }}
 	</div>
 	<div class="card-body">
 		<dl *ngIf="printInfo" class="row mb-0">
-			<dt class="col-2">
+			<dt class="col-sm-4">
 				{{ 'generatePrintFile.printInfo.targetFolder' | translate }}
 			</dt>
-			<dd class="col-10">{{ printInfo.outputFolder }}</dd>
-			<dt class="col-2">
+			<dd class="col-sm-8">{{ printInfo.outputFolder }}</dd>
+			<dt class="col-sm-4">
 				{{ 'generatePrintFile.printInfo.filename' | translate }}
 			</dt>
-			<dd class="col-10">{{ printInfo.filename }}</dd>
+			<dd class="col-sm-8">{{ printInfo.filename }}</dd>
 		</dl>
 	</div>
 </div>
