@@ -469,7 +469,7 @@
 		"existingSettings": "Bestehende Urnengänge:",
 		"pageActions": {
 			"selectInstruction": "Bitte wählen Sie einen Urnengang aus.",
-			"add": "Neues hinzufügen",
+			"add": "Neuer hinzufügen",
 			"copy": "Kopieren",
 			"select": "Auswählen",
 			"addSettingsInstruction": "Keine vorhandene Konfiguration, bitte fügen Sie eine neue hinzu.",
