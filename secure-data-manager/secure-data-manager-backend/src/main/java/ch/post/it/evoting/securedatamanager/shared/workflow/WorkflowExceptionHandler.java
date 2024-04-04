@@ -8,6 +8,7 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_N
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_MANIFEST_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.FAILED_TO_CREATE_XML_OUTPUT_FILE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.GET_STATUS_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
@@ -69,6 +70,9 @@ public class WorkflowExceptionHandler {
 		}
 		case COMPUTE -> {
 			return handleConnectionException(toCheck, GET_STATUS_UNSUCCESSFUL_MESSAGE);
+		}
+		case DOWNLOAD -> {
+			return handleConnectionException(toCheck, DOWNLOAD_UNSUCCESSFUL_MESSAGE);
 		}
 		// case GENERATE treated in default
 		case GENERATE_PRINT_FILE -> {

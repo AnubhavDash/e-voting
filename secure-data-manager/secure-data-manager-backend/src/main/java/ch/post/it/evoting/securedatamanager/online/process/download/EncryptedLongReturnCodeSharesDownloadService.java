@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -107,7 +108,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 			final List<Integer> chunkIds = IntStream.range(0, chunkCount).boxed().toList();
 
 			return webClientFactory.getWebClient(
-							String.format("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s]",
+							String.format(DOWNLOAD_UNSUCCESSFUL_MESSAGE + "[electionEventId: %s, verificationCardSetId: %s]",
 									electionEventId, verificationCardSetId))
 					.post()
 					.uri(uriBuilder -> uriBuilder.path(
