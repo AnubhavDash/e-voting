@@ -16,7 +16,6 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.SDM_CONFIG_F
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -36,7 +35,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.CleanupMode;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -44,7 +42,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 @ExtendWith(MockitoExtension.class)
@@ -77,16 +74,13 @@ class ImportExportFileSystemServiceTest {
 	private ImportExportFileSystemService importExportFilesystemServicePhaseExport;
 	private List<FileExportInformation> files;
 
-	@Mock
-	private WorkflowService workflowServiceMock;
-
 	@BeforeEach
 	void setUp() throws IOException {
 		final PathResolver pathResolver = new PathResolver(workspace, output, verifierOutput, printingOutput, true, true);
-		final WhiteListService whiteListServiceFullExport = new WhiteListService(workflowServiceMock, true);
+		final WhiteListService whiteListServiceFullExport = new WhiteListService(true);
 		importExportFilesystemServiceFullExport = new ImportExportFileSystemService(pathResolver, whiteListServiceFullExport);
 
-		final WhiteListService whiteListServicePhaseExport = new WhiteListService(workflowServiceMock, false);
+		final WhiteListService whiteListServicePhaseExport = new WhiteListService(false);
 		importExportFilesystemServicePhaseExport = new ImportExportFileSystemService(pathResolver, whiteListServicePhaseExport);
 
 		files = getFiles();
@@ -108,10 +102,9 @@ class ImportExportFileSystemServiceTest {
 	void exportFileSystemFullExport() {
 		// given
 		initializeSourceDirectory(workspace);
-		when(workflowServiceMock.getCurrentWorkflowStep()).thenReturn(null);
 
 		// when
-		importExportFilesystemServiceFullExport.exportFileSystem(electionEventId, usbDirectory);
+		importExportFilesystemServiceFullExport.exportFileSystem(electionEventId, usbDirectory, 1);
 
 		// then
 		validateTargetDirectory(usbDirectory);
@@ -121,10 +114,9 @@ class ImportExportFileSystemServiceTest {
 	void export1() {
 		// given
 		initializeSourceDirectory(workspace, List.of(WorkflowStep.EXPORT_TO_ONLINE_1));
-		when(workflowServiceMock.getCurrentWorkflowStep()).thenReturn(WorkflowStep.EXPORT_TO_ONLINE_1);
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 1);
 
 		// then
 		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_ONLINE_1);
@@ -134,10 +126,9 @@ class ImportExportFileSystemServiceTest {
 	void export2() {
 		// given
 		initializeSourceDirectory(workspace, List.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2));
-		when(workflowServiceMock.getCurrentWorkflowStep()).thenReturn(WorkflowStep.EXPORT_TO_SETUP_2);
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 2);
 
 		// then
 		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_SETUP_2);
@@ -148,10 +139,9 @@ class ImportExportFileSystemServiceTest {
 		// given
 		initializeSourceDirectory(workspace,
 				List.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2, WorkflowStep.EXPORT_TO_ONLINE_3));
-		when(workflowServiceMock.getCurrentWorkflowStep()).thenReturn(WorkflowStep.EXPORT_TO_ONLINE_3);
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 3);
 
 		// then
 		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_ONLINE_3);
@@ -162,10 +152,9 @@ class ImportExportFileSystemServiceTest {
 		// given
 		initializeSourceDirectory(workspace, List.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2, WorkflowStep.EXPORT_TO_ONLINE_3,
 				WorkflowStep.EXPORT_TO_ONLINE_4));
-		when(workflowServiceMock.getCurrentWorkflowStep()).thenReturn(WorkflowStep.EXPORT_TO_ONLINE_4);
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 4);
 
 		// then
 		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_ONLINE_4);
@@ -175,10 +164,9 @@ class ImportExportFileSystemServiceTest {
 	void export5() {
 		// given
 		initializeSourceDirectory(workspace);
-		when(workflowServiceMock.getCurrentWorkflowStep()).thenReturn(WorkflowStep.EXPORT_TO_TALLY_5);
 
 		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
+		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 5);
 
 		// then
 		validateTargetDirectory(usbDirectory, WorkflowStep.EXPORT_TO_TALLY_5);

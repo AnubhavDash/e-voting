@@ -133,7 +133,7 @@ public class ImportExportService {
 
 		try {
 			exportOrientDb(zipDirectory, electionEventId);
-			importExportFileSystemService.exportFileSystem(electionEventId, zipDirectory);
+			importExportFileSystemService.exportFileSystem(electionEventId, zipDirectory, exchangeIndex);
 
 			final String electionEventExportFilename = getExportFilename(electionEventId, exchangeIndex, null);
 			final Path filePath = pathResolver.resolveOutputPath().resolve(electionEventExportFilename);

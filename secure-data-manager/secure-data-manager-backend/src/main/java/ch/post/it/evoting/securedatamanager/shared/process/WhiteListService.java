@@ -15,7 +15,6 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
 /**
@@ -29,8 +28,6 @@ public class WhiteListService {
 	// enough to reach the end of SDM structure while preventing wasting time in incorrect deep tree.
 	public static final int MAX_DEPTH = 10;
 
-	private final WorkflowService workflowService;
-
 	/**
 	 * To optimize the size of the export ZIP file, we handle only the relevant files for the specific export step. However, exporting all files can
 	 * be enforced by setting this property.
@@ -38,10 +35,8 @@ public class WhiteListService {
 	private final boolean fullExport;
 
 	public WhiteListService(
-			final WorkflowService workflowService,
 			@Value("${export.forceFull}")
 			final boolean fullExport) {
-		this.workflowService = workflowService;
 		this.fullExport = fullExport;
 	}
 
@@ -51,10 +46,10 @@ public class WhiteListService {
 				.toList();
 	}
 
-	public List<Pattern> getExportList(final String electionEventId) {
+	public List<Pattern> getExportList(final String electionEventId, final int exchangeIndex) {
 		validateUUID(electionEventId);
 
-		final WorkflowStep currentWorkflowStep = workflowService.getCurrentWorkflowStep();
+		final WorkflowStep currentWorkflowStep = WorkflowStep.getExportStep(exchangeIndex);
 		return getList(electionEventId).stream()
 				.filter(pair -> fullExport || pair.steps().isEmpty() || pair.steps().stream().anyMatch(step -> step == currentWorkflowStep))
 				.map(Entry::pattern)
@@ -84,7 +79,7 @@ public class WhiteListService {
 				createEntry(electionEventDirectory + "setupComponentElectoralBoardHashesPayload\\.json",
 						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5),
 
-				// election information directory
+				// ballots directory
 				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballot\\.json",
 						WorkflowStep.EXPORT_TO_ONLINE_3, WorkflowStep.EXPORT_TO_TALLY_5),
 				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json",
@@ -92,7 +87,7 @@ public class WhiteListService {
 				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
 						WorkflowStep.EXPORT_TO_TALLY_5),
 
-				// vote verification directory
+				// verification card sets directory
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json",
 						WorkflowStep.EXPORT_TO_SETUP_2),
 				createEntry(verificationCardSetsDirectory + "[a-zA-Z0-9]{32}/setupComponentCMTablePayload\\.[0-9]+\\.json",
