@@ -53,7 +53,6 @@
 		"EXPORT_TO_TALLY_5": "Export [5]",
 		"IMPORT_FROM_ONLINE_5": "Import [5]",
 		"DECRYPT": "Decrypt",
-		"GENERATE_TALLY_FILES": "Tally",
 		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
 	},
 	"passwords": {
@@ -425,7 +424,7 @@
 		},
 		"confirmation": {
 			"title": "Confirm mixing and downloading Ballot Boxes",
-			"body": "Confirm mixing and downloading of Ballot Box(es)"
+			"body": "Please confirm mixing and downloading of Ballot Box(es)."
 		}
 	},
 	"authoriseDecrypt": {
@@ -439,7 +438,7 @@
 	},
 	"decrypt": {
 		"title": "Decryption Ballot Boxes",
-		"instruction": "You are able to decrypt, export test and regular ballot boxes.",
+		"instruction": "You are able to decrypt test and regular ballot boxes.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Please select ballot boxes to decrypt",
 			"decryption": "Decrypt Ballot Boxes",
@@ -447,14 +446,12 @@
 			"decryptionError": "Decryption has failed."
 		},
 		"tallySection": {
-			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes",
-			"fullTallyReady": "All ballot boxes are decrypted, please tally the election event.",
-			"tallyTemporary": "Temporary Tally",
-			"tally": "Tally"
+			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes.",
+			"fullTallyReady": "All ballot boxes are decrypted, please collect the Verifier tally dataset."
 		},
 		"confirmation": {
-			"title": "Confirm decrypting Ballot Boxes",
-			"body": "Confirm decrypting of Ballot Box(es)"
+			"title": "Confirm decrypting of Ballot Boxes",
+			"body": "Please confirm decrypting of Ballot Box(es)."
 		}
 	},
 	"ballotBoxList": {

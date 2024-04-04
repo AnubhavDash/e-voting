@@ -35,7 +35,6 @@ public enum WorkflowStep {
 	IMPORT_FROM_ONLINE_5(SERVER_MODE_TALLY),
 	DECRYPT(SERVER_MODE_TALLY),
 	DECRYPT_BALLOT_BOX(SERVER_MODE_TALLY),
-	GENERATE_TALLY_FILES(SERVER_MODE_TALLY),
 	TALLY_DATA_COLLECTION(SERVER_MODE_TALLY);
 
 	private final ServerMode mode;
@@ -79,6 +78,7 @@ public enum WorkflowStep {
 		}
 		return UPLOAD_CONFIGURATION_2;
 	}
+
 	public WorkflowStep getParent() {
 		return switch (this) {
 			case MIX_BALLOT_BOX, DOWNLOAD_BALLOT_BOX -> MIX_DOWNLOAD;

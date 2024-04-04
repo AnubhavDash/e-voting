@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally.process.generatetallyfiles;
+package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_DECRYPT_XML;
@@ -71,7 +71,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 		LOGGER.debug("Saving file... [path: {}, electionEventId: {}]", extendedFilename, electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveOutputPath().resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(extendedFilename);
 
 		final Path writePath = write(results, XsdConstants.TALLY_COMPONENT_DECRYPT_XSD, xmlFilePath);
 
@@ -116,7 +116,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 		LOGGER.debug("Loading file... [extendedFilename: {}, electionEventId: {}]", extendedFilename, electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveOutputPath().resolve(extendedFilename);
+		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(extendedFilename);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [path: {}, electionEventId: {}]", xmlFilePath, electionEventId);

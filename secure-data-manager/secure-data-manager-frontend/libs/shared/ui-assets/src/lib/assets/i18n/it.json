@@ -53,7 +53,6 @@
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
 		"IMPORT_FROM_ONLINE_5": "Importa [5]",
 		"DECRYPT": "Decritta",
-		"GENERATE_TALLY_FILES": "Conteggio",
 		"TALLY_DATA_COLLECTION": "Verificatore (Tally)"
 	},
 	"passwords": {
@@ -424,7 +423,7 @@
 		},
 		"confirmation": {
 			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
-			"body": "Conferma miscelazione e scaricamento della/e Cabina/e Elettorale/i"
+			"body": "Per favore conferma la miscelazione e il download della/e Cabina/e Elettorale/i."
 		}
 	},
 	"authoriseDecrypt": {
@@ -438,7 +437,7 @@
 	},
 	"decrypt": {
 		"title": "Decrittazione Cabine Elettorali",
-		"instruction": "È possibile decrittare, esportare cabine elettorali di test e regolari.",
+		"instruction": "È possibile decrittare cabine elettorali di test e regolari.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Si prega di selezionare le cabine elettorali da decrittare",
 			"decryption": "Decrittazione Cabine Elettorali",
@@ -447,13 +446,11 @@
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
-			"fullTallyReady": "Tutte le urne sono decifrate. Si prega di contare l'evento elettorale.",
-			"tallyTemporary": "Conteggio Temporaneo",
-			"tally": "Conteggio"
+			"fullTallyReady": "Tutte le cabine elettorali sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
 		},
 		"confirmation": {
 			"title": "Conferma decrittazione Cabine Elettorali",
-			"body": "Conferma decrittazione della/e Cabina/e Elettorale/i"
+			"body": "Per favore conferma la decrittazione della/e Cabina/e Elettorale/i."
 		}
 	},
 	"ballotBoxList": {

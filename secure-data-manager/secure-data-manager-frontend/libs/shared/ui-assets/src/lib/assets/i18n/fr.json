@@ -53,7 +53,6 @@
 		"EXPORT_TO_TALLY_5": "Exporter [5]",
 		"IMPORT_FROM_ONLINE_5": "Importer [5]",
 		"DECRYPT": "Déchiffrer",
-		"GENERATE_TALLY_FILES": "Dépouillement",
 		"TALLY_DATA_COLLECTION": "Vérifier (Dépouillement)"
 	},
 	"passwords": {
@@ -423,8 +422,8 @@
 			"export": "Exporter"
 		},
 		"confirmation": {
-			"title": "Confirmer le mélange et le téléchargement des urnes",
-			"body": "Confirmer le mélange et le téléchargement des urnes"
+			"title": "Confirmation du mélange et du téléchargement des urnes",
+			"body": "Veuiller s'il vou plaît confirmer le mélange et le téléchargement des urnes."
 		}
 	},
 	"authoriseDecrypt": {
@@ -438,7 +437,7 @@
 	},
 	"decrypt": {
 		"title": "Déchiffrement des urnes",
-		"instruction": "Vous pouvez déchiffrer, exporter des urnes de test et régulières.",
+		"instruction": "Vous pouvez déchiffrer des urnes de test et régulières.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Veuillez sélectionner les urnes à déchiffrer",
 			"decryption": "Déchiffrer les urnes",
@@ -447,13 +446,11 @@
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",
-			"fullTallyReady": "Toutes les urnes sont déchiffrées. Veuillez dépouiller le scrutin.",
-			"tallyTemporary": "Dépouillement temporaire",
-			"tally": "Dépouillement"
+			"fullTallyReady": "Toutes les urnes sont déchiffrées, veuillez collecter le dataset de dépouillement du Verifier."
 		},
 		"confirmation": {
-			"title": "Confirmer le déchiffrement des urnes",
-			"body": "Confirmer le déchiffrement des urnes"
+			"title": "Confirmation du déchiffrement des urnes",
+			"body": "Veuillez s'il vous plaît confirmer le déchiffrement des urnes."
 		}
 	},
 	"ballotBoxList": {

@@ -53,7 +53,6 @@
 		"EXPORT_TO_TALLY_5": "Exportieren [5]",
 		"IMPORT_FROM_ONLINE_5": "Importieren [5]",
 		"DECRYPT": "Entschlüsseln",
-		"GENERATE_TALLY_FILES": "Tally",
 		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
 	},
 	"passwords": {
@@ -425,7 +424,7 @@
 		},
 		"confirmation": {
 			"title": "Bestätigen Sie das Mischen und Herunterladen von Urnen",
-			"body": "Bestätigen Sie das Mischen und Herunterladen von Urnen"
+			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von Urnen."
 		}
 	},
 	"authoriseDecrypt": {
@@ -439,7 +438,7 @@
 	},
 	"decrypt": {
 		"title": "Entschlüsselung der Urnen",
-		"instruction": "Sie können entschlüsseln, Test- und reguläre Urnen exportieren.",
+		"instruction": "Sie können Test- und reguläre Urnen entschlüsseln.",
 		"mixedAndDownloadedBoxesSection": {
 			"decryptionReady": "Bitte wählen Sie die Urnen zum Entschlüsseln aus",
 			"decryption": "Urnen entschlüsseln",
@@ -448,13 +447,11 @@
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
-			"fullTallyReady": "Alle Urnen sind entschlüsselt. Bitte generieren Sie die Auszählungsdateien.",
-			"tallyTemporary": "Vorläufige Auszählung",
-			"tally": "Auszählung"
+			"fullTallyReady": "Alle Urnen sind entschlüsselt, bitte starten Sie die Datensammlung für den Verifier."
 		},
 		"confirmation": {
 			"title": "Bestätigen Sie das Entschlüsseln der Urnen",
-			"body": "Bestätigen Sie das Entschlüsseln der Urnen"
+			"body": "Bitte bestätigen Sie das Entschlüsseln der Urnen."
 		}
 	},
 	"ballotBoxList": {
