@@ -16,8 +16,8 @@ declare global {
 
 export interface Settings {
   id: number;
-  alias: string;
   mode: string;
+  electionEventSeed: string;
   onlineHost: string;
   twoWaySSLLocation: string;
   twoWaySSLPwdLocation: string;

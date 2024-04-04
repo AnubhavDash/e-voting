@@ -112,22 +112,9 @@
 		"instruction": {
 			"upload": "Please upload the election event configuration file.",
 			"validateContest": "Please validate the election event configuration.",
-			"enterSeed": "Please enter the seed value.",
 			"startPreConfiguration": "Please start the preconfiguration."
 		},
-		"encryptionGroupSeed": {
-			"title": "Encryption parameter seed",
-			"label": "Seed value",
-			"policy": {
-				"instruction": "The seed value should match the following format: CT_YYYYMMDD_XY01.",
-				"prefix": "CT: cantonal abbreviation, for example SG, TG...",
-				"date": "Polling date in 'YYYYMMDD' format.",
-				"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), followed by ascending sequence number.",
-				"delimiter": "An underscore \"_\" delimiter between each part.",
-				"ruleMet": "Met:",
-				"ruleUnmet": "Unmet:"
-			}
-		},
+		"encryptionGroupSeed": "Encryption parameter seed",
 		"eventSummary": {
 			"electionEvent": {
 				"title": "Election Event",
@@ -192,11 +179,6 @@
 				"instruction": "Please validate the Election event contest.",
 				"cancel": "Cancel preconfiguration",
 				"confirm": "Confirm Election Event"
-			},
-			"enterSeed": {
-				"instruction": "Please enter a seed.",
-				"cancel": "Cancel preconfiguration",
-				"confirm": "Confirm seed"
 			},
 			"startPreConfiguration": {
 				"instruction": "Please start the preconfiguration.",
@@ -507,7 +489,18 @@
 		"properties": {
 			"overallSection": {
 				"title": "Overall",
-				"alias": "Election event seed",
+				"electionEventSeed": {
+					"label": "Election event seed",
+					"policy": {
+						"instruction": "The seed value should match the following format: CT_YYYYMMDD_XY01.",
+						"prefix": "CT: cantonal abbreviation, for example SG, TG...",
+						"date": "Polling date in 'YYYYMMDD' format.",
+						"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), followed by ascending sequence number.",
+						"delimiter": "An underscore \"_\" delimiter between each part.",
+						"ruleMet": "Met:",
+						"ruleUnmet": "Unmet:"
+					}
+				},
 				"mode": "Mode of the Secure Data Manager",
 				"onlineHost": "Voter Portal URL (ONLINE Mode only)",
 				"votingServerUrl": "Voting Server URL (ONLINE Mode only)",

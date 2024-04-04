@@ -38,7 +38,7 @@
 			<span class="visually-hidden" role="status">{{ 'common.loading' | translate }}</span>
 		</div>
 		<p>
-			{{ 'manageSettings.pageActions.starting' | translate }} [{{settingsForm.value.alias}}]
+			{{ 'manageSettings.pageActions.starting' | translate }} [{{ settingsForm.value.electionEventSeed }}]
 		</p>
 	</div>
 </ng-template>
@@ -65,8 +65,29 @@
 				</ul>
 			</div>
 			<div class="mb-3">
-				<label class="form-label" for="aliasInput">{{ 'manageSettings.properties.overallSection.alias' | translate }}</label>
-				<input class="form-control form-control" formControlName="alias" id="aliasInput" type="text"/>
+				<label class="form-label" for="electionEventSeedInput">
+					{{ 'manageSettings.properties.overallSection.electionEventSeed.label' | translate }}
+				</label>
+				<input [dropSpecialCharacters]="false"
+					   [inputTransformFn]="inputTransformFn"
+					   [outputTransformFn]="outputTransformFn"
+					   [specialCharacters]="['_']"
+					   class="form-control form-control-lg"
+					   formControlName="electionEventSeed"
+					   id="electionEventSeedInput"
+					   mask="UU_00000000_UU00"
+					   type="text"/>
+				<p class="mb-3 mt-3" id="electionEventSeedInstruction">
+					{{ 'manageSettings.properties.overallSection.electionEventSeed.policy.instruction' | translate }}
+				</p>
+				<ul aria-labelledby="electionEventSeedInstruction" class="list-unstyled ms-3 d-flex flex-column gap-2 mb-4">
+					<li *ngFor="let policy of electionEventSeedPolicies">
+						<sdm-policy
+								[isMet]="!electionEventSeedHasError(policy)"
+								[label]="'manageSettings.properties.overallSection.electionEventSeed.policy.' + policy | translate">
+						</sdm-policy>
+					</li>
+				</ul>
 			</div>
 			<ng-container *ngIf="mode.value === 'ONLINE'">
 				<div class="mb-3">

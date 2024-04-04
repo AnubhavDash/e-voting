@@ -26,7 +26,7 @@ export class PreConfigureService {
     return this.httpClient.get<ContestSummary>(this.url);
   }
 
-  preConfigureElectionEvent(seed: string): void {
-    this.httpClient.post(this.url, seed).subscribe();
+  preConfigureElectionEvent(): void {
+    this.httpClient.post(this.url, null).subscribe();
   }
 }

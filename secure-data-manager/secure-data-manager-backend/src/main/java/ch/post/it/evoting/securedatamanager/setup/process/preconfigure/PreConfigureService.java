@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -62,11 +61,8 @@ public class PreConfigureService {
 	 *     <li>loads the database from the election_config,</li>
 	 *     <li>creates the election event.</li>
 	 * </ul>
-	 *
-	 * @param seed the encryption parameters seed. Must be non-null and a valid seed.
 	 */
-	public void preConfigureElectionEvent(final String seed) {
-		validateSeed(seed);
+	public void preConfigureElectionEvent() {
 
 		workflowCompletableFutureRunner.run(PRE_CONFIGURE, () -> {
 			final String electionEventId;
@@ -78,12 +74,12 @@ public class PreConfigureService {
 				LOGGER.debug("Reading and saving configuration from elections_config file...");
 				preConfigureRepository.loadElectionEventInDatabase();
 				LOGGER.info("Successfully saved the elections_config. [electionEventId: {}]", electionEventId);
-					} catch (final IOException e) {
+			} catch (final IOException e) {
 				throw new UncheckedIOException(e);
 			}
 
 			LOGGER.debug("Creating the election event...");
-			electionEventConfigService.create(electionEventId, seed);
+			electionEventConfigService.create(electionEventId);
 			LOGGER.info("Successfully created the election event. [electionEventId: {}]", electionEventId);
 		});
 

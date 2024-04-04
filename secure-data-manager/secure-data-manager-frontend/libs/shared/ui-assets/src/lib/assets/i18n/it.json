@@ -112,22 +112,9 @@
 		"instruction": {
 			"upload": "Si prega di caricare il file di preconfigurazione.",
 			"validateContest": "Si prega di validare l'evento elettorale.",
-			"enterSeed": "Si prega di inserire un valore di seed.",
 			"startPreConfiguration": "Si prega di avviare la preconfigurazione."
 		},
-		"encryptionGroupSeed": {
-			"title": "Seme del parametro di crittografia",
-			"label": "Valore seed",
-			"policy": {
-				"instruction": "Il valore del seed dovrebbe corrispondere al seguente formato: CT_YYYYMMDD_XY01.",
-				"prefix": "CT: abbreviazione cantonale, ad esempio SG, TG...",
-				"date": "Data del sondaggio nel formato 'YYYYMMDD'.",
-				"suffix": "XY01: Test a Test (TT) / Test a Prod (TP) / Prod a Prod (PP), seguito dal numero di sequenza ascendente.",
-				"delimiter": "Un delimitatore di trattino basso \"_\" tra ogni parte.",
-				"ruleMet": "Soddisfatto:",
-				"ruleUnmet": "Non soddisfatto:"
-			}
-		},
+		"encryptionGroupSeed": "Seme del parametro di crittografia",
 		"eventSummary": {
 			"electionEvent": {
 				"title": "Scheda elettorale",
@@ -192,11 +179,6 @@
 				"instruction": "Si prega di validare l'evento elettorale.",
 				"cancel": "Annulla la preconfigurazione",
 				"confirm": "Conferma l'evento elettorale"
-			},
-			"enterSeed": {
-				"instruction": "Si prega di inserire un valore di seed.",
-				"cancel": "Annulla la preconfigurazione",
-				"confirm": "Conferma il seed"
 			},
 			"startPreConfiguration": {
 				"instruction": "Si prega di avviare la preconfigurazione.",
@@ -506,7 +488,18 @@
 		"properties": {
 			"overallSection": {
 				"title": "Complessivo",
-				"alias": "Seed dell'evento elettorale",
+				"electionEventSeed": {
+					"label": "Seed dell'evento elettorale",
+					"policy": {
+						"instruction": "Il valore del seed dovrebbe corrispondere al seguente formato: CT_YYYYMMDD_XY01.",
+						"prefix": "CT: abbreviazione cantonale, ad esempio SG, TG...",
+						"date": "Data del sondaggio nel formato 'YYYYMMDD'.",
+						"suffix": "XY01: Test a Test (TT) / Test a Prod (TP) / Prod a Prod (PP), seguito dal numero di sequenza ascendente.",
+						"delimiter": "Un delimitatore di trattino basso \"_\" tra ogni parte.",
+						"ruleMet": "Soddisfatto:",
+						"ruleUnmet": "Non soddisfatto:"
+					}
+				},
 				"mode": "Modalità del SDM",
 				"onlineHost": "URL del portale dei votanti (solo modalità ONLINE)",
 				"votingServerUrl": "URL del Server di Voto (solo modalità ONLINE)",

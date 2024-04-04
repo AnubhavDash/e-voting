@@ -3,13 +3,7 @@
  */
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   PageActionsComponent,
@@ -27,7 +21,6 @@ import {
 } from '@sdm/shared-util-types';
 import { NgxMaskDirective } from 'ngx-mask';
 import { PreConfigureService } from './pre-configure.service';
-import { SeedValidator } from './seed.validator';
 import { ProgressComponent } from '@sdm/shared-feature-progress';
 import { SummaryService, WorkflowStateService } from '@sdm/shared-ui-services';
 import { filter, mergeMap, partition, share, take, tap } from 'rxjs';
@@ -60,10 +53,6 @@ export class PreConfigureComponent {
   isLoadingConfiguration: boolean = false;
   isUploadError: boolean = false;
 
-  encryptionSeed: string | null = null;
-  encryptionSeedControl: FormControl<string>;
-  encryptionSeedPolicies = ['prefix', 'date', 'suffix', 'delimiter'];
-
   isContestConfirmed = false;
   isSummaryValid = false;
 
@@ -76,12 +65,6 @@ export class PreConfigureComponent {
     private readonly fb: FormBuilder,
     private readonly workflowStates: WorkflowStateService,
   ) {
-    // create encryption seed control
-    this.encryptionSeedControl = this.fb.nonNullable.control('', [
-      Validators.required,
-      SeedValidator.validate(),
-    ]);
-
     // if the pre-configuration is in progress or complete when the component loads, then retrieve the summary
     this.workflowStates
       .get(WorkflowStep.PreConfigure)
@@ -145,21 +128,9 @@ export class PreConfigureComponent {
       : BallotBoxCategory.Regular;
   }
 
-  confirmEncryptionSeed() {
-    if (this.encryptionSeedControl.invalid) return;
-    this.encryptionSeed = this.encryptionSeedControl.value;
-  }
-
   confirmContest() {
     if (!this.isSummaryValid) return;
     this.isContestConfirmed = this.isSummaryValid;
-  }
-
-  hasError(policy: string): boolean {
-    const errors = this.encryptionSeedControl.errors;
-    if (!errors?.['seed']) return false;
-
-    return errors['seed'][policy];
   }
 
   inputTransformFn = (value: unknown): string => {
@@ -173,17 +144,14 @@ export class PreConfigureComponent {
   cancelPreConfiguration() {
     this.clearContestSummary();
 
-    this.encryptionSeedControl.reset();
-    this.encryptionSeed = null;
-
     this.isSummaryValid = false;
     this.isContestConfirmed = false;
   }
 
   preConfigure() {
-    if (!this.encryptionSeed || !this.isSummaryValid) return;
+    if (!this.isSummaryValid) return;
 
-    this.preConfigureService.preConfigureElectionEvent(this.encryptionSeed);
+    this.preConfigureService.preConfigureElectionEvent();
   }
 
   private sortByName(a: AuthorizationSummary, b: AuthorizationSummary): number {

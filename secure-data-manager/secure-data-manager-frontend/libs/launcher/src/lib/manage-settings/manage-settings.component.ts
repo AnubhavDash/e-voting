@@ -14,8 +14,10 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { Settings } from '@sdm/shared-util-types';
+import { SeedValidator } from './seed.validator';
 import { PasswordValidators } from '@sdm/shared-feature-passwords';
 import { PolicyComponent } from '@sdm/shared-ui-components';
+import { NgxMaskDirective } from "ngx-mask";
 
 @Component({
   selector: 'sdm-select-settings',
@@ -26,6 +28,7 @@ import { PolicyComponent } from '@sdm/shared-ui-components';
     RouterLink,
     ReactiveFormsModule,
     PolicyComponent,
+    NgxMaskDirective,
   ],
   templateUrl: './manage-settings.component.html',
 })
@@ -46,9 +49,15 @@ export class ManageSettingsComponent implements OnInit {
     'lowerCaseChar',
     'uppercaseChar',
   ];
+  electionEventSeedPolicies = [
+	  'prefix',
+	  'date',
+	  'suffix',
+	  'delimiter'
+  ];
 
   settingsForm: FormGroup<{
-    alias: FormControl<string>;
+  	electionEventSeed: FormControl<string>;
     mode: FormControl<string>;
     onlineHost: FormControl<string>;
     twoWaySSLLocation: FormControl<string>;
@@ -69,7 +78,10 @@ export class ManageSettingsComponent implements OnInit {
   ) {
     this.settingsForm = this.fb.group(
       {
-        alias: ['', { validators: [Validators.required] }],
+		electionEventSeed: [
+			'',
+			{ validators: [Validators.required, SeedValidator.validate()] },
+		],
         mode: ['', { validators: [Validators.required] }],
         onlineHost: [''],
         twoWaySSLLocation: [''],
@@ -156,10 +168,19 @@ export class ManageSettingsComponent implements OnInit {
     );
   }
 
+  electionEventSeedHasError(policy: string): boolean {
+  	if (this.settingsForm.controls.electionEventSeed.value === '') return true;
+
+	const errors = this.settingsForm.controls.electionEventSeed.errors;
+	if (!errors?.['seed']) return false;
+
+	return errors['seed'][policy];
+  }
+
   ngOnInit(): void {
     this.settings = history.state['settings'];
     this.settingsForm.patchValue({
-      alias: this.settings?.alias,
+      electionEventSeed: this.settings?.electionEventSeed,
       mode: this.settings?.mode,
       onlineHost: this.settings?.onlineHost,
       workspaceFolder: this.settings?.workspaceFolder,
@@ -200,6 +221,14 @@ export class ManageSettingsComponent implements OnInit {
     })();
   }
 
+  inputTransformFn = (value: unknown): string => {
+	return typeof value === 'string' ? value.toUpperCase() : String(value);
+  };
+
+  outputTransformFn = (value: string | number | null | undefined): string => {
+	return value ? String(value).toUpperCase() : '';
+  };
+
   private delay(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
@@ -215,7 +244,7 @@ export class ManageSettingsComponent implements OnInit {
     }
     let settings: Settings = {
       id: this.settings?.id ?? -1,
-      alias: this.settingsForm.controls['alias'].value,
+      electionEventSeed: this.settingsForm.controls['electionEventSeed'].value,
       workspaceFolder: this.settingsForm.controls['workspaceFolder'].value,
       mode: this.settingsForm.controls['mode'].value,
       onlineHost: this.settingsForm.controls['onlineHost'].value,

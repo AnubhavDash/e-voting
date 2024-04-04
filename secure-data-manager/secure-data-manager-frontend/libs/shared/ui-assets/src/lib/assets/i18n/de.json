@@ -112,22 +112,9 @@
 		"instruction": {
 			"upload": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
 			"validateContest": "Bitte überprüfen Sie die Informationen und bestätigen Sie die Vorkonfiguration.",
-			"enterSeed": "Bitte geben Sie einen Seed-Wert ein.",
 			"startPreConfiguration": "Bitte starten Sie die Vorkonfiguration."
 		},
-		"encryptionGroupSeed": {
-			"title": "Verschlüsselungsparameter-Seed",
-			"label": "Seed-Wert",
-			"policy": {
-				"instruction": "Der Seed-Wert sollte dem folgenden Format entsprechen: CT_YYYYMMDD_XY01.",
-				"prefix": "CT: Kantonsabkürzung, z. B. SG, TG...",
-				"date": "Datum des Urnengangs im Format 'YYYYMMDD'.",
-				"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), gefolgt von aufsteigender Sequenznummer.",
-				"delimiter": "Ein Unterstrich \"_\" als Trennzeichen zwischen jedem Teil.",
-				"ruleMet": "Erfüllt:",
-				"ruleUnmet": "Nicht erfüllt:"
-			}
-		},
+		"encryptionGroupSeed": "Verschlüsselungsparameter-Seed",
 		"eventSummary": {
 			"electionEvent": {
 				"title": "Urnengang",
@@ -192,11 +179,6 @@
 				"instruction": "Bitte überprüfen Sie die Informationen und bestätigen Sie die Vorkonfiguration.",
 				"cancel": "Vorkonfiguration abbrechen",
 				"confirm": "Vorkonfiguration bestätigen"
-			},
-			"enterSeed": {
-				"instruction": "Bitte geben Sie einen Seed-Wert ein.",
-				"cancel": "Vorkonfiguration abbrechen",
-				"confirm": "Seed-Wert bestätigen"
 			},
 			"startPreConfiguration": {
 				"instruction": "Bitte starten Sie die Vorkonfiguration.",
@@ -507,7 +489,18 @@
 		"properties": {
 			"overallSection": {
 				"title": "Gesamt",
-				"alias": "Seed-Wert des Urnengangs",
+				"electionEventSeed": {
+					"label": "Seed-Wert des Urnengangs",
+					"policy": {
+						"instruction": "Der Seed-Wert sollte dem folgenden Format entsprechen: CT_YYYYMMDD_XY01.",
+						"prefix": "CT: Kantonsabkürzung, z. B. SG, TG...",
+						"date": "Datum des Urnengangs im Format 'YYYYMMDD'.",
+						"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), gefolgt von aufsteigender Sequenznummer.",
+						"delimiter": "Ein Unterstrich \"_\" als Trennzeichen zwischen jedem Teil.",
+						"ruleMet": "Erfüllt:",
+						"ruleUnmet": "Nicht erfüllt:"
+					}
+				},
 				"mode": "Modus des Secure Data Managers",
 				"onlineHost": "URL des Wahl- und Abstimmungsportals (nur ONLINE-Modus)",
 				"votingServerUrl": "URL des Voting Servers (NUR ONLINE-Modus)",

@@ -11,10 +11,7 @@
 <p *ngIf="contestSummary && !isContestConfirmed" class="mb-4">
 	{{ 'preConfigure.instruction.validateContest' | translate }}
 </p>
-<p *ngIf="isContestConfirmed && !encryptionSeed" class="mb-4">
-	{{ 'preConfigure.instruction.enterSeed' | translate }}
-</p>
-<p *ngIf="contestSummary && encryptionSeed" class="mb-4">
+<p *ngIf="contestSummary && isContestConfirmed" class="mb-4">
 	{{ 'preConfigure.instruction.startPreConfiguration' | translate }}
 </p>
 
@@ -84,32 +81,8 @@
 		</button>
 	</ng-container>
 
-	<ng-container *ngIf="isContestConfirmed && !encryptionSeed" onReady>
-		<i aria-hidden="true" class="bi bi-pen"></i>
-		<p>
-			{{ 'preConfigure.pageActions.enterSeed.instruction' | translate }}
-		</p>
-		<button
-				(click)="cancelPreConfiguration()"
-				class="btn btn-link link-primary"
-				type="button"
-		>
-			<i aria-hidden="true" class="bi bi-arrow-left-circle"></i>
-			{{ 'preConfigure.pageActions.enterSeed.cancel' | translate }}
-		</button>
-		<button
-				(click)="confirmEncryptionSeed()"
-				[disabled]="encryptionSeedControl.invalid"
-				class="btn btn-primary"
-				type="button"
-		>
-			<i aria-hidden="true" class="bi bi-check-circle"></i>
-			{{ 'preConfigure.pageActions.enterSeed.confirm' | translate }}
-		</button>
-	</ng-container>
-
 	<!-- Start pre-configuration -->
-	<ng-container *ngIf="encryptionSeed" onReady>
+	<ng-container *ngIf="contestSummary && isContestConfirmed" onReady>
 		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 		<p>
 			{{ 'preConfigure.pageActions.startPreConfiguration.instruction' | translate }}
@@ -172,7 +145,7 @@
 
 <sdm-progress/>
 
-<ng-container *ngIf="(contestSummary && !isContestConfirmed) || (contestSummary && encryptionSeed)">
+<ng-container *ngIf="(contestSummary && !isContestConfirmed) || contestSummary">
 	<div class="card">
 		<div class="card-header">
 			{{ 'preConfigure.eventSummary.electionEvent.title' | translate }}
@@ -193,14 +166,12 @@
 					{{ eventName }}
 				</dd>
 
-				<ng-container *ngIf="encryptionSeed">
-					<dt class="col-sm-4">
-						{{ 'preConfigure.eventSummary.electionEvent.seed' | translate }}
-					</dt>
-					<dd class="col-sm-8">
-						{{ encryptionSeed }}
-					</dd>
-				</ng-container>
+				<dt class="col-sm-4">
+					{{ 'preConfigure.eventSummary.electionEvent.seed' | translate }}
+				</dt>
+				<dd class="col-sm-8">
+					{{ contestSummary.electionEventSeed }}
+				</dd>
 
 				<dt class="col-sm-4">
 					{{ 'preConfigure.eventSummary.electionEvent.contestDate' | translate }}
@@ -476,47 +447,6 @@
 				{{  'preConfigure.confirmation' | translate }}
 			</label>
 		</div>
-	</div>
-</div>
-
-<div *ngIf="isContestConfirmed && !encryptionSeed" class="card">
-	<div class="card-header">
-		{{ 'preConfigure.encryptionGroupSeed.title' | translate }}
-	</div>
-	<div class="card-body">
-		<form aria-describedby="seedInstruction seedPolicies" class="mb-3">
-			<label
-					class="form-label"
-					for="encryptionGroupSeed"
-			>{{ 'preConfigure.encryptionGroupSeed.label' | translate }}</label>
-			<input
-					[dropSpecialCharacters]="false"
-					[formControl]="encryptionSeedControl"
-					[inputTransformFn]="inputTransformFn"
-					[outputTransformFn]="outputTransformFn"
-					[specialCharacters]="['_']"
-					class="form-control form-control-lg"
-					id="encryptionGroupSeed"
-					mask="UU_00000000_UU00"
-					type="text"
-			/>
-		</form>
-
-		<p class="mb-3" id="seedInstruction">
-			{{ 'preConfigure.encryptionGroupSeed.policy.instruction' | translate }}
-		</p>
-
-		<ul
-				aria-labelledby="seedInstruction"
-				class="list-unstyled ms-3 d-flex flex-column gap-2"
-		>
-			<li *ngFor="let policy of encryptionSeedPolicies">
-				<sdm-policy
-						[isMet]="!hasError(policy)"
-						[label]="'preConfigure.encryptionGroupSeed.policy.' + policy | translate"
-				></sdm-policy>
-			</li>
-		</ul>
 	</div>
 </div>
 

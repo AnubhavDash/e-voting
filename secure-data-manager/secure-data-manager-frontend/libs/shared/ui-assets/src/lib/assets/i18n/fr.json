@@ -112,22 +112,9 @@
 		"instruction": {
 			"upload": "Veuillez téléverser le fichier de configuration.",
 			"validateContest": "Veuillez valider le scrutin.",
-			"enterSeed": "Veuillez entrer un Seed.",
 			"startPreConfiguration": "Veuillez démarrer la préconfiguration."
 		},
-		"encryptionGroupSeed": {
-			"title": "Graine du paramètre de chiffrement",
-			"label": "Valeur de la graine",
-			"policy": {
-				"instruction": "La valeur de la graine doit correspondre au format suivant : CT_YYYYMMDD_XY01.",
-				"prefix": "CT : abréviation cantonale, par exemple SG, TG...",
-				"date": "Date du scrutin au format 'YYYYMMDD'.",
-				"suffix": "XY01 : Test à Test (TT) / Test à Prod (TP) / Prod à Prod (PP), suivi du numéro de séquence croissant.",
-				"delimiter": "Un délimiteur de tiret bas \"_\" entre chaque partie.",
-				"ruleMet": "Atteint :",
-				"ruleUnmet": "Non atteint :"
-			}
-		},
+		"encryptionGroupSeed": "Graine du paramètre de chiffrement",
 		"eventSummary": {
 			"electionEvent": {
 				"title": "Scrutin",
@@ -192,11 +179,6 @@
 				"instruction": "Veuillez valider le scrutin.",
 				"cancel": "Annuler la préconfiguration",
 				"confirm": "Confirmer le scrutin"
-			},
-			"enterSeed": {
-				"instruction": "Veuillez entrer un Seed.",
-				"cancel": "Annuler la préconfiguration",
-				"confirm": "Confirmer le Seed"
 			},
 			"startPreConfiguration": {
 				"instruction": "Veuillez démarrer la préconfiguration.",
@@ -506,7 +488,18 @@
 		"properties": {
 			"overallSection": {
 				"title": "Général",
-				"alias": "Graine du scrutin",
+				"electionEventSeed": {
+					"label": "Graine du scrutin",
+					"policy": {
+						"instruction": "La valeur de la graine doit correspondre au format suivant : CT_YYYYMMDD_XY01.",
+						"prefix": "CT : abréviation cantonale, par exemple SG, TG...",
+						"date": "Date du scrutin au format 'YYYYMMDD'.",
+						"suffix": "XY01 : Test à Test (TT) / Test à Prod (TP) / Prod à Prod (PP), suivi du numéro de séquence croissant.",
+						"delimiter": "Un délimiteur de tiret bas \"_\" entre chaque partie.",
+						"ruleMet": "Atteint :",
+						"ruleUnmet": "Non atteint :"
+					}
+				},
 				"mode": "Mode du Secure Data Manager",
 				"onlineHost": "Hôte du portail de vote (mode ONLINE uniquement)",
 				"votingServerUrl": "URL du voting server (mode ONLINE uniquement)",
