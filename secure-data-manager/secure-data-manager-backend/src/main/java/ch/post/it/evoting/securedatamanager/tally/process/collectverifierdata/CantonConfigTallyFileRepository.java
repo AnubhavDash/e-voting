@@ -13,7 +13,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -38,14 +37,13 @@ public class CantonConfigTallyFileRepository extends XmlFileRepository<Configura
 	private static final String CANTON_CONFIG_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 
 	private final PathResolver pathResolver;
-	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public CantonConfigTallyFileRepository(
 			final PathResolver pathResolver,
-			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.pathResolver = pathResolver;
-		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -94,7 +92,7 @@ public class CantonConfigTallyFileRepository extends XmlFileRepository<Configura
 		final Hashable hashable = HashableCantonConfigFactory.fromConfiguration(configuration);
 		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
 		try {
-			return signatureKeystoreServiceSdmTally.verifySignature(Alias.CANTON, hashable, additionalContextData, signature);
+			return signatureKeystoreService.verifySignature(Alias.CANTON, hashable, additionalContextData, signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Unable to verify canton config signature. [electionEventId: %s]", electionEventId),
 					e);

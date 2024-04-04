@@ -16,7 +16,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -37,14 +36,13 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentDecryptFileRepository.class);
 
 	private final PathResolver pathResolver;
-	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public TallyComponentDecryptFileRepository(
 			final PathResolver pathResolver,
-			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.pathResolver = pathResolver;
-		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -83,7 +81,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt();
 
 		try {
-			return signatureKeystoreServiceSdmTally.generateSignature(hashable, additionalContextData);
+			return signatureKeystoreService.generateSignature(hashable, additionalContextData);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign contest results. [electionEventId: %s]", electionEventId));
 		}
@@ -141,7 +139,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 		final Hashable hashable = HashableResultsFactory.fromResults(results);
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt();
 		try {
-			return signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_TALLY, hashable, additionalContextData, signature);
+			return signatureKeystoreService.verifySignature(Alias.SDM_TALLY, hashable, additionalContextData, signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Unable to verify tally component decrypt signature. [electionEventId: %s]", electionEventId), e);

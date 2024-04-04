@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.shared;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -11,65 +12,44 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.regex.Pattern;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-@Repository
 public class KeystoreRepository {
 
 	private static final String SIGNING_KEYSTORE_FILENAME = "signing_keystore_sdm_";
 	private static final String SIGNING_PW_FILENAME = "signing_pw_sdm_";
-	private final Path keystoreLocationConfig;
-	private final Path keystorePasswordLocationConfig;
-	private final Alias configAlias;
-	private final Path keystoreLocationTally;
-	private final Path keystorePasswordLocationTally;
-	private final Alias tallyAlias;
 
-	public KeystoreRepository(
-			@Value("${direct.trust.keystore.location.config:}")
-			final Path keystoreLocationConfig,
-			@Value("${direct.trust.keystore.password.location.config:}")
-			final Path keystorePasswordLocationConfig,
-			@Value("${direct.trust.keystore.location.tally:}")
-			final Path keystoreLocationTally,
-			@Value("${direct.trust.keystore.password.location.tally:}")
-			final Path keystorePasswordLocationTally) throws IOException {
-		this.keystoreLocationConfig = keystoreLocationConfig;
-		this.keystorePasswordLocationConfig = keystorePasswordLocationConfig;
-		this.configAlias = Alias.SDM_CONFIG;
-		this.keystoreLocationTally = keystoreLocationTally;
-		this.keystorePasswordLocationTally = keystorePasswordLocationTally;
-		this.tallyAlias = Alias.SDM_TALLY;
+	private final Path keystoreLocation;
+	private final Path keystorePasswordLocation;
+	private final Alias alias;
 
-		if (Objects.nonNull(keystoreLocationConfig) || Objects.nonNull(keystorePasswordLocationConfig)) {
-			validateKeystoreLocations(keystoreLocationConfig, keystorePasswordLocationConfig);
-		}
-		if (Objects.nonNull(keystoreLocationTally) || Objects.nonNull(keystorePasswordLocationTally)) {
-			validateKeystoreLocations(keystoreLocationTally, keystorePasswordLocationTally);
-		}
+	public KeystoreRepository(final Path keystoreLocation, final Path keystorePasswordLocation, final Alias alias) throws IOException {
+		this.keystoreLocation = checkNotNull(keystoreLocation);
+		this.keystorePasswordLocation = checkNotNull(keystorePasswordLocation);
+		this.alias = checkNotNull(alias);
+
+		checkArgument(Alias.SDM_CONFIG.equals(alias) || Alias.SDM_TALLY.equals(alias), "The given alias is not supported. [alias: %s]", alias);
+
+		validateKeystoreLocations(keystoreLocation, keystorePasswordLocation);
 	}
 
 	/**
-	 * @return the input stream containing the config keystore.
+	 * @return the input stream containing the keystore.
 	 * @throws IOException if an I/O error occurs during the creation of the input stream.
 	 */
-	public InputStream getConfigKeyStore() throws IOException {
-		return Files.newInputStream(keystoreLocationConfig);
+	public InputStream getKeyStore() throws IOException {
+		return Files.newInputStream(keystoreLocation);
 	}
 
 	/**
-	 * @return a new {@code char} array containing the config keystore password characters.
-	 * @throws IOException if an I/O error occurs reading the config keystore password.
+	 * @return a new {@code char} array containing the keystore password characters.
+	 * @throws IOException if an I/O error occurs reading the keystore password.
 	 */
-	public char[] getConfigKeystorePassword() throws IOException {
-		final byte[] passwordBytes = Files.readAllBytes(keystorePasswordLocationConfig);
+	public char[] getKeystorePassword() throws IOException {
+		final byte[] passwordBytes = Files.readAllBytes(keystorePasswordLocation);
 		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);
 		Arrays.fill(passwordBytes, (byte) 0);
 
@@ -77,37 +57,10 @@ public class KeystoreRepository {
 	}
 
 	/**
-	 * @return the config keystore alias {@link Alias#SDM_CONFIG}.
+	 * @return the keystore alias (either {@link Alias#SDM_CONFIG} or {@link Alias#SDM_TALLY}).
 	 */
-	public Alias getConfigKeystoreAlias() {
-		return configAlias;
-	}
-
-	/**
-	 * @return the input stream containing the tally keystore.
-	 * @throws IOException if an I/O error occurs during the creation of the input stream.
-	 */
-	public InputStream getTallyKeyStore() throws IOException {
-		return Files.newInputStream(keystoreLocationTally);
-	}
-
-	/**
-	 * @return a new {@code char} array containing the tally keystore password characters.
-	 * @throws IOException if an I/O error occurs reading the tally keystore password.
-	 */
-	public char[] getTallyKeystorePassword() throws IOException {
-		final byte[] passwordBytes = Files.readAllBytes(keystorePasswordLocationTally);
-		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);
-		Arrays.fill(passwordBytes, (byte) 0);
-
-		return passwordChars;
-	}
-
-	/**
-	 * @return the tally keystore alias {@link Alias#SDM_TALLY}.
-	 */
-	public Alias getTallyKeystoreAlias() {
-		return tallyAlias;
+	public Alias getKeystoreAlias() {
+		return alias;
 	}
 
 	private void validateKeystoreLocations(final Path keystoreLocation, final Path keystorePasswordLocation) throws IOException {

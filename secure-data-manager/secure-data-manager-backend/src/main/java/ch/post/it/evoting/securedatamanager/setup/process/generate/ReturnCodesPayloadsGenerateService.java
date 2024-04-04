@@ -16,7 +16,6 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -66,7 +65,6 @@ public class ReturnCodesPayloadsGenerateService {
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
 			@Value("${CMTable.chunk.size}")
 			final int chunkSize,
-			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;

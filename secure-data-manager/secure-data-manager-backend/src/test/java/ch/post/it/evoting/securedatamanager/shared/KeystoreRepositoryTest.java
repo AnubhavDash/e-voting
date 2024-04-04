@@ -15,12 +15,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+
 class KeystoreRepositoryTest {
 
-	private static final String KEYSTORE_CONTENT_CONFIG = "keystore-content-config";
-	private static final String KEYSTORE_PASSWORD_CONTENT_CONFIG = "keystore-password-content-config";
-	private static final String KEYSTORE_CONTENT_TALLY = "keystore-content-tally";
-	private static final String KEYSTORE_PASSWORD_CONTENT_TALLY = "keystore-password-content-tally";
+	private static final String KEYSTORE_CONTENT = "keystore-content";
+	private static final String KEYSTORE_PASSWORD_CONTENT = "keystore-password-content";
 
 	@TempDir
 	static Path tempKeystorePath;
@@ -30,22 +30,17 @@ class KeystoreRepositoryTest {
 	@BeforeAll
 	static void setUp() throws IOException {
 
-		final Path keystoreLocationConfig = tempKeystorePath.resolve("signing_keystore_sdm_test_config.p12");
-		final Path keystorePasswordLocationConfig = tempKeystorePath.resolve("signing_pw_sdm_test_config.txt");
-		final Path keystoreLocationTally = tempKeystorePath.resolve("signing_keystore_sdm_test_tally.p12");
-		final Path keystorePasswordLocationTally = tempKeystorePath.resolve("signing_pw_sdm_test_tally.txt");
+		final Path keystoreLocation = tempKeystorePath.resolve("signing_keystore_sdm_test.p12");
+		final Path keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_sdm_test.txt");
 
 		try {
-			Files.writeString(keystoreLocationConfig, KEYSTORE_CONTENT_CONFIG);
-			Files.writeString(keystorePasswordLocationConfig, KEYSTORE_PASSWORD_CONTENT_CONFIG);
-			Files.writeString(keystoreLocationTally, KEYSTORE_CONTENT_TALLY);
-			Files.writeString(keystorePasswordLocationTally, KEYSTORE_PASSWORD_CONTENT_TALLY);
+			Files.writeString(keystoreLocation, KEYSTORE_CONTENT);
+			Files.writeString(keystorePasswordLocation, KEYSTORE_PASSWORD_CONTENT);
 		} catch (final IOException e) {
 			throw new RuntimeException(e);
 		}
 
-		keystoreRepository = new KeystoreRepository(keystoreLocationConfig, keystorePasswordLocationConfig, keystoreLocationTally,
-				keystorePasswordLocationTally);
+		keystoreRepository = new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG);
 	}
 
 	@Test
@@ -53,12 +48,10 @@ class KeystoreRepositoryTest {
 		// given
 
 		// when
-		final String keyStoreContentConfig = new String(keystoreRepository.getConfigKeyStore().readAllBytes(), StandardCharsets.UTF_8);
-		final String keyStoreContentTally = new String(keystoreRepository.getTallyKeyStore().readAllBytes(), StandardCharsets.UTF_8);
+		final String keyStoreContentConfig = new String(keystoreRepository.getKeyStore().readAllBytes(), StandardCharsets.UTF_8);
 
 		// then
-		assertEquals(KEYSTORE_CONTENT_CONFIG, keyStoreContentConfig);
-		assertEquals(KEYSTORE_CONTENT_TALLY, keyStoreContentTally);
+		assertEquals(KEYSTORE_CONTENT, keyStoreContentConfig);
 	}
 
 	@Test
@@ -66,11 +59,9 @@ class KeystoreRepositoryTest {
 		// given
 
 		// when
-		final char[] passwordContentConfig = keystoreRepository.getConfigKeystorePassword();
-		final char[] passwordContentTally = keystoreRepository.getTallyKeystorePassword();
+		final char[] passwordContentConfig = keystoreRepository.getKeystorePassword();
 
 		// then
-		assertArrayEquals(KEYSTORE_PASSWORD_CONTENT_CONFIG.toCharArray(), passwordContentConfig);
-		assertArrayEquals(KEYSTORE_PASSWORD_CONTENT_TALLY.toCharArray(), passwordContentTally);
+		assertArrayEquals(KEYSTORE_PASSWORD_CONTENT.toCharArray(), passwordContentConfig);
 	}
 }

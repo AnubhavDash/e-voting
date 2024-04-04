@@ -25,6 +25,7 @@ import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -51,8 +52,7 @@ class DirectTrustConfigurationTest {
 		contextRunner
 				.withPropertyValues("role.isSetup=true")
 				.run(context -> assertAll(
-						() -> assertTrue(context.containsBean("sdmConfig")),
-						() -> assertFalse(context.containsBean("sdmTally")),
+						() -> assertTrue(context.containsBean("signatureKeystoreService")),
 						() -> assertDoesNotThrow(() -> context.getBean(SignatureKeystore.class)))
 				);
 	}
@@ -62,8 +62,7 @@ class DirectTrustConfigurationTest {
 		contextRunner
 				.withPropertyValues("role.isTally=true")
 				.run(context -> assertAll(
-						() -> assertFalse(context.containsBean("sdmConfig")),
-						() -> assertTrue(context.containsBean("sdmTally")),
+						() -> assertTrue(context.containsBean("signatureKeystoreService")),
 						() -> assertDoesNotThrow(() -> context.getBean(SignatureKeystore.class)))
 				);
 	}
@@ -73,18 +72,14 @@ class DirectTrustConfigurationTest {
 		contextRunner
 				.withPropertyValues("role.isSetup=true")
 				.withPropertyValues("role.isTally=true")
-				.run(context -> assertAll(
-						() -> assertTrue(context.containsBean("sdmConfig")),
-						() -> assertTrue(context.containsBean("sdmTally")))
-				);
+				.run(context -> assertThrows(IllegalStateException.class, () -> context.getBean(SignatureKeystore.class)));
 	}
 
 	@Test
 	void sdmNoTallyAndNoConfig() {
 		contextRunner
 				.run(context -> assertAll(
-						() -> assertFalse(context.containsBean("sdmConfig")),
-						() -> assertFalse(context.containsBean("sdmTally")),
+						() -> assertFalse(context.containsBean("signatureKeystoreService")),
 						() -> assertThrows(NoSuchBeanDefinitionException.class, () -> context.getBean(SignatureKeystore.class)))
 				);
 	}
@@ -119,40 +114,36 @@ class DirectTrustConfigurationTest {
 	@Configuration
 	static class InternalTestConfiguration {
 
-		@Value("${direct.trust.keystore.location.config:}")
-		private Path keystoreLocationConfig;
-		@Value("${direct.trust.keystore.password.location.config:}")
-		private Path keystorePasswordLocationConfig;
-		@Value("${direct.trust.keystore.location.tally:}")
-		private Path keystoreLocationTally;
-		@Value("${direct.trust.keystore.password.location.tally:}")
-		private Path keystorePasswordLocationTally;
-
-		@Bean
-		public KeystoreRepository keystoreRepository() throws IOException {
-			return new KeystoreRepository(keystoreLocationConfig, keystorePasswordLocationConfig, keystoreLocationTally,
-					keystorePasswordLocationTally);
-		}
-
 		@Bean
 		Hash getHash() {
 			return HashFactory.createHash();
 		}
 
-		@Bean(name = "sdmConfig")
+		@Bean
 		@ConditionalOnProperty("role.isSetup")
-		SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws
-				IOException {
-			return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), repository.getConfigKeystorePassword(),
-					repository.getConfigKeystoreAlias());
+		KeystoreRepository keystoreConfigRepository(
+				@Value("${direct.trust.keystore.location.config:}")
+				final Path keystoreLocation,
+				@Value("${direct.trust.keystore.password.location.config:}")
+				final Path keystorePasswordLocation) throws IOException {
+			return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG);
 		}
 
-		@Bean(name = "sdmTally")
+		@Bean
 		@ConditionalOnProperty("role.isTally")
-		SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository)
-				throws IOException {
-			return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), repository.getTallyKeystorePassword(),
-					repository.getTallyKeystoreAlias());
+		KeystoreRepository keystoreTallyRepository(
+				@Value("${direct.trust.keystore.location.tally:}")
+				final Path keystoreLocation,
+				@Value("${direct.trust.keystore.password.location.tally:}")
+				final Path keystorePasswordLocation) throws IOException {
+			return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY);
+		}
+
+		@Bean
+		@Conditional(SecureDataManagerConfig.RoleCondition.class)
+		SignatureKeystore<Alias> signatureKeystoreService(final KeystoreRepository repository) throws IOException {
+			return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), repository.getKeystorePassword(),
+					repository.getKeystoreAlias());
 		}
 	}
 }
