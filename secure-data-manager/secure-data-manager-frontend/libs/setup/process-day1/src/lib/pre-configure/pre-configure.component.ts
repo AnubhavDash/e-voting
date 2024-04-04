@@ -23,7 +23,7 @@ import { NgxMaskDirective } from 'ngx-mask';
 import { PreConfigureService } from './pre-configure.service';
 import { ProgressComponent } from '@sdm/shared-feature-progress';
 import { SummaryService, WorkflowStateService } from '@sdm/shared-ui-services';
-import { filter, mergeMap, partition, share, take, tap } from 'rxjs';
+import { filter, mergeMap, take } from 'rxjs';
 import { MarkdownPipe } from 'ngx-markdown';
 
 @Component({
@@ -103,23 +103,19 @@ export class PreConfigureComponent {
     if (!files?.length) return;
 
     this.isLoadingConfiguration = true;
-    const [success$, fail$] = partition(
-      this.preConfigureService.upload(files[0]).pipe(
-        tap(() => {
-          this.isLoadingConfiguration = false;
-        }),
-        share(),
-      ),
-      (isUploadValid) => isUploadValid,
-    );
-
-    success$
-      .pipe(mergeMap(() => this.preConfigureService.getContestSummary()))
-      .subscribe((contestSummary) => this.setContestSummary(contestSummary));
-
-    fail$.subscribe(() => {
-      this.isUploadError = true;
-    });
+    this.preConfigureService
+      .upload(files[0])
+      .subscribe({
+        next: (contestSummary) => {
+          this.setContestSummary(contestSummary);
+        },
+        error: () => {
+          this.isUploadError = true;
+        },
+      })
+      .add(() => {
+        this.isLoadingConfiguration = false;
+      });
   }
 
   authorizationType(authorization: AuthorizationSummary): string {
