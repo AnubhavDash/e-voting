@@ -516,6 +516,7 @@
 			"dataSection": {
 				"title": "Espace de travail & Échange de données",
 				"workspaceFolder": "Dossier de l'espace de travail",
+				"workspaceFolderError": "Le dossier de l'espace de travail n'existe pas.",
 				"outputFolder": "Dossier d'exportation",
 				"printFolder": "Dossier du fichier d'impression",
 				"verifierFolder": "Dossier des données du Verifier",

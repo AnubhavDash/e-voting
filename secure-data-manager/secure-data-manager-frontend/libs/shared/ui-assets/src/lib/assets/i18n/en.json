@@ -517,6 +517,7 @@
 			"dataSection": {
 				"title": "Workspace & Data Exchange",
 				"workspaceFolder": "Workspace folder",
+				"workspaceFolderError": "The workspace folder does not exist.",
 				"outputFolder": "Export folder",
 				"printFolder": "Print data folder",
 				"verifierFolder": "Verifier data folder",

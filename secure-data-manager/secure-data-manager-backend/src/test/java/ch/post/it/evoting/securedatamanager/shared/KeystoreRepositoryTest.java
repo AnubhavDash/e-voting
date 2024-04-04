@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -29,18 +28,18 @@ class KeystoreRepositoryTest {
 	static KeystoreRepository keystoreRepository;
 
 	@BeforeAll
-	static void setUp() {
+	static void setUp() throws IOException {
 
-		final String keystoreLocationConfig = tempKeystorePath.resolve("signing_keystore_test_config.p12").toString();
-		final String keystorePasswordLocationConfig = tempKeystorePath.resolve("signing_pw_test_config.txt").toString();
-		final String keystoreLocationTally = tempKeystorePath.resolve("signing_keystore_test_tally.p12").toString();
-		final String keystorePasswordLocationTally = tempKeystorePath.resolve("signing_pw_test_tally.txt").toString();
+		final Path keystoreLocationConfig = tempKeystorePath.resolve("signing_keystore_sdm_test_config.p12");
+		final Path keystorePasswordLocationConfig = tempKeystorePath.resolve("signing_pw_sdm_test_config.txt");
+		final Path keystoreLocationTally = tempKeystorePath.resolve("signing_keystore_sdm_test_tally.p12");
+		final Path keystorePasswordLocationTally = tempKeystorePath.resolve("signing_pw_sdm_test_tally.txt");
 
 		try {
-			Files.writeString(Paths.get(keystoreLocationConfig), KEYSTORE_CONTENT_CONFIG);
-			Files.writeString(Paths.get(keystorePasswordLocationConfig), KEYSTORE_PASSWORD_CONTENT_CONFIG);
-			Files.writeString(Paths.get(keystoreLocationTally), KEYSTORE_CONTENT_TALLY);
-			Files.writeString(Paths.get(keystorePasswordLocationTally), KEYSTORE_PASSWORD_CONTENT_TALLY);
+			Files.writeString(keystoreLocationConfig, KEYSTORE_CONTENT_CONFIG);
+			Files.writeString(keystorePasswordLocationConfig, KEYSTORE_PASSWORD_CONTENT_CONFIG);
+			Files.writeString(keystoreLocationTally, KEYSTORE_CONTENT_TALLY);
+			Files.writeString(keystorePasswordLocationTally, KEYSTORE_PASSWORD_CONTENT_TALLY);
 		} catch (final IOException e) {
 			throw new RuntimeException(e);
 		}

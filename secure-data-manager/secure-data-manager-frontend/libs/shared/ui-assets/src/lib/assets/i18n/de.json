@@ -517,6 +517,7 @@
 			"dataSection": {
 				"title": "Arbeitsbereich & Datenaustausch",
 				"workspaceFolder": "Arbeitsbereichsordner",
+				"workspaceFolderError": "Der Arbeitsbereichsordner existiert nicht.",
 				"outputFolder": "Exportordner",
 				"printFolder": "Ordner für die Druckdatei",
 				"verifierFolder": "Ordner für Verifier-Daten",

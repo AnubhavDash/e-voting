@@ -13,6 +13,8 @@ public final class Constants {
 
 	public static final String JSON = ".json";
 	public static final String XML = ".xml";
+	public static final String P12 = ".p12";
+	public static final String TXT = ".txt";
 
 	// ////////////////////////////////////
 	//

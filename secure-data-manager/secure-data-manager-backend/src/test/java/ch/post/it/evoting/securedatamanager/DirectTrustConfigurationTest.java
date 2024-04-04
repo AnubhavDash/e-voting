@@ -104,8 +104,8 @@ class DirectTrustConfigurationTest {
 				throw new RuntimeException(e);
 			}
 
-			final String keystoreLocation = tempKeystorePath.resolve(directoryName).resolve("signing_keystore_test.p12").toString();
-			final String keystorePasswordLocation = tempKeystorePath.resolve(directoryName).resolve("signing_pw_test.txt").toString();
+			final String keystoreLocation = tempKeystorePath.resolve(directoryName).resolve("signing_keystore_sdm_test.p12").toString();
+			final String keystorePasswordLocation = tempKeystorePath.resolve(directoryName).resolve("signing_pw_sdm_test.txt").toString();
 
 			final Map<String, String> properties = new HashMap<>();
 			properties.put("direct.trust.keystore.location." + directoryName, keystoreLocation);
@@ -119,17 +119,17 @@ class DirectTrustConfigurationTest {
 	@Configuration
 	static class InternalTestConfiguration {
 
-		@Value("${direct.trust.keystore.location.config}")
-		private String keystoreLocationConfig;
-		@Value("${direct.trust.keystore.password.location.config}")
-		private String keystorePasswordLocationConfig;
-		@Value("${direct.trust.keystore.location.tally}")
-		private String keystoreLocationTally;
-		@Value("${direct.trust.keystore.password.location.tally}")
-		private String keystorePasswordLocationTally;
+		@Value("${direct.trust.keystore.location.config:}")
+		private Path keystoreLocationConfig;
+		@Value("${direct.trust.keystore.password.location.config:}")
+		private Path keystorePasswordLocationConfig;
+		@Value("${direct.trust.keystore.location.tally:}")
+		private Path keystoreLocationTally;
+		@Value("${direct.trust.keystore.password.location.tally:}")
+		private Path keystorePasswordLocationTally;
 
 		@Bean
-		public KeystoreRepository keystoreRepository() {
+		public KeystoreRepository keystoreRepository() throws IOException {
 			return new KeystoreRepository(keystoreLocationConfig, keystorePasswordLocationConfig, keystoreLocationTally,
 					keystorePasswordLocationTally);
 		}

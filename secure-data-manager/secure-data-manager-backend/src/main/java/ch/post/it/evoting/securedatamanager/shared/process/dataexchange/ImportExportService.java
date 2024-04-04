@@ -82,8 +82,8 @@ public class ImportExportService {
 		this.importExportZipPassword = importExportZipPassword;
 		this.objectMapper = objectMapper;
 		this.electionEventRepository = electionEventRepository;
-		PasswordValidation.validate(this.importExportZipPassword, "import export zip");
 		this.workflowService = workflowService;
+		PasswordValidation.validate(this.importExportZipPassword, "import export zip");
 	}
 
 	public void importElectionEventData(final InputStream inputStream) {

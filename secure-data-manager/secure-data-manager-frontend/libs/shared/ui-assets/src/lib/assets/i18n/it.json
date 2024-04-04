@@ -516,6 +516,7 @@
 			"dataSection": {
 				"title": "Spazio di Lavoro e Scambio Dati",
 				"workspaceFolder": "Cartella dello Spazio di Lavoro",
+				"workspaceFolderError": "La Cartella dello Spazio di Lavoro non esiste.",
 				"outputFolder": "Cartella di Esportazione",
 				"printFolder": "Cartella dei Dati di Stampa",
 				"verifierFolder": "Cartella dei Dati del Verifier",
