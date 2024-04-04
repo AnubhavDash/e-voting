@@ -396,7 +396,8 @@
 		"instruction": "You are able to mix and download, export test and regular ballot boxes.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Please select ballot boxes to mix and download",
-			"mixAndDownload": "Mix and Download Ballot Boxes"
+			"mixAndDownload": "Mix and Download Ballot Boxes",
+			"mixAndDownloadInProgress": "Mix and Download Ballot Boxes in progress..."
 		},
 		"exportSection": {
 			"fullExportNotReady": "For full export please mix and download remaining regular ballot boxes",

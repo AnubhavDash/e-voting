@@ -395,7 +395,8 @@
 		"instruction": "Vous pouvez mélanger et télécharger, exporter des urnes de test et régulières.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Veuillez sélectionner les urnes à mélanger et à télécharger",
-			"mixAndDownload": "Mélanger et télécharger les urnes"
+			"mixAndDownload": "Mélanger et télécharger les urnes",
+			"mixAndDownloadInProgress": "Mélange et téléchargement des urnes en cours..."
 		},
 		"exportSection": {
 			"fullExportNotReady": "Pour une exportation complète, veuillez mélanger et télécharger les urnes régulières restantes",

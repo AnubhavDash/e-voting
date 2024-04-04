@@ -396,7 +396,8 @@
 		"instruction": "Sie können Urnen mischen und herunterladen, Test- und reguläre Urnen exportieren.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
-			"mixAndDownload": "Urnen mischen und herunterladen"
+			"mixAndDownload": "Urnen mischen und herunterladen",
+			"mixAndDownloadInProgress": "Urnen mischen und herunterladen läuft..."
 		},
 		"exportSection": {
 			"fullExportNotReady": "Zum vollständigen Export mischen und laden Sie bitte die verbleibenden regulären Urnen herunter",

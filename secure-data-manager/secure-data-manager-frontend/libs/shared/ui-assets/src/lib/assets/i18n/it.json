@@ -395,7 +395,8 @@
 		"instruction": "È possibile miscelare e scaricare, esportare cabine elettorali di test e regolari.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
-			"mixAndDownload": "Miscela e Scarica Cabine Elettorali"
+			"mixAndDownload": "Miscela e Scarica Cabine Elettorali",
+			"mixAndDownloadInProgress": "Miscela e Scarica in corso..."
 		},
 		"exportSection": {
 			"fullExportNotReady": "Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali regolari rimanenti",
