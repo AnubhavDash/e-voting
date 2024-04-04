@@ -57,10 +57,10 @@ public class DataExchangeService {
 			LOGGER.info("SDM data successfully exported. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep);
 			workflowService.notifyComplete(exportWorkflowStep);
 		}).exceptionally(throwable -> {
-			LOGGER.info("SDM data export failed. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep);
 			final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(exportWorkflowStep, throwable);
 			workflowService.notifyError(exportWorkflowStep, exceptionCode);
-			throw new IllegalStateException(String.format("The workflow step [%s] failed.", exportWorkflowStep.name()), throwable);
+			LOGGER.error("SDM data export failed. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep, throwable);
+			return null;
 		});
 
 	}
@@ -83,10 +83,10 @@ public class DataExchangeService {
 			workflowService.notifyComplete(importWorkflowStep);
 			LOGGER.info("SDM data successfully imported. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
 		}).exceptionally(throwable -> {
-			LOGGER.info("SDM data import failed. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
 			final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(importWorkflowStep, throwable);
 			workflowService.notifyError(importWorkflowStep, exceptionCode);
-			throw new IllegalStateException(String.format("The workflow step [%s] failed.", importWorkflowStep.name()), throwable);
+			LOGGER.error("SDM data import failed. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep, throwable);
+			return null;
 		});
 	}
 
