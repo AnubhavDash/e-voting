@@ -396,7 +396,7 @@
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
 			"mixAndDownload": "Miscela e Scarica Cabine Elettorali",
-			"mixAndDownloadInProgress": "Miscela e Scarica in corso..."
+			"mixAndDownloadInProgress": "Miscela e Scarica in corso...",
 			"error": "La miscelazione e il download non sono riusciti."
 		},
 		"exportSection": {

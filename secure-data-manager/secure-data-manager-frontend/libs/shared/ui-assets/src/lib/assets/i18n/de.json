@@ -397,7 +397,7 @@
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
 			"mixAndDownload": "Urnen mischen und herunterladen",
-			"mixAndDownloadInProgress": "Urnen mischen und herunterladen läuft..."
+			"mixAndDownloadInProgress": "Urnen mischen und herunterladen läuft...",
 			"error": "Fehler beim Mischen und Herunterladen"
 		},
 		"exportSection": {
