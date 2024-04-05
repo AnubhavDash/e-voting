@@ -282,18 +282,18 @@ class ImportExportFileSystemServiceTest {
 						context,
 						List.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5),
 						VerifierExportType.CONTEXT),
-				new FileExportInformation("", "eCH-0110_" + ELECTION_EVENT_ALIAS + ".xml",
+				new FileExportInformation(electionEventDirectory, "eCH-0110_" + ELECTION_EVENT_ALIAS + ".xml",
 						tally,
 						VerifierExportType.TALLY),
-				new FileExportInformation("", "eCH-0110_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml"), // unwanted file
-				new FileExportInformation("", "eCH-0222_" + ELECTION_EVENT_ALIAS + ".xml",
+				new FileExportInformation(electionEventDirectory, "eCH-0110_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml"), // unwanted file
+				new FileExportInformation(electionEventDirectory, "eCH-0222_" + ELECTION_EVENT_ALIAS + ".xml",
 						tally,
 						VerifierExportType.TALLY),
-				new FileExportInformation("", "eCH-0222_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml"), // unwanted file
-				new FileExportInformation("", "evoting-decrypt_" + ELECTION_EVENT_ALIAS + ".xml",
+				new FileExportInformation(electionEventDirectory, "eCH-0222_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml"), // unwanted file
+				new FileExportInformation(electionEventDirectory, "evoting-decrypt_" + ELECTION_EVENT_ALIAS + ".xml",
 						tally,
 						VerifierExportType.TALLY),
-				new FileExportInformation("", "evoting-decrypt_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml") // unwanted file
+				new FileExportInformation(electionEventDirectory, "evoting-decrypt_" + ELECTION_EVENT_ALIAS + "-wrong" + ".xml") // unwanted file
 		));
 
 		files.addAll(List.of(
