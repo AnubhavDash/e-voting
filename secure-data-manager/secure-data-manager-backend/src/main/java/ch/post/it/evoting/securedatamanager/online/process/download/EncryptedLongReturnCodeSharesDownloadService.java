@@ -108,8 +108,8 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 			final List<Integer> chunkIds = IntStream.range(0, chunkCount).boxed().toList();
 
 			return webClientFactory.getWebClient(
-							String.format(DOWNLOAD_UNSUCCESSFUL_MESSAGE + "[electionEventId: %s, verificationCardSetId: %s]",
-									electionEventId, verificationCardSetId))
+							String.format("%s [electionEventId: %s, verificationCardSetId: %s]",
+									DOWNLOAD_UNSUCCESSFUL_MESSAGE, electionEventId, verificationCardSetId))
 					.post()
 					.uri(uriBuilder -> uriBuilder.path(
 									"api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download")

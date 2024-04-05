@@ -397,12 +397,14 @@
 			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
 			"mixAndDownload": "Miscela e Scarica Cabine Elettorali",
 			"mixAndDownloadInProgress": "Miscela e Scarica in corso..."
+			"error": "La miscelazione e il download non sono riusciti."
 		},
 		"exportSection": {
 			"fullExportNotReady": "Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali regolari rimanenti",
 			"fullExportReady": "Tutte le cabine elettorali regolari sono state miscelate e scaricate, si prega di esportare",
 			"exportTemporary": "Esportazione temporanea",
-			"export": "Esporta"
+			"export": "Esporta",
+			"error": "L'esportazione non è riuscita."
 		},
 		"confirmation": {
 			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
@@ -460,7 +462,11 @@
 			"mixedAndDownloaded": "Miscelato e Scaricato",
 			"decrypting": "Decrittazione in corso...",
 			"decrypted": "Decrittato",
-			"error": "Errore"
+			"error": {
+				"DEFAULT": "Errore",
+				"TIME_OUT": "Timeout",
+				"CONNECTION_ERROR": "Errore di connessione"
+			}
 		}
 	},
 	"selectSettings": {

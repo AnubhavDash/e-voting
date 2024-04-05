@@ -398,12 +398,14 @@
 			"mixAndDownloadReady": "Veuillez sélectionner les urnes à mélanger et à télécharger",
 			"mixAndDownload": "Mélanger et télécharger les urnes",
 			"mixAndDownloadInProgress": "Mélange et téléchargement des urnes en cours..."
+			"error": "Le mélange et le téléchargement ont échoué."
 		},
 		"exportSection": {
 			"fullExportNotReady": "Pour une exportation complète, veuillez mélanger et télécharger les urnes régulières restantes",
 			"fullExportReady": "Toutes les urnes régulières sont mélangées et téléchargées, veuillez exporter",
 			"exportTemporary": "Exportation temporaire",
-			"export": "Exporter"
+			"export": "Exporter",
+			"error": "L'exportation a échoué."
 		},
 		"confirmation": {
 			"title": "Confirmation du mélange et du téléchargement des urnes",
@@ -461,7 +463,11 @@
 			"mixedAndDownloaded": "Mélangée et téléchargée",
 			"decrypting": "Déchiffrer...",
 			"decrypted": "Déchiffrée",
-			"error": "Erreur"
+			"error": {
+				"DEFAULT": "Erreur",
+				"TIME_OUT": "Temps écoulé",
+				"CONNECTION_ERROR": "Erreur de connexion"
+			}
 		}
 	},
 	"selectSettings": {

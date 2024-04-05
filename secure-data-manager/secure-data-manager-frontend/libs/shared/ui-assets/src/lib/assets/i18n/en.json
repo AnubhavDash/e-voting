@@ -398,12 +398,14 @@
 			"mixAndDownloadReady": "Please select ballot boxes to mix and download",
 			"mixAndDownload": "Mix and Download Ballot Boxes",
 			"mixAndDownloadInProgress": "Mix and Download Ballot Boxes in progress..."
+			"error": "Mixing and downloading has failed."
 		},
 		"exportSection": {
 			"fullExportNotReady": "For full export please mix and download remaining regular ballot boxes",
 			"fullExportReady": "All regular ballot boxes are mixed and downloaded, please export",
 			"exportTemporary": "Temporary Export",
-			"export": "Export"
+			"export": "Export",
+			"error": "Export has failed."
 		},
 		"confirmation": {
 			"title": "Confirm mixing and downloading Ballot Boxes",
@@ -461,7 +463,11 @@
 			"mixedAndDownloaded": "Mixed and Downloaded",
 			"decrypting": "Decrypting...",
 			"decrypted": "Decrypted",
-			"error": "Error"
+			"error": {
+				"DEFAULT": "Error",
+				"TIME_OUT": "Timed out",
+				"CONNECTION_ERROR": "Connection error"
+			}
 		}
 	},
 	"selectSettings": {
