@@ -39,11 +39,16 @@ public class VotingServerHealthService {
 			final WebClientFactory webClientFactory,
 			@Value("${voter.portal.host}")
 			final String voterPortalHost,
+			@Value("${voting-server.health-check.fixed-rate}")
+			final long fixedRate,
 			@Value("${voting-server.health-check.read-timeout}")
 			final long readTimeout) throws URISyntaxException {
 		this.webClientFactory = webClientFactory;
 		this.voterPortalHost = checkNotNull(voterPortalHost);
 		this.readTimeout = readTimeout;
+
+		checkArgument(readTimeout > 0, "The read timeout must be greater than 0. [readTimeout: %s]", readTimeout);
+		checkArgument(readTimeout < fixedRate, "The read timeout must be less than the fixed rate. [readTimeout: %s, fixedRate: %s]", readTimeout, fixedRate);
 
 		final URI votingServerURI = new URI(voterPortalHost);
 		checkNotNull(votingServerURI.getScheme());
