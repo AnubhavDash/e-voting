@@ -11,6 +11,9 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.FAILED_TO_CREATE_XML_OUTPUT_FILE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.GET_STATUS_UNSUCCESSFUL_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_STEP_NOT_EXIST_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TOO_SMALL_CHUNK_SIZE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
@@ -23,9 +26,13 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExcep
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONFIGURATION_ANONYMIZED_MISSING;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONNECTION_ERROR;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.DEFAULT;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.IMPORT_STEP_NOT_EXIST;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.NEGATIVE_CHUNK_SIZE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.OUTPUT_FOLDER_MISSING;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.TIME_OUT;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.USB_DIRECTORY_NOT_EXIST;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.VOTER_PORTAL_NOT_ENABLED;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -55,13 +62,22 @@ public class WorkflowExceptionHandler {
 			return handleExportException(toCheck);
 		}
 		case IMPORT_FROM_SETUP_1, IMPORT_FROM_ONLINE_2, IMPORT_FROM_SETUP_3, IMPORT_FROM_SETUP_4, IMPORT_FROM_ONLINE_5 -> {
-			final Throwable cause = toCheck.getCause();
-			if (cause instanceof UncheckedIOException && (cause.getMessage().equals(CANNOT_UNZIP_FILE_MESSAGE) || cause.getMessage()
+			if (toCheck instanceof UncheckedIOException && (toCheck.getMessage().equals(CANNOT_UNZIP_FILE_MESSAGE) || toCheck.getMessage()
 					.equals(CANNOT_READ_MANIFEST_FILE_MESSAGE))) {
 				return CHECK_ZIP_PASSWORD;
 			}
-			if (cause instanceof IllegalArgumentException && toCheck.getMessage().startsWith(USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE)) {
-				return CHECK_ZIP_PASSWORD;
+			if (toCheck instanceof IllegalArgumentException && toCheck.getMessage().startsWith(USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE)) {
+				return USB_DIRECTORY_NOT_EXIST;
+			}
+			if (toCheck instanceof NullPointerException && toCheck.getMessage().startsWith(IMPORT_STEP_NOT_EXIST_MESSAGE)) {
+				return IMPORT_STEP_NOT_EXIST;
+			}
+			if (toCheck instanceof IllegalStateException && toCheck.getMessage().startsWith(IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE)) {
+				return IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP;
+			}
+			if (toCheck instanceof IllegalStateException && toCheck.getMessage()
+					.startsWith(IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE)) {
+				return IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT;
 			}
 			return DEFAULT;
 		}

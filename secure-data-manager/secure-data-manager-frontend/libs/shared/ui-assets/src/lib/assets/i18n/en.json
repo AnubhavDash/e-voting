@@ -100,19 +100,11 @@
 			"met": "Met:"
 		}
 	},
-	"electionSelection": {
-		"title": "Select Election",
-		"instruction": "Please select your election below. If your election does not appear, you are also able to add an election.",
-		"existingElection": "Existing Elections:",
-		"addElection": "Add Election",
-		"select": "Select"
-	},
 	"preConfigure": {
 		"title": "Preconfiguration of Election Event",
 		"instruction": {
 			"upload": "Please upload the election event configuration file.",
-			"validateContest": "Please validate the election event configuration.",
-			"startPreConfiguration": "Please start the preconfiguration."
+			"validateAndStart": "Please validate the election event configuration and start the preconfiguration."
 		},
 		"encryptionGroupSeed": "Encryption parameter seed",
 		"eventSummary": {
@@ -175,13 +167,8 @@
 				"upload": "Upload file",
 				"error": "The uploaded file is not valid. Select another file to upload."
 			},
-			"validateContest": {
-				"instruction": "Please validate the Election event contest.",
-				"cancel": "Cancel preconfiguration",
-				"confirm": "Confirm Election Event"
-			},
-			"startPreConfiguration": {
-				"instruction": "Please start the preconfiguration.",
+			"validateAndStart": {
+				"instruction": "Please validate the Election event contest and start the preconfiguration.",
 				"cancel": "Cancel preconfiguration",
 				"start": "Preconfigure"
 			},
@@ -272,7 +259,11 @@
 				"inProgress": "Import in progress...",
 				"error": {
 					"DEFAULT": "The import of the election event has failed. Please try again.",
-					"CHECK_ZIP_PASSWORD": "The import of the election event has failed. Please check the zip password and try again."
+					"CHECK_ZIP_PASSWORD": "The import of the election event has failed. Please check the zip password and try again.",
+					"USB_DIRECTORY_NOT_EXIST": "The import of the election event has failed. Please check that the USB directory exists and try again.",
+					"IMPORT_STEP_NOT_EXIST": "The import content does not correspond to a valid import. Please check the import content and try again.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "The import content does not match the current import step. Please check the import content and try again.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "The import content does not match the current election event. Please check the import content and try again."
 				}
 			}
 		}
@@ -289,6 +280,7 @@
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate.",
+			"inProgress": "Generation in progress...",
 			"processCompleted": "All the voting cards have been generated.",
 			"error": "The generation of the voting cards has failed. Please try again."
 		}
@@ -299,6 +291,7 @@
 		"pageActions": {
 			"request": "Request",
 			"instruction": "Please start the Request Encryption Keys of the Control Components.",
+			"inProgress": "Request CC keys in progress...",
 			"processCompleted": "The Request Encryption Keys of the Control Components has been completed.",
 			"error": "The request of the encryption keys of the control components has failed. Please try again."
 		}
@@ -312,6 +305,10 @@
 		"pageActions": {
 			"upload": "Upload",
 			"instruction": "Please start upload.",
+			"inProgress": {
+				"1": "Upload configuration 1 in progress...",
+				"2": "Upload configuration 2 in progress..."
+			},
 			"processCompleted": "The configuration has been uploaded.",
 			"error": "The upload of the configuration has failed. Please try again."
 		}
@@ -324,6 +321,7 @@
 			"allPasswordsSet": "You are able to constitute the electoral board.",
 			"constitute": "Constitute",
 			"instruction": "Please start the constitution of the electoral board.",
+			"inProgress": "Constitution in progress...",
 			"complete": "The Electoral Board has been successfully constituted.",
 			"error": "The constitution of the electoral board has failed. Please try again."
 		}
@@ -368,6 +366,7 @@
 		"pageActions": {
 			"download": "Download",
 			"instruction": "Please start download.",
+			"inProgress": "Download in progress...",
 			"complete": "Voting cards have been successfully downloaded.",
 			"error": "The download of the voting cards has failed. Please try again."
 		}
@@ -378,6 +377,7 @@
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate print file.",
+			"inProgress": "Generation in progress...",
 			"complete": "Print file has been successfully generated.",
 			"error": {
 				"DEFAULT": "The generation of the print file has failed.",

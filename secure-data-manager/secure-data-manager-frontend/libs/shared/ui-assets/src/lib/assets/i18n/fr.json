@@ -100,19 +100,11 @@
 			"met": "Atteint :"
 		}
 	},
-	"electionSelection": {
-		"title": "Sélectionner une élection",
-		"instruction": "Veuillez sélectionner votre élection ci-dessous. Si votre élection n'apparaît pas, vous pouvez également ajouter une élection.",
-		"existingElection": "Élections existantes :",
-		"addElection": "Ajouter une élection",
-		"select": "Sélectionner"
-	},
 	"preConfigure": {
 		"title": "Préconfiguration du scrutin",
 		"instruction": {
 			"upload": "Veuillez téléverser le fichier de configuration.",
-			"validateContest": "Veuillez valider le scrutin.",
-			"startPreConfiguration": "Veuillez démarrer la préconfiguration."
+			"validateAndStart": "Veuillez valider le scrutin et démarrer la préconfiguration."
 		},
 		"encryptionGroupSeed": "Graine du paramètre de chiffrement",
 		"eventSummary": {
@@ -175,13 +167,8 @@
 				"upload": "Charges le fichier",
 				"error": "Le fichier chargé n'est pas valide. Sélectionnez un autre fichier à charger."
 			},
-			"validateContest": {
-				"instruction": "Veuillez valider le scrutin.",
-				"cancel": "Annuler la préconfiguration",
-				"confirm": "Confirmer le scrutin"
-			},
-			"startPreConfiguration": {
-				"instruction": "Veuillez démarrer la préconfiguration.",
+			"validateAndStart": {
+				"instruction": "Veuillez valider le scrutin et démarrer la préconfiguration.",
 				"cancel": "Annuler la préconfiguration",
 				"start": "Préconfigurer"
 			},
@@ -272,7 +259,11 @@
 				"inProgress": "Importation en cours...",
 				"error": {
 					"DEFAULT": "L'import a échoué. Veuillez réessayer s'il vous plaît.",
-					"CHECK_ZIP_PASSWORD": "L'import a échoué. Veuillez vérifier le mot de passe du fichier zip et réessayer."
+					"CHECK_ZIP_PASSWORD": "L'import a échoué. Veuillez vérifier le mot de passe du fichier zip et réessayer.",
+					"USB_DIRECTORY_NOT_EXIST": "L'import a échoué. Veuillez vérifier que le dossier USB existe et réessayer.",
+					"IMPORT_STEP_NOT_EXIST": "Le contenu de l'importation ne correspond pas à une importation valide. Veuillez vérifier le contenu et réessayer.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "Le contenu de l'importation ne correspond pas à l'étape d'importation actuelle. Veuillez vérifier le contenu et réessayer.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "Le contenu de l'importation ne correspond pas à l'événement de scrutin actuel. Veuillez vérifier le contenu et réessayer."
 				}
 			}
 		}
@@ -289,6 +280,7 @@
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez démarrer la génération.",
+			"inProgress": "Génération en cours...",
 			"processCompleted": "Toutes les cartes de vote ont été générées.",
 			"error": "La génération a échoué. Veuillez réessayer s'il vous plaît."
 		}
@@ -299,7 +291,9 @@
 		"pageActions": {
 			"request": "Demande",
 			"instruction": "Veuillez démarrer la demande de clés CC.",
-			"processCompleted": "La demande de clés cc est terminée."
+			"inProgress": "Request CC keys in progress...",
+			"processCompleted": "La demande de clés cc est terminée.",
+			"error": "La demande de clés CC a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"upload": {
@@ -311,6 +305,10 @@
 		"pageActions": {
 			"upload": "Transférer",
 			"instruction": "Veuillez démarrer le téléversement.",
+			"inProgress": {
+				"1": "Transfert de la configuration 1 en cours...",
+				"2": "Transfert de la configuration 2 en cours..."
+			},
 			"processCompleted": "La configuration a été téléversée.",
 			"error": "Le transfer a échoué. Veuillez réessayer s'il vous plaît."
 		}
@@ -323,6 +321,7 @@
 			"allPasswordsSet": "Vous pouvez constituer la commission électorale.",
 			"constitute": "Constituer",
 			"instruction": "Veuillez commencer la constitution du bureau électoral.",
+			"inProgress": "Constitution en cours...",
 			"complete": "La commission électorale a été constituée avec succès.",
 			"error": "La constitution a échoué. Veuillez réessayer s'il vous plaît."
 		}
@@ -367,6 +366,7 @@
 		"pageActions": {
 			"download": "Télécharger",
 			"instruction": "Veuillez commencer le téléchargement.",
+			"inProgress": "Téléchargement en cours...",
 			"complete": "Les cartes de vote ont été téléchargées avec succès.",
 			"error": "Le téléchargement a échoué. Veuillez réessayer s'il vous plaît."
 		}
@@ -377,6 +377,7 @@
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez commencer la génération du fichier d'impression.",
+			"inProgress": "Génération en cours...",
 			"complete": "Le fichier d'impression a été généré avec succès.",
 			"error": {
 				"DEFAULT": "La génération a échoué.",

@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -74,8 +75,8 @@ public class DataExchangeService {
 		CompletableFuture.runAsync(
 				() -> {
 					try (final InputStream inputStream = zip.getInputStream()) {
-						importExportService.importElectionEventData(inputStream);
-					} catch (final Throwable e) {
+						importExportService.importElectionEventData(exchangeIndex, inputStream);
+					} catch (final IOException e) {
 						throw new IllegalStateException("The import of the election event failed.", e);
 					}
 				}, executorService

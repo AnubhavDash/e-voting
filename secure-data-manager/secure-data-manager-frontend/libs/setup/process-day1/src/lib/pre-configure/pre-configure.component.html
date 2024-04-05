@@ -8,11 +8,8 @@
 <p *ngIf="!contestSummary" class="mb-4">
 	{{ 'preConfigure.instruction.upload' | translate }}
 </p>
-<p *ngIf="contestSummary && !isContestConfirmed" class="mb-4">
-	{{ 'preConfigure.instruction.validateContest' | translate }}
-</p>
-<p *ngIf="contestSummary && isContestConfirmed" class="mb-4">
-	{{ 'preConfigure.instruction.startPreConfiguration' | translate }}
+<p *ngIf="contestSummary" class="mb-4">
+	{{ 'preConfigure.instruction.validateAndStart' | translate }}
 </p>
 
 <sdm-page-actions #pageActionsComponent [forceError]="isUploadError" [forceInProgress]="isLoadingConfiguration">
@@ -56,11 +53,11 @@
 		<input (change)="uploadPreConfigurationFile($event)" accept=".xml" class="visually-hidden" id="preConfigurationFile2" type="file"/>
 	</ng-container>
 
-	<!-- Validate contest summary -->
+	<!-- Validate contest summary and start pre-configuration -->
 	<ng-container *ngIf="contestSummary && !isContestConfirmed" onReady>
 		<i aria-hidden="true" class="bi bi-pen"></i>
 		<p>
-			{{ 'preConfigure.pageActions.validateContest.instruction' | translate }}
+			{{ 'preConfigure.pageActions.validateAndStart.instruction' | translate }}
 		</p>
 		<button
 				(click)="cancelPreConfiguration()"
@@ -68,32 +65,7 @@
 				type="button"
 		>
 			<i aria-hidden="true" class="bi bi-arrow-left-circle"></i>
-			{{ 'preConfigure.pageActions.validateContest.cancel' | translate }}
-		</button>
-		<button
-				(click)="confirmContest()"
-				[disabled]="!isSummaryValid"
-				class="btn btn-primary"
-				type="button"
-		>
-			<i aria-hidden="true" class="bi bi-check-circle"></i>
-			{{ 'preConfigure.pageActions.validateContest.confirm' | translate }}
-		</button>
-	</ng-container>
-
-	<!-- Start pre-configuration -->
-	<ng-container *ngIf="contestSummary && isContestConfirmed" onReady>
-		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-		<p>
-			{{ 'preConfigure.pageActions.startPreConfiguration.instruction' | translate }}
-		</p>
-		<button
-				(click)="cancelPreConfiguration()"
-				class="btn btn-link link-primary"
-				type="button"
-		>
-			<i aria-hidden="true" class="bi bi-x-lg"></i>
-			{{ 'preConfigure.pageActions.startPreConfiguration.cancel' | translate }}
+			{{ 'preConfigure.pageActions.validateAndStart.cancel' | translate }}
 		</button>
 		<button
 				(click)="preConfigure()"
@@ -101,8 +73,8 @@
 				class="btn btn-primary"
 				type="button"
 		>
-			<i aria-hidden="true" class="bi bi-play-circle"></i>
-			{{ 'preConfigure.pageActions.startPreConfiguration.start' | translate }}
+			<i aria-hidden="true" class="bi bi-check-circle"></i>
+			{{ 'preConfigure.pageActions.validateAndStart.start' | translate }}
 		</button>
 	</ng-container>
 
@@ -145,7 +117,7 @@
 
 <sdm-progress/>
 
-<ng-container *ngIf="(contestSummary && !isContestConfirmed) || contestSummary">
+<ng-container *ngIf="contestSummary">
 	<div class="card">
 		<div class="card-header">
 			{{ 'preConfigure.eventSummary.electionEvent.title' | translate }}

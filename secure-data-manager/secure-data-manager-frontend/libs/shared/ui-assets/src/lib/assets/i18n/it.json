@@ -100,19 +100,11 @@
 			"met": "Soddisfatto:"
 		}
 	},
-	"electionSelection": {
-		"title": "Seleziona Elezione",
-		"instruction": "Si prega di selezionare la propria elezione di seguito. Se la propria elezione non appare, è anche possibile aggiungere un'elezione.",
-		"existingElection": "Elezioni Esistenti:",
-		"addElection": "Aggiungi Elezione",
-		"select": "Seleziona"
-	},
 	"preConfigure": {
 		"title": "Preconfigurazione dell'Evento Elettorale",
 		"instruction": {
 			"upload": "Si prega di caricare il file di preconfigurazione.",
-			"validateContest": "Si prega di validare l'evento elettorale.",
-			"startPreConfiguration": "Si prega di avviare la preconfigurazione."
+			"validateAndStart": "Si prega di validare l'evento elettorale e avviare la preconfigurazione."
 		},
 		"encryptionGroupSeed": "Seme del parametro di crittografia",
 		"eventSummary": {
@@ -175,13 +167,8 @@
 				"upload": "Carica il file",
 				"error": "Il file di preconfigurazione caricato non è valido. Seleziona un altro file da caricare."
 			},
-			"validateContest": {
-				"instruction": "Si prega di validare l'evento elettorale.",
-				"cancel": "Annulla la preconfigurazione",
-				"confirm": "Conferma l'evento elettorale"
-			},
-			"startPreConfiguration": {
-				"instruction": "Si prega di avviare la preconfigurazione.",
+			"validateAndStart": {
+				"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
 				"cancel": "Annulla la preconfigurazione",
 				"start": "Preconfigura"
 			},
@@ -272,7 +259,11 @@
 				"inProgress": "Importazione in corso...",
 				"error": {
 					"DEFAULT": "L'importatione non è riuscita. Riprovare.",
-					"CHECK_ZIP_PASSWORD": "L'importazione non è riuscita. Si prega di verificare la password del file ZIP e riprovare."
+					"CHECK_ZIP_PASSWORD": "L'importazione non è riuscita. Si prega di verificare la password del file ZIP e riprovare.",
+					"USB_DIRECTORY_NOT_EXIST": "L'importazione non è riuscita. Si prega di verificare che la cartella USB esista e riprovare.",
+					"IMPORT_STEP_NOT_EXIST": "L'importazione non corrisponde a un passo di importazione valido. Si prega di controllare il contenuto dell'importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "L'importazione non corrisponde al passo di importazione corrente. Si prega di controllare il contenuto dell'importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "L'importazione non corrisponde all'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare."
 				}
 			}
 		}
@@ -289,6 +280,7 @@
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione.",
+			"inProgress": "Generazione in corso...",
 			"processCompleted": "Tutte le schede elettorali sono state generate.",
 			"error": "La generazione non è riuscita. Riprovare."
 		}
@@ -299,6 +291,7 @@
 		"pageActions": {
 			"request": "Richiesta",
 			"instruction": "Si prega di avviare la richiesta delle chiavi CC.",
+			"inProgress": "Richiesta Chiavi dei CC in corso...",
 			"processCompleted": "La richiesta delle chiavi CC è stata completata.",
 			"error": "La richiesta delle chiavi CC non è riuscita. Riprovare."
 		}
@@ -312,6 +305,10 @@
 		"pageActions": {
 			"upload": "Carica",
 			"instruction": "Si prega di avviare il caricamento.",
+			"inProgress": {
+				"1": "Carica Configurazione 1 in corso...",
+				"2": "Carica Configurazione 2 in corso..."
+			},
 			"processCompleted": "La configurazione è stata caricata.",
 			"error": "Il caricamento della configurazione non è riuscito. Riprovare."
 		}
@@ -324,6 +321,7 @@
 			"allPasswordsSet": "È possibile costituire la scheda elettorale.",
 			"constitute": "Costituisci",
 			"instruction": "Si prega di avviare la costituzione del comitato elettorale.",
+			"inProgress": "Costituzione in corso...",
 			"complete": "La scheda elettorale è stata costituita con successo.",
 			"error": "La costituzione della scheda elettorale non è riuscita. Riprovare."
 		}
@@ -367,6 +365,7 @@
 		"pageActions": {
 			"download": "Scarica",
 			"instruction": "Si prega di avviare il download.",
+			"inProgress": "Scarica in corso...",
 			"complete": "Le schede elettorali sono state scaricate con successo.",
 			"error": "Il download non è riuscito. Riprovare."
 		}
@@ -377,6 +376,7 @@
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione del file di stampa.",
+			"inProgress": "Generazione in corso...",
 			"complete": "Il file di stampa è stato generato con successo.",
 			"error": {
 				"DEFAULT": "La generazione del file di stampa non è riuscita.",

@@ -87,20 +87,6 @@ public enum WorkflowStep {
 		};
 	}
 
-	public WorkflowStep getNextStep() {
-		final int nextStepIndex = this.ordinal() + 1;
-
-		if (nextStepIndex >= values().length) {
-			return WorkflowStep.values()[values().length - 1];
-		}
-
-		return WorkflowStep.values()[nextStepIndex];
-	}
-
-	public boolean shouldDatabaseBeEmtpy() {
-		return this == IMPORT_FROM_SETUP_1 || this == IMPORT_FROM_ONLINE_5;
-	}
-
 	public boolean isFractionable() {
 		return this.equals(MIX_DOWNLOAD) || this.equals(DECRYPT);
 	}

@@ -100,19 +100,11 @@
 			"met": "Erfüllt:"
 		}
 	},
-	"electionSelection": {
-		"title": "Wählen Sie die Wahl aus",
-		"instruction": "Bitte wählen Sie unten Ihre Wahl aus. Wenn Ihre Wahl nicht angezeigt wird, können Sie auch eine Wahl hinzufügen.",
-		"existingElection": "Bestehende Wahlen:",
-		"addElection": "Wahl hinzufügen",
-		"select": "Auswählen"
-	},
 	"preConfigure": {
 		"title": "Vorkonfiguration des Urnengangs",
 		"instruction": {
 			"upload": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
-			"validateContest": "Bitte überprüfen Sie die Informationen und bestätigen Sie die Vorkonfiguration.",
-			"startPreConfiguration": "Bitte starten Sie die Vorkonfiguration."
+			"validateAndStart": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration."
 		},
 		"encryptionGroupSeed": "Verschlüsselungsparameter-Seed",
 		"eventSummary": {
@@ -175,13 +167,8 @@
 				"upload": "Datei hochladen",
 				"error": "Die hochgeladene Vor-Konfigurationsdatei ist ungültig. Wählen Sie eine andere Vor-Konfigurationsdatei zum Hochladen aus."
 			},
-			"validateContest": {
-				"instruction": "Bitte überprüfen Sie die Informationen und bestätigen Sie die Vorkonfiguration.",
-				"cancel": "Vorkonfiguration abbrechen",
-				"confirm": "Vorkonfiguration bestätigen"
-			},
-			"startPreConfiguration": {
-				"instruction": "Bitte starten Sie die Vorkonfiguration.",
+			"validateAndStart": {
+				"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
 				"cancel": "Vorkonfiguration abbrechen",
 				"start": "Vorkonfigurieren"
 			},
@@ -272,7 +259,11 @@
 				"inProgress": "Import läuft...",
 				"error": {
 					"DEFAULT": "Der Import ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
-					"CHECK_ZIP_PASSWORD": "Der Import ist fehlgeschlagen. Bitte überprüfen Sie das ZIP Passwort und versuchen Sie es erneut."
+					"CHECK_ZIP_PASSWORD": "Der Import ist fehlgeschlagen. Bitte überprüfen Sie das ZIP Passwort und versuchen Sie es erneut.",
+					"USB_DIRECTORY_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie, dass der USB-Ordner existiert und versuchen Sie es erneut.",
+					"IMPORT_STEP_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie den Urnengang und versuchen Sie es erneut.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "Der Importinhalt entspricht nicht dem aktuellen Import-Schritt. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "Der Importinhalt entspricht nicht dem aktuellen Urnengang. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut."
 				}
 			}
 		}
@@ -289,6 +280,7 @@
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung.",
+			"inProgress": "Generierung läuft...",
 			"processCompleted": "Alle Stimmrechtsausweise wurden generiert.",
 			"error": "Die Generierung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -299,6 +291,7 @@
 		"pageActions": {
 			"request": "Anfordern",
 			"instruction": "Bitte starten Sie die Anforderung der CC-Schlüssel.",
+			"inProgress": "Anforderung der CC-Schlüssel läuft...",
 			"processCompleted": "Die Anforderung der CC-Schlüssel wurde abgeschlossen.",
 			"error": "Die Anforderung der CC-Schlüssel ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -312,6 +305,10 @@
 		"pageActions": {
 			"upload": "Hochladen",
 			"instruction": "Bitte starten Sie den Upload.",
+			"inProgress": {
+				"1": "Konfiguration 1 hochladen läuft...",
+				"2": "Konfiguration 2 hochladen läuft..."
+			},
 			"processCompleted": "Die Konfiguration wurde hochgeladen.",
 			"error": "Der Upload ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -324,6 +321,7 @@
 			"allPasswordsSet": "Sie können die Wahlbehörde konstituieren.",
 			"constitute": "Konstituieren",
 			"instruction": "Bitte beginnen Sie mit der Bildung des Wahlvorstands.",
+			"inProgress": "Konstitution läuft...",
 			"complete": "Die Wahlbehörde wurde erfolgreich konstituiert.",
 			"error": "Die Konstitution ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -368,6 +366,7 @@
 		"pageActions": {
 			"download": "Herunterladen",
 			"instruction": "Bitte starten Sie den Download.",
+			"inProgress": "Herunterladen läuft...",
 			"complete": "Die Stimmrechtsausweise wurden erfolgreich heruntergeladen.",
 			"error": "Der Download ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 		}
@@ -378,6 +377,7 @@
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung der Druckdatei.",
+			"inProgress": "Generierung läuft...",
 			"complete": "Die Druckdatei wurde erfolgreich generiert.",
 			"error": {
 				"DEFAULT": "Die Generierung ist fehlgeschlagen.",
