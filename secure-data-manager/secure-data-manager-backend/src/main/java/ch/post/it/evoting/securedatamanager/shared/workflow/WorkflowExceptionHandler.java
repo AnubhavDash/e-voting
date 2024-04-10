@@ -9,6 +9,7 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_READ_
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CANNOT_UNZIP_FILE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_MISSING_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.FAILED_TO_CREATE_XML_OUTPUT_FILE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.GET_STATUS_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE;
@@ -94,6 +95,9 @@ public class WorkflowExceptionHandler {
 			if (toCheck instanceof IllegalStateException && toCheck.getMessage().startsWith(CONFIG_FILE_MISSING_MESSAGE)) {
 				return CONFIGURATION_ANONYMIZED_MISSING;
 			}
+			if (toCheck instanceof IllegalStateException && toCheck.getMessage().equals(FAILED_TO_CREATE_XML_OUTPUT_FILE)) {
+				return OUTPUT_FOLDER_MISSING;
+			}
 			return DEFAULT;
 		}
 		case UPLOAD_CONFIGURATION_1, UPLOAD_CONFIGURATION_2 -> {
@@ -121,19 +125,19 @@ public class WorkflowExceptionHandler {
 
 	private static WorkflowExceptionCode handleConnectionException(final Throwable toCheck, final String unsuccessfulResponse) {
 		switch (toCheck) {
-		case UncheckedIOException e -> {
+		case final UncheckedIOException e -> {
 			return CONNECTION_ERROR;
 		}
-		case IllegalStateException e -> {
+		case final IllegalStateException e -> {
 			if (e.getMessage().startsWith(unsuccessfulResponse)) {
 				return TIME_OUT;
 			}
 			return CONNECTION_ERROR;
 		}
-		case WebClientRequestException e -> {
+		case final WebClientRequestException e -> {
 			return CONNECTION_ERROR;
 		}
-		case WebClientResponseException e -> {
+		case final WebClientResponseException e -> {
 			return CONNECTION_ERROR;
 		}
 		default -> {
