@@ -11,6 +11,7 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FO
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_STEP_NOT_EXIST_MESSAGE;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -86,10 +87,14 @@ public class ImportExportService {
 		PasswordValidation.validate(this.importExportZipPassword, "import export zip");
 	}
 
-	public void importElectionEventData(final int exchangeIndex, final InputStream inputStream) {
-		checkNotNull(inputStream);
+	public void importElectionEventData(final int exchangeIndex, final Path importPath) {
+		checkNotNull(importPath);
+		checkArgument(Files.exists(importPath), "The import file does not exist.");
 
-		try (final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword, ASSOCIATED_DATA)) {
+		try (final InputStream inputStream = Files.newInputStream(importPath);
+				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword,
+						ASSOCIATED_DATA)) {
+
 			final Path unzipDirectory = unzip(decryptedStream);
 
 			final ImportExportManifest manifest;

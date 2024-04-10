@@ -88,14 +88,6 @@
 		}
 	},
 	"components": {
-		"dropzone": {
-			"label": "Klicken Sie hier oder ziehen Sie eine Datei in diesen Bereich, um sie zu importieren",
-			"description": "Unterstützung für einen einzelnen oder Stapelimport. Maximale Dateigrösse 2 MB.",
-			"ariaLabel": "Wählen Sie eine oder mehrere Dateien zum Import aus. Maximale Dateigrösse beträgt 2 Megabyte.",
-			"deleteButton": "Datei {{name}} löschen",
-			"maxExceeded": "Sie können maximal {{max}} Dateien auswählen.",
-			"incorrectTypes": "Sie können nur Dateien mit der Erweiterung(en) {{extensions}} auswählen."
-		},
 		"policy": {
 			"met": "Erfüllt:"
 		}

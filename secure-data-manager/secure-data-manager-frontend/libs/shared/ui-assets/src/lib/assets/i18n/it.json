@@ -88,14 +88,6 @@
 		}
 	},
 	"components": {
-		"dropzone": {
-			"label": "Fare clic o trascinare il file in questa area per importare",
-			"description": "Supporto per un import singolo o multiplo. Dimensione massima del file 2MB.",
-			"ariaLabel": "Seleziona uno o più file da importare. La dimensione massima del file è di 2 mega byte.",
-			"deleteButton": "Elimina file {{name}}",
-			"maxExceeded": "È possibile selezionare al massimo {{max}} file.",
-			"incorrectTypes": "È possibile selezionare solo file con estensione(i): {{extensions}}."
-		},
 		"policy": {
 			"met": "Soddisfatto:"
 		}

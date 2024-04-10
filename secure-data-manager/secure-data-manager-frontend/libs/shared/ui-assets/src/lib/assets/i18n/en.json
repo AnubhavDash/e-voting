@@ -88,14 +88,6 @@
 		}
 	},
 	"components": {
-		"dropzone": {
-			"label": "Click or drag file to this area to import",
-			"description": "Support for a single or bulk import. Maximum file size 2MB.",
-			"ariaLabel": "Select one or more files to import. Maximum file size is 2 mega bytes.",
-			"deleteButton": "Delete file {{name}}",
-			"maxExceeded": "You can select {{max}} files as a maximum.",
-			"incorrectTypes": "You can only select files with extension(s): {{extensions}}."
-		},
 		"policy": {
 			"met": "Met:"
 		}

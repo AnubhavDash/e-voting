@@ -88,14 +88,6 @@
 		}
 	},
 	"components": {
-		"dropzone": {
-			"label": "Cliquez ou faites glisser un fichier dans cette zone pour l'importer",
-			"description": "Prise en charge de l'importation unique ou en vrac. Taille maximale du fichier 2 Mo.",
-			"ariaLabel": "Sélectionnez un ou plusieurs fichiers à importer. La taille maximale du fichier est de 2 méga-octets.",
-			"deleteButton": "Supprimer le fichier {{name}}",
-			"maxExceeded": "Vous pouvez sélectionner {{max}} fichiers au maximum.",
-			"incorrectTypes": "Vous ne pouvez sélectionner que des fichiers avec l'extension(s) : {{extensions}}."
-		},
 		"policy": {
 			"met": "Atteint :"
 		}
