@@ -255,7 +255,8 @@
 					"USB_DIRECTORY_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie, dass der USB-Ordner existiert und versuchen Sie es erneut.",
 					"IMPORT_STEP_NOT_EXIST": "Der Import des Urnengangs ist fehlgeschlagen. Bitte überprüfen Sie den Urnengang und versuchen Sie es erneut.",
 					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "Der Importinhalt entspricht nicht dem aktuellen Import-Schritt. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "Der Importinhalt entspricht nicht dem aktuellen Urnengang. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut."
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "Der Importinhalt entspricht nicht dem aktuellen Urnengang. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED": "Der Importinhalt entspricht nicht dem aktuellen Seed-Wert des Urnengangs. Bitte überprüfen Sie den Importinhalt und versuchen Sie es erneut."
 				}
 			}
 		}

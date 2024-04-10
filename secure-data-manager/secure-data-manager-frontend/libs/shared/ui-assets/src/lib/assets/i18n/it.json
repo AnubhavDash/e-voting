@@ -255,7 +255,8 @@
 					"USB_DIRECTORY_NOT_EXIST": "L'importazione non è riuscita. Si prega di verificare che la cartella USB esista e riprovare.",
 					"IMPORT_STEP_NOT_EXIST": "L'importazione non corrisponde a un passo di importazione valido. Si prega di controllare il contenuto dell'importazione e riprovare.",
 					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "L'importazione non corrisponde al passo di importazione corrente. Si prega di controllare il contenuto dell'importazione e riprovare.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "L'importazione non corrisponde all'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare."
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "L'importazione non corrisponde all'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED": "L'importazione non corrisponde al seed dell'evento elettorale corrente. Si prega di controllare il contenuto dell'importazione e riprovare."
 				}
 			}
 		}

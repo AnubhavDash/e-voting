@@ -255,7 +255,8 @@
 					"USB_DIRECTORY_NOT_EXIST": "The import of the election event has failed. Please check that the USB directory exists and try again.",
 					"IMPORT_STEP_NOT_EXIST": "The import content does not correspond to a valid import. Please check the import content and try again.",
 					"IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP": "The import content does not match the current import step. Please check the import content and try again.",
-					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "The import content does not match the current election event. Please check the import content and try again."
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT": "The import content does not match the current election event. Please check the import content and try again.",
+					"IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED": "The import content does not match the current election event seed. Please check the import content and try again."
 				}
 			}
 		}

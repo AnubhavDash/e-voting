@@ -81,6 +81,7 @@ public final class Constants {
 	public static final String IMPORT_STEP_NOT_EXIST_MESSAGE = "Import step not exist.";
 	public static final String IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE = "Import content not match current import step.";
 	public static final String IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE = "Import content not match current election event.";
+	public static final String IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE = "Import content not match current election event seed.";
 
 	// ////////////////////////////////////
 	//
