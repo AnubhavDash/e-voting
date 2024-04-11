@@ -15,13 +15,20 @@ since it requires no installation nor configuration on the user machine, except 
 
   The provided Docker image and e-voting system are published on GitLab.
 
-- **Availability of a published compatible end-to-end**
+- **Memory**
 
-  Please check if the corresponding version of "evoting-e2e-dev" exists.
-  
- - **Architecture Compatibility**
+  The result of the build process is a tarball containing the full e-voting system which requires a significant amount of memory. Please ensure the
+  shared folder (`C:/tmp`) has at least 6GB of free space.
 
-  The build process is specifically tailored for an x86 architecture. This is due to unique aspects of the Frontend modules loaded from Node, which may not function correctly under other architectures such as ARM.
+- **Architecture Compatibility**
+
+  The build process is specifically tailored for an x86 architecture. This is due to unique aspects of the Frontend modules loaded from Node, which
+  may not function correctly under other architectures such as ARM.
+
+- **Optional: Availability of a published compatible end-to-end**
+
+  In case you want to perform an end-to-end test with the resulting built e-voting system, please check if the corresponding version
+  of [end-to-end](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/-/blob/master/README.md#e-voting-supported-versions) exists.
 
 ## Pull the Docker image
 
@@ -70,14 +77,20 @@ the build script:
 ./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.4.1.0, the verifier 1.5.1.0 and the data-integration-service 2.8.1.0 you need to run:
+For example, if you want to build the e-voting system 1.4.1.1, the verifier 1.5.1.0 and the data-integration-service 2.8.1.0 you need to run:
 
 ```sh
-./build.sh -ev 1.4.1.0 -vv 1.5.1.0 -dv 2.8.1.0
+./build.sh -ev 1.4.1.1 -vv 1.5.1.0 -dv 2.8.1.0
 ```
+
+If you do not provide the versions of the e-voting system, the verifier and/or the data-integration-service, the build script will use the latest
+master version of each missing repository version.
 
 The build script ensures that the correct build dependencies are provided using
 the [environment-check script](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/blob/master/scripts/environment-checker.sh).
+
+The build process will take some time, depending on the versions you want to build and the performance of your machine, but you can expect around 25
+minutes.
 
 Once the process of building is achieved, you can exit the container with the `exit` command.
 
