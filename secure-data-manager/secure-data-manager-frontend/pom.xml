@@ -63,6 +63,12 @@
 				<configuration>
 					<filesets>
 						<fileset>
+							<directory>.angular</directory>
+						</fileset>
+						<fileset>
+							<directory>.nx</directory>
+						</fileset>
+						<fileset>
 							<directory>dist</directory>
 						</fileset>
 					</filesets>
