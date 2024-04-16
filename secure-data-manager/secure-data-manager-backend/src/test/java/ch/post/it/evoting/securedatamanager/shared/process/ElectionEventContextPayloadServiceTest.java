@@ -41,6 +41,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService.CacheableAllPrimesMappingTableLoader;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService.CacheableElectionEventContextPayloadLoader;
 
@@ -67,7 +68,7 @@ class ElectionEventContextPayloadServiceTest {
 		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(electionEventContextPayload)));
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
-		final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -99,7 +100,7 @@ class ElectionEventContextPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
 					objectMapper, pathResolver);
 

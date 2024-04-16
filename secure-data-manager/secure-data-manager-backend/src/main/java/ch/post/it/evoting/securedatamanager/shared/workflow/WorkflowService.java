@@ -27,43 +27,31 @@ import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
-@Service
 public class WorkflowService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowService.class);
 	private SseEmitter emitter;
 
-	private final boolean isVoterPortalEnabled;
-	private final boolean isTally;
-	private final boolean isSetup;
 	private final BallotBoxService ballotBoxService;
 	private final WorkflowLogService workflowLogService;
 	private final ElectionEventService electionEventService;
+	private final ServerMode serverMode;
 
 	public WorkflowService(
 			final BallotBoxService ballotBoxService,
 			final WorkflowLogService workflowLogService,
 			final ElectionEventService electionEventService,
-			@Value("${voter.portal.enabled}")
-			final boolean isVoterPortalEnabled,
-			@Value("${role.isTally}")
-			final boolean isTally,
-			@Value("${role.isSetup}")
-			final boolean isSetup) {
+			final ServerMode serverMode) {
 		this.ballotBoxService = ballotBoxService;
 		this.workflowLogService = workflowLogService;
 		this.electionEventService = electionEventService;
-		this.isVoterPortalEnabled = isVoterPortalEnabled;
-		this.isTally = isTally;
-		this.isSetup = isSetup;
+		this.serverMode = serverMode;
 	}
 
 	public SseEmitter getEmitter() {
@@ -88,7 +76,7 @@ public class WorkflowService {
 	 * @return workflow state list.
 	 */
 	public List<WorkflowState> getWorkflowStateList() {
-		final ServerMode serverMode = this.getServerMode();
+		final ServerMode serverMode = this.serverMode;
 		final List<WorkflowLog> workflowLogs = workflowLogService.findLogs();
 
 		// To get first step at READY state, initial value is true.
@@ -253,22 +241,6 @@ public class WorkflowService {
 
 	public void notifyError(final WorkflowStep step, final WorkflowExceptionCode exceptionCode) {
 		notifyError(step, "", exceptionCode);
-	}
-
-	public ServerMode getServerMode() {
-		if (!isTally && !isSetup && isVoterPortalEnabled) {
-			return ServerMode.SERVER_MODE_ONLINE;
-		}
-		if (isSetup && !isVoterPortalEnabled) {
-			return ServerMode.SERVER_MODE_SETUP;
-		}
-		if (isTally && !isVoterPortalEnabled) {
-			return ServerMode.SERVER_MODE_TALLY;
-		}
-
-		throw new IllegalStateException(String.format(
-				"Application has an unexpected configuration for the workflow management. [isVoterPortalEnabled: %s, isTally: %s, isSetup: %s]",
-				isVoterPortalEnabled, isTally, isSetup));
 	}
 
 	public boolean isStepComplete(final WorkflowStep step) {

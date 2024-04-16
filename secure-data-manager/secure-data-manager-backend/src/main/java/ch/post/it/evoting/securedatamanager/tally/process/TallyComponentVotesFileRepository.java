@@ -14,6 +14,7 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,6 +25,7 @@ import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Repository
+@ConditionalOnProperty("role.isTally")
 public class TallyComponentVotesFileRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentVotesFileRepository.class);
 	private static final String TALLY_COMPONENT_VOTES_FILENAME = "tallyComponentVotesPayload" + Constants.JSON;

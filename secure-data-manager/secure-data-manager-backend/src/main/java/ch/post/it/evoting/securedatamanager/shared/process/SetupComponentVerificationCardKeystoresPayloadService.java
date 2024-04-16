@@ -60,7 +60,7 @@ public class SetupComponentVerificationCardKeystoresPayloadService {
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 */
-	public boolean exist(final String electionEventId, final String verificationCardSetId) {
+	boolean exist(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 

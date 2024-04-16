@@ -1,24 +1,19 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared.process;
+package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_LENGTH;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -45,19 +40,16 @@ import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponent
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.online.process.OnlinePathResolver;
 
 @DisplayName("ControlComponentPublicKeysPayloadFileRepository")
 class ControlComponentPublicKeysPayloadFileRepositoryTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	public static final String NON_EXISTING_ELECTIOn_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
 	private static final int NODE_ID = 1;
-	private static final int CORRUPTED_NODE_ID = 0;
 	private static final int NON_EXISTING_NODE_ID = 5;
 	private static GqGroup gqGroup;
-	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
 	private static ElGamalGenerator elGamalGenerator;
 	private static ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository;
@@ -71,7 +63,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysPayloadFileRepositoryTest.class.getResource("/controlComponentPublicKeysTest/"))
 						.toURI());
-		pathResolver = new PathResolver(path, Path.of(""), Path.of(""), Path.of(""), true, true);
+		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""));
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}
 
@@ -88,8 +80,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		void setUpAll(
 				@TempDir
 				final Path tempDir) throws IOException {
-
-			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""));
 			controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -150,66 +141,6 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@DisplayName("for non existing payload returns false")
 		void nonExistingPayload() {
 			assertFalse(controlComponentPublicKeysPayloadFileRepository.existsById(NON_EXISTING_ELECTIOn_EVENT_ID, NODE_ID));
-		}
-
-	}
-
-	@Nested
-	@DisplayName("calling findById")
-	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-	class FindByIdTest {
-
-		@Test
-		@DisplayName("for existing payload returns it")
-		void existingPayload() {
-			assertTrue(controlComponentPublicKeysPayloadFileRepository.findById(ELECTION_EVENT_ID, NODE_ID).isPresent());
-		}
-
-		@Test
-		@DisplayName("for non existing payload return empty optional")
-		void nonExistingPayload() {
-			assertFalse(controlComponentPublicKeysPayloadFileRepository.findById(NON_EXISTING_ELECTIOn_EVENT_ID, NODE_ID)
-					.isPresent());
-		}
-
-		@Test
-		@DisplayName("for corrupted payload throws UncheckedIOException")
-		void corruptedPayload() {
-			assertThrows(IllegalArgumentException.class,
-					() -> controlComponentPublicKeysPayloadFileRepository.findById(CORRUPTED_ELECTION_EVENT_ID, CORRUPTED_NODE_ID));
-		}
-
-	}
-
-	@Nested
-	@DisplayName("calling findAllOrderByNodeId")
-	class FindAllTest {
-
-		@Test
-		@DisplayName("returns all payloads")
-		void allPayloads() {
-			final List<ControlComponentPublicKeysPayload> publicKeys = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
-					ELECTION_EVENT_ID);
-
-			assertEquals(publicKeys.size(), NODE_IDS.size());
-		}
-
-		@Test
-		@DisplayName("for non existing election event returns empty list")
-		void nonExistingElectionEvent() {
-			final List<ControlComponentPublicKeysPayload> payloads = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
-					WRONG_ELECTION_EVENT_ID);
-
-			assertEquals(Collections.emptyList(), payloads);
-		}
-
-		@Test
-		@DisplayName("with one corrupted payload throws UncheckedIOException")
-		void corruptedPayload() {
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-					() -> controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(CORRUPTED_ELECTION_EVENT_ID));
-
-			assertEquals("Failed to deserialize encryption group.", exception.getMessage());
 		}
 
 	}

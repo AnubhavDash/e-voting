@@ -13,11 +13,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
-import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierCollectorService;
+import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableFutureRunner;
 
 @Service

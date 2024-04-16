@@ -65,6 +65,11 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManagerFactory;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -267,6 +272,33 @@ public class SecureDataManagerConfig {
 		LOGGER.info("Created a signature keystore service. [role.isSetup: {}, role.isTally: {}]", isSetup, isTally);
 
 		return signatureKeystore;
+	}
+
+	@Bean
+	@ConditionalOnProperty("role.isSetup")
+	public WorkflowService setupWorkflowService(
+			final BallotBoxService ballotBoxService,
+			final WorkflowLogService workflowLogService,
+			final ElectionEventService electionEventService) {
+		return new WorkflowService(ballotBoxService, workflowLogService, electionEventService, ServerMode.SERVER_MODE_SETUP);
+	}
+
+	@Bean
+	@ConditionalOnProperty("role.isTally")
+	public WorkflowService tallyWorkflowService(
+			final BallotBoxService ballotBoxService,
+			final WorkflowLogService workflowLogService,
+			final ElectionEventService electionEventService) {
+		return new WorkflowService(ballotBoxService, workflowLogService, electionEventService, ServerMode.SERVER_MODE_TALLY);
+	}
+
+	@Bean
+	@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
+	public WorkflowService onlineWorkflowService(
+			final BallotBoxService ballotBoxService,
+			final WorkflowLogService workflowLogService,
+			final ElectionEventService electionEventService) {
+		return new WorkflowService(ballotBoxService, workflowLogService, electionEventService, ServerMode.SERVER_MODE_ONLINE);
 	}
 
 	@Bean

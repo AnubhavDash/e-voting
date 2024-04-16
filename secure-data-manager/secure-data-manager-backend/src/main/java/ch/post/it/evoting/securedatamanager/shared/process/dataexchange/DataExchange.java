@@ -14,7 +14,6 @@ import java.util.concurrent.ExecutorService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -23,9 +22,8 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHan
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 
-@Service
-public class DataExchangeService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DataExchangeService.class);
+public abstract class DataExchange {
+	private static final Logger LOGGER = LoggerFactory.getLogger(DataExchange.class);
 
 	private final PathResolver pathResolver;
 	private final ExecutorService executorService;
@@ -33,7 +31,7 @@ public class DataExchangeService {
 	private final ImportExportService importExportService;
 	private final WorkflowExceptionHandler workflowExceptionHandler;
 
-	public DataExchangeService(
+	protected DataExchange(
 			final PathResolver pathResolver,
 			final ExecutorService executorService,
 			final WorkflowService workflowService,
@@ -121,5 +119,4 @@ public class DataExchangeService {
 			throw new UncheckedIOException("Failed to delete temporary import file.", e);
 		}
 	}
-
 }

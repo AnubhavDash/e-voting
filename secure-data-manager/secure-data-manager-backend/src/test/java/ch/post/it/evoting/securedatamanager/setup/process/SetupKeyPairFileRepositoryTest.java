@@ -53,7 +53,7 @@ class SetupKeyPairFileRepositoryTest {
 	private static GqGroup gqGroup;
 	private static String electionEventId;
 	private static ObjectMapper objectMapper;
-	private static PathResolver pathResolver;
+	private static SetupPathResolver pathResolver;
 	private static SetupKeyPairFileRepository setupKeyPairFileRepository;
 	private static ElectionEventContextPayloadService electionEventContextPayloadService;
 
@@ -65,7 +65,7 @@ class SetupKeyPairFileRepositoryTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
 
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(gqGroup);
@@ -91,7 +91,7 @@ class SetupKeyPairFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new PathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), true, true);
+			final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
 			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, pathResolver, electionEventContextPayloadService);
 		}
 

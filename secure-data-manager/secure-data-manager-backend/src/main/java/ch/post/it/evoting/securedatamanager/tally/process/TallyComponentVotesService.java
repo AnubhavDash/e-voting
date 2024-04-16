@@ -7,11 +7,13 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 
 @Service
+@ConditionalOnProperty("role.isTally")
 public class TallyComponentVotesService {
 
 	private final TallyComponentVotesFileRepository tallyComponentVotesFileRepository;

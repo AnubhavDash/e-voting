@@ -12,37 +12,18 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.util.Objects;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
-@Service
-public class PathResolver {
+public abstract class PathResolver {
 
 	private final Path workspace;
 	private final Path output;
-	private final Path verifierOutput;
-	private final Path printOutput;
 
-	public PathResolver(
-			@Value("${sdm.workspace}")
-			final Path workspace,
-			@Value("${sdm.output.folder.path}")
-			final Path output,
-			@Value("${sdm.output.verifier.folder.path:}")
-			final Path verifierOutput,
-			@Value("${sdm.output.print.folder.path:}")
-			final Path printOutput,
-			@Value("${role.isTally}")
-			final boolean isTally,
-			@Value("${role.isSetup}")
-			final boolean isSetup) throws IOException {
-
+	protected PathResolver(final Path workspace, final Path output) throws IOException {
 		checkNotNull(workspace, "The workspace path is required.");
 		checkNotNull(output, "The output path is required.");
 
@@ -51,21 +32,6 @@ public class PathResolver {
 
 		checkArgument(Files.isDirectory(this.workspace), "The given workspace is not a directory. [path: %s]", this.workspace);
 		checkArgument(Files.isDirectory(this.output), "The given output path is not a directory. [path: %s]", this.output);
-
-		this.verifierOutput = verifierOutput != null ? verifierOutput.toRealPath(LinkOption.NOFOLLOW_LINKS) : null;
-		this.printOutput = printOutput != null ? printOutput.toRealPath(LinkOption.NOFOLLOW_LINKS) : null;
-
-		if (isSetup) {
-			checkNotNull(this.verifierOutput, "The verifier output path is required for setup.");
-			checkNotNull(this.printOutput, "The print output path is required for setup.");
-
-			checkArgument(Files.isDirectory(this.verifierOutput), "The given verifier output path is not a directory. [path: %s]", this.verifierOutput);
-			checkArgument(Files.isDirectory(this.printOutput), "The given print output path is not a directory. [path: %s]", this.printOutput);
-		} else if (isTally) {
-			checkNotNull(this.verifierOutput, "The verifier output path is required for tally.");
-
-			checkArgument(Files.isDirectory(this.verifierOutput), "The given verifier output path is not a directory. [path: %s]", this.verifierOutput);
-		}
 	}
 
 	/**
@@ -77,33 +43,22 @@ public class PathResolver {
 		return output;
 	}
 
+
 	/**
 	 * Provides the verifier output path.
 	 *
 	 * @return the verifier output directory path.
 	 * @throws UnsupportedOperationException if the verifier output path is not available.
 	 */
-	public Path resolveVerifierOutputPath() {
-		if (Objects.isNull(verifierOutput)) {
-			throw new UnsupportedOperationException("The verifier output path is not available.");
-		}
-
-		return verifierOutput;
-	}
+	public abstract Path resolveVerifierOutputPath();
 
 	/**
 	 * Provides the printing output path.
 	 *
 	 * @return the printing output directory path.
-	 * @throws UnsupportedOperationException if the printing output path is not available.
+	 * @throws UnsupportedOperationException if the printing output path is not
 	 */
-	public Path resolvePrintingOutputPath() {
-		if (Objects.isNull(printOutput)) {
-			throw new UnsupportedOperationException("The print output path is not available.");
-		}
-
-		return printOutput;
-	}
+	public abstract Path resolvePrintingOutputPath();
 
 	/**
 	 * Provides the workspace path.

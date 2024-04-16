@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableF
 import reactor.core.publisher.Mono;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class RequestCcKeysService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(RequestCcKeysService.class);

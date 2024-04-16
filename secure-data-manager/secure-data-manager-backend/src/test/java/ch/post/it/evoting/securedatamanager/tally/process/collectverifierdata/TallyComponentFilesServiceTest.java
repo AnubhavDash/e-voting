@@ -43,9 +43,9 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
+import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
@@ -55,7 +55,7 @@ class TallyComponentFilesServiceTest {
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final Hash hash = HashFactory.createHash();
 
-	private static final PathResolver pathResolverMock = mock(PathResolver.class);
+	private static final TallyPathResolver pathResolverMock = mock(TallyPathResolver.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreMock = mock(SignatureKeystore.class);
 

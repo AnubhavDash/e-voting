@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
@@ -24,6 +25,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Allows saving and retrieving voter initial codes payloads.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class VoterInitialCodesPayloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterInitialCodesPayloadService.class);
