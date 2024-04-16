@@ -225,7 +225,7 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	ExecutorService executorService() {
+	ExecutorService fixedThreadExecutorService() {
 		final int numberOfThreads = 20;
 		return Executors.newFixedThreadPool(numberOfThreads);
 	}

@@ -7,6 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.securedatamanager.shared.Constants.SETUP_COMPONENT_EVOTING_PRINT_XML;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.nio.file.Path;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -20,7 +21,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
-import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService.VoterInitialCodesByVcs;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterReturnCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
@@ -29,33 +29,33 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
-public class SetupComponentEvotingPrintService {
+public class EvotingPrintService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(EvotingPrintService.class);
 
-	private final CantonConfigService cantonConfigConfigService;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository;
-	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
-	private final VoterReturnCodesPayloadService voterReturnCodesPayloadService;
-	private final ElectionEventService electionEventService;
 	private final PathResolver pathResolver;
+	private final CantonConfigService cantonConfigService;
+	private final ElectionEventService electionEventService;
+	private final EvotingPrintFileRepository evotingPrintFileRepository;
+	private final VoterReturnCodesPayloadService voterReturnCodesPayloadService;
+	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
-	public SetupComponentEvotingPrintService(
-			final CantonConfigService cantonConfigConfigService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository,
-			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
-			final VoterReturnCodesPayloadService voterReturnCodesPayloadService,
+	public EvotingPrintService(
+			final PathResolver pathResolver,
+			final CantonConfigService cantonConfigService,
 			final ElectionEventService electionEventService,
-			final PathResolver pathResolver) {
-		this.cantonConfigConfigService = cantonConfigConfigService;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.setupComponentEvotingPrintFileRepository = setupComponentEvotingPrintFileRepository;
-		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
-		this.voterReturnCodesPayloadService = voterReturnCodesPayloadService;
-		this.electionEventService = electionEventService;
+			final EvotingPrintFileRepository evotingPrintFileRepository,
+			final VoterReturnCodesPayloadService voterReturnCodesPayloadService,
+			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.pathResolver = pathResolver;
+		this.cantonConfigService = cantonConfigService;
+		this.electionEventService = electionEventService;
+		this.evotingPrintFileRepository = evotingPrintFileRepository;
+		this.voterReturnCodesPayloadService = voterReturnCodesPayloadService;
+		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -65,36 +65,42 @@ public class SetupComponentEvotingPrintService {
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public void generatePrintFile(final String electionEventId) {
+	public void generate(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		LOGGER.debug("Generating setup component evoting print... [electionEventId: {}]", electionEventId);
 
-		// Gathering all data to generate evoting print file
-		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
+		// Gathering all data to generate evoting print file.
+		final Configuration configuration = cantonConfigService.load(electionEventId);
 
-		final Map<String, VoterInitialCodesByVcs> voterInitialCodesMap = voterInitialCodesPayloadService.loadVoterInitialCodesMap(electionEventId);
+		final Map<String, VoterInitialCodesPayloadService.VoterInitialCodesByVcs> voterInitialCodesMap = voterInitialCodesPayloadService.loadVoterInitialCodesMap(
+				electionEventId);
 		final Map<String, VoterReturnCodes> voterReturnCodesMap = voterReturnCodesPayloadService.loadVoterReturnCodesMap(electionEventId);
 		checkState(voterInitialCodesMap.size() == voterReturnCodesMap.size(),
 				"The voter initial codes and return codes map must have the same size. [voterInitialCodesMap: %s, voterReturnCodesMap: %s]",
 				voterInitialCodesMap.size(), voterReturnCodesMap.size());
 
-		final Map<String, PrimesMappingTable> primesMappingTableMap = electionEventContextPayloadService.loadAllPrimesMappingTables(electionEventId);
+		final Map<String, PrimesMappingTable> primesMappingTableMap = electionEventContextPayloadService.loadAllPrimesMappingTables(
+				electionEventId);
 
-		// Map data to the voting card list
+		// Map data to the voting card list.
 		final VotingCardList votingCardList = VotingCardListMapper.toVotingCardList(configuration, voterInitialCodesMap, voterReturnCodesMap,
 				primesMappingTableMap);
 
-		setupComponentEvotingPrintFileRepository.save(electionEventId, votingCardList);
-
+		evotingPrintFileRepository.save(electionEventId, votingCardList);
 		LOGGER.info("Setup component evoting print file successfully generated. [electionEventId: {}]", electionEventId);
+
 	}
 
-	public String getPrintFileName() {
-		return String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, electionEventService.getElectionEventAlias());
-	}
+	/**
+	 * Gets the print information corresponding to the evoting print file.
+	 *
+	 * @return the print information.
+	 */
+	public PrintInfo getPrintInfo() {
+		final String filename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, electionEventService.getElectionEventAlias());
+		final Path filepath = pathResolver.resolvePrintingOutputPath();
 
-	public String getPrintOutputDirectory() {
-		return pathResolver.resolvePrintingOutputPath().toString();
+		return new PrintInfo(filepath, filename);
 	}
 }

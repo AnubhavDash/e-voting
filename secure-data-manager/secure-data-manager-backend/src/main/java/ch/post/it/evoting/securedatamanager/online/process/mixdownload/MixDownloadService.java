@@ -39,12 +39,12 @@ public class MixDownloadService {
 	private final MixDecryptOnlineService mixDecryptOnlineService;
 
 	public MixDownloadService(
-			final ExecutorService executorService,
+			final ExecutorService fixedThreadExecutorService,
 			final WorkflowService workflowService,
 			final WorkflowExceptionHandler workflowExceptionHandler,
 			final BallotBoxService ballotBoxService,
 			final MixDecryptOnlineService mixDecryptOnlineService) {
-		this.executorService = executorService;
+		this.executorService = fixedThreadExecutorService;
 		this.workflowService = workflowService;
 		this.workflowExceptionHandler = workflowExceptionHandler;
 		this.ballotBoxService = ballotBoxService;

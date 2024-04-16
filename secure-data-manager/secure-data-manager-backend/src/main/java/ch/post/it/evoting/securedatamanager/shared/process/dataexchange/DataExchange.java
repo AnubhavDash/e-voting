@@ -3,93 +3,86 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
 
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.PreWorkflowTask;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 public abstract class DataExchange {
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(DataExchange.class);
 
 	private final PathResolver pathResolver;
-	private final ExecutorService executorService;
-	private final WorkflowService workflowService;
+	private final WorkflowStepRunner workflowStepRunner;
 	private final ImportExportService importExportService;
-	private final WorkflowExceptionHandler workflowExceptionHandler;
 
 	protected DataExchange(
 			final PathResolver pathResolver,
-			final ExecutorService executorService,
-			final WorkflowService workflowService,
-			final ImportExportService importExportService,
-			final WorkflowExceptionHandler workflowExceptionHandler) {
+			final WorkflowStepRunner workflowStepRunner,
+			final ImportExportService importExportService) {
 		this.pathResolver = pathResolver;
-		this.executorService = executorService;
-		this.workflowService = workflowService;
+		this.workflowStepRunner = workflowStepRunner;
 		this.importExportService = importExportService;
-		this.workflowExceptionHandler = workflowExceptionHandler;
 	}
 
 	public void exportSDMData(final String electionEventId, final int exchangeIndex) {
+		validateUUID(electionEventId);
+		checkArgument(exchangeIndex >= 0, "Exchange index must be positive.");
 
 		LOGGER.debug("Exporting SDM data... [electionEventId: {}, exchangeIndex: {}]", electionEventId, exchangeIndex);
 
 		final WorkflowStep exportWorkflowStep = WorkflowStep.getExportStep(exchangeIndex);
-		workflowService.notifyInProgress(exportWorkflowStep);
 
-		CompletableFuture.runAsync(() -> importExportService.exportElectionEventData(electionEventId, exchangeIndex), executorService)
-				.whenComplete((unused, throwable) -> {
-					if (throwable == null) {
-						LOGGER.info("SDM data successfully exported. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep);
-						workflowService.notifyComplete(exportWorkflowStep);
-					} else {
-						final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(exportWorkflowStep, throwable);
-						workflowService.notifyError(exportWorkflowStep, exceptionCode);
-						LOGGER.error("SDM data export failed. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep,
-								throwable);
-					}
-				});
+		final WorkflowTask workflowTask = new WorkflowTask(
+				() -> importExportService.exportElectionEventData(electionEventId, exchangeIndex),
+				() -> LOGGER.info("SDM data exported successfully. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep),
+				throwable -> LOGGER.error("SDM data export failed. [electionEventId: {}, workflowStep: {}]", electionEventId, exportWorkflowStep,
+						throwable)
+		);
 
+		workflowStepRunner.run(exportWorkflowStep, workflowTask);
 	}
 
 	public void importSDMData(final int exchangeIndex, final MultipartFile zip) {
+		checkArgument(exchangeIndex >= 0, "Exchange index must be positive.");
+		checkNotNull(zip);
+
 		final WorkflowStep importWorkflowStep = WorkflowStep.getImportStep(exchangeIndex);
-
 		LOGGER.debug("Importing SDM data... [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
-		workflowService.notifyInProgress(importWorkflowStep);
 
-		// Save own copy of import file to avoid it being deleted by Spring too early.
+		final PreWorkflowTask<Path> preWorkflowTask = new PreWorkflowTask<>(() -> performPreWorkflowTask(exchangeIndex, zip, importWorkflowStep));
+
+		final WorkflowTask workflowTask = new WorkflowTask(
+				() -> importExportService.importElectionEventData(exchangeIndex, preWorkflowTask.get()),
+				() -> LOGGER.info("SDM data imported successfully. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep),
+				throwable -> LOGGER.error("SDM data import failed. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep,
+						throwable)
+		);
+
+		workflowStepRunner.run(importWorkflowStep, preWorkflowTask, workflowTask, () -> deleteTemporaryImport(preWorkflowTask.get()));
+	}
+
+	private Path performPreWorkflowTask(final int exchangeIndex, final MultipartFile zip, final WorkflowStep importWorkflowStep) {
+		// Save own copy of import file to avoid it being deleted by Spring too early. It is important to do this in the main thread.
 		final Path importTempPath = createTemporaryImport(zip);
 		LOGGER.debug("Temporary import file created. [exchangeIndex: {}, workflowStep: {}, importTempPath: {}]", exchangeIndex, importWorkflowStep,
 				importTempPath);
-
-		CompletableFuture.runAsync(() -> importExportService.importElectionEventData(exchangeIndex, importTempPath), executorService)
-				.whenComplete((unused, throwable) -> {
-					deleteTemporaryImport(importTempPath);
-
-					if (throwable == null) {
-						workflowService.notifyComplete(importWorkflowStep);
-						LOGGER.info("SDM data successfully imported. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep);
-					} else {
-						final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(importWorkflowStep, throwable);
-						workflowService.notifyError(importWorkflowStep, exceptionCode);
-						LOGGER.error("SDM data import failed. [exchangeIndex: {}, workflowStep: {}]", exchangeIndex, importWorkflowStep, throwable);
-					}
-				});
+		return importTempPath;
 	}
 
 	public ExportInfo getExportInfo(final String electionEventId, final int exchangeIndex) {

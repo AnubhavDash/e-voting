@@ -43,7 +43,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableFutureRunner;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -56,7 +56,7 @@ class RequestCcKeysServiceTest {
 	private static ElectionEventContextPayload electionEventContextPayload;
 
 	@Mock
-	private WorkflowCompletableFutureRunner workflowCompletableFutureRunner;
+	private WorkflowStepRunner workflowStepRunner;
 	@Mock
 	private WebClientFactory webClientFactory;
 	@Mock
@@ -68,7 +68,7 @@ class RequestCcKeysServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		requestCcKeysService = new RequestCcKeysService(webClientFactory, workflowCompletableFutureRunner, controlComponentPublicKeysService,
+		requestCcKeysService = new RequestCcKeysService(webClientFactory, workflowStepRunner, controlComponentPublicKeysService,
 				electionEventContextPayloadService);
 	}
 

@@ -28,13 +28,14 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Repository
 @ConditionalOnProperty("role.isSetup")
-public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<VotingCardList> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintFileRepository.class);
+public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList> {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(EvotingPrintFileRepository.class);
 
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
-	public SetupComponentEvotingPrintFileRepository(
+	public EvotingPrintFileRepository(
 			final PathResolver pathResolver,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.pathResolver = pathResolver;

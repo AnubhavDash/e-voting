@@ -44,13 +44,13 @@ public class DecryptService {
 	private final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService;
 
 	public DecryptService(
-			final ExecutorService executorService,
+			final ExecutorService fixedThreadExecutorService,
 			final WorkflowService workflowService,
 			final BallotBoxService ballotBoxService,
 			final MixOfflineFacade mixOfflineFacade,
 			final WorkflowExceptionHandler workflowExceptionHandler,
 			final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService) {
-		this.executorService = executorService;
+		this.executorService = fixedThreadExecutorService;
 		this.workflowService = workflowService;
 		this.ballotBoxService = ballotBoxService;
 		this.mixOfflineFacade = mixOfflineFacade;

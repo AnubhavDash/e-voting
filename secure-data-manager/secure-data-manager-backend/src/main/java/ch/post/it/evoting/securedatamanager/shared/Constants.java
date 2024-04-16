@@ -22,6 +22,7 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
+	public static final String BALLOT_BOXES_REPORT_FILE_NAME = "ballotBoxesReport" + JSON;
 	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
 	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot" + JSON;
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized" + XML;

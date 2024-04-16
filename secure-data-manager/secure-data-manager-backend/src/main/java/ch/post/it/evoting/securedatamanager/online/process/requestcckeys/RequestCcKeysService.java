@@ -25,7 +25,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowCompletableFutureRunner;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 import reactor.core.publisher.Mono;
 
@@ -36,17 +37,17 @@ public class RequestCcKeysService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RequestCcKeysService.class);
 
 	private final WebClientFactory webClientFactory;
-	private final WorkflowCompletableFutureRunner workflowCompletableFutureRunner;
+	private final WorkflowStepRunner workflowStepRunner;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public RequestCcKeysService(
 			final WebClientFactory webClientFactory,
-			final WorkflowCompletableFutureRunner workflowCompletableFutureRunner,
+			final WorkflowStepRunner workflowStepRunner,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.webClientFactory = webClientFactory;
-		this.workflowCompletableFutureRunner = workflowCompletableFutureRunner;
+		this.workflowStepRunner = workflowStepRunner;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
@@ -59,7 +60,13 @@ public class RequestCcKeysService {
 	public void requestCCKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		workflowCompletableFutureRunner.run(REQUEST_CC_KEYS, () -> performRequestCCKeys(electionEventId));
+		final WorkflowTask workflowTask = new WorkflowTask(
+				() -> performRequestCCKeys(electionEventId),
+				() -> LOGGER.info("Control Components keys requested successfully. [electionEventId: {}]", electionEventId),
+				throwable -> LOGGER.error("Control Components keys request failed. [electionEventId: {}]", electionEventId, throwable)
+		);
+
+		workflowStepRunner.run(REQUEST_CC_KEYS, workflowTask);
 	}
 
 	void performRequestCCKeys(final String electionEventId) {

@@ -160,6 +160,28 @@ public abstract class PathResolver {
 	}
 
 	/**
+	 * Provides the verification card sets directory path in the workspace for the given election event.
+	 * <p>
+	 * The path corresponds to the location {@code electionEventId}/{@value Constants#VERIFICATION_CARD_SETS}.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the verification card sets path in the workspace.
+	 * @throws NullPointerException      if {@code electionEventId} is null.
+	 * @throws FailedValidationException if {@code electionEventId} is not valid.
+	 */
+	@Cacheable(value = "verificationCardSetsPaths", sync = true)
+	public Path resolveVerificationCardSetsPath(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final Path verificationCardSetsPath = resolveElectionEventPath(electionEventId)
+				.resolve(Constants.VERIFICATION_CARD_SETS);
+
+		createFolderIfNotExists(verificationCardSetsPath);
+
+		return verificationCardSetsPath;
+	}
+
+	/**
 	 * Provides the verification card set directory path in the workspace for the given election event and verification card set.
 	 * <p>
 	 * The path corresponds to the location {@code electionEventId}/{@value Constants#VERIFICATION_CARD_SETS}/{@code verificationCardSetId}.
@@ -175,8 +197,7 @@ public abstract class PathResolver {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		final Path verificationCardSetPath = resolveElectionEventPath(electionEventId)
-				.resolve(Constants.VERIFICATION_CARD_SETS)
+		final Path verificationCardSetPath = resolveVerificationCardSetsPath(electionEventId)
 				.resolve(verificationCardSetId);
 
 		createFolderIfNotExists(verificationCardSetPath);
