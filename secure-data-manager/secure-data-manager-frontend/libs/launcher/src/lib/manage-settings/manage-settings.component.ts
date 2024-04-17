@@ -1,23 +1,17 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import {CommonModule} from '@angular/common';
+import {Component, OnInit} from '@angular/core';
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {Router, RouterLink} from '@angular/router';
+import {TranslateModule} from '@ngx-translate/core';
 
-import { Settings } from '@sdm/shared-util-types';
-import { SeedValidator } from './seed.validator';
-import { PasswordValidators } from '@sdm/shared-feature-passwords';
-import { PolicyComponent } from '@sdm/shared-ui-components';
-import { NgxMaskDirective } from "ngx-mask";
+import {Settings} from '@sdm/shared-util-types';
+import {SeedValidator} from './seed.validator';
+import {PasswordValidators} from '@sdm/shared-feature-passwords';
+import {PolicyComponent} from '@sdm/shared-ui-components';
+import {NgxMaskDirective} from 'ngx-mask';
 
 @Component({
   selector: 'sdm-select-settings',
@@ -169,7 +163,7 @@ export class ManageSettingsComponent implements OnInit {
   }
 
   electionEventSeedHasError(policy: string): boolean {
-  	if (this.settingsForm.controls.electionEventSeed.value === '') return true;
+  	if (!this.settingsForm.controls.electionEventSeed.value || this.settingsForm.controls.electionEventSeed.value === '') return true;
 
 	const errors = this.settingsForm.controls.electionEventSeed.errors;
 	if (!errors?.['seed']) return false;
