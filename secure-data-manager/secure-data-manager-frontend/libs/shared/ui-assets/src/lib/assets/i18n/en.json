@@ -500,7 +500,7 @@
 					"policy": {
 						"instruction": "The seed value should match the following format: CT_YYYYMMDD_XY01.",
 						"prefix": "CT: cantonal abbreviation, for example SG, TG...",
-						"date": "Polling date in 'YYYYMMDD' format.",
+						"date": "Election event date in 'YYYYMMDD' format.",
 						"suffix": "XY01: Test to Test (TT) / Test to Prod (TP) / Prod to Prod (PP), followed by ascending sequence number.",
 						"delimiter": "An underscore \"_\" delimiter between each part.",
 						"ruleMet": "Met:",

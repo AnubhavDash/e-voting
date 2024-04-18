@@ -294,7 +294,7 @@
 			"1": "Konfiguration 1 hochladen",
 			"2": "Konfiguration 2 hochladen"
 		},
-		"instruction": "Bitte warten Sie, bis die Hochladen der Konfiguration abgeschlossen ist.",
+		"instruction": "Bitte warten Sie, bis das Hochladen der Konfiguration abgeschlossen ist.",
 		"pageActions": {
 			"upload": "Hochladen",
 			"instruction": "Bitte starten Sie den Upload.",
