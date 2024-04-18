@@ -304,6 +304,12 @@
 			},
 			"processCompleted": "The configuration has been uploaded.",
 			"error": "The upload of the configuration has failed. Please try again."
+		},
+		"voterPortalUrlSection": {
+			"title": "Voter Portal URL",
+			"ready": "The Voter Portal is ready, please copy the URL.",
+			"url": "URL",
+			"copy": "Copy URL"
 		}
 	},
 	"constituteElectoralBoard": {

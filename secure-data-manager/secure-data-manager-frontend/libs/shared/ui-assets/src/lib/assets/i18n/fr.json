@@ -304,6 +304,12 @@
 			},
 			"processCompleted": "La configuration a été téléversée.",
 			"error": "Le transfer a échoué. Veuillez réessayer s'il vous plaît."
+		},
+		"voterPortalUrlSection": {
+			"title": "URL du Portail de vote",
+			"ready": "Le portail de vote est prêt, veuillez copier l'URL.",
+			"url": "URL",
+			"copy": "Copier l'URL"
 		}
 	},
 	"constituteElectoralBoard": {

@@ -304,6 +304,12 @@
 			},
 			"processCompleted": "Die Konfiguration wurde hochgeladen.",
 			"error": "Der Upload ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+		},
+		"voterPortalUrlSection": {
+			"title": "Wahl- und Abstimmungsportal - URL",
+			"ready": "Das Wahl- und Abstimmungsportal ist bereit, bitte kopieren Sie die URL.",
+			"url": "URL",
+			"copy": "URL kopieren"
 		}
 	},
 	"constituteElectoralBoard": {

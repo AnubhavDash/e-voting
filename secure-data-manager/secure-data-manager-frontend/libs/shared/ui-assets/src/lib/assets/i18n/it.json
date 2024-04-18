@@ -304,6 +304,12 @@
 			},
 			"processCompleted": "La configurazione è stata caricata.",
 			"error": "Il caricamento della configurazione non è riuscito. Riprovare."
+		},
+		"voterPortalUrlSection": {
+			"title": "URL del portale dei votanti",
+			"ready": "Il portale dei votanti è pronto, si prega di copiare l'URL.",
+			"url": "URL",
+			"copy": "Copia URL"
 		}
 	},
 	"constituteElectoralBoard": {
