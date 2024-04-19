@@ -93,7 +93,7 @@ export const appRoutes: SdmRoute[] = [
       {
         path: 'constitute-electoral-board',
         component: ConstituteElectoralBoardComponent,
-        title: 'electoralBoardConstitution.title',
+        title: 'constituteElectoralBoard.title',
         data: {
           workflowStep: WorkflowStep.ConstituteElectoralBoard,
         },
