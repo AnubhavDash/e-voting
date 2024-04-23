@@ -26,16 +26,16 @@ import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
-public class PublicKeysService {
+public class PublicKeysSharingService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(PublicKeysService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(PublicKeysSharingService.class);
 	private static final String KEY_FILE_EXTENSION = "pem";
 
 	private final ComponentStorageRepository componentStorageRepository;
 	private final SessionService sessionService;
 	private final PemConverterService pemConverterService;
 
-	public PublicKeysService(final ComponentStorageRepository componentStorageRepository, final SessionService sessionService,
+	public PublicKeysSharingService(final ComponentStorageRepository componentStorageRepository, final SessionService sessionService,
 			final PemConverterService pemConverterService) {
 		this.componentStorageRepository = componentStorageRepository;
 		this.sessionService = sessionService;
@@ -44,7 +44,7 @@ public class PublicKeysService {
 
 	public byte[] downloadPublicKeys(final String sessionId) {
 		validateUUID(sessionId);
-		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.SHARING_PUBLIC_KEYS));
+		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.PUBLIC_KEYS_SHARING));
 
 		final Map<String, byte[]> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
 				.flatMap(component -> {
@@ -62,7 +62,7 @@ public class PublicKeysService {
 
 	public void importPublicKeys(final String sessionId, final Map<String, String> componentKeysAsPem) {
 		validateUUID(sessionId);
-		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.SHARING_PUBLIC_KEYS));
+		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.PUBLIC_KEYS_SHARING));
 		checkNotNull(componentKeysAsPem);
 		checkArgument(componentKeysAsPem.size() == Alias.values().length - 1);
 
@@ -82,7 +82,7 @@ public class PublicKeysService {
 
 			final byte[] updatedKeystore;
 			try {
-				updatedKeystore = KeystoreKeyImporter.importPublicKeys(keystore, password.clone(), component, componentKeys);
+				updatedKeystore = KeystoreKeysImporter.importPublicKeys(keystore, password.clone(), component, componentKeys);
 			} finally {
 				Arrays.fill(password, '0');
 			}
@@ -93,6 +93,6 @@ public class PublicKeysService {
 
 		LOGGER.info("Imported public keys successfully. [sessionId: {}]", sessionId);
 
-		sessionService.setPhase(sessionId, Phase.DOWNLOAD_KEYSTORE);
+		sessionService.setPhase(sessionId, Phase.KEYSTORES_DOWNLOAD);
 	}
 }

@@ -17,17 +17,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
-import ch.post.it.evoting.directtrusttool.backend.process.keystoredownload.KeystoreDownloadService;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;
 
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
-class DownloadKeystoresCommandTest {
+class KeystoresDownloadCommandTest {
 
 	@MockBean
-	KeystoreDownloadService keystoreDownloadService;
+	KeystoresDownloadService keystoresDownloadService;
 	@MockBean
 	FileService fileService;
 
@@ -35,11 +35,11 @@ class DownloadKeystoresCommandTest {
 	CommandLine.IFactory factory;
 
 	@Autowired
-	DownloadKeystoresCommand downloadKeystoresCommand;
+	KeystoresDownloadCommand keystoresDownloadCommand;
 
 	@AfterEach
 	void tearDown() {
-		Mockito.reset(keystoreDownloadService);
+		Mockito.reset(keystoresDownloadService);
 		Mockito.reset(fileService);
 	}
 
@@ -51,16 +51,16 @@ class DownloadKeystoresCommandTest {
 		final String expectedSuffix = "";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(keystoreDownloadService.downloadKeyStores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
+		given(keystoresDownloadService.downloadKeystores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadKeystoresCommand, factory)
+		final int exitCode = new CommandLine(keystoresDownloadCommand, factory)
 				.execute("--output", "test.zip");
 
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoreDownloadService).should().downloadKeyStores(expectedSessionId, expectedSuffix);
+		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId, expectedSuffix);
 	}
 
 	@Test
@@ -71,10 +71,10 @@ class DownloadKeystoresCommandTest {
 		final String expectedSuffix = "";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(keystoreDownloadService.downloadKeyStores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
+		given(keystoresDownloadService.downloadKeystores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadKeystoresCommand, factory)
+		final int exitCode = new CommandLine(keystoresDownloadCommand, factory)
 				.execute(
 						"--output", "test.zip",
 						"--session-id", expectedSessionId
@@ -83,7 +83,7 @@ class DownloadKeystoresCommandTest {
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoreDownloadService).should().downloadKeyStores(expectedSessionId, expectedSuffix);
+		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId, expectedSuffix);
 	}
 
 	@Test
@@ -94,10 +94,10 @@ class DownloadKeystoresCommandTest {
 		final String expectedSuffix = "Test";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(keystoreDownloadService.downloadKeyStores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
+		given(keystoresDownloadService.downloadKeystores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadKeystoresCommand, factory)
+		final int exitCode = new CommandLine(keystoresDownloadCommand, factory)
 				.execute(
 						"--output", "test.zip",
 						"--suffix", expectedSuffix
@@ -106,6 +106,6 @@ class DownloadKeystoresCommandTest {
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoreDownloadService).should().downloadKeyStores(expectedSessionId, expectedSuffix);
+		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId, expectedSuffix);
 	}
 }

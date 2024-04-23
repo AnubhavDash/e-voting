@@ -38,6 +38,11 @@
 			<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
 			<artifactId>direct-trust-tool-backend</artifactId>
 		</dependency>
+		<!--use only in test, but used productively in direct-trust-tool-backend-->
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-direct-trust</artifactId>
+		</dependency>
 
 		<dependency>
 			<groupId>com.google.guava</groupId>
@@ -101,11 +106,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-			<artifactId>e-voting-libraries-direct-trust</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

@@ -17,17 +17,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
-import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysService;
+import ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing.PublicKeysSharingService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;
 
 @SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
-class DownloadPublicKeysCommandTest {
+class PublicKeysSharingDownloadCommandTest {
 
 	@MockBean
-	PublicKeysService publicKeysService;
+	PublicKeysSharingService publicKeysSharingService;
 	@MockBean
 	FileService fileService;
 
@@ -35,11 +35,11 @@ class DownloadPublicKeysCommandTest {
 	CommandLine.IFactory factory;
 
 	@Autowired
-	DownloadPublicKeysCommand downloadPublicKeysCommand;
+	PublicKeysSharingDownloadCommand publicKeysSharingDownloadCommand;
 
 	@AfterEach
 	void tearDown() {
-		Mockito.reset(publicKeysService);
+		Mockito.reset(publicKeysSharingService);
 		Mockito.reset(fileService);
 	}
 
@@ -50,16 +50,16 @@ class DownloadPublicKeysCommandTest {
 		final String expectedSessionId = "00000000000000000000000000000000";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(publicKeysService.downloadPublicKeys(expectedSessionId)).willReturn(expectedZip);
+		given(publicKeysSharingService.downloadPublicKeys(expectedSessionId)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadPublicKeysCommand, factory)
+		final int exitCode = new CommandLine(publicKeysSharingDownloadCommand, factory)
 				.execute("--output", "test.zip");
 
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(publicKeysService).should().downloadPublicKeys(expectedSessionId);
+		then(publicKeysSharingService).should().downloadPublicKeys(expectedSessionId);
 	}
 
 	@Test
@@ -69,10 +69,10 @@ class DownloadPublicKeysCommandTest {
 		final String expectedSessionId = "11111111111111111111111111111111";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(publicKeysService.downloadPublicKeys(expectedSessionId)).willReturn(expectedZip);
+		given(publicKeysSharingService.downloadPublicKeys(expectedSessionId)).willReturn(expectedZip);
 
 		// when
-		final int exitCode = new CommandLine(downloadPublicKeysCommand, factory)
+		final int exitCode = new CommandLine(publicKeysSharingDownloadCommand, factory)
 				.execute(
 						"--output", "test.zip",
 						"--session-id", expectedSessionId
@@ -81,6 +81,6 @@ class DownloadPublicKeysCommandTest {
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(publicKeysService).should().downloadPublicKeys(expectedSessionId);
+		then(publicKeysSharingService).should().downloadPublicKeys(expectedSessionId);
 	}
 }

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process.keystoredownload;
+package ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload;
 
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.KEYSTORE;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PASSWORD;
@@ -35,9 +35,9 @@ import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
-public class KeystoreDownloadService {
+public class KeystoresDownloadService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(KeystoreDownloadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(KeystoresDownloadService.class);
 	private static final String FOLDER_PREFIX = "direct_trust_";
 	private static final String KEYSTORE_PREFIX = "signing_keystore";
 	private static final String KEYSTORE_EXTENSION = "p12";
@@ -47,16 +47,16 @@ public class KeystoreDownloadService {
 	private final PemConverterService pemConverterService;
 	private final SessionService sessionService;
 
-	public KeystoreDownloadService(final ComponentStorageRepository componentStorageRepository, final PemConverterService pemConverterService,
+	public KeystoresDownloadService(final ComponentStorageRepository componentStorageRepository, final PemConverterService pemConverterService,
 			final SessionService sessionService) {
 		this.componentStorageRepository = componentStorageRepository;
 		this.pemConverterService = pemConverterService;
 		this.sessionService = sessionService;
 	}
 
-	public byte[] downloadKeyStores(final String sessionId, final String userCustomSuffix) {
+	public byte[] downloadKeystores(final String sessionId, final String userCustomSuffix) {
 		validateUUID(sessionId);
-		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.DOWNLOAD_KEYSTORE));
+		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD));
 		checkNotNull(userCustomSuffix);
 		checkState(userCustomSuffix.matches("^\\w*$"));
 
@@ -79,7 +79,7 @@ public class KeystoreDownloadService {
 	 */
 	public Map<String, String> extractFingerprints(final String sessionId) {
 		validateUUID(sessionId);
-		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.DOWNLOAD_KEYSTORE));
+		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD));
 
 		final Map<String, String> fingerprints = componentStorageRepository.selectedComponents(sessionId).stream()
 				.filter(Alias::hasPrivateKey)

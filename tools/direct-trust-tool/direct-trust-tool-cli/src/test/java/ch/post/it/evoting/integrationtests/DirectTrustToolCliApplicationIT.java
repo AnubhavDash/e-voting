@@ -78,10 +78,10 @@ public class DirectTrustToolCliApplicationIT {
 
 	private void keystoreGeneration(final String sessionId) {
 		// precondition
-		assertEquals(Phase.GENERATE_KEYSTORE, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.KEYSTORES_GENERATION, sessionService.getSessionPhase(sessionId));
 
 		// given
-		final String components = Arrays.stream(Alias.values()).map(Alias::get).reduce((a, b) -> a + " " + b).orElse("");
+		final String components = Arrays.stream(Alias.values()).map(Alias::get).reduce((a, b) -> a + "," + b).orElse("");
 		final LocalDate date = LocalDate.now().plusDays(1);
 		final String country = "testCountry";
 		final String state = "Aargau";
@@ -103,12 +103,12 @@ public class DirectTrustToolCliApplicationIT {
 		// then
 		assertTrue(Files.exists(sessionDirectory));
 		assertTrue(Files.exists(sessionDirectory.resolve(sessionId)));
-		assertEquals(Phase.SHARING_PUBLIC_KEYS, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.PUBLIC_KEYS_SHARING, sessionService.getSessionPhase(sessionId));
 	}
 
 	private void downloadPublicKeys(final String sessionId) throws IOException {
 		// precondition
-		assertEquals(Phase.SHARING_PUBLIC_KEYS, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.PUBLIC_KEYS_SHARING, sessionService.getSessionPhase(sessionId));
 
 		// given
 		final Path publicKeysZip = tempDir.resolve("public-keys.zip");
@@ -116,7 +116,7 @@ public class DirectTrustToolCliApplicationIT {
 
 		// when / then
 		application.run(
-				"download-public-keys",
+				"public-keys-sharing-download",
 				"--session-id", sessionId,
 				"--output", publicKeysZip.toString()
 		);
@@ -128,19 +128,19 @@ public class DirectTrustToolCliApplicationIT {
 		try (final Stream<Path> list = list(tempDir.resolve("public-keys"))) {
 			assertEquals(expectedCount, list.count());
 		}
-		assertEquals(Phase.SHARING_PUBLIC_KEYS, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.PUBLIC_KEYS_SHARING, sessionService.getSessionPhase(sessionId));
 	}
 
 	private void importPublicKeys(final String sessionId) {
 		// precondition
-		assertEquals(Phase.SHARING_PUBLIC_KEYS, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.PUBLIC_KEYS_SHARING, sessionService.getSessionPhase(sessionId));
 
 		// givens
 		final Path publicKeysPath = tempDir.resolve("public-keys");
 
 		// when
 		application.run(
-				"import-public-keys",
+				"public-keys-sharing-import",
 				"--session-id", sessionId,
 				"--public-key-path", publicKeysPath.toString()
 		);
@@ -148,12 +148,12 @@ public class DirectTrustToolCliApplicationIT {
 		// then
 		assertTrue(Files.exists(sessionDirectory));
 		assertTrue(Files.exists(sessionDirectory.resolve(sessionId)));
-		assertEquals(Phase.DOWNLOAD_KEYSTORE, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.KEYSTORES_DOWNLOAD, sessionService.getSessionPhase(sessionId));
 	}
 
 	private void downloadKeystores(final String sessionId) throws IOException {
 		// precondition
-		assertEquals(Phase.DOWNLOAD_KEYSTORE, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.KEYSTORES_DOWNLOAD, sessionService.getSessionPhase(sessionId));
 
 		// givens
 		final String suffix = "Test";
@@ -161,7 +161,7 @@ public class DirectTrustToolCliApplicationIT {
 
 		// when
 		application.run(
-				"download-keystores",
+				"keystores-download",
 				"--session-id", sessionId,
 				"--suffix", suffix,
 				"--output", publicKeysZip.toString()
@@ -184,12 +184,12 @@ public class DirectTrustToolCliApplicationIT {
 			});
 		}
 
-		assertEquals(Phase.DOWNLOAD_KEYSTORE, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.KEYSTORES_DOWNLOAD, sessionService.getSessionPhase(sessionId));
 	}
 
 	private void clear(final String sessionId) throws IOException, InterruptedException {
 		// precondition
-		assertEquals(Phase.DOWNLOAD_KEYSTORE, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.KEYSTORES_DOWNLOAD, sessionService.getSessionPhase(sessionId));
 
 		// givens
 		final long expectedCount = Alias.values().length * 2L;
@@ -207,7 +207,7 @@ public class DirectTrustToolCliApplicationIT {
 		}
 		assertTrue(Files.exists(sessionDirectory));
 		assertTrue(Files.notExists(sessionDirectory.resolve(sessionId)));
-		assertEquals(Phase.GENERATE_KEYSTORE, sessionService.getSessionPhase(sessionId));
+		assertEquals(Phase.KEYSTORES_GENERATION, sessionService.getSessionPhase(sessionId));
 	}
 
 	private void validateKeystores(final String sessionId) throws IOException {
@@ -235,9 +235,9 @@ public class DirectTrustToolCliApplicationIT {
 						final char[] password = Files.readString(
 								keystoresPath.resolve(format("direct_trust_%s", alias.get()))
 										.resolve(format("signing_pw_%s_%s.txt", alias.get(), suffix))).toCharArray();
-						final KeyStore keyStore = KeyStore.getInstance(keystorePath.toFile(), password);
+						final KeyStore keystore = KeyStore.getInstance(keystorePath.toFile(), password);
 						final Alias signingAlias = alias.hasPrivateKey() ? alias : null;
-						assertTrue(KeystoreValidator.validateKeystore(keyStore, signingAlias, password).isVerified());
+						assertTrue(KeystoreValidator.validateKeystore(keystore, signingAlias, password).isVerified());
 					} catch (final KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {
 						throw new RuntimeException(e);
 					}

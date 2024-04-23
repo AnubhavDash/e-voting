@@ -11,13 +11,13 @@ import {map, switchMap} from 'rxjs';
 import {OrganisationValidator} from './organisation.validator';
 
 @Component({
-  selector: 'app-keystore-generation-setup',
+  selector: 'app-keystores-generation',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './keystore-generation.component.html',
-  styleUrl: './keystore-generation.component.css'
+  templateUrl: './keystores-generation.component.html',
+  styleUrl: './keystores-generation.component.css'
 })
-export class KeystoreGenerationSetup {
+export class KeystoresGeneration {
 
   generationForm: FormGroup;
   generationInProgress: boolean = false;
@@ -70,7 +70,7 @@ export class KeystoreGenerationSetup {
       .filter((kv) => kv[1] === true)
       .map((kv) => kv[0]);
 
-    const dto = <KeyStoreProperties>{
+    const dto = <KeystoreProperties>{
       validUntil: this.generationForm.get('validUntil')?.value,
       country: this.generationForm.get('country')?.value,
       state: this.generationForm.get('state')?.value,
@@ -162,7 +162,7 @@ interface CertificateDefaultValue {
   organisation: string;
 }
 
-interface KeyStoreProperties {
+interface KeystoreProperties {
   validUntil: string
   country: string;
   state: string;

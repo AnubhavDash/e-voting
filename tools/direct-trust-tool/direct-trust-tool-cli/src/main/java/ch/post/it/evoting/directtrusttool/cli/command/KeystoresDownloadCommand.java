@@ -7,17 +7,17 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.directtrusttool.backend.process.keystoredownload.KeystoreDownloadService;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
 import picocli.CommandLine;
 
 @Component
 @CommandLine.Command(
-		name = "download-keystores",
+		name = "keystores-download",
 		description = "Download the generated keystores.",
 		mixinStandardHelpOptions = true)
-public class DownloadKeystoresCommand implements Runnable {
+public class KeystoresDownloadCommand implements Runnable {
 
 	@CommandLine.Option(
 			names = { "--session-id" },
@@ -40,17 +40,17 @@ public class DownloadKeystoresCommand implements Runnable {
 	)
 	private Path output;
 
-	private final KeystoreDownloadService keystoreDownloadService;
+	private final KeystoresDownloadService keystoresDownloadService;
 	private final FileService fileService;
 
-	public DownloadKeystoresCommand(final KeystoreDownloadService keystoreDownloadService, final FileService fileService) {
-		this.keystoreDownloadService = keystoreDownloadService;
+	public KeystoresDownloadCommand(final KeystoresDownloadService keystoresDownloadService, final FileService fileService) {
+		this.keystoresDownloadService = keystoresDownloadService;
 		this.fileService = fileService;
 	}
 
 	@Override
 	public void run() {
-		final byte[] downloadedKeystoresAsZip = keystoreDownloadService.downloadKeyStores(sessionId, suffix);
+		final byte[] downloadedKeystoresAsZip = keystoresDownloadService.downloadKeystores(sessionId, suffix);
 		fileService.saveByteArrayAsZip(downloadedKeystoresAsZip, output);
 	}
 }

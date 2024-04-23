@@ -23,12 +23,12 @@ import org.springframework.web.multipart.MultipartRequest;
 
 @RestController
 @RequestMapping(BASE_PATH + "/public-keys")
-public class PublicKeysController {
+public class PublicKeysSharingController {
 
-	private final PublicKeysService publicKeysService;
+	private final PublicKeysSharingService publicKeysSharingService;
 
-	public PublicKeysController(final PublicKeysService publicKeysService) {
-		this.publicKeysService = publicKeysService;
+	public PublicKeysSharingController(final PublicKeysSharingService publicKeysSharingService) {
+		this.publicKeysSharingService = publicKeysSharingService;
 	}
 
 	@GetMapping(value = "{sessionId}")
@@ -36,7 +36,7 @@ public class PublicKeysController {
 			@PathVariable
 			final String sessionId) {
 		validateUUID(sessionId);
-		return new String(Base64.getEncoder().encode(publicKeysService.downloadPublicKeys(sessionId)));
+		return new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId)));
 	}
 
 	@PostMapping(value = "{sessionId}", consumes = "multipart/form-data")
@@ -56,6 +56,6 @@ public class PublicKeysController {
 					}
 				}));
 
-		publicKeysService.importPublicKeys(sessionId, componentKeys);
+		publicKeysSharingService.importPublicKeys(sessionId, componentKeys);
 	}
 }

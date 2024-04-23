@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration;
+package ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -12,10 +12,10 @@ import java.util.Set;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.KeystoreOrganisationValidation;
 
-public record KeyStorePropertiesDto(LocalDate validUntil, String country, String state, String locality,
+public record KeystorePropertiesDto(LocalDate validUntil, String country, String state, String locality,
 									String organisation, Set<Alias> wantedComponents) {
 
-	public KeyStorePropertiesDto {
+	public KeystorePropertiesDto {
 		checkNotNull(validUntil);
 		checkNotNull(country);
 		checkNotNull(state);
