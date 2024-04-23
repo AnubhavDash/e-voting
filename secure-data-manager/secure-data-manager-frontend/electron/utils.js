@@ -41,24 +41,14 @@ const getModeConfig = (mode) => {
 const convertRawSettingsToUISettings = (rawSettings) => {
   let directTrustLocation = '';
   let directTrustPwdLocation = '';
-  if (rawSettings.mode === 'SETUP') {
+  if (rawSettings.mode === 'SETUP' || rawSettings.mode === 'TALLY') {
     directTrustLocation = getValueFromKey(
       rawSettings.properties,
-      'direct.trust.keystore.location.config',
+      'direct.trust.keystore.location',
     );
     directTrustPwdLocation = getValueFromKey(
       rawSettings.properties,
-      'direct.trust.keystore.password.location.config',
-    );
-  }
-  if (rawSettings.mode === 'TALLY') {
-    directTrustLocation = getValueFromKey(
-      rawSettings.properties,
-      'direct.trust.keystore.location.tally',
-    );
-    directTrustPwdLocation = getValueFromKey(
-      rawSettings.properties,
-      'direct.trust.keystore.password.location.tally',
+      'direct.trust.keystore.password.location',
     );
   }
 
@@ -200,11 +190,11 @@ const convertUISettingsToRawSettings = (UISettings) => {
       rawSettings.properties.push({ key: 'role.isSetup', value: 'true' });
       rawSettings.properties.push({ key: 'role.isTally', value: 'false' });
       rawSettings.properties.push({
-        key: 'direct.trust.keystore.location.config',
+        key: 'direct.trust.keystore.location',
         value: UISettings.directTrustLocation,
       });
       rawSettings.properties.push({
-        key: 'direct.trust.keystore.password.location.config',
+        key: 'direct.trust.keystore.password.location',
         value: UISettings.directTrustPwdLocation,
       });
       rawSettings.properties.push({
@@ -221,11 +211,11 @@ const convertUISettingsToRawSettings = (UISettings) => {
       rawSettings.properties.push({ key: 'role.isSetup', value: 'false' });
       rawSettings.properties.push({ key: 'role.isTally', value: 'true' });
       rawSettings.properties.push({
-        key: 'direct.trust.keystore.location.tally',
+        key: 'direct.trust.keystore.location',
         value: UISettings.directTrustLocation,
       });
       rawSettings.properties.push({
-        key: 'direct.trust.keystore.password.location.tally',
+        key: 'direct.trust.keystore.password.location',
         value: UISettings.directTrustPwdLocation,
       });
     }

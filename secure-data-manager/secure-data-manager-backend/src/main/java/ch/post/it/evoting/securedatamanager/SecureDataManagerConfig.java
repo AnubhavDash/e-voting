@@ -238,9 +238,9 @@ public class SecureDataManagerConfig {
 	@Bean
 	@ConditionalOnProperty("role.isSetup")
 	KeystoreRepository keystoreConfigRepository(
-			@Value("${direct.trust.keystore.location.config:}")
+			@Value("${direct.trust.keystore.location:}")
 			final Path keystoreLocation,
-			@Value("${direct.trust.keystore.password.location.config:}")
+			@Value("${direct.trust.keystore.password.location:}")
 			final Path keystorePasswordLocation) throws IOException {
 		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG);
 	}
@@ -248,9 +248,9 @@ public class SecureDataManagerConfig {
 	@Bean
 	@ConditionalOnProperty("role.isTally")
 	KeystoreRepository keystoreTallyRepository(
-			@Value("${direct.trust.keystore.location.tally:}")
+			@Value("${direct.trust.keystore.location:}")
 			final Path keystoreLocation,
-			@Value("${direct.trust.keystore.password.location.tally:}")
+			@Value("${direct.trust.keystore.password.location:}")
 			final Path keystorePasswordLocation) throws IOException {
 		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY);
 	}
