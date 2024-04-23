@@ -157,7 +157,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
-		return Boolean.parseBoolean(ballotBox.getString(JsonConstants.TEST));
+		return ballotBox.getBoolean(JsonConstants.TEST);
 	}
 
 	/**

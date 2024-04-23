@@ -14,7 +14,7 @@
 	"electoralBoard": {
 		"id": "16e020d934594544a6e17d1e410da513"
 	},
-	"test": "true",
+	"test": true,
 	"status": "READY",
 	"gracePeriod": "900",
 	"details": "07/05/2019 13:20:16",
