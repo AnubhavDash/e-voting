@@ -7,8 +7,16 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { NgbDropdownModule, NgbPopover } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { environment } from '@sdm/shared-ui-config';
-import { APP_NAME, Locale, VotingServerHealth } from '@sdm/shared-util-types';
-import { VotingServerHealthService } from '@sdm/shared-ui-services';
+import {
+  APP_NAME,
+  ContestSummary,
+  Locale,
+  VotingServerHealth,
+} from '@sdm/shared-util-types';
+import {
+  SummaryService,
+  VotingServerHealthService,
+} from '@sdm/shared-ui-services';
 import packageInfo from 'package.json';
 
 const LOCALE_ID = 'sdm.language';
@@ -27,11 +35,13 @@ export class HeaderComponent implements OnInit {
   currentLocale!: Locale;
   votingServerConnected: boolean | undefined = undefined;
   votingServerName: string = '';
+  contestSummary: ContestSummary | null = null;
 
   constructor(
     @Inject(APP_NAME) public readonly applicationName: string,
     public readonly translate: TranslateService,
     votingServerHealthService: VotingServerHealthService,
+    private readonly summaryService: SummaryService,
   ) {
     if (this.remoteServerAvailable) {
       votingServerHealthService
@@ -41,6 +51,11 @@ export class HeaderComponent implements OnInit {
           this.votingServerName = next.serverName;
         });
     }
+    this.summaryService
+      .getSummary()
+      .subscribe((contestSummary: ContestSummary) => {
+        this.contestSummary = contestSummary;
+      });
   }
 
   private get initialLocale(): Locale {
@@ -73,5 +88,13 @@ export class HeaderComponent implements OnInit {
     this.translate.use(locale.id);
     document.documentElement.lang = locale.id;
     localStorage.setItem(LOCALE_ID, locale.id);
+  }
+
+  get eventInfo() {
+    if (!this.contestSummary) return '';
+    return (
+      `${this.contestSummary.contestDescription[this.translate.currentLang]}, ${this.contestSummary.electionEventSeed}` ||
+      `${this.contestSummary.contestDescription[this.translate.defaultLang]}, ${this.contestSummary.electionEventSeed}`
+    );
   }
 }
