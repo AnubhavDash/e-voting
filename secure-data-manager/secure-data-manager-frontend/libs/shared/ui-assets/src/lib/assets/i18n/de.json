@@ -432,10 +432,6 @@
 		"tallySection": {
 			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
 			"fullTallyReady": "Alle Urnen sind entschlüsselt, bitte starten Sie die Datensammlung für den Verifier."
-		},
-		"confirmation": {
-			"title": "Bestätigen Sie das Entschlüsseln der Urnen",
-			"body": "Bitte bestätigen Sie das Entschlüsseln der Urnen."
 		}
 	},
 	"ballotBoxList": {

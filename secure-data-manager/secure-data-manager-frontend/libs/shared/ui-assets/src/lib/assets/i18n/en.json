@@ -432,10 +432,6 @@
 		"tallySection": {
 			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes.",
 			"fullTallyReady": "All ballot boxes are decrypted, please collect the Verifier tally dataset."
-		},
-		"confirmation": {
-			"title": "Confirm decrypting of Ballot Boxes",
-			"body": "Please confirm decrypting of Ballot Box(es)."
 		}
 	},
 	"ballotBoxList": {

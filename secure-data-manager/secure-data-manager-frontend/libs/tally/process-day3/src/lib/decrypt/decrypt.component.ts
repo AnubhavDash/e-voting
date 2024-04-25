@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
-import {Component, OnInit, TemplateRef} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
@@ -11,7 +11,6 @@ import {BallotBoxListComponent} from '@sdm/shared-feature-ballot-box-list';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
 import {concat, map, Observable, startWith, tap} from 'rxjs';
-import {filter} from 'rxjs/operators';
 import {DecryptService} from './decrypt.service';
 import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {PageActionsComponent} from '@sdm/shared-ui-components';
@@ -77,6 +76,10 @@ export class DecryptComponent implements OnInit {
 			.subscribe();
 	}
 
+	get hasSelection(): boolean {
+		return this.selectedBallotBoxes.length > 0;
+	}
+
 	ngOnInit(): void {
 		const passwords: string[] = history.state['passwords'];
 		const ballotBoxes: BallotBox[] = history.state['ballotBoxesToDecrypt'];
@@ -87,23 +90,11 @@ export class DecryptComponent implements OnInit {
 		history.replaceState('ballotBoxesToDecrypt', '');
 	}
 
-	openModal(modalTemplate: TemplateRef<null>) {
+	decrypt() {
 		if (this.selectedBallotBoxes.length === 0) return;
-		this.modalService
-			.open(modalTemplate, {
-				ariaLabelledBy: 'confirmation-modal-title',
-			})
-			.result.then((wasDecryptionConfirmed) => {
-			if (!wasDecryptionConfirmed) return;
-
-			this.router.navigate(['./authorise'], {
-				relativeTo: this.route,
-				state: {ballotBoxesToDecrypt: this.selectedBallotBoxes},
-			});
+		this.router.navigate(['./authorise'], {
+			relativeTo: this.route,
+			state: {ballotBoxesToDecrypt: this.selectedBallotBoxes},
 		});
-	}
-
-	get hasSelection(): boolean {
-		return this.selectedBallotBoxes.length > 0;
 	}
 }

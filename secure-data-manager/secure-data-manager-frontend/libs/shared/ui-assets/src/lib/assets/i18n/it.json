@@ -431,10 +431,6 @@
 		"tallySection": {
 			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
 			"fullTallyReady": "Tutte le cabine elettorali sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
-		},
-		"confirmation": {
-			"title": "Conferma decrittazione Cabine Elettorali",
-			"body": "Per favore conferma la decrittazione della/e Cabina/e Elettorale/i."
 		}
 	},
 	"ballotBoxList": {

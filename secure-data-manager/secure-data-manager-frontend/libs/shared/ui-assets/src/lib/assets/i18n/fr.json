@@ -432,10 +432,6 @@
 		"tallySection": {
 			"fullTallyNotReady": "Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",
 			"fullTallyReady": "Toutes les urnes sont déchiffrées, veuillez collecter le dataset de dépouillement du Verifier."
-		},
-		"confirmation": {
-			"title": "Confirmation du déchiffrement des urnes",
-			"body": "Veuillez s'il vous plaît confirmer le déchiffrement des urnes."
 		}
 	},
 	"ballotBoxList": {

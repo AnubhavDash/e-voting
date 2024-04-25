@@ -15,7 +15,7 @@
 			<p id="exportable-ballot-box-list-desc" onReady>
 				{{ 'decrypt.tallySection.fullTallyNotReady' | translate }}
 			</p>
-			<button [disabled]="true" class="btn btn-primary" sdmRouterLinkNext type="button" onReady>
+			<button [disabled]="true" class="btn btn-primary" onReady sdmRouterLinkNext type="button">
 				{{ 'common.next' | translate }}
 				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 			</button>
@@ -24,7 +24,7 @@
 			<p onComplete>
 				{{ 'decrypt.tallySection.fullTallyReady' | translate }}
 			</p>
-			<button [disabled]="decryptStatus !== WorkflowStatus.Complete" class="btn btn-primary" sdmRouterLinkNext type="button" onComplete>
+			<button [disabled]="decryptStatus !== WorkflowStatus.Complete" class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
 				{{ 'common.next' | translate }}
 				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 			</button>
@@ -42,7 +42,7 @@
 			<ng-container onReady>
 				<i aria-hidden="true" class="bi bi-unlock"></i>
 				<p id="decryptable-ballot-box-list-desc">{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionReady' | translate }}</p>
-				<button (click)="openModal(confirmation)" [disabled]="!hasSelection" class="btn btn-primary" type="button">
+				<button (click)="decrypt()" [disabled]="!hasSelection" class="btn btn-primary" type="button">
 					<i aria-hidden="true" class="bi bi-unlock"></i>
 					{{ 'decrypt.mixedAndDownloadedBoxesSection.decryption' | translate }}
 				</button>
@@ -64,33 +64,8 @@
 				(ballotBoxesSelected)="selectedBallotBoxes = $event"
 				[ballotBoxes]="decryptableBallotBoxes"
 				[describedById]="'decryptable-ballot-box-list-desc'"
-				[showIdle]="false"
 				[enableCheckbox]="decryptStatus !== WorkflowStatus.InProgress"
+				[showIdle]="false"
 		></sdm-ballot-box-list>
 	</section>
 </ng-container>
-
-<ng-template #confirmation let-modal>
-	<div class="modal-header">
-		<h1 class="modal-title h4" id="confirmation-modal-title">
-			{{ 'decrypt.confirmation.title' | translate }}
-		</h1>
-	</div>
-	<div class="modal-body">
-		<p>
-			{{ 'decrypt.confirmation.body' | translate }}
-		</p>
-	</div>
-	<div class="modal-footer">
-		<button
-				(click)="modal.close(false)"
-				class="btn btn-outline-primary"
-				type="button"
-		>
-			{{ 'common.cancel' | translate }}
-		</button>
-		<button (click)="modal.close(true)" class="btn btn-primary" type="button">
-			{{ 'common.confirm' | translate }}
-		</button>
-	</div>
-</ng-template>
