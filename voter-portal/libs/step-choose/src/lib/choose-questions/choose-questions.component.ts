@@ -1,9 +1,9 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, Input} from '@angular/core';
-import {FormArray, FormGroup} from '@angular/forms';
-import {Contest} from '@vp/util-types';
+import { Component, Input } from '@angular/core';
+import { FormArray, FormGroup } from '@angular/forms';
+import { Contest } from '@vp/util-types';
 
 @Component({
 	selector: 'vp-choose-questions',
@@ -26,14 +26,10 @@ export class ChooseQuestionsComponent {
 	}
 
 	resetRadioButtons(questionIndex: number): void {
+		const question = document.getElementById(
+			'option-' + this.getChosenOption(questionIndex)
+		) as HTMLElement;
+		question.focus();
 		this.getQuestionFormGroup(questionIndex)?.get('chosenOption')?.reset();
-
-		const question = document
-			.querySelectorAll('.question--options')
-			.item(questionIndex) as HTMLElement;
-		const firstOption = question
-			?.querySelectorAll('.question--option')
-			.item(0) as HTMLElement;
-		firstOption.focus();
 	}
 }
