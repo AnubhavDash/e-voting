@@ -51,6 +51,13 @@ const convertRawSettingsToUISettings = (rawSettings) => {
       'direct.trust.keystore.password.location',
     );
   }
+  let outputFolder = '';
+  if (rawSettings.mode === 'SETUP' || rawSettings.mode === 'ONLINE') {
+    outputFolder = getValueFromKey(
+        rawSettings.properties,
+        'sdm.output.folder.path',
+    );
+  }
 
   return {
     id: rawSettings.id,
@@ -68,10 +75,7 @@ const convertRawSettingsToUISettings = (rawSettings) => {
       rawSettings.properties,
       'voting-server.connection.client-keystore-password-location',
     ),
-    outputFolder: getValueFromKey(
-      rawSettings.properties,
-      'sdm.output.folder.path',
-    ),
+    outputFolder: outputFolder,
     printFolder: getValueFromKey(
       rawSettings.properties,
       'sdm.output.print.folder.path',

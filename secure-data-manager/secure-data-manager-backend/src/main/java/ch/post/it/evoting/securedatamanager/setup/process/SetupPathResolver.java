@@ -21,6 +21,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 @ConditionalOnProperty("role.isSetup")
 public class SetupPathResolver extends PathResolver {
 
+	private final Path output;
 	private final Path verifierOutput;
 	private final Path printOutput;
 
@@ -33,16 +34,24 @@ public class SetupPathResolver extends PathResolver {
 			final Path verifierOutput,
 			@Value("${sdm.output.print.folder.path:}")
 			final Path printOutput) throws IOException {
-		super(workspace, output);
+		super(workspace);
 
+		checkNotNull(output, "The output path is required for setup.");
 		checkNotNull(verifierOutput, "The verifier output path is required for setup.");
 		checkNotNull(printOutput, "The print output path is required for setup.");
 
+		this.output = output.toRealPath(LinkOption.NOFOLLOW_LINKS);
 		this.verifierOutput = verifierOutput.toRealPath(LinkOption.NOFOLLOW_LINKS);
 		this.printOutput = printOutput.toRealPath(LinkOption.NOFOLLOW_LINKS);
 
+		checkArgument(Files.isDirectory(this.output), "The given output path is not a directory. [path: %s]", this.output);
 		checkArgument(Files.isDirectory(this.verifierOutput), "The given verifier output path is not a directory. [path: %s]", this.verifierOutput);
 		checkArgument(Files.isDirectory(this.printOutput), "The given print output path is not a directory. [path: %s]", this.printOutput);
+	}
+
+	@Override
+	public Path resolveOutputPath() {
+		return output;
 	}
 
 	/**

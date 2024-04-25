@@ -3,7 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -16,12 +21,25 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class OnlinePathResolver extends PathResolver {
 
+	private final Path output;
+
 	public OnlinePathResolver(
 			@Value("${sdm.workspace}")
 			final Path workspace,
 			@Value("${sdm.output.folder.path}")
 			final Path output) throws IOException {
-		super(workspace, output);
+		super(workspace);
+
+		checkNotNull(output, "The output path is required.");
+
+		this.output = output.toRealPath(LinkOption.NOFOLLOW_LINKS);
+
+		checkArgument(Files.isDirectory(this.output), "The given output path is not a directory. [path: %s]", this.output);
+	}
+
+	@Override
+	public Path resolveOutputPath() {
+		return output;
 	}
 
 	@Override

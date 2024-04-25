@@ -26,17 +26,20 @@ public class TallyPathResolver extends PathResolver {
 	public TallyPathResolver(
 			@Value("${sdm.workspace}")
 			final Path workspace,
-			@Value("${sdm.output.folder.path}")
-			final Path output,
 			@Value("${sdm.output.verifier.folder.path:}")
 			final Path verifierOutput) throws IOException {
-		super(workspace, output);
+		super(workspace);
 
 		checkNotNull(verifierOutput, "The verifier output path is required for tally.");
 
 		this.verifierOutput = verifierOutput.toRealPath(LinkOption.NOFOLLOW_LINKS);
 
 		checkArgument(Files.isDirectory(this.verifierOutput), "The given verifier output path is not a directory. [path: %s]", this.verifierOutput);
+	}
+
+	@Override
+	public Path resolveOutputPath() {
+		throw new UnsupportedOperationException("The output path is not available in the tally SDM.");
 	}
 
 	@Override

@@ -1,17 +1,23 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {CommonModule} from '@angular/common';
-import {Component, OnInit} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
-import {TranslateModule} from '@ngx-translate/core';
+import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
-import {Settings} from '@sdm/shared-util-types';
-import {SeedValidator} from './seed.validator';
-import {PasswordValidators} from '@sdm/shared-feature-passwords';
-import {PolicyComponent} from '@sdm/shared-ui-components';
-import {NgxMaskDirective} from 'ngx-mask';
+import { Settings } from '@sdm/shared-util-types';
+import { SeedValidator } from './seed.validator';
+import { PasswordValidators } from '@sdm/shared-feature-passwords';
+import { PolicyComponent } from '@sdm/shared-ui-components';
+import { NgxMaskDirective } from 'ngx-mask';
 
 @Component({
   selector: 'sdm-select-settings',
@@ -43,15 +49,10 @@ export class ManageSettingsComponent implements OnInit {
     'lowerCaseChar',
     'uppercaseChar',
   ];
-  electionEventSeedPolicies = [
-	  'prefix',
-	  'date',
-	  'suffix',
-	  'delimiter'
-  ];
+  electionEventSeedPolicies = ['prefix', 'date', 'suffix', 'delimiter'];
 
   settingsForm: FormGroup<{
-  	electionEventSeed: FormControl<string>;
+    electionEventSeed: FormControl<string>;
     mode: FormControl<string>;
     onlineHost: FormControl<string>;
     twoWaySSLLocation: FormControl<string>;
@@ -72,16 +73,16 @@ export class ManageSettingsComponent implements OnInit {
   ) {
     this.settingsForm = this.fb.group(
       {
-		electionEventSeed: [
-			'',
-			{ validators: [Validators.required, SeedValidator.validate()] },
-		],
+        electionEventSeed: [
+          '',
+          { validators: [Validators.required, SeedValidator.validate()] },
+        ],
         mode: ['', { validators: [Validators.required] }],
         onlineHost: [''],
         twoWaySSLLocation: [''],
         twoWaySSLPwdLocation: [''],
         workspaceFolder: ['', { validators: [Validators.required] }],
-        outputFolder: ['', { validators: [Validators.required] }],
+        outputFolder: [''],
         printFolder: [''],
         verifierFolder: [''],
         password: [
@@ -112,6 +113,7 @@ export class ManageSettingsComponent implements OnInit {
       form.controls['directTrustPwdLocation'].value;
     const choiceCodeGenerationChunkSize =
       form.controls['choiceCodeGenerationChunkSize'].value;
+    const outputFolder = form.controls['outputFolder'].value;
     const printFolder = form.controls['printFolder'].value;
     const verifierFolder = form.controls['verifierFolder'].value;
 
@@ -121,6 +123,9 @@ export class ManageSettingsComponent implements OnInit {
       }
       if (!directTrustPwdLocation || directTrustPwdLocation.trim() === '') {
         return { directTrustPwdLocationRequired: true };
+      }
+      if (!outputFolder || outputFolder.trim() === '') {
+        return { outputFolderRequired: true };
       }
       if (!verifierFolder || verifierFolder.trim() === '') {
         return { verifierFolderRequired: true };
@@ -136,8 +141,13 @@ export class ManageSettingsComponent implements OnInit {
       }
     }
 
-    if (mode === 'ONLINE' && (!onlineHost || onlineHost.trim() === '')) {
-      return { onlineHostRequired: true };
+    if (mode === 'ONLINE') {
+      if (!onlineHost || onlineHost.trim() === '') {
+        return { onlineHostRequired: true };
+      }
+      if (!outputFolder || outputFolder.trim() === '') {
+        return { outputFolderRequired: true };
+      }
     }
 
     if (mode === 'TALLY') {
@@ -163,12 +173,16 @@ export class ManageSettingsComponent implements OnInit {
   }
 
   electionEventSeedHasError(policy: string): boolean {
-  	if (!this.settingsForm.controls.electionEventSeed.value || this.settingsForm.controls.electionEventSeed.value === '') return true;
+    if (
+      !this.settingsForm.controls.electionEventSeed.value ||
+      this.settingsForm.controls.electionEventSeed.value === ''
+    )
+      return true;
 
-	const errors = this.settingsForm.controls.electionEventSeed.errors;
-	if (!errors?.['seed']) return false;
+    const errors = this.settingsForm.controls.electionEventSeed.errors;
+    if (!errors?.['seed']) return false;
 
-	return errors['seed'][policy];
+    return errors['seed'][policy];
   }
 
   ngOnInit(): void {
@@ -216,11 +230,11 @@ export class ManageSettingsComponent implements OnInit {
   }
 
   inputTransformFn = (value: unknown): string => {
-	return typeof value === 'string' ? value.toUpperCase() : String(value);
+    return typeof value === 'string' ? value.toUpperCase() : String(value);
   };
 
   outputTransformFn = (value: string | number | null | undefined): string => {
-	return value ? String(value).toUpperCase() : '';
+    return value ? String(value).toUpperCase() : '';
   };
 
   private delay(ms: number) {

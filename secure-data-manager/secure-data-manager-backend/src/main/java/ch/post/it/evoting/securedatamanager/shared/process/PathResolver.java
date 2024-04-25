@@ -21,17 +21,13 @@ import ch.post.it.evoting.securedatamanager.shared.Constants;
 public abstract class PathResolver {
 
 	private final Path workspace;
-	private final Path output;
 
-	protected PathResolver(final Path workspace, final Path output) throws IOException {
+	protected PathResolver(final Path workspace) throws IOException {
 		checkNotNull(workspace, "The workspace path is required.");
-		checkNotNull(output, "The output path is required.");
 
 		this.workspace = workspace.toRealPath(LinkOption.NOFOLLOW_LINKS);
-		this.output = output.toRealPath(LinkOption.NOFOLLOW_LINKS);
 
 		checkArgument(Files.isDirectory(this.workspace), "The given workspace is not a directory. [path: %s]", this.workspace);
-		checkArgument(Files.isDirectory(this.output), "The given output path is not a directory. [path: %s]", this.output);
 	}
 
 	/**
@@ -39,9 +35,7 @@ public abstract class PathResolver {
 	 *
 	 * @return the output directory path.
 	 */
-	public Path resolveOutputPath() {
-		return output;
-	}
+	public abstract Path resolveOutputPath();
 
 
 	/**

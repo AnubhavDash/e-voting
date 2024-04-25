@@ -124,7 +124,7 @@
 					{{ 'manageSettings.properties.dataSection.workspaceFolderError' | translate }}
 				</i>
 			</div>
-			<div class="mb-3">
+			<div *ngIf="mode.value !== 'TALLY'" class="mb-3">
 				<label class="form-label"
 					   for="outputFolderInput">{{ 'manageSettings.properties.dataSection.outputFolder' | translate }}</label>
 				<input class="form-control form-control" formControlName="outputFolder" id="outputFolderInput" type="text"/>
