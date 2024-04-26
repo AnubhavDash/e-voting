@@ -17,7 +17,7 @@
 		},
 		"test": true,
 		"status": "LOCKED",
-		"gracePeriod": "600",
+		"gracePeriod": 600,
 		"details": "09/01/2017 15:45:11",
 		"synchronized": "true",
 		"ballotAlias": "351"
@@ -40,7 +40,7 @@
 		},
 		"test": true,
 		"status": "LOCKED",
-		"gracePeriod": "600",
+		"gracePeriod": 600,
 		"details": "09/01/2017 15:45:11",
 		"synchronized": "true",
 		"ballotAlias": "352"
@@ -63,7 +63,7 @@
 		},
 		"test": true,
 		"status": "LOCKED",
-		"gracePeriod": "600",
+		"gracePeriod": 600,
 		"details": "09/01/2017 15:45:11",
 		"synchronized": "true",
 		"ballotAlias": "352"
