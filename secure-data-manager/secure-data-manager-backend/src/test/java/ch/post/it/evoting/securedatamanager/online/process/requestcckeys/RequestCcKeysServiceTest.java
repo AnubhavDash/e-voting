@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -41,6 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
@@ -74,7 +74,8 @@ class RequestCcKeysServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		electionEventContextPayload = genElectionEventContextPayload();
+		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
+		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		gqGroup = electionEventContextPayload.getEncryptionGroup();
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 	}

@@ -3,9 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
-import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,7 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 
@@ -41,10 +39,10 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	protected static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
 	private static String electionEventId;
 	private static String unsignedElectionEventId;
+	private static ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator;
 	private static ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository;
 
 	@BeforeAll
@@ -52,13 +50,16 @@ class ElectionEventContextPayloadFileRepositoryTest {
 			@TempDir
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
-		gqGroup = GroupTestData.getLargeGqGroup();
+		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+		electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator(gqGroup);
 
-		final ElectionEventContextPayload electionEventContextPayload = genElectionEventContextPayload();
-		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(electionEventContextPayload)));
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
-		final ElectionEventContextPayload unsignedElectionEventContextPayload = genElectionEventContextPayload();
+		final ElectionEventContextPayload tmpPayload = electionEventContextPayloadGenerator.generate();
+		final ElectionEventContextPayload unsignedElectionEventContextPayload = new ElectionEventContextPayload(tmpPayload.getEncryptionGroup(),
+				tmpPayload.getSeed(), tmpPayload.getSmallPrimes(), tmpPayload.getElectionEventContext());
+
 		unsignedElectionEventId = unsignedElectionEventContextPayload.getElectionEventContext().electionEventId();
 
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
@@ -90,7 +91,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 		@BeforeEach
 		void setUp() {
-			electionEventContextPayload = genElectionEventContextPayload(electionEventId);
+			electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		}
 
 		@Test
