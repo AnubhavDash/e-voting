@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-export interface ContestSummary {
+export interface ConfigurationSummary {
   contestId: string;
   contestDescription: { [lang: string]: string };
   contestDate: Date;
@@ -17,18 +17,22 @@ export interface ContestSummary {
   votes: VoteSummary[];
   authorizations: AuthorizationSummary[];
   preconfigureSummary: PreconfigureSummary;
+  configurationSignature: string;
 }
 
 export interface ElectionGroupSummary {
   electionGroupId: string;
   electionGroupDescription: Description[];
+  electionGroupPosition: number;
   authorizations: AuthorizationSummary[];
   elections: ElectionSummary[];
 }
 
 export interface ElectionSummary {
   electionId: string;
+  electionPosition: number;
   electionType: number;
+  primarySecondaryType: number;
   electionDescription: Description[];
   numberOfMandates: number;
   writeInsAllowed: boolean;
@@ -59,6 +63,7 @@ export interface ListSummary {
 
 export interface VoteSummary {
   voteId: string;
+  votePosition: number;
   voteDescription: {
     [language: string]: string;
   };
@@ -132,4 +137,11 @@ export interface Description {
   language: string;
   shortDescription: string;
   longDescription: string;
+}
+
+export interface ContestSummary {
+  id: string;
+  position: number;
+  election?: ElectionSummary;
+  vote?: VoteSummary;
 }

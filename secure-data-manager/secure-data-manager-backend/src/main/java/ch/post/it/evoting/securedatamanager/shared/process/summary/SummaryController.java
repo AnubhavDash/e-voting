@@ -21,7 +21,7 @@ public class SummaryController {
 	}
 
 	@GetMapping(produces = "application/json")
-	public ContestSummary getSummary() {
-		return summaryService.getContestSummary();
+	public ConfigurationSummary getSummary() {
+		return summaryService.getConfigurationSummary();
 	}
 }

@@ -18,7 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.summary.ContestSummary;
+import ch.post.it.evoting.securedatamanager.shared.process.summary.ConfigurationSummary;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.SummaryService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
@@ -51,10 +51,10 @@ public class PreConfigureService {
 	/**
 	 * Reads the configuration anonymized XML file.
 	 *
-	 * @return the serialized ContestSummary object.
+	 * @return the serialized ConfigurationSummary object.
 	 */
-	public ContestSummary getContestSummary() {
-		return summaryService.getContestSummary();
+	public ConfigurationSummary getConfigurationSummary() {
+		return summaryService.getConfigurationSummary();
 	}
 
 	/**

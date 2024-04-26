@@ -123,30 +123,50 @@
 				"boardMembers": "Mitglieder der Wahlbehörde"
 			},
 			"authorizations": {
-				"title": "Urnen",
+				"emptyRegular": "Es sind keine regulären Urnen konfiguriert.",
+				"emptyTest": "Es sind keine Test-Urnen konfiguriert.",
+				"titleRegular": "Reguläre Urnen",
+				"titleTest": "Test-Urnen",
 				"name": "Name",
 				"type": "Typ",
 				"date": "Datum",
 				"numberOfVoters": "Anzahl Wähler"
 			},
 			"elections": {
-				"title": "Wahlen",
+				"empty": "Es sind keine Wahlen konfiguriert.",
+				"title": "Wahl",
 				"id": "Id",
+				"position": "Position",
 				"description": "Beschreibung",
 				"type": {
 					"title": "Typ",
 					"1": "Proporzwahl",
 					"2": "Majorzwahl"
 				},
+				"primarySecondary": {
+					"title": "Haupt- / Nebenwahl",
+					"0": "Nein",
+					"1": "Hauptwahl",
+					"2": "Nebenwahl"
+				},
 				"numberOfMandates": "Anzahl der Mandate",
 				"candidateAccumulation": "Akkumulierung",
 				"writeInsAllowed": "WriteIns erlaubt",
-				"authorizations": "Urnen"
+				"testAuthorizations": "Test-Urnen",
+				"regularAuthorizations": "Reguläre Urnen",
+				"emptyTestAuthorizations": "Keine Test-Urnen",
+				"emptyRegularAuthorizations": "Keine regulären Urnen"
 			},
 			"votes": {
-				"title": "Abstimmungen",
-				"ballotId": "Id",
-				"authorizations": "Urnen"
+				"empty": "Es sind keine Abstimmungen konfiguriert.",
+				"title": "Abstimmung",
+				"id": "Id",
+				"position": "Position",
+				"testAuthorizations": "Test-Urnen",
+				"regularAuthorizations": "Reguläre Urnen",
+				"emptyTestAuthorizations": "Keine Test-Urnen",
+				"emptyRegularAuthorizations": "Keine regulären Urnen",
+				"questions": "Abstimmungsfragen"
 			},
 			"dateFrom": "Von",
 			"dateTo": "bis"
@@ -343,7 +363,7 @@
 		},
 		"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
 		"pageActions": {
-			"collect": "Sammlung",
+			"collect": "Daten sammeln",
 			"complete": "Dataset(s) wurde(n) erfolgreich erstellt.",
 			"instruction": "Bitte überprüfen Sie den Ausgabeordner.",
 			"inProgress": "Datensammlung läuft...",

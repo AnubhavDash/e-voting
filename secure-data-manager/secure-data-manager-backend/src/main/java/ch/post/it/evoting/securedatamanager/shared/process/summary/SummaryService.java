@@ -7,6 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionP
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -78,9 +79,9 @@ public class SummaryService {
 	/**
 	 * Reads the configuration anonymized XML file.
 	 *
-	 * @return the serialized ContestSummary object.
+	 * @return the serialized ConfigurationSummary object.
 	 */
-	public ContestSummary getContestSummary() {
+	public ConfigurationSummary getConfigurationSummary() {
 		final Configuration configuration;
 		if (workflowService.isStepComplete(PRE_CONFIGURE)) {
 			final String electionEventId = electionEventService.findElectionEventId();
@@ -124,7 +125,7 @@ public class SummaryService {
 				.map(voteInformationType -> getVoteSummary(voteInformationType, authorizationsList))
 				.toList();
 
-		ContestSummary.Builder contestSummaryBuilder = new ContestSummary.Builder()
+		ConfigurationSummary.Builder configurationSummaryBuilder = new ConfigurationSummary.Builder()
 				.withContestId(contestIdentification)
 				.withContestDescription(contestDescription)
 				.withContestDate(contestDate.toGregorianCalendar().getTime())
@@ -137,7 +138,8 @@ public class SummaryService {
 				.withElectoralBoard(electoralBoardSummary)
 				.withElectionGroups(electionGroupList)
 				.withVotes(voteList)
-				.withAuthorizations(authorizationsList);
+				.withAuthorizations(authorizationsList)
+				.withConfigurationSignature(new String(configuration.getSignature(), StandardCharsets.UTF_8));
 
 		if (workflowService.isStepComplete(PRE_CONFIGURE)) {
 			final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(
@@ -155,10 +157,10 @@ public class SummaryService {
 					.withVerificationCardSets(verificationCardSetSummaryList)
 					.build();
 
-			contestSummaryBuilder = contestSummaryBuilder.withPreconfigureSummary(preconfigureSummary);
+			configurationSummaryBuilder = configurationSummaryBuilder.withPreconfigureSummary(preconfigureSummary);
 		}
 
-		return contestSummaryBuilder.build();
+		return configurationSummaryBuilder.build();
 	}
 
 	private AuthorizationSummary getAuthorizationSummary(final AuthorizationType authorizationType, final RegisterType registerType) {
@@ -243,9 +245,18 @@ public class SummaryService {
 						electionDescriptionInfo.getElectionDescriptionShort(), electionDescriptionInfo.getElectionDescription()))
 				.toList();
 
+		final Integer primarySecondaryType = election.getReferencedElection().stream()
+				// When the election is primary, the election relation is 2, when it is secondary, the election relation is 1.
+				// Therefore, the primarySecondaryType is 1 when the election is primary and 2 when the election is secondary.
+				.map(referencedElection -> 3 - referencedElection.getElectionRelation().intValueExact())
+				.findFirst()
+				.orElse(0);
+
 		return new ElectionSummary.Builder()
 				.electionId(election.getElectionIdentification())
+				.electionPosition(election.getElectionPosition())
 				.electionType(election.getTypeOfElection().intValueExact())
+				.primarySecondaryType(primarySecondaryType)
 				.electionDescription(descriptionList)
 				.numberOfMandates(election.getNumberOfMandates())
 				.writeInsAllowed(election.isWriteInsAllowed())
@@ -270,7 +281,8 @@ public class SummaryService {
 
 		final List<BallotSummary> ballots = vote.getBallot().stream().map(this::getBallotSummary).toList();
 
-		return new VoteSummary(vote.getVoteIdentification(), voteDescription, domainOfInfluence, voteAuthorizations, ballots);
+		return new VoteSummary(vote.getVoteIdentification(), vote.getVotePosition().intValueExact(), voteDescription, domainOfInfluence,
+				voteAuthorizations, ballots);
 	}
 
 	private BallotSummary getBallotSummary(final BallotType ballotType) {

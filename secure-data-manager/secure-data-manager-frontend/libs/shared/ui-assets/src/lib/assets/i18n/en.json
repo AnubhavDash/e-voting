@@ -123,30 +123,50 @@
 				"boardMembers": "Board Members"
 			},
 			"authorizations": {
-				"title": "Authorizations",
+				"emptyRegular": "There are no regular ballot boxes configured.",
+				"emptyTest": "There are no test ballot boxes configured.",
+				"titleRegular": "Regular Ballot Boxes",
+				"titleTest": "Test Ballot Boxes",
 				"name": "Name",
 				"type": "Type",
 				"date": "Date",
 				"numberOfVoters": "Number of Voters"
 			},
 			"elections": {
-				"title": "Elections",
+				"empty": "There are no elections configured.",
+				"title": "Election",
 				"id": "Id",
+				"position": "Position",
 				"description": "Description",
 				"type": {
 					"title": "Type",
 					"1": "Proportional election",
 					"2": "Majority election"
 				},
+				"primarySecondary": {
+					"title": "Primary/Secondary election",
+					"0": "No",
+					"1": "Primary election",
+					"2": "Secondary election"
+				},
 				"numberOfMandates": "Number of Mandates",
 				"candidateAccumulation": "Candidate Accumulation",
 				"writeInsAllowed": "Write-ins Allowed",
-				"authorizations": "Authorizations"
+				"testAuthorizations": "Test Ballot Boxes",
+				"regularAuthorizations": "Regular Ballot Boxes",
+				"emptyTestAuthorizations": "No test ballot boxes",
+				"emptyRegularAuthorizations": "No regular ballot boxes"
 			},
 			"votes": {
-				"title": "Votes",
-				"ballotId": "Id",
-				"authorizations": "Authorizations"
+				"empty": "There are no votes configured.",
+				"title": "Vote",
+				"id": "Id",
+				"position": "Position",
+				"testAuthorizations": "Test Ballot Boxes",
+				"regularAuthorizations": "Regular Ballot Boxes",
+				"emptyTestAuthorizations": "No test ballot boxes",
+				"emptyRegularAuthorizations": "No regular ballot boxes",
+				"questions": "Questions"
 			},
 			"dateFrom": "From",
 			"dateTo": "to"

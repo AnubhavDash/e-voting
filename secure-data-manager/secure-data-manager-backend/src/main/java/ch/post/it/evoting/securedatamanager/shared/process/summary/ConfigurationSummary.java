@@ -13,7 +13,7 @@ import java.util.Map;
 
 import ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure.PreconfigureSummary;
 
-public class ContestSummary {
+public class ConfigurationSummary {
 
 	private final String contestId;
 	private final Map<String, String> contestDescription;
@@ -29,22 +29,24 @@ public class ContestSummary {
 	private final List<VoteSummary> votes;
 	private final List<AuthorizationSummary> authorizations;
 	private final PreconfigureSummary preconfigureSummary;
+	private final String configurationSignature;
 
 	/**
 	 * Summary of the contest.
 	 *
-	 * @param contestId          the contest identifier.
-	 * @param contestDescription the contest description.
-	 * @param contestDate        the contest date.
-	 * @param electionEventSeed  the election event seed.
-	 * @param evotingFromDate    the start date of the contest.
-	 * @param evotingToDate      the end date of the contest
-	 * @param voterTotal         the total number of voters.
-	 * @param electionGroups     the election groups.
-	 * @param votes              the votes.
-	 * @param authorizations     the authorizations.
+	 * @param contestId             the contest identifier.
+	 * @param contestDescription    the contest description.
+	 * @param contestDate           the contest date.
+	 * @param electionEventSeed     the election event seed.
+	 * @param evotingFromDate       the start date of the contest.
+	 * @param evotingToDate         the end date of the contest
+	 * @param voterTotal            the total number of voters.
+	 * @param electionGroups        the election groups.
+	 * @param votes                 the votes.
+	 * @param authorizations        the authorizations.
+	 * @param configurationSignature the signature of the configuration file.
 	 */
-	private ContestSummary(final String contestId,
+	private ConfigurationSummary(final String contestId,
 			final Map<String, String> contestDescription,
 			final Date contestDate,
 			final String electionEventSeed,
@@ -57,13 +59,14 @@ public class ContestSummary {
 			final List<ElectionGroupSummary> electionGroups,
 			final List<VoteSummary> votes,
 			final List<AuthorizationSummary> authorizations,
-			final PreconfigureSummary preconfigureSummary) {
+			final PreconfigureSummary preconfigureSummary, final String configurationSignature) {
 		this.contestId = checkNotNull(contestId);
 		this.contestDescription = checkNotNull(contestDescription);
 		this.contestDate = checkNotNull(contestDate);
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.evotingFromDate = checkNotNull(evotingFromDate);
 		this.evotingToDate = checkNotNull(evotingToDate);
+		this.configurationSignature = configurationSignature;
 		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
 		this.gracePeriod = gracePeriod;
 		checkArgument(voterTotal > 0, "There must be at least one voter.");
@@ -132,6 +135,10 @@ public class ContestSummary {
 		return preconfigureSummary;
 	}
 
+	public String getConfigurationSignature() {
+		return configurationSignature;
+	}
+
 	public static class Builder {
 		private String contestId;
 		private Map<String, String> contestDescription;
@@ -147,6 +154,7 @@ public class ContestSummary {
 		private List<VoteSummary> votes;
 		private List<AuthorizationSummary> authorizations;
 		private PreconfigureSummary preconfigureSummary;
+		private String configurationSignature;
 
 		public Builder withContestId(final String contestId) {
 			this.contestId = contestId;
@@ -218,9 +226,14 @@ public class ContestSummary {
 			return this;
 		}
 
-		public ContestSummary build() {
-			return new ContestSummary(contestId, contestDescription, contestDate, electionEventSeed, evotingFromDate, evotingToDate, gracePeriod,
-					voterTotal, extendedAuthenticationType, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary);
+		public Builder withConfigurationSignature(final String configurationSignature) {
+			this.configurationSignature = configurationSignature;
+			return this;
+		}
+
+		public ConfigurationSummary build() {
+			return new ConfigurationSummary(contestId, contestDescription, contestDate, electionEventSeed, evotingFromDate, evotingToDate, gracePeriod,
+					voterTotal, extendedAuthenticationType, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary, configurationSignature);
 		}
 	}
 }

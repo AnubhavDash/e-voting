@@ -9,7 +9,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { environment } from '@sdm/shared-ui-config';
 import {
   APP_NAME,
-  ContestSummary,
+  ConfigurationSummary,
   Locale,
   VotingServerHealth,
 } from '@sdm/shared-util-types';
@@ -35,7 +35,7 @@ export class HeaderComponent implements OnInit {
   currentLocale!: Locale;
   votingServerConnected: boolean | undefined = undefined;
   votingServerName: string = '';
-  contestSummary: ContestSummary | null = null;
+  configurationSummary: ConfigurationSummary | null = null;
 
   constructor(
     @Inject(APP_NAME) public readonly applicationName: string,
@@ -52,9 +52,9 @@ export class HeaderComponent implements OnInit {
         });
     }
     this.summaryService
-      .getSummary()
-      .subscribe((contestSummary: ContestSummary) => {
-        this.contestSummary = contestSummary;
+      .getConfigurationSummary()
+      .subscribe((configurationSummary: ConfigurationSummary) => {
+        this.configurationSummary = configurationSummary;
       });
   }
 
@@ -91,10 +91,10 @@ export class HeaderComponent implements OnInit {
   }
 
   get eventInfo() {
-    if (!this.contestSummary) return '';
+    if (!this.configurationSummary) return '';
     return (
-      `${this.contestSummary.contestDescription[this.translate.currentLang]}, ${this.contestSummary.electionEventSeed}` ||
-      `${this.contestSummary.contestDescription[this.translate.defaultLang]}, ${this.contestSummary.electionEventSeed}`
+      `${this.configurationSummary.contestDescription[this.translate.currentLang]}, ${this.configurationSummary.electionEventSeed}` ||
+      `${this.configurationSummary.contestDescription[this.translate.defaultLang]}, ${this.configurationSummary.electionEventSeed}`
     );
   }
 }

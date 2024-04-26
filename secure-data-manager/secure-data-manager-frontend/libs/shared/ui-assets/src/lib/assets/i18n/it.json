@@ -123,30 +123,50 @@
 				"boardMembers": "Membri della scheda"
 			},
 			"authorizations": {
-				"title": "Autorizzazioni",
+				"emptyRegular": "Nessuna autorizzazione regolare.",
+				"emptyTest": "Nessuna autorizzazione di test.",
+				"titleRegular": "Autorizzazioni regolare",
+				"titleTest": "Autorizzazioni di Test",
 				"name": "Nome",
 				"type": "Tipo",
 				"date": "Data",
 				"numberOfVoters": "Numero di votanti"
 			},
 			"elections": {
+				"empty": "Nessuna elezione configurata.",
 				"title": "Elezione",
 				"id": "ID",
+				"position": "Posizione",
 				"description": "Descrizione",
 				"type": {
 					"title": "Tipo",
 					"1": "Voto proporzionale",
 					"2": "Voto di maggioranza"
 				},
+				"primarySecondary": {
+					"title": "Elezione principale/secondaria",
+					"0": "No",
+					"1": "Elezione principale",
+					"2": "Elezione secondaria"
+				},
 				"numberOfMandates": "Numero di mandati",
 				"candidateAccumulation": "Accumulo dei candidati",
 				"writeInsAllowed": "Write-ins permesso",
-				"authorizations": "Autorizzazioni"
+				"testAuthorizations": "Autorizzazioni di test",
+				"regularAuthorizations": "Autorizzazioni regolari",
+				"emptyTestAuthorizations": "Aucune urne de test",
+				"emptyRegularAuthorizations": "Aucune urne régulière"
 			},
 			"votes": {
-				"title": "Voti",
-				"ballotId": "ID",
-				"authorizations": "Autorizzazioni"
+				"empty": "Nessun voto configurato.",
+				"title": "Votazione",
+				"id": "ID",
+				"position": "Posizione",
+				"testAuthorizations": "Autorizzazioni di test",
+				"regularAuthorizations": "Autorizzazioni regolari",
+				"emptyTestAuthorizations": "Nessuna urna di test",
+				"emptyRegularAuthorizations": "Nessuna urna regolare",
+				"questions": "Domande di voto"
 			},
 			"dateFrom": "Da",
 			"dateTo": "a"

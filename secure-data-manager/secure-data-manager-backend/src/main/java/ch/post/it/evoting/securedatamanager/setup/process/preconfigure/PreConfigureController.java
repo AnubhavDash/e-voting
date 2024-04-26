@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import ch.post.it.evoting.securedatamanager.shared.process.summary.ContestSummary;
+import ch.post.it.evoting.securedatamanager.shared.process.summary.ConfigurationSummary;
 
 @RestController
 @RequestMapping("/sdm-setup/pre-configure")
@@ -45,8 +45,8 @@ public class PreConfigureController {
 	}
 
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
-	public ContestSummary getContestSummary() {
-		return preConfigureService.getContestSummary();
+	public ConfigurationSummary getConfigurationSummary() {
+		return preConfigureService.getConfigurationSummary();
 	}
 
 	@PostMapping("upload")

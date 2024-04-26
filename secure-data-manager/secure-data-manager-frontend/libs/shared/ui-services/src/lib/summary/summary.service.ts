@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 import { environment } from '@sdm/shared-ui-config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ContestSummary } from '@sdm/shared-util-types';
+import { ConfigurationSummary } from '@sdm/shared-util-types';
 
 @Injectable({
   providedIn: 'root',
@@ -13,8 +13,8 @@ import { ContestSummary } from '@sdm/shared-util-types';
 export class SummaryService {
   constructor(private httpClient: HttpClient) {}
 
-  getSummary(): Observable<ContestSummary> {
-    return this.httpClient.get<ContestSummary>(
+  getConfigurationSummary(): Observable<ConfigurationSummary> {
+    return this.httpClient.get<ConfigurationSummary>(
       `${environment.backendPath}/sdm-shared/summary`,
     );
   }

@@ -3,7 +3,7 @@
  */
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ContestSummary } from '@sdm/shared-util-types';
+import { ConfigurationSummary, ContestSummary } from '@sdm/shared-util-types';
 import { filter, mergeMap, Observable, throwIfEmpty } from 'rxjs';
 import { environment } from '@sdm/shared-ui-config';
 
@@ -15,7 +15,7 @@ export class PreConfigureService {
 
   constructor(private httpClient: HttpClient) {}
 
-  upload(configurationFile: File): Observable<ContestSummary> {
+  upload(configurationFile: File): Observable<ConfigurationSummary> {
     const formData = new FormData();
     formData.append('file', configurationFile);
 
@@ -26,8 +26,8 @@ export class PreConfigureService {
     );
   }
 
-  getContestSummary(): Observable<ContestSummary> {
-    return this.httpClient.get<ContestSummary>(this.url);
+  getContestSummary(): Observable<ConfigurationSummary> {
+    return this.httpClient.get<ConfigurationSummary>(this.url);
   }
 
   preConfigureElectionEvent(): void {

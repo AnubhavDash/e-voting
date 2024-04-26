@@ -123,30 +123,50 @@
 				"boardMembers": "Membres de la commission"
 			},
 			"authorizations": {
-				"title": "Urnes",
+				"emptyRegular": "Aucune urne régulière n'a été configurée.",
+				"emptyTest": "Aucune urne de test n'a été configurée.",
+				"titleRegular": "Urnes régulières",
+				"titleTest": "Urnes de Test",
 				"name": "Nom",
 				"type": "Type",
 				"date": "Date",
 				"numberOfVoters": "Nombre d'électeurs"
 			},
 			"elections": {
-				"title": "Élections",
+				"empty": "Aucune élection n'a été configuré.",
+				"title": "Élection",
 				"id": "Identifiant",
+				"position": "Position",
 				"description": "Description",
 				"type": {
 					"title": "Type",
-					"1": "Scrutin à la proportionnelle",
-					"2": "Scrutin à la majorité"
+					"1": "Élection proportionnelle",
+					"2": "Élection majoritaire"
+				},
+				"primarySecondary": {
+					"title": "Élection primaire/secondaire",
+					"0": "Non",
+					"1": "Élection primaire",
+					"2": "Élection secondaire"
 				},
 				"numberOfMandates": "Nombre de mandats",
-				"candidateAccumulation": "Accumulation des candidats",
+				"candidateAccumulation": "Cumul des candidats",
 				"writeInsAllowed": "Write-ins autorisés",
-				"authorizations": "Urnes"
+				"testAuthorizations": "Urnes de test",
+				"regularAuthorizations": "Urnes régulières",
+				"emptyTestAuthorizations": "Aucune urne de test",
+				"emptyRegularAuthorizations": "Aucune urne régulière"
 			},
 			"votes": {
-				"title": "Votes",
-				"ballotId": "Identifiant",
-				"authorizations": "Urnes"
+				"empty": "Aucune votation n'a été configurée.",
+				"title": "Votation",
+				"id": "Identifiant",
+				"position": "Position",
+				"testAuthorizations": "Urnes de test",
+				"regularAuthorizations": "Urnes régulières",
+				"emptyTestAuthorizations": "Aucune urne de test",
+				"emptyRegularAuthorizations": "Aucune urne régulière",
+				"questions": "Questions"
 			},
 			"dateFrom": "De",
 			"dateTo": "à"
