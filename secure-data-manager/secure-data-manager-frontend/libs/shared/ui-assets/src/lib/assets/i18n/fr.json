@@ -422,7 +422,7 @@
 		"exportSection": {
 			"fullExportNotReady": "Pour une exportation complète, veuillez mélanger et télécharger les urnes régulières restantes",
 			"fullExportReady": "Toutes les urnes régulières sont mélangées et téléchargées, veuillez exporter",
-			"exportTemporary": "Exportation temporaire",
+			"exportTemporary": "Exportation partielle",
 			"export": "Exporter",
 			"error": "L'exportation a échoué."
 		},

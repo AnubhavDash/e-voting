@@ -421,7 +421,7 @@
 		"exportSection": {
 			"fullExportNotReady": "Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali regolari rimanenti",
 			"fullExportReady": "Tutte le cabine elettorali regolari sono state miscelate e scaricate, si prega di esportare",
-			"exportTemporary": "Esportazione temporanea",
+			"exportTemporary": "Esportazione parziale",
 			"export": "Esporta",
 			"error": "L'esportazione non è riuscita."
 		},

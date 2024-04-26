@@ -422,7 +422,7 @@
 		"exportSection": {
 			"fullExportNotReady": "For full export please mix and download remaining regular ballot boxes",
 			"fullExportReady": "All regular ballot boxes are mixed and downloaded, please export",
-			"exportTemporary": "Temporary Export",
+			"exportTemporary": "Partial Export",
 			"export": "Export",
 			"error": "Export has failed."
 		},
