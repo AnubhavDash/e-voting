@@ -2,7 +2,8 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import SimpleBar from 'simplebar';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -26,6 +27,7 @@ import { ProgressComponent } from '@sdm/shared-feature-progress';
 import { SummaryService, WorkflowStateService } from '@sdm/shared-ui-services';
 import { filter, mergeMap, take } from 'rxjs';
 import { MarkdownPipe } from 'ngx-markdown';
+import { ScrollbarComponent } from '@sdm/shared-feature-scrollbar';
 
 @Component({
   selector: 'sdm-preconfigure',
@@ -41,10 +43,11 @@ import { MarkdownPipe } from 'ngx-markdown';
     ProgressComponent,
     FormsModule,
     MarkdownPipe,
+    ScrollbarComponent,
   ],
   templateUrl: './pre-configure.component.html',
 })
-export class PreConfigureComponent {
+export class PreConfigureComponent implements AfterViewInit {
   configurationSummary: ConfigurationSummary | null = null;
   contests: ContestSummary[] = [];
   elections: ElectionSummary[] = [];
@@ -63,6 +66,8 @@ export class PreConfigureComponent {
   isSummaryValid = false;
 
   wasPreConfigurationStarted = false;
+
+  @ViewChild('scrollable') private scrollableRef: ElementRef | undefined;
 
   constructor(
     private readonly translate: TranslateService,
@@ -93,6 +98,10 @@ export class PreConfigureComponent {
       .subscribe(() => {
         this.wasPreConfigurationStarted = true;
       });
+  }
+
+  ngAfterViewInit() {
+    new SimpleBar(this.scrollableRef?.nativeElement);
   }
 
   get eventName() {
@@ -203,8 +212,8 @@ export class PreConfigureComponent {
     );
 
     const authorizations = this.configurationSummary.authorizations.sort(
-      (a, b) => this.sortByName(a, b),
-    );
+        (a, b) => this.sortByName(a, b),
+      );
 
     this.regularAuthorizations = authorizations.filter(
       (authorization) => !authorization.isTest,

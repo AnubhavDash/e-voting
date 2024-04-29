@@ -1,0 +1,28 @@
+/*!
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+
+@import '~simplebar/dist/simplebar.min.css';
+
+.scrollable-content {
+  overflow-y: auto;
+  padding-right: 12px;
+}
+
+.simplebar-scrollbar::before {
+  background-color: black;
+}
+
+.simplebar-track.simplebar-vertical {
+  width: 10px;
+  background-color: #ebebf2;
+}
+
+.simplebar-track.simplebar-horizontal .simplebar-scrollbar::before {
+  height: 6px;
+}
+
+.simplebar-track.simplebar-vertical .simplebar-scrollbar::before {
+  width: 6px;
+  background-color: black;
+}
