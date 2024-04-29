@@ -21,7 +21,6 @@ interface ICandidateTemplateContext {
 @Component({
 	selector: 'vp-candidates',
 	templateUrl: './candidates.component.html',
-	styleUrls: ['./candidates.component.scss'],
 })
 export class CandidatesComponent implements OnInit {
 	readonly FAQSection = FAQSection;

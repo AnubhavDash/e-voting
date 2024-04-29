@@ -8,7 +8,6 @@ import { Contest } from '@vp/util-types';
 @Component({
 	selector: 'vp-choose-questions',
 	templateUrl: './choose-questions.component.html',
-	styleUrls: ['./choose-questions.component.scss'],
 })
 export class ChooseQuestionsComponent {
 	@Input() contest: Contest | undefined;

@@ -1,8 +1,9 @@
 /*!
  * (c) Copyright 2024 Swiss Post Ltd.
  */
+
 @use "sass:color";
-@use "styles/bootstrap-overrides" as app;
+@use "../bootstrap-overrides" as app;
 
 $stepper-item-height: 1.8em;
 $stepper-item-margin-x: 0.5rem;
