@@ -34,6 +34,7 @@
 		<xml-signature.version>${project.version}</xml-signature.version>
 
 		<!-- PROD properties -->
+		<artemis-jakarta-client.version>2.33.0 </artemis-jakarta-client.version> <!-- version used to patch artemis brought in spring-boot-starter-artemis -->
 		<bouncycastle.version>1.78</bouncycastle.version>
 		<guava.version>33.1.0-jre</guava.version>
 		<jackson.version>2.17.0</jackson.version>
@@ -46,8 +47,8 @@
 		<jaxb-runtime.version>4.0.5</jaxb-runtime.version>
 		<ojdbc10.version>19.22.0.0</ojdbc10.version>
 		<slf4j.version>2.0.12</slf4j.version>
-		<spring-boot.version>3.2.3</spring-boot.version>
-		<spring.version>6.1.5</spring.version>
+		<spring-boot.version>3.2.5</spring-boot.version>
+		<spring.version>6.1.6</spring.version>
 		<spring-retry.version>2.0.5</spring-retry.version>
 
 		<!-- DEV properties -->
@@ -297,6 +298,13 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-quartz</artifactId>
 				<version>${spring-boot.version}</version>
+			</dependency>
+
+			<!-- org.apache.activemq -->
+			<dependency>
+				<groupId>org.apache.activemq</groupId>
+				<artifactId>artemis-jakarta-client</artifactId>
+				<version>${artemis-jakarta-client.version}</version>
 			</dependency>
 
 			<dependency>
