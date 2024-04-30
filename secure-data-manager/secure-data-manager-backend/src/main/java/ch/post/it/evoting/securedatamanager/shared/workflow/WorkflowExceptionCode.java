@@ -25,6 +25,7 @@ public enum WorkflowExceptionCode {
 	VOTER_PORTAL_NOT_ENABLED,
 	// Decrypt
 	BALLOT_BOX_NOT_CLOSED,
+	INVALID_SIGNATURE,
 	// General
 	CONNECTION_ERROR,
 	DEFAULT,

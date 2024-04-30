@@ -15,6 +15,7 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTE
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_STEP_NOT_EXIST_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.PAYLOAD_SIGNATURE_IS_INVALID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
@@ -30,6 +31,7 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExcep
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.IMPORT_STEP_NOT_EXIST;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.INVALID_SIGNATURE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.NEGATIVE_CHUNK_SIZE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.OUTPUT_FOLDER_MISSING;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.TIME_OUT;
@@ -44,6 +46,8 @@ import java.nio.file.InvalidPathException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 
 @Service
 public class WorkflowExceptionHandler {
@@ -140,6 +144,9 @@ public class WorkflowExceptionHandler {
 		if (toCheck instanceof IllegalStateException && (toCheck.getMessage().startsWith(BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE)
 				|| toCheck.getMessage().startsWith(BALLOT_BOX_NOT_CLOSED_MESSAGE))) {
 			return BALLOT_BOX_NOT_CLOSED;
+		}
+		if (toCheck instanceof InvalidPayloadSignatureException && toCheck.getMessage().startsWith(PAYLOAD_SIGNATURE_IS_INVALID)) {
+			return INVALID_SIGNATURE;
 		}
 		return DEFAULT;
 	}

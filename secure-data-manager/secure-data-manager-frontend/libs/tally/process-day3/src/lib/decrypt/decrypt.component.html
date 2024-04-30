@@ -38,7 +38,7 @@
 	</section>
 
 	<section *ngIf="decryptableBallotBoxes.size">
-		<sdm-page-actions>
+		<sdm-page-actions #pageActionsComponent>
 			<ng-container onReady>
 				<i aria-hidden="true" class="bi bi-unlock"></i>
 				<p id="decryptable-ballot-box-list-desc">{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionReady' | translate }}</p>
@@ -56,7 +56,7 @@
 			</ng-container>
 			<ng-container onError>
 				<i aria-hidden="true" class="bi bi-x-circle fs-2"></i>
-				<p>{{ 'decrypt.mixedAndDownloadedBoxesSection.decryptionError' | translate }}</p>
+				<p>{{ 'decrypt.mixedAndDownloadedBoxesSection.error.' + pageActionsComponent.errorFeedbackCode  | translate }}</p>
 			</ng-container>
 		</sdm-page-actions>
 
@@ -64,7 +64,7 @@
 				(ballotBoxesSelected)="selectedBallotBoxes = $event"
 				[ballotBoxes]="decryptableBallotBoxes"
 				[describedById]="'decryptable-ballot-box-list-desc'"
-				[enableCheckbox]="decryptStatus !== WorkflowStatus.InProgress"
+				[enableCheckbox]="decryptStatus !== WorkflowStatus.InProgress && decryptStatus !== WorkflowStatus.Error "
 				[showIdle]="false"
 		></sdm-ballot-box-list>
 	</section>

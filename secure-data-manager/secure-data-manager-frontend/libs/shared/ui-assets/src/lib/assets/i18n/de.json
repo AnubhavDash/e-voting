@@ -429,7 +429,11 @@
 		"pageActions": {
 			"setAllPasswords": "Bitte geben Sie alle Passwörter ein.",
 			"allPasswordsSet": "Sie können jetzt entschlüsseln.",
-			"decrypt": "Entschlüsseln"
+			"decrypt": "Entschlüsseln",
+			"back": "Zurück"
+		},
+		"error": {
+			"INVALID_SIGNATURE": "Die Signatur des Passworthashes kann nicht validiert werden."
 		}
 	},
 	"decrypt": {
@@ -439,7 +443,10 @@
 			"decryptionReady": "Bitte wählen Sie die Urnen zum Entschlüsseln aus",
 			"decryption": "Urnen entschlüsseln",
 			"decryptionInProgress": "Entschlüsselung läuft...",
-			"decryptionError": "Entschlüsselung fehlgeschlagen."
+			"error": {
+				"DEFAULT": "Entschlüsselung fehlgeschlagen.",
+				"INVALID_SIGNATURE": "Die Signatur des Passworthashes kann nicht validiert werden."
+			}
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",

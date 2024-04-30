@@ -428,7 +428,11 @@
 		"pageActions": {
 			"setAllPasswords": "Si prega di inserire tutte le password.",
 			"allPasswordsSet": "È ora possibile decrittare.",
-			"decrypt": "Decrittazione"
+			"decrypt": "Decrittazione",
+			"back": "Indietro"
+		},
+		"error": {
+			"INVALID_SIGNATURE": "Impossibile validare la firma dell'hash della password."
 		}
 	},
 	"decrypt": {
@@ -438,7 +442,10 @@
 			"decryptionReady": "Si prega di selezionare le cabine elettorali da decrittare",
 			"decryption": "Decrittazione Cabine Elettorali",
 			"decryptionInProgress": "Decrittazione in corso...",
-			"decryptionError": "La decrittazione non è riuscita."
+			"error": {
+				"DEFAULT": "La decrittazione non è riuscita.",
+				"INVALID_SIGNATURE": "Impossibile validare la firma dell'hash della password."
+			}
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",

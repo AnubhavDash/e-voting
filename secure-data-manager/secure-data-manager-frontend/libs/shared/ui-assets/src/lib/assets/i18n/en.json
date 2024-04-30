@@ -429,7 +429,11 @@
 		"pageActions": {
 			"setAllPasswords": "Please enter all passwords.",
 			"allPasswordsSet": "You are now able to decrypt.",
-			"decrypt": "Decrypt"
+			"decrypt": "Decrypt",
+			"back": "Back"
+		},
+		"error": {
+			"INVALID_SIGNATURE": "Could not validate the signature of the password hash."
 		}
 	},
 	"decrypt": {
@@ -439,7 +443,10 @@
 			"decryptionReady": "Please select ballot boxes to decrypt",
 			"decryption": "Decrypt Ballot Boxes",
 			"decryptionInProgress": "Decryption in progress...",
-			"decryptionError": "Decryption has failed."
+			"error": {
+				"DEFAULT": "Decryption has failed.",
+				"INVALID_SIGNATURE": "Could not validate the signature of the password hash."
+			}
 		},
 		"tallySection": {
 			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes.",

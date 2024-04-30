@@ -429,7 +429,11 @@
 		"pageActions": {
 			"setAllPasswords": "Veuillez entrer tous les mots de passe.",
 			"allPasswordsSet": "Vous pouvez maintenant déchiffrer.",
-			"decrypt": "Déchiffrer"
+			"decrypt": "Déchiffrer",
+			"back": "Retour"
+		},
+		"error": {
+			"INVALID_SIGNATURE": "Impossible de valider la signature du hachage du mot de passe."
 		}
 	},
 	"decrypt": {
@@ -439,7 +443,10 @@
 			"decryptionReady": "Veuillez sélectionner les urnes à déchiffrer",
 			"decryption": "Déchiffrer les urnes",
 			"decryptionInProgress": "Déchiffrement en cours...",
-			"decryptionError": "Le déchiffrement a échoué."
+			"error": {
+				"DEFAULT": "La déchiffrement a échoué.",
+				"INVALID_SIGNATURE": "Impossible de valider la signature du hachage du mot de passe."
+			}
 		},
 		"tallySection": {
 			"fullTallyNotReady": "Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",

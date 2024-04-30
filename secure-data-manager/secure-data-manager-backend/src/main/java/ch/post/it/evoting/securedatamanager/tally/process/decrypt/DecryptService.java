@@ -113,6 +113,8 @@ public class DecryptService {
 					electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
 
 					if (throwable != null) {
+						final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DECRYPT, throwable);
+						workflowService.notifyError(DECRYPT, exceptionCode);
 						LOGGER.error("Verification of electoral board passwords has failed. [electionEventId: {}]", electionEventId);
 					} else {
 						LOGGER.info("Verification of electoral board passwords successful. [electionEventId: {}]", electionEventId);
