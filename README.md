@@ -36,12 +36,6 @@ To improve code quality, we focus on the following tools:
 | [SonarQube](https://www.sonarqube.org/) | Code quality and code security                                                                     |
 | [JFrog X-Ray](https://jfrog.com/xray/)  | Common vulnerabilities and exposures (CVE) analysis, Open-source software (OSS) license compliance | |
 
-## Known Issues
-
-We currently have the following known issues:
-
-* The Voter Portal does not support a stricter Content-Security-Policy (CSP) header after the Angular migration.
-
 ## Changelog
 
 An overview of all major changes within the published releases is available [here.](CHANGELOG.md)
