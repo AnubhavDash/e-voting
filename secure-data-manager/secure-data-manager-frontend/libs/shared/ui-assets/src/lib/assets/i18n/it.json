@@ -448,9 +448,21 @@
 			}
 		},
 		"tallySection": {
+			"displayTestVotes": "Mostra voti di prova",
 			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
 			"fullTallyReady": "Tutte le cabine elettorali sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
+		},
+		"testVotesModal": {
+			"title": "Voti di prova"
 		}
+	},
+	"ballotBoxTestVoteList": {
+		"writeIns": "Write-ins",
+		"vote": "Voto",
+		"noWriteIns": "Nessun write-ins selezionato",
+		"emptyBallotBox": "Urna vuota",
+		"emptyCandidatePosition": "Posizione di candidato vuota",
+		"writeInPosition": "Candidato write-in"
 	},
 	"ballotBoxList": {
 		"category": "Categoria",

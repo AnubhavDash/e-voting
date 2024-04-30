@@ -449,9 +449,21 @@
 			}
 		},
 		"tallySection": {
+			"displayTestVotes": "Display test votes",
 			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes.",
 			"fullTallyReady": "All ballot boxes are decrypted, please collect the Verifier tally dataset."
+		},
+		"testVotesModal": {
+			"title": "Test votes"
 		}
+	},
+	"ballotBoxTestVoteList": {
+		"writeIns": "Write-ins",
+		"vote": "Vote",
+		"noWriteIns": "No write-ins selected",
+		"emptyBallotBox": "Empty ballot box",
+		"emptyCandidatePosition": "Empty candidate position",
+		"writeInPosition": "Write-in candidate"
 	},
 	"ballotBoxList": {
 		"category": "Category",

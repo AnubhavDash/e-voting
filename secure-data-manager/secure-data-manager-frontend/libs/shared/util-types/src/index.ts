@@ -3,6 +3,7 @@
  */
 export * from './lib/ballot-box-category';
 export * from './lib/ballot-box';
+export * from './lib/ballot-box-test-vote';
 export * from './lib/app-tokens';
 export * from './lib/board-member';
 export * from './lib/configuration-file';

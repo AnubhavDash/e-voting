@@ -449,9 +449,21 @@
 			}
 		},
 		"tallySection": {
+			"displayTestVotes": "Teststimmen anzeigen",
 			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
 			"fullTallyReady": "Alle Urnen sind entschlüsselt, bitte starten Sie die Datensammlung für den Verifier."
+		},
+		"testVotesModal": {
+			"title": "Teststimmen"
 		}
+	},
+	"ballotBoxTestVoteList": {
+		"writeIns": "Nicht genannte Personen",
+		"vote": "Stimme",
+		"noWriteIns": "Keine nicht genannte Person ausgewählt",
+		"emptyBallotBox": "Leere Urne",
+		"emptyCandidatePosition": "Leere Kandidatenposition",
+		"writeInPosition": "Nicht genannte Person"
 	},
 	"ballotBoxList": {
 		"category": "Kategorie",
