@@ -1,8 +1,15 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import { Component, Input } from '@angular/core';
 import { NgIf } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  Input,
+  ElementRef,
+  ViewChild,
+} from '@angular/core';
+import SimpleBar from 'simplebar';
 
 @Component({
   selector: 'sdm-scrollbar',
@@ -10,7 +17,12 @@ import { NgIf } from '@angular/common';
   imports: [NgIf],
   templateUrl: './scrollbar.component.html',
 })
-export class ScrollbarComponent {
+export class ScrollbarComponent implements AfterViewInit {
   @Input() maxHeight: string = '100%';
+  @ViewChild('scrollable') private scrollableRef: ElementRef | undefined;
   constructor() {}
+
+  ngAfterViewInit(): void {
+    new SimpleBar(this.scrollableRef?.nativeElement);
+  }
 }

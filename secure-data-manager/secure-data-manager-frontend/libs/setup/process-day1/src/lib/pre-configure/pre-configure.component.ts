@@ -2,8 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
-import SimpleBar from 'simplebar';
+import { Component } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -47,7 +46,7 @@ import { ScrollbarComponent } from '@sdm/shared-feature-scrollbar';
   ],
   templateUrl: './pre-configure.component.html',
 })
-export class PreConfigureComponent implements AfterViewInit {
+export class PreConfigureComponent {
   configurationSummary: ConfigurationSummary | null = null;
   contests: ContestSummary[] = [];
   elections: ElectionSummary[] = [];
@@ -66,8 +65,6 @@ export class PreConfigureComponent implements AfterViewInit {
   isSummaryValid = false;
 
   wasPreConfigurationStarted = false;
-
-  @ViewChild('scrollable') private scrollableRef: ElementRef | undefined;
 
   constructor(
     private readonly translate: TranslateService,
@@ -98,10 +95,6 @@ export class PreConfigureComponent implements AfterViewInit {
       .subscribe(() => {
         this.wasPreConfigurationStarted = true;
       });
-  }
-
-  ngAfterViewInit() {
-    new SimpleBar(this.scrollableRef?.nativeElement);
   }
 
   get eventName() {
@@ -212,8 +205,8 @@ export class PreConfigureComponent implements AfterViewInit {
     );
 
     const authorizations = this.configurationSummary.authorizations.sort(
-        (a, b) => this.sortByName(a, b),
-      );
+      (a, b) => this.sortByName(a, b),
+    );
 
     this.regularAuthorizations = authorizations.filter(
       (authorization) => !authorization.isTest,

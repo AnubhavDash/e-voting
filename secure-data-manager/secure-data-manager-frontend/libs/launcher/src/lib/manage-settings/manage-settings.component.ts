@@ -2,14 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import { CommonModule } from '@angular/common';
-import {
-  AfterViewInit,
-  Component,
-  OnInit,
-  ElementRef,
-  ViewChild,
-} from '@angular/core';
-import SimpleBar from 'simplebar';
+import { Component, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
@@ -25,7 +18,7 @@ import { SeedValidator } from './seed.validator';
 import { PasswordValidators } from '@sdm/shared-feature-passwords';
 import { PolicyComponent } from '@sdm/shared-ui-components';
 import { NgxMaskDirective } from 'ngx-mask';
-import {ScrollbarComponent} from "@sdm/shared-feature-scrollbar";
+import { ScrollbarComponent } from '@sdm/shared-feature-scrollbar';
 
 @Component({
   selector: 'sdm-select-settings',
@@ -41,13 +34,12 @@ import {ScrollbarComponent} from "@sdm/shared-feature-scrollbar";
   ],
   templateUrl: './manage-settings.component.html',
 })
-export class ManageSettingsComponent implements OnInit, AfterViewInit {
+export class ManageSettingsComponent implements OnInit {
   settings: Settings | null = null;
   startingSDM = false;
   workspaceValid = true;
   hidePassword = true;
   sdmModes: string[] = ['SETUP', 'ONLINE', 'TALLY'];
-  @ViewChild('scrollable') private scrollableRef: ElementRef | undefined;
   chunkSizes = [
     { value: '100', label: 'normalElectionEvent' },
     { value: '20', label: 'bigElectionEvent' },
@@ -105,10 +97,6 @@ export class ManageSettingsComponent implements OnInit, AfterViewInit {
       },
       { validators: this.modeValidator },
     );
-  }
-
-  ngAfterViewInit(): void {
-    new SimpleBar(this.scrollableRef?.nativeElement);
   }
 
   get mode(): FormControl<string> {
