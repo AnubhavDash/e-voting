@@ -2,11 +2,21 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
+@use 'sass:map';
+@use '../base';
 @import '~simplebar/dist/simplebar.min.css';
 
+sdm-scrollbar {
+  display: block;
+  overflow: hidden;
+  flex: 0 1 auto;
+}
+
 .scrollable-content {
+  height: 100%;
   overflow-y: auto;
-  padding-right: 12px;
+  padding-inline-end: map.get(base.$spacers, 3);
+  padding-block-end: map.get(base.$spacers, 4);
 }
 
 .simplebar-scrollbar::before {
