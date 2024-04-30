@@ -20,53 +20,59 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableCantonConfigFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Repository
 @ConditionalOnProperty("role.isTally")
-public class CantonConfigTallyFileRepository extends XmlFileRepository<Configuration> implements CantonConfigFileRepository {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CantonConfigTallyFileRepository.class);
+public class TallyEvotingConfigFileRepository extends EvotingConfigFileRepository {
 
-	private static final String CANTON_CONFIG_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
+	private static final String EVOTING_CONFIG_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
+	private static final Logger LOGGER = LoggerFactory.getLogger(TallyEvotingConfigFileRepository.class);
 
 	private final PathResolver pathResolver;
+	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
-	public CantonConfigTallyFileRepository(
+	public TallyEvotingConfigFileRepository(
 			final PathResolver pathResolver,
+			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.pathResolver = pathResolver;
+		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
+	@Override
+	public void save(final Configuration configuration) {
+		throw new UnsupportedOperationException("This method is not supported for the Tally role.");
+	}
+
 	/**
-	 * Loads the canton config for the given election event id and validates it against the related XSD. The canton config is located in the
-	 * {@value CANTON_CONFIG_XML} file and the related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
+	 * Loads the evoting-config and validates it against the related XSD. The canton config is located in the {@value EVOTING_CONFIG_XML} file and the
+	 * related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
 	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.
 	 * <p>
 	 * This method also validates the signature of the loaded file.
 	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the contest configuration as an {@link Optional}.
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
-	 * @throws IllegalStateException     if the signature is invalid, or it could not be verified.
+	 * @throws IllegalStateException if the signature is invalid, or it could not be verified.
 	 */
-	public Optional<Configuration> load(final String electionEventId) {
+	@Override
+	public Optional<Configuration> load() {
+		final String electionEventId = electionEventService.findElectionEventId();
 
 		validateUUID(electionEventId);
 
 		LOGGER.debug("Loading canton config file. [electionEventId: {}]", electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(CANTON_CONFIG_XML);
+		final Path xmlFilePath = pathResolver.resolveConfigurationPath().resolve(EVOTING_CONFIG_XML);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [electionEventId: {}, xmlFilePath: {}]", electionEventId, xmlFilePath);
@@ -77,14 +83,9 @@ public class CantonConfigTallyFileRepository extends XmlFileRepository<Configura
 
 		checkState(isSignatureValid(configuration, electionEventId), "The signature of the configuration-anonymized is not valid.");
 
-		LOGGER.debug("File successfully loaded. [electionEventId: {}, file: {}]", electionEventId, CANTON_CONFIG_XML);
+		LOGGER.debug("File successfully loaded. [electionEventId: {}, file: {}]", electionEventId, EVOTING_CONFIG_XML);
 
 		return Optional.of(configuration);
-	}
-
-	@Override
-	public Optional<Configuration> loadPreConfiguration() {
-		return Optional.empty();
 	}
 
 	private boolean isSignatureValid(final Configuration configuration, final String electionEventId) {

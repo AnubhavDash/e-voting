@@ -53,7 +53,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		electoralBoardHashesPayloadFileRepository = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
 
@@ -92,7 +92,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
 		}
 

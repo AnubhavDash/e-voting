@@ -66,6 +66,8 @@ class ImportExportFileSystemServiceTest {
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path output;
 	@TempDir(cleanup = CleanupMode.ALWAYS)
+	private Path externalConfiguration;
+	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path verifierOutput;
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path printingOutput;
@@ -77,7 +79,7 @@ class ImportExportFileSystemServiceTest {
 
 	@BeforeEach
 	void setUp() throws IOException {
-		final PathResolver pathResolver = new SetupPathResolver(workspace, output, verifierOutput, printingOutput);
+		final PathResolver pathResolver = new SetupPathResolver(workspace, output, externalConfiguration, verifierOutput, printingOutput);
 		final WhiteListService whiteListServiceFullExport = new WhiteListService(true);
 		importExportFilesystemServiceFullExport = new ImportExportFileSystemService(pathResolver, whiteListServiceFullExport);
 

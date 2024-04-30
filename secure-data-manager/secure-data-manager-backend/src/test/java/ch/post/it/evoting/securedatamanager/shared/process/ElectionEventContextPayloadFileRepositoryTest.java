@@ -62,7 +62,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 		unsignedElectionEventId = unsignedElectionEventContextPayload.getElectionEventContext().electionEventId();
 
-		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
 
@@ -84,7 +84,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
 		}

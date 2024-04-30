@@ -94,10 +94,7 @@
 	},
 	"preConfigure": {
 		"title": "Préconfiguration du scrutin",
-		"instruction": {
-			"upload": "Veuillez téléverser le fichier de configuration.",
-			"validateAndStart": "Veuillez valider le scrutin et démarrer la préconfiguration."
-		},
+		"instruction": "Veuillez valider le scrutin et démarrer la préconfiguration.",
 		"encryptionGroupSeed": "Graine du paramètre de chiffrement",
 		"eventSummary": {
 			"electionEvent": {
@@ -173,21 +170,15 @@
 		},
 		"confirmation": "Je confirme que toutes les informations sont correctes.",
 		"pageActions": {
-			"uploadFile": {
-				"instruction": "Sélectionnez le fichier à charger.",
-				"inProgress": "Chargement du fichier en cours...",
-				"upload": "Charges le fichier",
-				"error": "Le fichier chargé n'est pas valide. Sélectionnez un autre fichier à charger."
-			},
-			"validateAndStart": {
-				"instruction": "Veuillez valider le scrutin et démarrer la préconfiguration.",
-				"cancel": "Annuler la préconfiguration",
-				"start": "Préconfigurer"
-			},
+			"instruction": "Veuillez valider le scrutin et démarrer la préconfiguration.",
+			"loadingSummary": "Chargement des informations du scrutin...",
+			"preConfigure": "Préconfigurer",
+			"reload": "Recharger",
 			"inProgress": "Préconfiguration en cours...",
 			"complete": "La préconfiguration a été traitée avec succès !",
 			"error": {
 				"DEFAULT": "La préconfiguration a échoué. Veuillez réessayer s'il vous plaît.",
+				"LOADING_SUMMARY_ERROR": "Le chargement des informations du scrutin a échoué. Veuillez réessayer s'il vous plaît.",
 				"IO_EXCEPTION": "La lecture du fichier a échoué. Veuillez vérifier le fichier et réessayer.",
 				"UNCHECKED_IO_EXCEPTION": "Le téléversement a échoué. Veuillez vérifier que le dossier input existe et réessayer."
 			}
@@ -535,6 +526,7 @@
 				"workspaceFolder": "Dossier de l'espace de travail",
 				"workspaceFolderError": "Le dossier de l'espace de travail n'existe pas.",
 				"outputFolder": "Dossier d'exportation",
+				"externalConfigurationFolder": "Emplacement du fichier de configuration externe (configuration-anonymized.xml).",
 				"printFolder": "Dossier du fichier d'impression",
 				"verifierFolder": "Dossier des données du Verifier",
 				"disFolder": "Dossier des données du DIS",

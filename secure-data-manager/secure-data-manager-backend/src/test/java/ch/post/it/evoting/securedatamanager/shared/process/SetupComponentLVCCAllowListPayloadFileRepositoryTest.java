@@ -62,7 +62,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
 
@@ -109,7 +109,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			setupComponentLVCCAllowListPayloadFileRepositoryTemp = new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper,
 					pathResolver);
 		}

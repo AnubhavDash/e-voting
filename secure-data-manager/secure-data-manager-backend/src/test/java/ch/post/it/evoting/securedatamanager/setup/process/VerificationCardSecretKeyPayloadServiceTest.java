@@ -57,7 +57,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepository =
 				new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
@@ -91,7 +91,7 @@ class VerificationCardSecretKeyPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			final VerificationCardSecretKeyPayloadFileRepository verificationCardSecretKeyPayloadFileRepositoryTemp =
 					new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);

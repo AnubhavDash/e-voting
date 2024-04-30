@@ -76,6 +76,10 @@ const convertRawSettingsToUISettings = (rawSettings) => {
       'voting-server.connection.client-keystore-password-location',
     ),
     outputFolder: outputFolder,
+    externalConfigurationFolder: getValueFromKey(
+      rawSettings.properties,
+      'sdm.external.configuration.folder.path',
+    ),
     printFolder: getValueFromKey(
       rawSettings.properties,
       'sdm.output.print.folder.path',
@@ -204,6 +208,10 @@ const convertUISettingsToRawSettings = (UISettings) => {
       rawSettings.properties.push({
         key: 'choiceCodeGenerationChunkSize',
         value: UISettings.choiceCodeGenerationChunkSize,
+      });
+      rawSettings.properties.push({
+        key: 'sdm.external.configuration.folder.path',
+        value: UISettings.externalConfigurationFolder,
       });
       rawSettings.properties.push({
         key: 'sdm.output.print.folder.path',

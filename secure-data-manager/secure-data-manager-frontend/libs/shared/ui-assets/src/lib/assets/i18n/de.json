@@ -94,10 +94,7 @@
 	},
 	"preConfigure": {
 		"title": "Vorkonfiguration des Urnengangs",
-		"instruction": {
-			"upload": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
-			"validateAndStart": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration."
-		},
+		"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
 		"encryptionGroupSeed": "Verschlüsselungsparameter-Seed",
 		"eventSummary": {
 			"electionEvent": {
@@ -173,21 +170,15 @@
 		},
 		"confirmation": "Ich bestätige, dass alle Informationen korrekt sind.",
 		"pageActions": {
-			"uploadFile": {
-				"instruction": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
-				"inProgress": "Vor-Konfigurationsdatei wird hochgeladen...",
-				"upload": "Datei hochladen",
-				"error": "Die hochgeladene Vor-Konfigurationsdatei ist ungültig. Wählen Sie eine andere Vor-Konfigurationsdatei zum Hochladen aus."
-			},
-			"validateAndStart": {
-				"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
-				"cancel": "Vorkonfiguration abbrechen",
-				"start": "Vorkonfigurieren"
-			},
+			"instruction": "Bitte überprüfen Sie die Informationen und starten Sie die Vorkonfiguration.",
+			"loadingSummary": "Informationen werden geladen...",
+			"preConfigure": "Vorkonfigurieren",
+			"reload": "Informationen neu laden",
 			"inProgress": "Vorkonfiguration in Bearbeitung...",
 			"complete": "Vorkonfiguration erfolgreich!",
 			"error": {
 				"DEFAULT": "Die Konfiguration ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+				"LOADING_SUMMARY_ERROR": "Die Informationen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
 				"IO_EXCEPTION": "Die Datei konnte nicht gelesen werden. Bitte überprüfen Sie die Datei und versuchen Sie es erneut.",
 				"UNCHECKED_IO_EXCEPTION": "Die Datei konnte nicht geladen werden. Bitte überprüfen Sie, dass der input-Order existiert und versuchen Sie es erneut."
 			}
@@ -535,6 +526,7 @@
 				"workspaceFolder": "Arbeitsbereichsordner",
 				"workspaceFolderError": "Der Arbeitsbereichsordner existiert nicht.",
 				"outputFolder": "Exportordner",
+				"externalConfigurationFolder": "Speicherort der externen Konfigurationsdatei (configuration-anonymized.xml).",
 				"printFolder": "Ordner für die Druckdatei",
 				"verifierFolder": "Ordner für Verifier-Daten",
 				"disFolder": "Ordner der DIS-Daten",

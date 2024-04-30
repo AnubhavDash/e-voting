@@ -104,18 +104,36 @@ public class WorkflowStepRunner {
 	}
 
 	/**
-	 * <p>Runs a {@code workflowStep} composed of a single {@code workflowTask}. Default actions are executed in case of success and failure, while
-	 * {@code completeAction} is executed on completion.</p>
+	 * <p>Runs a {@code workflowStep} composed of a single {@code workflowTask}. Default actions are executed in case of success, failure and
+	 * completion.</p>
 	 *
 	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
 	 *
 	 * @param workflowStep the workflow step to execute. Must be non-null.
 	 * @param workflowTask the associated task to execute. Must be non-null.
 	 */
+	public void run(final WorkflowStep workflowStep, final PreWorkflowTask<?> preWorkflowTask, final WorkflowTask workflowTask) {
+		checkNotNull(workflowStep);
+		checkNotNull(workflowTask);
+
+		run(workflowStep, preWorkflowTask, List.of(workflowTask), EMPTY_ACTION, EMPTY_ACTION, EMPTY_ACTION, fixedThreadExecutorService);
+	}
+
+	/**
+	 * <p>Runs a {@code workflowStep} composed of a single {@code workflowTask}. Default actions are executed in case of success and failure, while
+	 * {@code completeAction} is executed on completion.</p>
+	 *
+	 * <p>See {@link #run(WorkflowStep, PreWorkflowTask, List, Runnable, Runnable, Runnable, ExecutorService)}.
+	 *
+	 * @param workflowStep   the workflow step to execute. Must be non-null.
+	 * @param workflowTask   the associated task to execute. Must be non-null.
+	 * @param completeAction the action to be executed on completion of the workflow step.
+	 */
 	public void run(final WorkflowStep workflowStep, final PreWorkflowTask<?> preWorkflowTask, final WorkflowTask workflowTask,
 			final Runnable completeAction) {
 		checkNotNull(workflowStep);
 		checkNotNull(workflowTask);
+		checkNotNull(completeAction);
 
 		run(workflowStep, preWorkflowTask, List.of(workflowTask), EMPTY_ACTION, EMPTY_ACTION, completeAction, fixedThreadExecutorService);
 	}

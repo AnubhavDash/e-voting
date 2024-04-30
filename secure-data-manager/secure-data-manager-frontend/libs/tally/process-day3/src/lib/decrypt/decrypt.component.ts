@@ -9,8 +9,8 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
 import {BallotBoxListComponent} from '@sdm/shared-feature-ballot-box-list';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
-import {BallotBox, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
-import {concat, map, Observable, startWith, tap} from 'rxjs';
+import {BallotBox, WorkflowState, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
+import {map, merge, Observable, startWith, switchMap, tap} from 'rxjs';
 import {DecryptService} from './decrypt.service';
 import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {PageActionsComponent} from '@sdm/shared-ui-components';
@@ -47,33 +47,15 @@ export class DecryptComponent implements OnInit {
 			startWith(WorkflowStatus.Ready),
 		);
 
-		const fetchBallotBoxes$ = this.decryptService.getBallotBoxes().pipe(
+		this.decryptService.getBallotBoxes().pipe(
 			tap((ballotBoxes) => {
-				ballotBoxes.forEach((ballotBox) => {
-					this.ballotBoxById.set(ballotBox.id, ballotBox);
-				});
+				this.registerBallotBoxes(ballotBoxes);
 			}),
-		);
-
-		const moveDecryptedBallotBoxes$ = this.workflowStates
-			.get(WorkflowStep.DecryptBallotBox)
-			.pipe(
-				tap((state) => {
-					const ballotBox = this.ballotBoxById.get(state.contextId ?? '');
-					if (!ballotBox) return;
-					if (state.status === WorkflowStatus.Ready) {
-						this.decryptableBallotBoxes.add(ballotBox);
-					}
-					if (state.status === WorkflowStatus.Complete) {
-						this.decryptableBallotBoxes.delete(ballotBox);
-						this.exportableBallotBoxes.add(ballotBox);
-					}
-				}),
-			);
-
-		concat(fetchBallotBoxes$, moveDecryptedBallotBoxes$)
-			.pipe(takeUntilDestroyed())
-			.subscribe();
+			switchMap(ballotBoxes => this.getAllBallotBoxStates(ballotBoxes)),
+			takeUntilDestroyed()
+		).subscribe((state) => {
+			this.moveBallotBoxDependingOnState(state);
+		});
 	}
 
 	get hasSelection(): boolean {
@@ -96,5 +78,33 @@ export class DecryptComponent implements OnInit {
 			relativeTo: this.route,
 			state: {ballotBoxesToDecrypt: this.selectedBallotBoxes},
 		});
+	}
+
+	private registerBallotBoxes(ballotBoxes: BallotBox[]) {
+		ballotBoxes.forEach((ballotBox) => {
+			this.ballotBoxById.set(ballotBox.id, ballotBox);
+		});
+	}
+
+	private getAllBallotBoxStates(ballotBoxes: BallotBox[]): Observable<WorkflowState> {
+		const ballotBoxStates = ballotBoxes.map((ballotBox) =>
+			this.workflowStates.get(WorkflowStep.DecryptBallotBox, ballotBox.id)
+		);
+
+		return merge(...ballotBoxStates);
+	}
+
+	private moveBallotBoxDependingOnState(state: WorkflowState) {
+		const ballotBox = this.ballotBoxById.get(state.contextId ?? '');
+		if (!ballotBox) return;
+
+		if (state.status === WorkflowStatus.Ready) {
+			this.decryptableBallotBoxes.add(ballotBox);
+		}
+
+		if (state.status === WorkflowStatus.Complete) {
+			this.decryptableBallotBoxes.delete(ballotBox);
+			this.exportableBallotBoxes.add(ballotBox);
+		}
 	}
 }

@@ -74,7 +74,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 			final Path tempDir) throws IOException {
 		objectMapper = spy(DomainObjectMapper.getNewInstance());
 
-		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 		setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 
 		setupComponentPublicKeysPayloadFileRepository.save(validSetupComponentPublicKeysPayload());
@@ -132,7 +132,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			setupComponentPublicKeysPayloadFileRepository1 = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 		}
 

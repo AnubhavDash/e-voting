@@ -41,7 +41,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 class SetupKeyPairFileRepositoryTest {
 
@@ -65,7 +64,7 @@ class SetupKeyPairFileRepositoryTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+		pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(gqGroup);
@@ -91,7 +90,7 @@ class SetupKeyPairFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+			final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, pathResolver, electionEventContextPayloadService);
 		}
 

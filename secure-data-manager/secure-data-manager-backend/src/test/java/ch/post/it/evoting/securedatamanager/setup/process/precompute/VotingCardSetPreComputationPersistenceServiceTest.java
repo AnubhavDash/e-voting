@@ -77,9 +77,9 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GetVoterAuthenticationDataService;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
@@ -110,7 +110,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
 			argon2);
-	private final CantonConfigService cantonConfigConfigService = mock(CantonConfigService.class);
+	private final EvotingConfigService evotingConfigService = mock(EvotingConfigService.class);
 	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
 			hash, argon2, BaseEncodingFactory.createBase64());
 	@Spy
@@ -141,7 +141,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 		votingCardSetPrecomputationPersistenceService = new VotingCardSetPreComputationPersistenceService(
 				electionEventService,
 				electionEventContextPayloadService,
-				cantonConfigConfigService,
+				evotingConfigService,
 				setupComponentVerificationDataPayloadFileRepository,
 				signatureKeystoreService,
 				verificationCardSecretKeyPayloadService,
@@ -180,7 +180,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
 			when(electionEventContextPayloadService.loadEncryptionGroup(any())).thenReturn(gqGroup);
 			when(electionEventContextPayloadService.load(any())).thenReturn(electionEventContextPayload);
-			when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration());
+			when(evotingConfigService.load()).thenReturn(getConfiguration());
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).remove(electionEventId, verificationCardSetId);
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).store(any());
 			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));

@@ -94,10 +94,7 @@
 	},
 	"preConfigure": {
 		"title": "Preconfiguration of Election Event",
-		"instruction": {
-			"upload": "Please upload the election event configuration file.",
-			"validateAndStart": "Please validate the election event configuration and start the preconfiguration."
-		},
+		"instruction": "Please validate the election event configuration and start the preconfiguration.",
 		"encryptionGroupSeed": "Encryption parameter seed",
 		"eventSummary": {
 			"electionEvent": {
@@ -173,21 +170,15 @@
 		},
 		"confirmation": "I confirm that all the information are correct.",
 		"pageActions": {
-			"uploadFile": {
-				"instruction": "Select file to upload.",
-				"inProgress": "File upload in progress...",
-				"upload": "Upload file",
-				"error": "The uploaded file is not valid. Select another file to upload."
-			},
-			"validateAndStart": {
-				"instruction": "Please validate the Election event contest and start the preconfiguration.",
-				"cancel": "Cancel preconfiguration",
-				"start": "Preconfigure"
-			},
+			"instruction": "Please validate the Election event contest and start the preconfiguration.",
+			"loadingSummary": "Loading contest summary...",
+			"preConfigure": "Preconfigure",
+			"reload": "Reload",
 			"inProgress": "Preconfiguration in progress...",
 			"complete": "Preconfiguration has been processed successfully!",
 			"error": {
-				"default": "The preconfiguration of the election event has failed. Please try again.",
+				"DEFAULT": "The preconfiguration of the election event has failed. Please try again.",
+				"LOADING_SUMMARY_ERROR": "The loading of the contest summary has failed. Please try again.",
 				"IO_EXCEPTION": "The file could not be read. Please check the file and try again.",
 				"UNCHECKED_IO_EXCEPTION": "The file upload has failed. Please check that the input folder exists and try again."
 			}
@@ -535,6 +526,7 @@
 				"workspaceFolder": "Workspace folder",
 				"workspaceFolderError": "The workspace folder does not exist.",
 				"outputFolder": "Export folder",
+				"externalConfigurationFolder": "External configuration location (configuration-anonymized.xml).",
 				"printFolder": "Print data folder",
 				"verifierFolder": "Verifier data folder",
 				"disFolder": "DIS data folder",

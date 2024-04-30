@@ -94,10 +94,7 @@
 	},
 	"preConfigure": {
 		"title": "Preconfigurazione dell'Evento Elettorale",
-		"instruction": {
-			"upload": "Si prega di caricare il file di preconfigurazione.",
-			"validateAndStart": "Si prega di validare l'evento elettorale e avviare la preconfigurazione."
-		},
+		"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
 		"encryptionGroupSeed": "Seme del parametro di crittografia",
 		"eventSummary": {
 			"electionEvent": {
@@ -173,21 +170,15 @@
 		},
 		"confirmation": "Confermo che tutte le informazioni sono corrette.",
 		"pageActions": {
-			"uploadFile": {
-				"instruction": "Si prega di caricare il file di preconfigurazione.",
-				"inProgress": "Caricamento del file di preconfigurazione in corso...",
-				"upload": "Carica il file",
-				"error": "Il file di preconfigurazione caricato non è valido. Seleziona un altro file da caricare."
-			},
-			"validateAndStart": {
-				"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
-				"cancel": "Annulla la preconfigurazione",
-				"start": "Preconfigura"
-			},
+			"instruction": "Si prega di validare l'evento elettorale e avviare la preconfigurazione.",
+			"loadingSummary": "Loading contest summary...",
+			"preConfigure": "Preconfigura",
+			"reload": "Ricarica",
 			"inProgress": "Preconfigurazione in corso...",
 			"complete": "La preconfigurazione è stata elaborata con successo!",
 			"error": {
 				"DEFAULT": "La preconfigurazione non è riuscita. Riprovare.",
+				"LOADING_SUMMARY_ERROR": "Il caricamento del riepilogo dell'evento elettorale è fallito. Riprovare.",
 				"IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare.",
 				"UNCHECKED_IO_EXCEPTION": "Il caricamento del file di preconfigurazione è fallito. Si prega di verificare che la cartella di input esista e riprovare."
 			}
@@ -534,6 +525,7 @@
 				"workspaceFolder": "Cartella dello Spazio di Lavoro",
 				"workspaceFolderError": "La Cartella dello Spazio di Lavoro non esiste.",
 				"outputFolder": "Cartella di Esportazione",
+				"externalConfigurationFolder": "Posizione della configurazione esterna (configuration-anonymized.xml).",
 				"printFolder": "Cartella dei Dati di Stampa",
 				"verifierFolder": "Cartella dei Dati del Verifier",
 				"disFolder": "Cartella dei Dati del DIS",

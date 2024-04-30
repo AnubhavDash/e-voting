@@ -65,7 +65,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepository =
 				new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);
@@ -114,7 +114,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepositoryTemp =
 					new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);

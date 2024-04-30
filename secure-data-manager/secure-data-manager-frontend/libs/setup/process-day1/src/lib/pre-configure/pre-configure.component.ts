@@ -1,265 +1,241 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import {CommonModule} from '@angular/common';
+import {Component, DestroyRef} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {PageActionsComponent, PolicyComponent} from '@sdm/shared-ui-components';
+import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {
-  PageActionsComponent,
-  PolicyComponent,
-} from '@sdm/shared-ui-components';
-import { RouterLinkNextDirective } from '@sdm/shared-ui-directives';
-import {
-  AuthorizationSummary,
-  ConfigurationSummary,
-  ContestSummary,
-  ElectionSummary,
-  QuestionSummary,
-  VoteSummary,
-  WorkflowStatus,
-  WorkflowStep,
+	AuthorizationSummary,
+	ConfigurationSummary,
+	ContestSummary,
+	ElectionSummary,
+	QuestionSummary,
+	VoteSummary,
+	WorkflowStatus,
+	WorkflowStep
 } from '@sdm/shared-util-types';
-import { NgxMaskDirective } from 'ngx-mask';
-import { PreConfigureService } from './pre-configure.service';
-import { ProgressComponent } from '@sdm/shared-feature-progress';
-import { SummaryService, WorkflowStateService } from '@sdm/shared-ui-services';
-import { filter, mergeMap, take } from 'rxjs';
-import { MarkdownPipe } from 'ngx-markdown';
-import { ScrollbarComponent } from '@sdm/shared-feature-scrollbar';
+import {NgxMaskDirective} from 'ngx-mask';
+import {PreConfigureService} from './pre-configure.service';
+import {ProgressComponent} from '@sdm/shared-feature-progress';
+import {SummaryService, WorkflowStateService} from '@sdm/shared-ui-services';
+import {MarkdownPipe} from 'ngx-markdown';
+import {ScrollbarComponent} from "@sdm/shared-feature-scrollbar";
+import {catchError, EMPTY, switchMap} from "rxjs";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
-  selector: 'sdm-preconfigure',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    TranslateModule,
-    NgxMaskDirective,
-    PolicyComponent,
-    PageActionsComponent,
-    RouterLinkNextDirective,
-    ProgressComponent,
-    FormsModule,
-    MarkdownPipe,
-    ScrollbarComponent,
-  ],
-  templateUrl: './pre-configure.component.html',
+	selector: 'sdm-preconfigure',
+	standalone: true,
+	imports: [
+		CommonModule,
+		TranslateModule,
+		NgxMaskDirective,
+		PolicyComponent,
+		PageActionsComponent,
+		RouterLinkNextDirective,
+		ProgressComponent,
+		MarkdownPipe,
+		FormsModule,
+		ScrollbarComponent,
+	],
+	templateUrl: './pre-configure.component.html',
 })
 export class PreConfigureComponent {
-  configurationSummary: ConfigurationSummary | null = null;
-  contests: ContestSummary[] = [];
-  elections: ElectionSummary[] = [];
-  votes: VoteSummary[] = [];
-  regularAuthorizations: AuthorizationSummary[] = [];
-  testAuthorizations: AuthorizationSummary[] = [];
-  testAuthorizationsByElectionId = new Map<string, AuthorizationSummary[]>();
-  regularAuthorizationsByElectionId = new Map<string, AuthorizationSummary[]>();
-  testAuthorizationsByVoteId = new Map<string, AuthorizationSummary[]>();
-  regularAuthorizationsByVoteId = new Map<string, AuthorizationSummary[]>();
-  questionsByVoteId = new Map<string, QuestionSummary[]>();
-  isLoadingConfiguration: boolean = false;
-  isUploadError: boolean = false;
+	configurationSummary: ConfigurationSummary | null = null;
+	contests: ContestSummary[] = [];
+	elections: ElectionSummary[] = [];
+	votes: VoteSummary[] = [];
+	regularAuthorizations: AuthorizationSummary[] = [];
+	testAuthorizations: AuthorizationSummary[] = [];
+	testAuthorizationsByElectionId = new Map<string, AuthorizationSummary[]>();
+	regularAuthorizationsByElectionId = new Map<string, AuthorizationSummary[]>();
+	testAuthorizationsByVoteId = new Map<string, AuthorizationSummary[]>();
+	regularAuthorizationsByVoteId = new Map<string, AuthorizationSummary[]>();
+	questionsByVoteId = new Map<string, QuestionSummary[]>();
 
-  isContestConfirmed = false;
-  isSummaryValid = false;
+	loadingSummaryError = false;
+	workflowStatus: WorkflowStatus = WorkflowStatus.Idle;
+	loadingSummary = false;
+	isContestConfirmed = false;
+	protected readonly WorkflowStatus = WorkflowStatus;
 
-  wasPreConfigurationStarted = false;
+	constructor(
+		private readonly translate: TranslateService,
+		private readonly preConfigureService: PreConfigureService,
+		private readonly summaryService: SummaryService,
+		private readonly workflowStates: WorkflowStateService,
+		private readonly destroyRef: DestroyRef,
+	) {
+		this.loadConfigurationSummary();
+	}
 
-  constructor(
-    private readonly translate: TranslateService,
-    private readonly preConfigureService: PreConfigureService,
-    private readonly summaryService: SummaryService,
-    private readonly fb: FormBuilder,
-    private readonly workflowStates: WorkflowStateService,
-  ) {
-    // if the pre-configuration is in progress or complete when the component loads, then retrieve the summary
-    this.workflowStates
-      .get(WorkflowStep.PreConfigure)
-      .pipe(
-        take(1),
-        filter((state) => state.status === WorkflowStatus.Complete),
-        mergeMap(() => this.summaryService.getConfigurationSummary()),
-      )
-      .subscribe((configurationSummary) => {
-        this.setConfigurationSummary(configurationSummary);
-      });
+	reload() {
+		this.configurationSummary = null;
+		this.loadConfigurationSummary();
+	}
 
-    // mark the pre-configuration as started as soon as a status in progress or complete is received
-    this.workflowStates
-      .get(WorkflowStep.PreConfigure)
-      .pipe(
-        filter((state) => state.status !== WorkflowStatus.Ready),
-        take(1),
-      )
-      .subscribe(() => {
-        this.wasPreConfigurationStarted = true;
-      });
-  }
+	get eventName() {
+		if (!this.configurationSummary) {
+			return '';
+		}
 
-  get eventName() {
-    if (!this.configurationSummary) return '';
-    return (
-      this.configurationSummary.contestDescription[
-        this.translate.currentLang
-      ] ||
-      this.configurationSummary.contestDescription[this.translate.defaultLang]
-    );
-  }
+		return (
+			this.configurationSummary.contestDescription[
+				this.translate.currentLang
+				] ||
+			this.configurationSummary.contestDescription[this.translate.defaultLang]
+		);
+	}
 
-  uploadPreConfigurationFile(e: Event) {
-    this.isUploadError = false;
-    const { files } = e.target as HTMLInputElement;
-    if (!files?.length) return;
+	preConfigure() {
+		this.preConfigureService.preConfigureElectionEvent();
+	}
 
-    this.isLoadingConfiguration = true;
-    this.preConfigureService
-      .upload(files[0])
-      .subscribe({
-        next: (configurationSummary) => {
-          this.setConfigurationSummary(configurationSummary);
-        },
-        error: () => {
-          this.isUploadError = true;
-        },
-      })
-      .add(() => {
-        this.isLoadingConfiguration = false;
-      });
-  }
+	getElectionGroupPosition(electionId: string): number {
+		const electionGroup = this.configurationSummary?.electionGroups.find(
+			(electionGroup) =>
+				electionGroup.elections.find(
+					(election) => election.electionId === electionId,
+				),
+		);
 
-  getElectionGroupPosition(electionId: string): number {
-    const electionGroup = this.configurationSummary?.electionGroups.find(
-      (electionGroup) =>
-        electionGroup.elections.find(
-          (election) => election.electionId === electionId,
-        ),
-    );
+		if (!electionGroup) return -1;
 
-    if (!electionGroup) return -1;
+		return electionGroup.electionGroupPosition;
+	}
 
-    return electionGroup.electionGroupPosition;
-  }
+	private loadConfigurationSummary() {
+		this.workflowStates
+			.get(WorkflowStep.PreConfigure)
+			.pipe(
+				switchMap((state) => {
+						this.workflowStatus = state.status
 
-  cancelPreConfiguration() {
-    this.clearContestSummary();
+						if (state.status === WorkflowStatus.Ready) {
+							this.loadingSummary = true;
+							this.loadingSummaryError = false;
+							return this.preConfigureService.previewSummary();
+						}
+						if (state.status === WorkflowStatus.Complete) {
+							this.loadingSummary = true;
+							this.loadingSummaryError = false;
+							return this.summaryService.getSummary();
+						}
 
-    this.isSummaryValid = false;
-    this.isContestConfirmed = false;
-  }
+						return EMPTY;
+					}
+				),
+				catchError(() => {
+					this.loadingSummaryError = true
+					this.loadingSummary = false;
+					return EMPTY;
+				}),
+				takeUntilDestroyed(this.destroyRef)
+			)
+			.subscribe((configurationSummary) => {
+				this.loadingSummary = false;
+				this.setConfigurationSummary(configurationSummary);
+			});
+	}
 
-  preConfigure() {
-    if (!this.isSummaryValid) return;
-    this.isContestConfirmed = this.isSummaryValid;
-    this.preConfigureService.preConfigureElectionEvent();
-  }
+	private sortByName(a: AuthorizationSummary, b: AuthorizationSummary): number {
+		return a.authorizationName.localeCompare(b.authorizationName);
+	}
 
-  private sortByName(a: AuthorizationSummary, b: AuthorizationSummary): number {
-    return a.authorizationName.localeCompare(b.authorizationName);
-  }
+	private setConfigurationSummary(configurationSummary: ConfigurationSummary) {
+		this.configurationSummary = configurationSummary;
 
-  private clearContestSummary() {
-    this.configurationSummary = null;
-    this.elections = [];
-    this.votes = [];
-    this.regularAuthorizations = [];
-    this.testAuthorizations = [];
-    this.testAuthorizationsByElectionId.clear();
-    this.regularAuthorizationsByElectionId.clear();
-    this.testAuthorizationsByVoteId.clear();
-    this.regularAuthorizationsByVoteId.clear();
-  }
+		this.elections = this.configurationSummary.electionGroups
+			.sort((a, b) => a.electionGroupPosition - b.electionGroupPosition)
+			.flatMap((electionGroup) => electionGroup.elections)
+			.sort((a, b) => a.electionPosition - b.electionPosition);
 
-  private setConfigurationSummary(configurationSummary: ConfigurationSummary) {
-    this.configurationSummary = configurationSummary;
+		this.votes = this.configurationSummary.votes.sort(
+			(a, b) => a.votePosition - b.votePosition,
+		);
 
-    this.elections = this.configurationSummary.electionGroups
-      .sort((a, b) => a.electionGroupPosition - b.electionGroupPosition)
-      .flatMap((electionGroup) => electionGroup.elections)
-      .sort((a, b) => a.electionPosition - b.electionPosition);
+		const electionContests: ContestSummary[] = this.elections.map(
+			(election) => {
+				return {
+					id: election.electionId,
+					position: this.getElectionGroupPosition(election.electionId),
+					election: election,
+				};
+			},
+		);
 
-    this.votes = this.configurationSummary.votes.sort(
-      (a, b) => a.votePosition - b.votePosition,
-    );
+		const voteContests: ContestSummary[] = this.votes.map((vote) => {
+			return {
+				id: vote.voteId,
+				position: vote.votePosition,
+				vote: vote,
+			};
+		});
 
-    const electionContests: ContestSummary[] = this.elections.map(
-      (election) => {
-        return {
-          id: election.electionId,
-          position: this.getElectionGroupPosition(election.electionId),
-          election: election,
-        };
-      },
-    );
+		this.contests = [...electionContests, ...voteContests].sort(
+			(a, b) => a.position - b.position,
+		);
 
-    const voteContests: ContestSummary[] = this.votes.map((vote) => {
-      return {
-        id: vote.voteId,
-        position: vote.votePosition,
-        vote: vote,
-      };
-    });
+		const authorizations = this.configurationSummary.authorizations.sort(
+			(a, b) => this.sortByName(a, b),
+		);
 
-    this.contests = [...electionContests, ...voteContests].sort(
-      (a, b) => a.position - b.position,
-    );
+		this.regularAuthorizations = authorizations.filter(
+			(authorization) => !authorization.isTest,
+		);
 
-    const authorizations = this.configurationSummary.authorizations.sort(
-      (a, b) => this.sortByName(a, b),
-    );
+		this.testAuthorizations = authorizations.filter(
+			(authorization) => authorization.isTest,
+		);
 
-    this.regularAuthorizations = authorizations.filter(
-      (authorization) => !authorization.isTest,
-    );
+		this.configurationSummary.electionGroups.forEach((electionGroup) => {
+			const electionGroupTestAuthorizations = electionGroup.authorizations
+				.filter((authorization) => authorization.isTest)
+				.sort((a, b) => this.sortByName(a, b));
 
-    this.testAuthorizations = authorizations.filter(
-      (authorization) => authorization.isTest,
-    );
+			electionGroup.elections.forEach((election) => {
+				this.testAuthorizationsByElectionId.set(
+					election.electionId,
+					electionGroupTestAuthorizations,
+				);
+			});
 
-    this.configurationSummary.electionGroups.forEach((electionGroup) => {
-      const electionGroupTestAuthorizations = electionGroup.authorizations
-        .filter((authorization) => authorization.isTest)
-        .sort((a, b) => this.sortByName(a, b));
+			const electionGroupRegularAuthorizations = electionGroup.authorizations
+				.filter((authorization) => !authorization.isTest)
+				.sort((a, b) => this.sortByName(a, b));
 
-      electionGroup.elections.forEach((election) => {
-        this.testAuthorizationsByElectionId.set(
-          election.electionId,
-          electionGroupTestAuthorizations,
-        );
-      });
+			electionGroup.elections.forEach((election) => {
+				this.regularAuthorizationsByElectionId.set(
+					election.electionId,
+					electionGroupRegularAuthorizations,
+				);
+			});
+		});
 
-      const electionGroupRegularAuthorizations = electionGroup.authorizations
-        .filter((authorization) => !authorization.isTest)
-        .sort((a, b) => this.sortByName(a, b));
+		this.votes.forEach((vote) => {
+			const voteTestAuthorizations = vote.authorizations
+				.filter((authorization) => authorization.isTest)
+				.sort((a, b) => this.sortByName(a, b));
 
-      electionGroup.elections.forEach((election) => {
-        this.regularAuthorizationsByElectionId.set(
-          election.electionId,
-          electionGroupRegularAuthorizations,
-        );
-      });
-    });
+			this.testAuthorizationsByVoteId.set(vote.voteId, voteTestAuthorizations);
 
-    this.votes.forEach((vote) => {
-      const voteTestAuthorizations = vote.authorizations
-        .filter((authorization) => authorization.isTest)
-        .sort((a, b) => this.sortByName(a, b));
+			const voteRegularAuthorizations = vote.authorizations
+				.filter((authorization) => !authorization.isTest)
+				.sort((a, b) => this.sortByName(a, b));
 
-      this.testAuthorizationsByVoteId.set(vote.voteId, voteTestAuthorizations);
+			this.regularAuthorizationsByVoteId.set(
+				vote.voteId,
+				voteRegularAuthorizations,
+			);
 
-      const voteRegularAuthorizations = vote.authorizations
-        .filter((authorization) => !authorization.isTest)
-        .sort((a, b) => this.sortByName(a, b));
+			const voteQuestions: QuestionSummary[] = vote.ballots.flatMap(
+				(ballot) => ballot.questions,
+			);
+			this.questionsByVoteId.set(vote.voteId, voteQuestions);
+		});
+	}
 
-      this.regularAuthorizationsByVoteId.set(
-        vote.voteId,
-        voteRegularAuthorizations,
-      );
-
-      const voteQuestions: QuestionSummary[] = vote.ballots.flatMap(
-        (ballot) => ballot.questions,
-      );
-      this.questionsByVoteId.set(vote.voteId, voteQuestions);
-    });
-  }
 }

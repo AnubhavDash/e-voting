@@ -42,7 +42,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 				Objects.requireNonNull(ControlComponentPublicKeysPayloadFileRepositoryTest.class.getResource("/controlComponentPublicKeysTest/"))
 						.toURI());
 		final Path emptyPath = Path.of("");
-		final SetupPathResolver pathResolver = new SetupPathResolver(path, emptyPath, emptyPath, emptyPath);
+		final SetupPathResolver pathResolver = new SetupPathResolver(path, emptyPath, emptyPath, emptyPath, emptyPath);
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}
 

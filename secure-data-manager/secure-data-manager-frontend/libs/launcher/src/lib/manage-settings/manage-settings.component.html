@@ -132,6 +132,14 @@
 				</div>
 				<div *ngIf="mode.value === 'SETUP'" class="mb-3">
 					<label class="form-label"
+						   for="externalConfigurationFolderInput">{{ 'manageSettings.properties.dataSection.externalConfigurationFolder' | translate }}</label>
+					<input class="form-control form-control"
+						   formControlName="externalConfigurationFolder"
+						   id="externalConfigurationFolderInput"
+						   type="text"/>
+				</div>
+				<div *ngIf="mode.value === 'SETUP'" class="mb-3">
+					<label class="form-label"
 						   for="printFolderInput">{{ 'manageSettings.properties.dataSection.printFolder' | translate }}</label>
 					<input class="form-control form-control" formControlName="printFolder" id="printFolderInput" type="text"/>
 				</div>

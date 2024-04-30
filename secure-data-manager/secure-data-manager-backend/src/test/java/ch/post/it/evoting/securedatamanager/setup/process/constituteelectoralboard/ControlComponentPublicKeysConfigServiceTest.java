@@ -56,7 +56,7 @@ class ControlComponentPublicKeysConfigServiceTest {
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysConfigServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
-		final SetupPathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""));
+		final SetupPathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);

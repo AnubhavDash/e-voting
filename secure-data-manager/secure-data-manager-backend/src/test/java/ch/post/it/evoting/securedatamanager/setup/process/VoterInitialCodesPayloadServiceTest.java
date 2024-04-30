@@ -58,7 +58,7 @@ class VoterInitialCodesPayloadServiceTest {
 			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+		final SetupPathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final VoterInitialCodesPayloadFileRepository voterInitialCodesPayloadFileRepository =
 				new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
@@ -103,7 +103,7 @@ class VoterInitialCodesPayloadServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""));
+			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 			final VoterInitialCodesPayloadFileRepository voterInitialCodesPayloadFileRepositoryTemp =
 					new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);

@@ -29,7 +29,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Authorization
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterTypeType;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Service
@@ -40,17 +40,17 @@ public class BallotBoxesReportService {
 
 	private final PathResolver pathResolver;
 	private final ObjectMapper objectMapper;
-	private final CantonConfigService cantonConfigService;
+	private final EvotingConfigService evotingConfigService;
 	private final BallotBoxesReportFileRepository ballotBoxesReportFileRepository;
 
 	public BallotBoxesReportService(
 			final PathResolver pathResolver,
 			final ObjectMapper objectMapper,
-			final CantonConfigService cantonConfigService,
+			final EvotingConfigService evotingConfigService,
 			final BallotBoxesReportFileRepository ballotBoxesReportFileRepository) {
 		this.pathResolver = pathResolver;
 		this.objectMapper = objectMapper;
-		this.cantonConfigService = cantonConfigService;
+		this.evotingConfigService = evotingConfigService;
 		this.ballotBoxesReportFileRepository = ballotBoxesReportFileRepository;
 	}
 
@@ -90,7 +90,7 @@ public class BallotBoxesReportService {
 		LOGGER.debug("Loaded tally data payload information. [electionEventId: {}]", electionEventId);
 
 		// Retrieve voter counts by authorization.
-		final Configuration configuration = cantonConfigService.load(electionEventId);
+		final Configuration configuration = evotingConfigService.load();
 		final Map<AuthorizationType, Map<VoterTypeType, Long>> countsByAuthorization = configuration.getAuthorizations().getAuthorization()
 				.stream()
 				.map(authorization ->

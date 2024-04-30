@@ -22,9 +22,9 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterReturnCodesPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @Service
@@ -34,7 +34,7 @@ public class EvotingPrintService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EvotingPrintService.class);
 
 	private final PathResolver pathResolver;
-	private final CantonConfigService cantonConfigService;
+	private final EvotingConfigService evotingConfigService;
 	private final ElectionEventService electionEventService;
 	private final EvotingPrintFileRepository evotingPrintFileRepository;
 	private final VoterReturnCodesPayloadService voterReturnCodesPayloadService;
@@ -43,14 +43,14 @@ public class EvotingPrintService {
 
 	public EvotingPrintService(
 			final PathResolver pathResolver,
-			final CantonConfigService cantonConfigService,
+			final EvotingConfigService evotingConfigService,
 			final ElectionEventService electionEventService,
 			final EvotingPrintFileRepository evotingPrintFileRepository,
 			final VoterReturnCodesPayloadService voterReturnCodesPayloadService,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.pathResolver = pathResolver;
-		this.cantonConfigService = cantonConfigService;
+		this.evotingConfigService = evotingConfigService;
 		this.electionEventService = electionEventService;
 		this.evotingPrintFileRepository = evotingPrintFileRepository;
 		this.voterReturnCodesPayloadService = voterReturnCodesPayloadService;
@@ -71,7 +71,7 @@ public class EvotingPrintService {
 		LOGGER.debug("Generating setup component evoting print... [electionEventId: {}]", electionEventId);
 
 		// Gathering all data to generate evoting print file.
-		final Configuration configuration = cantonConfigService.load(electionEventId);
+		final Configuration configuration = evotingConfigService.load();
 
 		final Map<String, VoterInitialCodesPayloadService.VoterInitialCodesByVcs> voterInitialCodesMap = voterInitialCodesPayloadService.loadVoterInitialCodesMap(
 				electionEventId);

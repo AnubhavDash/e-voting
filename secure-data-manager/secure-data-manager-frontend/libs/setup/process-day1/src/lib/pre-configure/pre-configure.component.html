@@ -5,28 +5,12 @@
 <h1 class="h2 fw-medium mb-3">
 	{{ 'preConfigure.title' | translate }}
 </h1>
-<p *ngIf="!configurationSummary" class="mb-4">
-	{{ 'preConfigure.instruction.upload' | translate }}
-</p>
-<p *ngIf="configurationSummary" class="mb-4">
-	{{ 'preConfigure.instruction.validateAndStart' | translate }}
+<p class="mb-4">
+	{{ 'preConfigure.instruction' | translate }}
 </p>
 
-<sdm-page-actions #pageActionsComponent [forceError]="isUploadError" [forceInProgress]="isLoadingConfiguration">
-	<!-- Upload pre-configuration file -->
-	<ng-container *ngIf="!configurationSummary" onReady>
-		<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-		<p>
-			{{ 'preConfigure.pageActions.uploadFile.instruction' | translate }}
-		</p>
-
-		<label class="btn btn-primary" for="preConfigurationFile">
-			<i aria-hidden="true" class="bi bi-upload"></i>
-			{{ 'preConfigure.pageActions.uploadFile.upload' | translate }}
-		</label>
-		<input (change)="uploadPreConfigurationFile($event)" accept=".xml" class="visually-hidden" id="preConfigurationFile" type="file"/>
-	</ng-container>
-
+<sdm-page-actions #pageActionsComponent [forceError]="loadingSummaryError" [forceInProgress]="loadingSummary">
+	<!-- Loading summary in progress -->
 	<ng-container *ngIf="!configurationSummary" onProgress>
 		<div class="spinner">
 			<span aria-hidden="true" class="spinner-border"></span>
@@ -36,45 +20,33 @@
 			>{{ 'common.loading' | translate }}</span>
 		</div>
 		<p>
-			{{ 'preConfigure.pageActions.uploadFile.inProgress' | translate }}
+			{{ 'preConfigure.pageActions.loadingSummary' | translate }}
 		</p>
-	</ng-container>
-
-	<ng-container *ngIf="!configurationSummary" onError>
-		<i aria-hidden="true" class="bi bi-x-circle"></i>
-		<p>
-			{{ 'preConfigure.pageActions.uploadFile.error' | translate }}
-		</p>
-
-		<label class="btn btn-primary" for="preConfigurationFile2">
-			<i aria-hidden="true" class="bi bi-upload"></i>
-			{{ 'preConfigure.pageActions.uploadFile.upload' | translate }}
-		</label>
-		<input (change)="uploadPreConfigurationFile($event)" accept=".xml" class="visually-hidden" id="preConfigurationFile2" type="file"/>
 	</ng-container>
 
 	<!-- Validate contest summary and start pre-configuration -->
-	<ng-container *ngIf="configurationSummary && !isContestConfirmed" onReady>
+	<ng-container *ngIf="configurationSummary" onReady>
 		<i aria-hidden="true" class="bi bi-pen"></i>
 		<p>
-			{{ 'preConfigure.pageActions.validateAndStart.instruction' | translate }}
+			{{ 'preConfigure.pageActions.instruction' | translate }}
 		</p>
 		<button
-				(click)="cancelPreConfiguration()"
-				class="btn btn-link link-primary"
+				(click)="reload()"
+				[disabled]="isContestConfirmed"
+				class="btn btn-link"
 				type="button"
 		>
-			<i aria-hidden="true" class="bi bi-arrow-left-circle"></i>
-			{{ 'preConfigure.pageActions.validateAndStart.cancel' | translate }}
+			<i aria-hidden="true" class="bi bi-arrow-clockwise"></i>
+			{{ 'preConfigure.pageActions.reload' | translate }}
 		</button>
 		<button
 				(click)="preConfigure()"
-				[disabled]="!isSummaryValid"
+				[disabled]="!isContestConfirmed"
 				class="btn btn-primary"
 				type="button"
 		>
 			<i aria-hidden="true" class="bi bi-check-circle"></i>
-			{{ 'preConfigure.pageActions.validateAndStart.start' | translate }}
+			{{ 'preConfigure.pageActions.preConfigure' | translate }}
 		</button>
 	</ng-container>
 
@@ -90,6 +62,21 @@
 		<p>
 			{{ 'preConfigure.pageActions.inProgress' | translate }}
 		</p>
+	</ng-container>
+
+	<!-- Loading summary error -->
+	<ng-container *ngIf="!configurationSummary" onError>
+		<p>
+			{{ 'preConfigure.pageActions.error.LOADING_SUMMARY_ERROR' | translate }}
+		</p>
+		<button
+				(click)="reload()"
+				class="btn btn-primary"
+				type="button"
+		>
+			<i aria-hidden="true" class="bi bi-arrow-clockwise"></i>
+			{{ 'preConfigure.pageActions.reload' | translate }}
+		</button>
 	</ng-container>
 
 	<!-- Pre-configuration error -->
@@ -519,11 +506,11 @@
 		</div>
 	</ng-container>
 
-	<div *ngIf="configurationSummary && !isContestConfirmed && !wasPreConfigurationStarted" class="list-group mt-3">
+	<div *ngIf="configurationSummary && workflowStatus !== WorkflowStatus.Complete" class="list-group mt-3">
 		<div class="list-group-item list-group-item-info">
 			<div class="form-check">
 				<input
-						[(ngModel)]="isSummaryValid"
+						[(ngModel)]="isContestConfirmed"
 						class="form-check-input"
 						id="validateSummary"
 						type="checkbox"

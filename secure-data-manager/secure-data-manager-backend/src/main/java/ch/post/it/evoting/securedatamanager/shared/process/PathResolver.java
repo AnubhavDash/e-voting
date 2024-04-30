@@ -37,7 +37,6 @@ public abstract class PathResolver {
 	 */
 	public abstract Path resolveOutputPath();
 
-
 	/**
 	 * Provides the verifier output path.
 	 *
@@ -62,6 +61,13 @@ public abstract class PathResolver {
 	public Path resolveWorkspacePath() {
 		return workspace;
 	}
+
+	/**
+	 * Provides the external configuration path where the configuration-anonymized file lies.
+	 *
+	 * @return the external configuration directory path.
+	 */
+	public abstract Path resolveExternalConfigurationPath();
 
 	/**
 	 * Provides the configuration directory path in the workspace.

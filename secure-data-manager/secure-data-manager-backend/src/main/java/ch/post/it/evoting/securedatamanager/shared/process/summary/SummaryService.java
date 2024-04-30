@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.charset.StandardCharsets;
@@ -42,10 +43,9 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallot
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescriptionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.CantonConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure.PreconfigureSummary;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure.VerificationCardSetSummary;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
@@ -55,8 +55,7 @@ public class SummaryService {
 
 	private final String electionEventSeed;
 	private final WorkflowService workflowService;
-	private final CantonConfigService cantonConfigService;
-	private final CantonConfigFileRepository cantonConfigFileRepository;
+	private final EvotingConfigService evotingConfigService;
 	private final ElectionEventService electionEventService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
@@ -64,36 +63,44 @@ public class SummaryService {
 			@Value("${sdm.election.event.seed}")
 			final String electionEventSeed,
 			final WorkflowService workflowService,
-			final CantonConfigService cantonConfigService,
-			final CantonConfigFileRepository cantonConfigFileRepository,
+			final EvotingConfigService evotingConfigService,
 			final ElectionEventService electionEventService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.workflowService = workflowService;
-		this.cantonConfigService = cantonConfigService;
-		this.cantonConfigFileRepository = cantonConfigFileRepository;
+		this.evotingConfigService = evotingConfigService;
 		this.electionEventService = electionEventService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
-	 * Reads the configuration anonymized XML file.
+	 * Builds the {@link ConfigurationSummary} from the given {@code configuration}.
+	 *
+	 * @param configuration the configuration anonymized file.
+	 * @return the configuration summary.
+	 * @throws NullPointerException if {@code configuration} is null.
+	 */
+	public ConfigurationSummary getConfigurationSummary(final Configuration configuration) {
+		checkNotNull(configuration);
+
+		return buildConfigurationSummary(configuration);
+	}
+
+	/**
+	 * Reads the configuration anonymized XML file and builds the {@link ConfigurationSummary}.
 	 *
 	 * @return the serialized ConfigurationSummary object.
 	 */
 	public ConfigurationSummary getConfigurationSummary() {
-		final Configuration configuration;
-		if (workflowService.isStepComplete(PRE_CONFIGURE)) {
-			final String electionEventId = electionEventService.findElectionEventId();
-			configuration = cantonConfigService.load(electionEventId);
-		} else {
-			configuration = cantonConfigFileRepository.loadPreConfiguration().orElseThrow(() -> new IllegalArgumentException(
-					"A configuration-anonymized.xml file in sdm/input is needed for the election event pre-configuration."));
-		}
+		final Configuration configuration = evotingConfigService.load();
 
 		checkState(configuration.getHeader().getVoterTotal() == configuration.getRegister().getVoter().size(),
 				"The counted number of voters in the configuration-anonymized does not equal the voter total.");
 
+		return buildConfigurationSummary(configuration);
+	}
+
+	private ConfigurationSummary buildConfigurationSummary(final Configuration configuration) {
 		final ContestType contest = configuration.getContest();
 		final String contestIdentification = contest.getContestIdentification();
 		final Map<String, String> contestDescription = contest.getContestDescription().getContestDescriptionInfo().stream()
