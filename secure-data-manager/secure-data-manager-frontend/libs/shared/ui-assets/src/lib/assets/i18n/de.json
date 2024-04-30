@@ -417,6 +417,7 @@
 			"mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
 			"mixAndDownload": "Urnen mischen und herunterladen",
 			"mixAndDownloadInProgress": "Urnen mischen und herunterladen läuft...",
+			"numberMixedDownloadedBallot": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen gemischt und heruntergeladen.",
 			"error": "Fehler beim Mischen und Herunterladen"
 		},
 		"exportSection": {

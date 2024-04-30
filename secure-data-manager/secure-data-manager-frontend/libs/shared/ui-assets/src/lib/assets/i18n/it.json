@@ -416,6 +416,7 @@
 			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
 			"mixAndDownload": "Miscela e Scarica Cabine Elettorali",
 			"mixAndDownloadInProgress": "Miscela e Scarica in corso...",
+			"numberMixedDownloadedBallot": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne mescolate e scaricate.",
 			"error": "La miscelazione e il download non sono riusciti."
 		},
 		"exportSection": {

@@ -50,6 +50,9 @@
 			</ng-template>
 		</sdm-page-actions>
 
+		<p [innerHTML]="'mixAndDownload.uploadedBoxesSection.numberMixedDownloadedBallot' | translate:{count: exportableBallotBoxes.size, total: (mixableBallotBoxes.size + exportableBallotBoxes.size)}">
+		</p>
+
 		<sdm-ballot-box-list
 				[ballotBoxes]="exportableBallotBoxes"
 				[describedById]="'exportable-ballot-box-list-desc'"
@@ -58,6 +61,7 @@
 
 	<section *ngIf="mixableBallotBoxes.size">
 		<sdm-page-actions>
+
 			<ng-container onReady>
 				<i aria-hidden="true" class="bi bi-shuffle"></i>
 				<p id="mixable-ballot-box-list-desc">

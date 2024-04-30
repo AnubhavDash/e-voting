@@ -417,6 +417,7 @@
 			"mixAndDownloadReady": "Please select ballot boxes to mix and download",
 			"mixAndDownload": "Mix and Download Ballot Boxes",
 			"mixAndDownloadInProgress": "Mix and Download Ballot Boxes in progress...",
+			"numberMixedDownloadedBallot": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> urns mixed and downloaded.",
 			"error": "Mixing and downloading has failed."
 		},
 		"exportSection": {
