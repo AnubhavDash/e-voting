@@ -14,7 +14,8 @@ Release 1.4.2 includes the following functionalities and improvements:
 * Improved the voting server's connection and thread management.
 * Strenghtened the Content-Security-Policy of the Voter Portal.
 * Improved the path handling in the Secure Data Manager.
-* Various improvement to the direct trust tool.
+* Various improvements to the direct trust tool.
+* Fixed various issues related to the integration of the xml-signature tool.
 * Added a constraint to the control component's ballot box database table to allow only one update (feedback from Thomas Haines, Olivier Pereira, and Vanessa Teague).
 * Added the generation of a file in the SDM with metadata for reporting purposes.
 * Added a possibility to display the contents of test ballot boxes to the SDM.
@@ -24,6 +25,8 @@ Release 1.4.2 includes the following functionalities and improvements:
 * Added configurability to the voter portal's time-out values.
 * Improved error handling in the SDM.
 * Improved election event summary in the SDM.
+* Removed empty CSS files in the voter portal.
+* Various small improvements and bug fixes.
 * Updated dependencies and third-party libraries.
 
 ## Release 1.4.1

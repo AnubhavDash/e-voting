@@ -49,6 +49,13 @@ Moreover, no cryptographic protocol is unconditionally secure.
 The [cryptographic protocol's documentation](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Protocol#limitations)
 highlights limitations regarding quantum-resistance, attacks against vote privacy on a malicious voting client, and a trustworthy printing component.
 
+The Swiss Post Voting System's voter portal requires the usage of `wasm-unsafe-eval` in the Content Security Policy (CSP), a security standard introduced 
+to prevent Cross-Site Scripting (XSS) and other code injection attacks resulting from execution of malicious content in the trusted web page context.
+The `wasm-unsafe-eval` directive in Content Security Policy allows the creation and execution of WebAssembly modules from strings, 
+a practice otherwise blocked by default due to security risks associated with dynamic code execution.
+However, our cryptographic protocol requires WebAssembly to execute the Argon2id function. 
+Argon2id is a state-of-the-art memory-hard hashing algorithm that is not natively available in the Browser's Web Crypto API.
+
 ## Build
 
 The [building guide](./BUILDING.md) contains detailed instructions on how to build the e-voting system.
