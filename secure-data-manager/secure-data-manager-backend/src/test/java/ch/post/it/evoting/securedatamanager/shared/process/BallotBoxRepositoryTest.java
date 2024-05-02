@@ -60,7 +60,7 @@ class BallotBoxRepositoryTest {
 		fixture.setUp();
 		manager = fixture.databaseManager();
 		ballotRepository = mock(BallotRepository.class);
-		repository = new BallotBoxRepository(manager);
+		repository = new BallotBoxRepository(manager, ballotRepository);
 		repository.ballotRepository = ballotRepository;
 		repository.initialize();
 		final URL resource = getClass().getResource(getClass().getSimpleName() + ".json");

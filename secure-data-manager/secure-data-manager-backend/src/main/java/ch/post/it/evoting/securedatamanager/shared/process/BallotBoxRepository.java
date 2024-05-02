@@ -45,18 +45,13 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 
 	private static final String EMPTY_BALLOT_BOX_FOUND = "Found an empty ballot box object. [ballotBoxId: %s]";
 
-	@Autowired
-	@Lazy
 	BallotRepository ballotRepository;
 
-	/**
-	 * Constructor
-	 *
-	 * @param databaseManager the injected database manager
-	 */
-	@Autowired
-	public BallotBoxRepository(final DatabaseManager databaseManager) {
+	public BallotBoxRepository(
+			final DatabaseManager databaseManager,
+			@Lazy final BallotRepository ballotRepository) {
 		super(databaseManager);
+		this.ballotRepository = ballotRepository;
 	}
 
 	@PostConstruct
