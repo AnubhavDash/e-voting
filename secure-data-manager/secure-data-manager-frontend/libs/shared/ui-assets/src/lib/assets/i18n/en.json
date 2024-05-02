@@ -20,6 +20,7 @@
 	"header": {
 		"votingServerConnection": {
 			"title": "Voting Server Connection",
+			"connecting": "Connecting...",
 			"connectedTo": "Connected to:",
 			"noConnectionTo": "No connection to:"
 		},
