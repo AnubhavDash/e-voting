@@ -61,7 +61,7 @@
 		"ngx-mask": "17.0.7",
 		"ngx-toastr": "18.0.0",
 		"rxjs": "7.8.1",
-		"simplebar": "6.2.5",
+		"simplebar-angular": "3.2.4",
 		"tslib": "2.6.2",
 		"zone.js": "0.14.4"
 	},
@@ -108,5 +108,8 @@
 		"ts-jest": "29.1.2",
 		"ts-node": "10.9.2",
 		"typescript": "5.3.3"
+	},
+	"overrides": {
+		"js-yaml": "4.1.0"
 	}
 }
