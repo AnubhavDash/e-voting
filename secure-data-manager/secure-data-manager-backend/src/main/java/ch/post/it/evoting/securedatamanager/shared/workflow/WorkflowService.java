@@ -29,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
@@ -181,41 +180,10 @@ public class WorkflowService {
 		final WorkflowState workflowState = this.getState(step, contextId);
 		checkState(Objects.nonNull(workflowState), "Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId);
 		this.sendMessage(workflowState);
+	}
 
-		// Verify children states to determine parent state.
-		if (COMPLETE.equals(status) && (DOWNLOAD_BALLOT_BOX.equals(step) || DECRYPT_BALLOT_BOX.equals(step))) {
-			final String electionEventId = electionEventService.findElectionEventId();
-			final List<BallotBox> ballotBoxes = ballotBoxService.getBallotBoxes(electionEventId);
-			final List<WorkflowState> ballotBoxStateList = ballotBoxes.stream().map(ballotBox -> getState(step, ballotBox.id())).toList();
-
-			// Check if all children to completed to set parent to COMPLETE.
-			final boolean allComplete = ballotBoxStateList.stream()
-					.allMatch(ballotBoxState -> {
-						if (ballotBoxState != null) {
-							return COMPLETE.equals(ballotBoxState.status());
-						}
-						return false;
-					});
-			if (allComplete) {
-				// Notify parent step as COMPLETE.
-				notify(step.getParent(), COMPLETE, "", NONE);
-				return;
-			}
-
-			// Check if one child is still in progress.
-			final boolean inProgress = ballotBoxStateList.stream()
-					.anyMatch(ballotBoxState -> {
-						if (ballotBoxState != null) {
-							return IN_PROGRESS.equals(ballotBoxState.status());
-						}
-						return false;
-					});
-
-			// If no child is in progress, parent is not in progress anymore and must be forced to return to READY state by sending a notification.
-			if (!inProgress) {
-				notify(step.getParent(), READY, "", NONE);
-			}
-		}
+	public void notifyReady(final WorkflowStep step) {
+		notify(step, READY, "", NONE);
 	}
 
 	public void notifyInProgress(final WorkflowStep step, final String contextId) {

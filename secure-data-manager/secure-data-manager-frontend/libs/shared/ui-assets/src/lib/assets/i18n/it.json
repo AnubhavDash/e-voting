@@ -408,12 +408,11 @@
 			"mixAndDownloadReady": "Si prega di selezionare le cabine elettorali da miscelare e scaricare",
 			"mixAndDownload": "Miscela e Scarica Cabine Elettorali",
 			"mixAndDownloadInProgress": "Miscela e Scarica in corso...",
-			"numberMixedDownloadedBallot": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne mescolate e scaricate.",
 			"error": "La miscelazione e il download non sono riusciti."
 		},
 		"exportSection": {
-			"fullExportNotReady": "Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali regolari rimanenti",
-			"fullExportReady": "Tutte le cabine elettorali regolari sono state miscelate e scaricate, si prega di esportare",
+			"fullExportNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne mescolate e scaricate. Per l'esportazione completa si prega di miscelare e scaricare le cabine elettorali rimanenti",
+			"fullExportReady": "Tutte le cabine elettorali sono state miscelate e scaricate, si prega di esportare",
 			"exportTemporary": "Esportazione parziale",
 			"export": "Esporta",
 			"error": "L'esportazione non è riuscita."
@@ -450,7 +449,7 @@
 		},
 		"tallySection": {
 			"displayTestVotes": "Mostra voti di prova",
-			"fullTallyNotReady": "Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
+			"fullTallyNotReady": "<strong>{{count}}</strong> di <strong>{{total}}</strong> urne decrittate. Per contare l'evento elettorale, si prega di decrittare le urne elettorali rimanenti.",
 			"fullTallyReady": "Tutte le cabine elettorali sono state decrittate, si prega di raccogliere il dataset di conteggio del Verifier."
 		},
 		"testVotesModal": {

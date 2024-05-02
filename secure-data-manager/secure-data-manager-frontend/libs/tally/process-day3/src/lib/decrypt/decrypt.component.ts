@@ -35,7 +35,7 @@ export class DecryptComponent implements OnInit {
 	exportableBallotBoxes = new Set<BallotBox>();
 	decryptableBallotBoxes = new Set<BallotBox>();
 	selectedBallotBoxes: BallotBox[] = [];
-	private ballotBoxById = new Map<BallotBox['id'], BallotBox>();
+	ballotBoxById = new Map<BallotBox['id'], BallotBox>();
 	ballotBoxTestVotes: BallotBoxTestVote[] = [];
 	loadingBallotBoxTestVotes = false;
 

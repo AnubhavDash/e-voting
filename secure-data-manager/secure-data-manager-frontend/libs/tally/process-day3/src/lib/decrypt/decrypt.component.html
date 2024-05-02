@@ -12,8 +12,7 @@
 	<section *ngIf="exportableBallotBoxes.size" class="mb-5">
 		<sdm-page-actions [forceReady]="decryptStatus !== WorkflowStatus.Complete">
 			<i aria-hidden="true" class="bi bi-info-circle" onReady></i>
-			<p id="exportable-ballot-box-list-desc" onReady>
-				{{ 'decrypt.tallySection.fullTallyNotReady' | translate }}
+			<p onReady [innerHTML]="'decrypt.tallySection.fullTallyNotReady' | translate:{count: exportableBallotBoxes.size, total: (ballotBoxById.size)}">
 			</p>
 
 			<button class="btn btn-link" type="button" onReady (click)="displayTestVotes(testVotes)">

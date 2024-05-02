@@ -12,7 +12,7 @@ import {BallotBoxListComponent} from '@sdm/shared-feature-ballot-box-list';
 import {ExportModalComponent} from '@sdm/shared-feature-data-exchange';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, WorkflowState, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
-import {map, merge, Observable, switchMap, tap} from 'rxjs';
+import {filter, map, merge, Observable, switchMap, take, tap} from 'rxjs';
 import {MixAndDownloadService} from './mix-and-download.service';
 import {PageActionsComponent} from '@sdm/shared-ui-components';
 
@@ -35,6 +35,7 @@ export class MixAndDownloadComponent {
 	exportableBallotBoxes = new Set<BallotBox>();
 	selectedBallotBoxes: BallotBox[] = [];
 	exchangeIndex = '';
+	isFullExportDone = false;
 	private ballotBoxById = new Map<BallotBox['id'], BallotBox>();
 
 	constructor(
@@ -44,6 +45,13 @@ export class MixAndDownloadComponent {
 		private readonly activatedRoute: ActivatedRoute,
 	) {
 		this.exchangeIndex = this.activatedRoute.snapshot.data['exchangeIndex'];
+
+		this.workflowStates
+			.get(WorkflowStep.ExportToTally5)
+			.pipe(
+				take(1),
+				filter((state) => state.status === WorkflowStatus.Complete)
+			).subscribe(() => this.isFullExportDone = true);
 
 		this.mixAndDownloadStatus$ = this.workflowStates
 			.get(WorkflowStep.MixAndDownload)

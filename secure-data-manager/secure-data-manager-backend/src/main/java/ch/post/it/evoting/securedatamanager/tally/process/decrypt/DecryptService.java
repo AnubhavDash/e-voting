@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT_BALLOT_BOX;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -199,6 +200,17 @@ public class DecryptService {
 						workflowService.notifyError(DECRYPT, exceptionCode);
 						LOGGER.error("The workflow step [{}] has failed.", DECRYPT.name(), throwable);
 					} else {
+						// Check children states to determine if the workflow step is complete.
+						final boolean allComplete = this.workflowService.getWorkflowStateList().stream()
+								.filter(workflowState -> workflowState.step().equals(DECRYPT_BALLOT_BOX))
+								.allMatch(workflowState -> COMPLETE.equals(workflowState.status()));
+
+						if (allComplete) {
+							this.workflowService.notifyComplete(DECRYPT);
+						} else {
+							this.workflowService.notifyReady(DECRYPT);
+						}
+
 						LOGGER.info("The workflow step [{}] has been successfully processed.", DECRYPT.name());
 					}
 				});

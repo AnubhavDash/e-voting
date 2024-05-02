@@ -409,12 +409,11 @@
 			"mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
 			"mixAndDownload": "Urnen mischen und herunterladen",
 			"mixAndDownloadInProgress": "Urnen mischen und herunterladen läuft...",
-			"numberMixedDownloadedBallot": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen gemischt und heruntergeladen.",
 			"error": "Fehler beim Mischen und Herunterladen"
 		},
 		"exportSection": {
-			"fullExportNotReady": "Zum vollständigen Export mischen und laden Sie bitte die verbleibenden regulären Urnen herunter",
-			"fullExportReady": "Alle regulären Urnen sind gemischt und heruntergeladen, bitte exportieren",
+			"fullExportNotReady": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen gemischt und heruntergeladen. Zum vollständigen Export mischen und laden Sie bitte die verbleibenden Urnen herunter",
+			"fullExportReady": "Alle Urnen sind gemischt und heruntergeladen, bitte exportieren",
 			"exportTemporary": "Partieller Export",
 			"export": "Exportieren",
 			"error": "Fehler beim Exportieren"
@@ -451,7 +450,7 @@
 		},
 		"tallySection": {
 			"displayTestVotes": "Teststimmen anzeigen",
-			"fullTallyNotReady": "Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
+			"fullTallyNotReady": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen entschlüsselt. Um die Auszählungsdateien zu generieren, entschlüsseln Sie bitte die verbleibenden Urnen.",
 			"fullTallyReady": "Alle Urnen sind entschlüsselt, bitte starten Sie die Datensammlung für den Verifier."
 		},
 		"testVotesModal": {

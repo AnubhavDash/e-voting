@@ -409,12 +409,11 @@
 			"mixAndDownloadReady": "Please select ballot boxes to mix and download",
 			"mixAndDownload": "Mix and Download Ballot Boxes",
 			"mixAndDownloadInProgress": "Mix and Download Ballot Boxes in progress...",
-			"numberMixedDownloadedBallot": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> urns mixed and downloaded.",
 			"error": "Mixing and downloading has failed."
 		},
 		"exportSection": {
-			"fullExportNotReady": "For full export please mix and download remaining regular ballot boxes",
-			"fullExportReady": "All regular ballot boxes are mixed and downloaded, please export",
+			"fullExportNotReady": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> urns mixed and downloaded. For full export please mix and download remaining ballot boxes.",
+			"fullExportReady": "All ballot boxes are mixed and downloaded, please export.",
 			"exportTemporary": "Partial Export",
 			"export": "Export",
 			"error": "Export has failed."
@@ -451,7 +450,7 @@
 		},
 		"tallySection": {
 			"displayTestVotes": "Display test votes",
-			"fullTallyNotReady": "To tally the election event please decrypt remaining ballot boxes.",
+			"fullTallyNotReady": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> urns decrypted. To tally the election event please decrypt remaining ballot boxes.",
 			"fullTallyReady": "All ballot boxes are decrypted, please collect the Verifier tally dataset."
 		},
 		"testVotesModal": {
