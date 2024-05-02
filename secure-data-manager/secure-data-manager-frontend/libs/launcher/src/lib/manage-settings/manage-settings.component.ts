@@ -80,7 +80,7 @@ export class ManageSettingsComponent implements OnInit {
 				twoWaySSLLocation: [''],
 				twoWaySSLPwdLocation: [''],
 				workspaceFolder: ['', {validators: [Validators.required]}],
-				outputFolder: ['', {validators: [Validators.required]}],
+				outputFolder: [''],
 				externalConfigurationFolder: [''],
 				printFolder: [''],
 				verifierFolder: [''],
