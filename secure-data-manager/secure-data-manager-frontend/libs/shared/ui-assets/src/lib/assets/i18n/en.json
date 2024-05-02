@@ -168,7 +168,7 @@
 			"dateFrom": "From",
 			"dateTo": "to"
 		},
-		"confirmation": "I confirm that all the information are correct.",
+		"confirmation": "I confirm that all the information is correct.",
 		"pageActions": {
 			"instruction": "Please validate the Election event contest and start the preconfiguration.",
 			"loadingSummary": "Loading contest summary...",
