@@ -98,6 +98,8 @@ export class PageActionsComponent implements OnChanges {
   }
 
   disableButtonsIfNoConnection() {
+    if (!environment.remoteServerAvailable) return;
+
     if (typeof this.isConnectedToServer === undefined) return;
 
     const actionButtons = this.el.nativeElement.querySelectorAll('button');
