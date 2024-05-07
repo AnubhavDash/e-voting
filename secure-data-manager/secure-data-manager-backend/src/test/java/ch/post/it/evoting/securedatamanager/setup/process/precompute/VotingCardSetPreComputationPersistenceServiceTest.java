@@ -93,6 +93,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 	private static final List<String> BALLOT_ALIAS_LIST = List.of(BALLOT_ALIAS);
 	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VOTING_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VOTING_CARD_ID_SUFFIX = "A13ECA37FA";
 
 	private static final BigInteger P = new BigInteger(
 			"4688924687101842747043789622943639451238379583421515083490992727662966887592566806385937818968022125389969548661587837554751555551125316712096348517237427873704786293289327916804886782297937842786976257115026543950184245775805780806466220397371589271121288423507399259602000829340247207828163695625078614543895796426520749021726851028889703185286047412971103954221566262244551464311742715148749253272752397456639673970809661134301137187709504653404337846916552289737947354931132013578668381751783880929044628310827581093820299384525520498865891279620245835238216578248104372858793870818677470303875907983918128169426975079981824932085456362035949171853839641915630629131160070262536188292899390408699336228786000874475423989873636678599713537438189405718684830889918695758274995475275472436678812224043372657209577592652124268309300980776740510688847875393810499063675510899395946989871928027318991345508642195522561212328039");
@@ -139,16 +140,12 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 		final GetVoterAuthenticationDataService getVoterAuthenticationDataService = new GetVoterAuthenticationDataService(
 				electionEventContextPayloadService, getVoterAuthenticationDataAlgorithm);
 		votingCardSetPrecomputationPersistenceService = new VotingCardSetPreComputationPersistenceService(
-				electionEventService,
+				VOTING_CARD_ID_SUFFIX, electionEventService,
+				evotingConfigService, signatureKeystoreService, voterInitialCodesPayloadService, getVoterAuthenticationDataService,
 				electionEventContextPayloadService,
-				evotingConfigService,
-				setupComponentVerificationDataPayloadFileRepository,
-				signatureKeystoreService,
-				verificationCardSecretKeyPayloadService,
-				setupComponentTallyDataPayloadService,
-				voterInitialCodesPayloadService,
-				setupComponentVoterAuthenticationPayloadService,
-				getVoterAuthenticationDataService);
+				setupComponentTallyDataPayloadService, verificationCardSecretKeyPayloadService, setupComponentVerificationDataPayloadFileRepository,
+				setupComponentVoterAuthenticationPayloadService
+		);
 
 		gqGroup = new GqGroup(P, Q, G);
 		electionEventContextPayload = new ElectionEventContextPayloadGenerator(gqGroup).generate(12);
@@ -163,8 +160,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 	void getVotingCardTest() {
 		final String votingCardId = votingCardSetPrecomputationPersistenceService.getVotingCardId(VERIFICATION_CARD_ID);
 		assertEquals(ID_LENGTH, votingCardId.length());
-		assertEquals(VotingCardSetPreComputationPersistenceService.VOTING_CARD_SUFFIX,
-				votingCardId.substring(ID_LENGTH - VotingCardSetPreComputationPersistenceService.VOTING_CARD_SUFFIX.length()));
+		assertEquals(VOTING_CARD_ID_SUFFIX, votingCardId.substring(ID_LENGTH - VOTING_CARD_ID_SUFFIX.length()));
 	}
 
 	@Nested
@@ -213,7 +209,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 			final String ballotBoxesByElectionEvent = "{\"" + JsonConstants.RESULT + "\":["
 					+ "{ \"id\": \"" + BALLOT_BOX_ID
 					+ "\", \"defaultTitle\": \"Ballot Box Title\", \"defaultDescription\": \"Ballot Box Description\", \"alias\": \""
-					+ BALLOT_ALIAS_LIST.get(0)
+					+ BALLOT_ALIAS_LIST.getFirst()
 					+ "\", "
 					+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\","
 					+ "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"

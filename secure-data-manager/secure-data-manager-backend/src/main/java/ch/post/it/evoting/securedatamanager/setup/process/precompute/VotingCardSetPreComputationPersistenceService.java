@@ -21,6 +21,7 @@ import jakarta.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -72,43 +73,46 @@ import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerific
 @ConditionalOnProperty("role.isSetup")
 public class VotingCardSetPreComputationPersistenceService {
 
-	public static final String VOTING_CARD_SUFFIX = "A13ECA37FA";
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPreComputationPersistenceService.class);
 
+	private final String votingCardIdSuffix;
 	private final ElectionEventService electionEventService;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final EvotingConfigService evotingConfigService;
-	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
+	private final GetVoterAuthenticationDataService getVoterAuthenticationDataService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService;
-	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	private final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
-	private final GetVoterAuthenticationDataService getVoterAuthenticationDataService;
+	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VotingCardSetPreComputationPersistenceService(
+			@Value("${voting-card-id.suffix}")
+			final String votingCardIdSuffix,
 			final ElectionEventService electionEventService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final EvotingConfigService evotingConfigService,
-			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService,
-			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
-			final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService,
-			final GetVoterAuthenticationDataService getVoterAuthenticationDataService) {
+			final GetVoterAuthenticationDataService getVoterAuthenticationDataService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
+			final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService,
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
+			final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService) {
 
+		this.votingCardIdSuffix = checkNotNull(votingCardIdSuffix);
+		checkArgument(!votingCardIdSuffix.isBlank(), "The voting card id suffix cannot be blank.");
 		this.electionEventService = electionEventService;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.evotingConfigService = evotingConfigService;
-		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.verificationCardSecretKeyPayloadService = verificationCardSecretKeyPayloadService;
-		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
-		this.setupComponentVoterAuthenticationPayloadService = setupComponentVoterAuthenticationPayloadService;
 		this.getVoterAuthenticationDataService = getVoterAuthenticationDataService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
+		this.verificationCardSecretKeyPayloadService = verificationCardSecretKeyPayloadService;
+		this.setupComponentVoterAuthenticationPayloadService = setupComponentVoterAuthenticationPayloadService;
+		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
 	/**
@@ -269,7 +273,7 @@ public class VotingCardSetPreComputationPersistenceService {
 	 */
 	@VisibleForTesting
 	String getVotingCardId(final String verificationCardId) {
-		final String votingCardId = verificationCardId.substring(0, ID_LENGTH - VOTING_CARD_SUFFIX.length()) + VOTING_CARD_SUFFIX;
+		final String votingCardId = verificationCardId.substring(0, ID_LENGTH - votingCardIdSuffix.length()) + votingCardIdSuffix;
 		return validateUUID(votingCardId);
 	}
 
