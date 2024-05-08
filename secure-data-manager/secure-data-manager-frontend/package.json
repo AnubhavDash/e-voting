@@ -111,5 +111,6 @@
 	},
 	"overrides": {
 		"js-yaml": "4.1.0"
-	}
+	},
+	"builders": "builders.json"
 }
