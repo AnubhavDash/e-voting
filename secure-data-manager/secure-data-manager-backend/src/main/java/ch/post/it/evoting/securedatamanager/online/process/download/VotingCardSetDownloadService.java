@@ -19,6 +19,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -33,6 +34,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetReposito
  * This is an application service that manages voting card sets.
  */
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class VotingCardSetDownloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDownloadService.class);

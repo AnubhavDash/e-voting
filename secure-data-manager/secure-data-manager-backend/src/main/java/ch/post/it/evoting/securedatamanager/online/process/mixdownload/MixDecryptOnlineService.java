@@ -7,7 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_NOT_CLOSED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -17,7 +16,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -27,12 +26,13 @@ import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class MixDecryptOnlineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineService.class);
@@ -40,20 +40,16 @@ public class MixDecryptOnlineService {
 	private final WebClientFactory webClientFactory;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
-	private final boolean isVoterPortalEnabled;
 
 	public MixDecryptOnlineService(
 			final BallotBoxService ballotBoxService,
 			final WebClientFactory webClientFactory,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
-			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
-			@Value("${voter.portal.enabled}")
-			final boolean isVoterPortalEnabled) {
+			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.webClientFactory = webClientFactory;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
-		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -61,14 +57,11 @@ public class MixDecryptOnlineService {
 	 *
 	 * @param electionEventId the election event id of the ballot box.
 	 * @param ballotBoxId     the id of the ballot box to mix.
-	 * @return {@code true} if the mixing was started and {@code false} if it hasn't because the ballot box was not yet closed.
 	 * @throws UncheckedIOException if the communication with the orchestrator fails.
 	 */
-	public boolean startOnlineMixing(final String electionEventId, final String ballotBoxId) {
+	public void startOnlineMixing(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-
-		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
 		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
@@ -99,7 +92,6 @@ public class MixDecryptOnlineService {
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.MIXING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}, status: {}", ballotBoxId, BallotBoxStatus.MIXING);
 
-		return true;
 	}
 
 	/**
@@ -114,8 +106,6 @@ public class MixDecryptOnlineService {
 	public BallotBoxStatus getOnlineStatus(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-
-		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final BallotBoxStatus ballotBoxStatus = webClientFactory.getWebClient(
 						String.format("Get online status unsuccessful. [ballotBoxId: %s]", ballotBoxId))
@@ -145,8 +135,6 @@ public class MixDecryptOnlineService {
 	public void downloadOnlineMixnetPayloads(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-
-		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		LOGGER.info("Requesting payloads for ballot box... [ballotBoxId: {}]", ballotBoxId);
 

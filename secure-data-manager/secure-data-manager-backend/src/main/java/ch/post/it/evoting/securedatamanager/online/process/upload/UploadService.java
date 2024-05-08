@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
@@ -17,6 +18,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class UploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadService.class);

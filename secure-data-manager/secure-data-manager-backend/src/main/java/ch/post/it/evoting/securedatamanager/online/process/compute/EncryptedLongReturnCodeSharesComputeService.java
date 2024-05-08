@@ -13,6 +13,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.retry.RetryContext;
@@ -21,11 +22,12 @@ import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 import reactor.core.publisher.Flux;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class EncryptedLongReturnCodeSharesComputeService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesComputeService.class);
 	private final WebClientFactory webClientFactory;

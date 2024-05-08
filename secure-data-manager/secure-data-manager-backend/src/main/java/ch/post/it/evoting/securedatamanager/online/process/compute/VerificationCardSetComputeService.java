@@ -14,11 +14,12 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
@@ -30,6 +31,7 @@ import reactor.core.publisher.Flux;
  * This is an application service that deals with the computation of voting card data.
  */
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class VerificationCardSetComputeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetComputeService.class);

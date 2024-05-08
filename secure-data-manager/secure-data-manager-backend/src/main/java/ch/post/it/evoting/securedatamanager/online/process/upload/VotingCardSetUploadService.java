@@ -16,6 +16,7 @@ import jakarta.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
@@ -28,6 +29,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetReposito
  * Service which will upload the information related to the voting card sets.
  */
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class VotingCardSetUploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetUploadService.class);

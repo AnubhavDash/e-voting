@@ -4,41 +4,37 @@
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadService;
 
 import reactor.core.publisher.Mono;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class LongVoteCastReturnCodesAllowListUploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListUploadService.class);
 
 	private final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 	private final WebClientFactory webClientFactory;
-	private final boolean isVoterPortalEnabled;
 
 	public LongVoteCastReturnCodesAllowListUploadService(
 			final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService,
-			final WebClientFactory webClientFactory,
-			@Value("${voter.portal.enabled}")
-			final boolean isVoterPortalEnabled) {
+			final WebClientFactory webClientFactory) {
 		this.setupComponentLVCCAllowListPayloadService = setupComponentLVCCAllowListPayloadService;
 		this.webClientFactory = webClientFactory;
-		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -54,7 +50,6 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 	public void upload(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		LOGGER.debug("Uploading setup component LVCC allow list payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);

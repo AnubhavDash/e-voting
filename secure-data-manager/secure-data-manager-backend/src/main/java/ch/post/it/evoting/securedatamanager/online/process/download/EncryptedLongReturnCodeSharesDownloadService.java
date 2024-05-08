@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.retry.RetryContext;
@@ -27,11 +28,12 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 import reactor.core.publisher.Flux;
 
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class EncryptedLongReturnCodeSharesDownloadService {
 
 	private final RetryableRemoteCall retryableRemoteCall;
@@ -80,6 +82,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	}
 
 	@Service
+	@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 	public static class RetryableRemoteCall {
 		private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesDownloadService.RetryableRemoteCall.class);
 		private final WebClientFactory webClientFactory;

@@ -18,6 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -31,6 +32,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
  * Allows performing operations with the node contributions responses.
  */
 @Repository
+@ConditionalOnProperty("role.isSetup")
 public class NodeContributionsResponsesFileRepository {
 
 	private static final Pattern FILE_PATTERN = Pattern.compile("^controlComponentCodeSharesPayload\\.([\\d]+)\\.json$");

@@ -1,31 +1,24 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared.process;
+package ch.post.it.evoting.securedatamanager.online.process.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -40,6 +33,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationCardKeystoresPayloadFileRepository;
 
 @DisplayName("A SetupComponentVerificationCardKeystoresPayloadService")
 class SetupComponentVerificationCardKeystoresPayloadServiceTest {
@@ -50,24 +45,20 @@ class SetupComponentVerificationCardKeystoresPayloadServiceTest {
 
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String MISSING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String INVALID_ID = "invalidId";
 
-	private static ObjectMapper objectMapper;
-	private static PathResolver pathResolver;
 	private static SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		objectMapper = DomainObjectMapper.getNewInstance();
 
 		final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
 		final SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepository =
-				new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper, pathResolver);
+				new SetupComponentVerificationCardKeystoresPayloadFileRepository(DomainObjectMapper.getNewInstance(), pathResolver);
 
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = validSetupComponentVerificationCardKeystoresPayload(
 				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
@@ -102,93 +93,6 @@ class SetupComponentVerificationCardKeystoresPayloadServiceTest {
 
 		return setupComponentVerificationCardKeystoresPayload;
 	}
-
-	@Nested
-	@DisplayName("saving")
-	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-	class SaveTest {
-
-		private SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload;
-
-		private SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadServiceTemp;
-
-		@BeforeAll
-		void setUpAll(
-				@TempDir
-				final Path tempDir) throws IOException {
-
-			pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-
-			final SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp =
-					new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper, pathResolver);
-
-			final SetupComponentVerificationCardKeystoresPayloadUploadRepository setupComponentVerificationCardKeystoresPayloadUploadRepositoryMock =
-					mock(SetupComponentVerificationCardKeystoresPayloadUploadRepository.class);
-
-			setupComponentVerificationCardKeystoresPayloadServiceTemp = new SetupComponentVerificationCardKeystoresPayloadService(
-					setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp,
-					setupComponentVerificationCardKeystoresPayloadUploadRepositoryMock);
-		}
-
-		@BeforeEach
-		void setUp() {
-			setupComponentVerificationCardKeystoresPayload = validSetupComponentVerificationCardKeystoresPayload(ELECTION_EVENT_ID,
-					VERIFICATION_CARD_SET_ID);
-		}
-
-		@Test
-		@DisplayName("a valid payload does not throw")
-		void saveValidPayload() {
-			assertDoesNotThrow(() -> setupComponentVerificationCardKeystoresPayloadServiceTemp.save(setupComponentVerificationCardKeystoresPayload));
-
-			assertTrue(Files.exists(pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)
-					.resolve(CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD)));
-		}
-
-		@Test
-		@DisplayName("a null setup component verification card keystores payload throws")
-		void saveNullPayload() {
-			assertThrows(NullPointerException.class, () -> setupComponentVerificationCardKeystoresPayloadServiceTemp.save(null));
-		}
-	}
-
-	@Nested
-	@DisplayName("calling exist")
-	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-	class ExistTest {
-
-		@Test
-		@DisplayName("for valid election event and verification card set returns true")
-		void existValidElectionEvent() {
-			assertTrue(setupComponentVerificationCardKeystoresPayloadService.exist(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-		}
-
-		@Test
-		@DisplayName("for null input throws NullPointerException")
-		void existNullInput() {
-			assertThrows(NullPointerException.class,
-					() -> setupComponentVerificationCardKeystoresPayloadService.exist(null, VERIFICATION_CARD_SET_ID));
-			assertThrows(NullPointerException.class,
-					() -> setupComponentVerificationCardKeystoresPayloadService.exist(EXISTING_ELECTION_EVENT_ID, null));
-		}
-
-		@Test
-		@DisplayName("for invalid input throws FailedValidationException")
-		void existInvalidInput() {
-			assertThrows(FailedValidationException.class,
-					() -> setupComponentVerificationCardKeystoresPayloadService.exist(INVALID_ID, VERIFICATION_CARD_SET_ID));
-			assertThrows(FailedValidationException.class,
-					() -> setupComponentVerificationCardKeystoresPayloadService.exist(EXISTING_ELECTION_EVENT_ID, INVALID_ID));
-		}
-
-		@Test
-		@DisplayName("for non existing election event returns false")
-		void existNonExistingElectionEvent() {
-			assertFalse(setupComponentVerificationCardKeystoresPayloadService.exist(MISSING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-		}
-
-	}
-
 	@Nested
 	@DisplayName("loading")
 	@TestInstance(TestInstance.Lifecycle.PER_METHOD)

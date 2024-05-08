@@ -18,6 +18,7 @@ import jakarta.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -29,7 +30,6 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationCardKeystoresPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
@@ -38,6 +38,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetReposito
  * Service which uploads files to voter portal after creating the electoral board
  */
 @Service
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class ElectoralBoardsUploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardsUploadService.class);

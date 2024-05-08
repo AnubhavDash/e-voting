@@ -1,10 +1,11 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared;
+package ch.post.it.evoting.securedatamanager.online;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -24,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 import javax.net.ssl.KeyManagerFactory;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.http.codec.json.Jackson2JsonDecoder;
@@ -35,6 +37,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
+import ch.post.it.evoting.securedatamanager.shared.Constants;
 
 import io.netty.channel.ChannelOption;
 import io.netty.handler.ssl.SslContext;
@@ -44,6 +47,7 @@ import io.netty.handler.timeout.WriteTimeoutHandler;
 import reactor.netty.http.client.HttpClient;
 
 @Component
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class WebClientFactory {
 
 	private static final String COMMUNICATION_ERROR_MESSAGE = "Unable to communicate with voting server.";
@@ -55,6 +59,7 @@ public class WebClientFactory {
 	private final String keystorePasswordLocation;
 	private final int connectionTimeout;
 	private final boolean keepAlive;
+	private final boolean sslEnabled;
 
 	public WebClientFactory(
 			final ObjectMapper objectMapper,
@@ -80,8 +85,11 @@ public class WebClientFactory {
 		this.keepAlive = keepAlive;
 		this.keystoreLocation = keystoreLocation;
 		this.keystorePasswordLocation = keystorePasswordLocation;
+		this.sslEnabled = !this.keystoreLocation.isBlank();
 
-		validateKeystoreLocations(keystoreLocation, keystorePasswordLocation);
+		if (sslEnabled) {
+			validateKeystoreLocations();
+		}
 	}
 
 	public WebClient getWebClient() {
@@ -120,7 +128,7 @@ public class WebClientFactory {
 				)
 				.responseTimeout(Duration.ofSeconds(responseTimeout));
 
-		if (!keystoreLocation.isBlank()) {
+		if (sslEnabled) {
 			httpClient = httpClient.secure(sslContextSpec -> sslContextSpec.sslContext(getSslContext()));
 		}
 
@@ -150,23 +158,22 @@ public class WebClientFactory {
 		}
 	}
 
-	private void validateKeystoreLocations(final String keystoreLocation, final String keystorePasswordLocation) throws IOException {
-		if (!keystoreLocation.isBlank()) {
-			final Path keystoreLocationPath = Paths.get(keystoreLocation).toRealPath(LinkOption.NOFOLLOW_LINKS);
-			checkArgument(Files.isRegularFile(keystoreLocationPath), "The given Two-Way SSL keystore location is not a file. [path: %s]",
-					keystoreLocationPath);
-			checkArgument(keystoreLocation.endsWith(Constants.P12),
-					"The given Two-Way SSL keystore location does not have the correct extension. [path: %s]",
-					keystoreLocationPath);
-		}
-		if (!keystorePasswordLocation.isBlank()) {
-			final Path keystorePasswordLocationPath = Paths.get(keystorePasswordLocation).toRealPath(LinkOption.NOFOLLOW_LINKS);
-			checkArgument(Files.isRegularFile(keystorePasswordLocationPath),
-					"The given Two-Way SSL keystore password location is not a file. [path: %s]",
-					keystorePasswordLocationPath);
-			checkArgument(keystorePasswordLocation.endsWith(Constants.TXT),
-					"The given Two-Way SSL keystore password location does not have the correct extension. [path: %s]",
-					keystorePasswordLocationPath);
-		}
+	private void validateKeystoreLocations() throws IOException {
+		checkNotNull(keystoreLocation, "The Two-Way SSL keystore location is null.");
+		checkNotNull(keystorePasswordLocation, "The Two-Way SSL keystore password location is null.");
+
+		checkArgument(!keystoreLocation.isBlank(), "The Two-Way SSL keystore location is empty.");
+		checkArgument(!keystorePasswordLocation.isBlank(), "The Two-Way SSL keystore password location is empty.");
+
+		final Path keystoreLocationPath = Paths.get(keystoreLocation).toRealPath(LinkOption.NOFOLLOW_LINKS);
+		checkArgument(Files.isRegularFile(keystoreLocationPath), "The given Two-Way SSL keystore location is not a file. [path: %s]",
+				keystoreLocationPath);
+		checkArgument(keystoreLocation.endsWith(Constants.P12),
+				"The given Two-Way SSL keystore location does not have the correct extension. [path: %s]", keystoreLocationPath);
+		final Path keystorePasswordLocationPath = Paths.get(keystorePasswordLocation).toRealPath(LinkOption.NOFOLLOW_LINKS);
+		checkArgument(Files.isRegularFile(keystorePasswordLocationPath), "The given Two-Way SSL keystore password location is not a file. [path: %s]",
+				keystorePasswordLocationPath);
+		checkArgument(keystorePasswordLocation.endsWith(Constants.TXT),
+				"The given Two-Way SSL keystore password location does not have the correct extension. [path: %s]", keystorePasswordLocationPath);
 	}
 }

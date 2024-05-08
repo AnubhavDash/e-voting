@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -22,7 +21,6 @@ import jakarta.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -47,18 +45,14 @@ public class BallotBoxService {
 	private final ObjectMapper objectMapper;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ConfigurationEntityStatusService statusService;
-	private final boolean isVoterPortalEnabled;
 
 	public BallotBoxService(
 			final ObjectMapper objectMapper,
 			final BallotBoxRepository ballotBoxRepository,
-			final ConfigurationEntityStatusService statusService,
-			@Value("${voter.portal.enabled}")
-			final boolean isVoterPortalEnabled) {
+			final ConfigurationEntityStatusService statusService) {
 		this.objectMapper = objectMapper;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.statusService = statusService;
-		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -80,7 +74,6 @@ public class BallotBoxService {
 
 	public void updateStatuses(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final JsonArray ballotBoxes = getBallotBoxesReadyToSynchronize(electionEventId);
 

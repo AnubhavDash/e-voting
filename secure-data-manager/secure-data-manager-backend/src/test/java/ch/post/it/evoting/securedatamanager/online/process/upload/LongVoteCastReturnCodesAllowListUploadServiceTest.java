@@ -40,8 +40,8 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.online.process.OnlinePathResolver;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadService;
 
@@ -95,7 +95,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(mono.block()).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, webClientFactory, true);
+				setupComponentLVCCAllowListPayloadService, webClientFactory);
 
 		assertDoesNotThrow(() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
@@ -120,7 +120,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(mono.block()).thenThrow(IllegalStateException.class);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, webClientFactory, true);
+				setupComponentLVCCAllowListPayloadService, webClientFactory);
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
@@ -131,7 +131,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	void differentInputsThrowing() {
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				mock(SetupComponentLVCCAllowListPayloadService.class), webClientFactory, true);
+				mock(SetupComponentLVCCAllowListPayloadService.class), webClientFactory);
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,

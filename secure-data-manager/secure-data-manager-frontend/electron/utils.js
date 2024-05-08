@@ -156,7 +156,6 @@ const convertUISettingsToRawSettings = (UISettings) => {
     rawSettings.properties.push({ key: 'server.port', value: '8092' });
     rawSettings.properties.push({ key: 'role.isSetup', value: 'false' });
     rawSettings.properties.push({ key: 'role.isTally', value: 'false' });
-    rawSettings.properties.push({ key: 'voter.portal.enabled', value: 'true' });
     rawSettings.properties.push({
       key: 'voter.portal.host',
       value: UISettings.onlineHost,
@@ -179,10 +178,6 @@ const convertUISettingsToRawSettings = (UISettings) => {
     }
   } else {
     // Common to Setup & Tally
-    rawSettings.properties.push({
-      key: 'voter.portal.enabled',
-      value: 'false',
-    });
     rawSettings.properties.push({
       key: 'voter.portal.host',
       value: 'http://dummy',

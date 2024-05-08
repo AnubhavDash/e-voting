@@ -11,6 +11,7 @@ import java.net.URISyntaxException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,6 +26,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
  */
 @RestController
 @RequestMapping("/sdm-online/upload")
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class UploadController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadController.class);
 

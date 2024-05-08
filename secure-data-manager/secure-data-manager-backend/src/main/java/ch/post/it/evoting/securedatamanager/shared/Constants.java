@@ -77,7 +77,6 @@ public final class Constants {
 	public static final String UNSUCCESSFUL_RESPONSE_MESSAGE = "Unsuccessful response";
 	public static final String UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE = "Upload Election Event Context and request for the Control Components keys failed.";
 	public static final String USB_DIRECTORY_NOT_A_DIRECTORY_MESSAGE = "usbDirectory is not a directory.";
-	public static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 	public static final String PAYLOAD_SIGNATURE_IS_INVALID = "Signature of payload ElectoralBoardHashesPayload is invalid";
 
 	public static final String IMPORT_STEP_NOT_EXIST_MESSAGE = "Import step not exist.";

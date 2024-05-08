@@ -31,8 +31,6 @@ class BallotBoxServiceTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String BALLOT_BOX_READY = "{\"result\": [{\"id\": \"96e\", \"ballot\" : { " + "\"id\": \"96f\"}, \"status\": \"READY\"}]}";
 	private static final String BALLOT_BOX_ID = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String BALLOT_ID = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ELECTION_EVENT_ID = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 
 	private static PathResolver pathResolver;
 	private static BallotBoxService ballotBoxService;
@@ -45,7 +43,7 @@ class BallotBoxServiceTest {
 		statusServiceMock = mock(ConfigurationEntityStatusService.class);
 		ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 
-		ballotBoxService = new BallotBoxService(DomainObjectMapper.getNewInstance(), ballotBoxRepositoryMock, statusServiceMock, true);
+		ballotBoxService = new BallotBoxService(DomainObjectMapper.getNewInstance(), ballotBoxRepositoryMock, statusServiceMock);
 	}
 
 	@AfterEach

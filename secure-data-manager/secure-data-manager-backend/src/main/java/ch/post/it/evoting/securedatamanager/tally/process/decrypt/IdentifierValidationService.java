@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -13,6 +14,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @Service
+@ConditionalOnProperty("role.isTally")
 public class IdentifierValidationService {
 
 	private final ElectionEventService electionEventService;

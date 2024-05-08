@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared.process;
+package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -49,9 +49,11 @@ import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTa
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard.SetupComponentVerificationCardKeystoresPayloadGenerationService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenCredDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenCredDatService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
 @DisplayName("SetupComponentVerificationCardKeystoresPayloadGenerationService")
 class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extends TestGroupSetup {
@@ -184,8 +186,6 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final VoterInitialCodes voterInitialCodes = mock(VoterInitialCodes.class);
 			when(voterInitialCodes.startVotingKey()).thenReturn(ElectionSetupUtils.genStartVotingKey());
 			when(voterInitialCodesPayload.voterInitialCodes()).thenReturn(verificationCardIds.stream().map(id -> voterInitialCodes).toList());
-
-			final ClassLoader classLoader = GenerateExecutionTest.class.getClassLoader();
 
 			when(genCredDatService.genCredDat(any(), any(), any(), any(), any())).thenReturn(genCredDatOutput);
 

@@ -1,34 +1,29 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.shared.process;
+package ch.post.it.evoting.securedatamanager.online.process.upload;
 
-import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 import reactor.core.publisher.Mono;
 
 @Repository
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 
-	private final boolean isVoterPortalEnabled;
 	private final WebClientFactory webClientFactory;
 
-	public SetupComponentVerificationCardKeystoresPayloadUploadRepository(
-			final WebClientFactory webClientFactory,
-			@Value("${voter.portal.enabled}")
-			final boolean isVoterPortalEnabled) {
+	public SetupComponentVerificationCardKeystoresPayloadUploadRepository(final WebClientFactory webClientFactory) {
 		this.webClientFactory = webClientFactory;
-		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -40,8 +35,6 @@ public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 	public void upload(final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload) {
 
 		checkNotNull(setupComponentVerificationCardKeystoresPayload);
-
-		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final String electionEventId = setupComponentVerificationCardKeystoresPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationCardKeystoresPayload.getVerificationCardSetId();

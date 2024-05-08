@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.online.process.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -12,7 +11,7 @@ import java.io.UncheckedIOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.retry.RetryContext;
@@ -24,22 +23,18 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 import reactor.core.publisher.Flux;
 
 @Repository
+@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class SetupComponentCMTablePayloadUploadRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadUploadRepository.class);
 
-	private final boolean isVoterPortalEnabled;
 	private final RetryableRemoteCall retryableRemoteCall;
 
-	public SetupComponentCMTablePayloadUploadRepository(
-			@Value("${voter.portal.enabled}")
-			final boolean isVoterPortalEnabled,
-			final RetryableRemoteCall retryableRemoteCall) {
-		this.isVoterPortalEnabled = isVoterPortalEnabled;
+	public SetupComponentCMTablePayloadUploadRepository(final RetryableRemoteCall retryableRemoteCall) {
 		this.retryableRemoteCall = retryableRemoteCall;
 	}
 
@@ -57,7 +52,6 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentCMTablePayloadChunks);
-		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 		retryableRemoteCall.remoteCall(electionEventId, verificationCardSetId, Flux.fromIterable(setupComponentCMTablePayloadChunks.payloads()));
@@ -67,7 +61,8 @@ public class SetupComponentCMTablePayloadUploadRepository {
 	}
 
 	@Service
-	static class RetryableRemoteCall {
+	@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
+	public static class RetryableRemoteCall {
 		private static final Logger LOGGER = LoggerFactory.getLogger(RetryableRemoteCall.class);
 		private final WebClientFactory webClientFactory;
 

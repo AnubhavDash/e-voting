@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
-import static ch.post.it.evoting.securedatamanager.shared.Constants.VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -37,7 +36,7 @@ import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
-import ch.post.it.evoting.securedatamanager.shared.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
@@ -64,7 +63,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);
 	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
-			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, true);
+			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository);
 
 	@Nested
 	@DisplayName("Test startOnlineMixing calls")
@@ -75,16 +74,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		void startOnlineMixingWithNullArgumentsThrows() {
 			assertThrows(NullPointerException.class, () -> sut.startOnlineMixing(null, ballotBoxId));
 			assertThrows(NullPointerException.class, () -> sut.startOnlineMixing(electionEventId, null));
-		}
-
-		@Test
-		@DisplayName("startOnlineMixing with voter portal not enabled throws an IllegalStateException")
-		void startOnlineMixingWithisVoterPortalEnabledFalseThrows() {
-			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
-					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId));
-			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
 		}
 
 		@Test
@@ -148,16 +137,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("getOnlineStatus with voter portal not enabled throws an IllegalStateException")
-		void getOnlineStatusWithisVoterPortalEnabledFalseThrows() {
-			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
-					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId));
-			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
-		}
-
-		@Test
 		@DisplayName("happy path")
 		@SuppressWarnings({ "unchecked", "rawtypes" })
 		void getOnlineStatus_happyPath() {
@@ -205,16 +184,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		void downloadOnlineMixnetPayloadsWithNullArgumentsThrows() {
 			assertThrows(NullPointerException.class, () -> sut.downloadOnlineMixnetPayloads(null, ballotBoxId));
 			assertThrows(NullPointerException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, null));
-		}
-
-		@Test
-		@DisplayName("downloadOnlineMixnetPayloads with voter portal not enabled throws an IllegalStateException")
-		void downloadOnlineMixnetPayloadsWithIsVoterPortalEnabledFalseThrows() {
-			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
-					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> mixDecryptOnlineService.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
-			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
 		}
 
 		@Test
