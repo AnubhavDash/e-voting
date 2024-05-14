@@ -63,7 +63,7 @@ describe("checkExpLength method", (): void => {
 	);
 	const encryptionGroup: GqGroup = primitivesParams.encryptionGroup;
 	const a_int: number = LATIN_ALPHABET.length;
-	const s_length_limit: number = Math.ceil(encryptionGroup.q.bitLength() / Math.log2(a_int));
+	const s_length_limit: number = Math.floor(encryptionGroup.q.bitLength() / Math.log2(a_int));
 
 	test("should return true with exponential result smaller than q", function (): void {
 		const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(a_int);
