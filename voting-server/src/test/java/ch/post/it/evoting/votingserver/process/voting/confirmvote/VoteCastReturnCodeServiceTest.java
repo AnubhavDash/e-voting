@@ -130,8 +130,8 @@ class VoteCastReturnCodeServiceTest {
 		workflowShelfService = mock(WorkflowShelfService.class);
 		final ResponseCompletionService responseCompletionService = mock(ResponseCompletionService.class);
 
-		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCService, electionEventService, verificationCardService,
-				signatureKeystoreService, messageHandler, serializer, workflowShelfService, responseCompletionService);
+		voteCastReturnCodeService = new VoteCastReturnCodeService(serializer, messageHandler, extractVCCService, electionEventService,
+				workflowShelfService, verificationCardService, signatureKeystoreService, responseCompletionService);
 	}
 
 	@BeforeEach
