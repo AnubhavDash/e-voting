@@ -37,15 +37,15 @@ export function encodeWriteIns(
 	checkArgument(k <= delta - 1, `There must be at most delta - 1 selected write-ins. [k: ${k}, delta: ${delta}]`);
 
 	// Operation.
-	let w_i: GqElement[] = [];
+	let w: GqElement[] = [];
 	for (let i: number = 0; i < k; i++) {
-		w_i[i] = writeInToQuadraticResidue({encryptionGroup: p_q_g}, s_hat[i]);
+		w[i] = writeInToQuadraticResidue({encryptionGroup: p_q_g}, s_hat[i]);
 	}
 
 	const writeInDummyValue: GqElement = GqElement.fromValue(ImmutableBigInteger.ONE, p_q_g);
 	for (let i: number = k; i < delta - 1; i++) {
-		w_i[i] = writeInDummyValue;
+		w[i] = writeInDummyValue;
 	}
 
-	return GroupVector.of(...w_i);
+	return GroupVector.from(w);
 }
