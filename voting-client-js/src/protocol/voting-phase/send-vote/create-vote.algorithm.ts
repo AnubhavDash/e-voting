@@ -11,7 +11,7 @@ import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {getDelta} from "../../preliminaries/voting-options/encoding/get-delta.algorithm";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
-import {EncodeWriteIns} from "../../preliminaries/write-ins/encode-write-ins.algorithm";
+import {encodeWriteIns} from "../../preliminaries/write-ins/encode-write-ins.algorithm";
 import {getHashContext} from "../../preliminaries/voting-options/encoding/get-hash-context.algorithm";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {integerToString} from "crypto-primitives-ts/lib/esm/conversions";
@@ -94,7 +94,7 @@ export function createVote(
 	// Operation.
 	const p_id_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);
 
-	const w_id: GroupVector<GqElement, GqGroup> = EncodeWriteIns({encryptionGroup: p_q_g, numberOfAllowedWriteInsPlusOne: delta}, s_id_hat);
+	const w_id: GroupVector<GqElement, GqGroup> = encodeWriteIns({encryptionGroup: p_q_g, numberOfAllowedWriteInsPlusOne: delta}, s_id_hat);
 
 	const identity: GqElement = p_q_g.identity;
 	const reducer = (product: GqElement, currentValue: PrimeGqElement | GqElement) => product.multiply(currentValue);

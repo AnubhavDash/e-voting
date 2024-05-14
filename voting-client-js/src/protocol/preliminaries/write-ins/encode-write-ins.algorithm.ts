@@ -19,7 +19,7 @@ import {MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS} from "../../../domain/voting-opti
  * @param {string[]} selectedWriteIns - s_hat, the vector of selected write-ins.
  * @returns {GqElement} - w, the encoded write-ins.
  */
-export function EncodeWriteIns(
+export function encodeWriteIns(
 	context: EncodeWriteInsContext,
 	selectedWriteIns: string[]
 ): GroupVector<GqElement, GqGroup> {
