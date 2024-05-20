@@ -14,6 +14,7 @@ import {checkExpLength, writeInToInteger} from "../../../../src/protocol/prelimi
 
 import realValuesJson from "../../../tools/data/write-in-to-integer.json";
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
+import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
 
 describe("WriteIn to integer algorithm", (): void => {
 
@@ -35,20 +36,31 @@ describe("WriteIn to integer algorithm", (): void => {
 			const s = testParameters.input.s;
 
 			// Parse output parameters.
-			const output: ZqElement = ZqElement.create(readValue(testParameters.output.output), zqGroup);
+			let output: ZqElement, error: string;
+			if (testParameters.output.output) {
+				output = ZqElement.create(readValue(testParameters.output.output), zqGroup);
+			} else {
+				error = testParameters.output.error;
+			}
 
 			args.push({
 				encryptionGroup: gqGroup,
 				s: s,
 				output: output,
+				error: error,
 				description: testParameters.description
 			});
 		});
 
 		args.forEach((arg): void => {
 			test(arg.description, (): void => {
-				const actual: ZqElement = writeInToInteger({encryptionGroup: arg.encryptionGroup}, arg.s);
-				expect(arg.output.equals(actual)).toBe(true);
+				if (arg.output) {
+					const actual: ZqElement = writeInToInteger({encryptionGroup: arg.encryptionGroup}, arg.s);
+					expect(arg.output.equals(actual)).toBe(true);
+				} else {
+					expect(() => writeInToInteger({encryptionGroup: arg.encryptionGroup}, arg.s))
+						.toThrow(new IllegalArgumentError(arg.error));
+				}
 			});
 		});
 
@@ -56,7 +68,6 @@ describe("WriteIn to integer algorithm", (): void => {
 });
 
 describe("checkExpLength method", (): void => {
-
 	const primitivesParams: PrimitivesParams = parsePrimitivesParams(
 		authenticateVoterResponseJson.votingClientPublicKeys,
 		authenticateVoterResponseJson.primesMappingTable
@@ -100,4 +111,3 @@ describe("checkExpLength method", (): void => {
 function readValue(value: string): ImmutableBigInteger {
 	return ImmutableBigInteger.fromString(value.substring(2), 16);
 }
-
