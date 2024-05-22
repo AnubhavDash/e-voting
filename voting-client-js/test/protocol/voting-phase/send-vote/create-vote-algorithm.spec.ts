@@ -2,7 +2,6 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-
 import {Vote} from "../../../../src/protocol/voting-phase/send-vote/create-vote.types";
 import {getPsi} from "../../../../src/protocol/preliminaries/voting-options/encoding/get-psi.algorithm";
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
@@ -11,6 +10,8 @@ import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {createVote} from "../../../../src/protocol/voting-phase/send-vote/create-vote.algorithm";
 import {getGqGroup} from "../../../tools/data/group-test-data";
+import {LATIN_ALPHABET} from "../../../../src/domain/latin-alphabet";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {GqGroupGenerator} from "../../../tools/generators/gq-group-generator";
 import {PrimitivesParams} from "../../../../src/domain/primitives-params.types";
 import {ZqGroupGenerator} from "../../../tools/generators/zq-group-generator";
@@ -19,7 +20,6 @@ import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-pa
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
-import {LATIN_ALPHABET} from "../../../../src/domain/latin-alphabet";
 
 describe("Create vote algorithm", function (): void {
 	"use strict";
@@ -59,9 +59,9 @@ describe("Create vote algorithm", function (): void {
 		"majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1" // 499
 	];
 
-	function getSelectedVotingOptions(actualVotingOptions: string[], length: number): string[] {
+	function getSelectedVotingOptions(actualVotingOptions: string[], length: number): ImmutableArray<string> {
 
-		return actualVotingOptions.slice(0, length);
+		return ImmutableArray.from(actualVotingOptions.slice(0, length));
 
 	}
 
@@ -78,7 +78,7 @@ describe("Create vote algorithm", function (): void {
 
 			},
 			testParameters.selectedVotingOptions || getSelectedVotingOptions(actualVotingOptions, psi),
-			testParameters.selectedWriteIns || ["Eins Hans"],
+			testParameters.selectedWriteIns || ImmutableArray.of("Eins Hans"),
 			testParameters.verificationCardSecretKey || verificationCardSecretKey
 		);
 	}
@@ -135,11 +135,11 @@ describe("Create vote algorithm", function (): void {
 		});
 
 		test("more write-ins than election public key elements", function () {
-			expect(() => runCreateVote({selectedWriteIns: ["Eins Hans", "Zwei Jörg"]})).toThrow();
+			expect(() => runCreateVote({selectedWriteIns: ImmutableArray.of("Eins Hans", "Zwei Jörg")})).toThrow();
 		});
 
 		test("All selected write-in options must not contain the rank 0 character.", function () {
-			const s_id_hat_with_rank_zero_char = [LATIN_ALPHABET[0], LATIN_ALPHABET[1], LATIN_ALPHABET[0], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5]];
+			const s_id_hat_with_rank_zero_char = ImmutableArray.of(LATIN_ALPHABET[0], LATIN_ALPHABET[1], LATIN_ALPHABET[0], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5]);
 			expect(() => runCreateVote({selectedWriteIns: s_id_hat_with_rank_zero_char}))
 				.toThrow(new Error(`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`));
 		});
@@ -147,8 +147,8 @@ describe("Create vote algorithm", function (): void {
 		test("selected write-in options contain characters not in A_latin alphabet", function () {
 			const hebrew_char: string = 'ה';
 			const greek_char: string = 'Δ';
-			const s_id_hat_with_hebrew_char = [LATIN_ALPHABET[1], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5], hebrew_char];
-			const s_id_hat_with_greek_char = [LATIN_ALPHABET[1], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5], greek_char];
+			const s_id_hat_with_hebrew_char = ImmutableArray.of(LATIN_ALPHABET[1], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5], hebrew_char);
+			const s_id_hat_with_greek_char = ImmutableArray.of(LATIN_ALPHABET[1], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5], greek_char);
 
 			// Test with ה (Hebrew letter), which is not a latin alphabet character.
 			expect(() => runCreateVote({selectedWriteIns: s_id_hat_with_hebrew_char}))
@@ -166,11 +166,9 @@ interface TestParameters {
 	electionEventId?: string;
 	verificationCardSetId?: string;
 	verificationCardId?: string;
-	selectedVotingOptions?: string[];
-	selectedWriteIns?: string[];
+	selectedVotingOptions?: ImmutableArray<string>;
+	selectedWriteIns?: ImmutableArray<string>;
 	electionPublicKey?: ElGamalMultiRecipientPublicKey;
 	choiceReturnCodesEncryptionPublicKey?: ElGamalMultiRecipientPublicKey;
 	verificationCardSecretKey?: ZqElement;
 }
-
-

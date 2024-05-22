@@ -4,6 +4,7 @@
 
 /* jshint maxlen: 6666 */
 
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {NullPointerError} from "crypto-primitives-ts/lib/cjs/error/null_pointer_error";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/cjs/error/illegal_argument_error";
 import {FailedValidationError} from "../../../src/domain/validations/failed-validation-error";
@@ -73,7 +74,7 @@ describe('Validations methods', function (): void {
 			const invalidXMLTokens = ['aposidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ', ' spacestart', 'space between', 'spaceend ', 'pk23]', 'asdacà!32', ' a p2o3m', '<xyz>'];
 
 			invalidXMLTokens.forEach(invalidXMLToken => {
-				expect(() => validateActualVotingOptions([invalidXMLToken]))
+				expect(() => validateActualVotingOptions(ImmutableArray.of(invalidXMLToken)))
 					.toThrow(FailedValidationError);
 			});
 		});
@@ -82,7 +83,7 @@ describe('Validations methods', function (): void {
 			const validXMLTokens = ['123-456', 'abc123', '789xyz', 'xyz', 'a_token', 'another-token', 'another|token'];
 
 			validXMLTokens.forEach(validXMLToken => {
-				expect(() => validateActualVotingOptions([validXMLToken]))
+				expect(() => validateActualVotingOptions(ImmutableArray.of(validXMLToken)))
 					.not.toThrow();
 			});
 		});

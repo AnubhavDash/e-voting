@@ -2,6 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {VotingOptionType} from "../election/voting-option.type";
 import {FailedValidationError} from "./failed-validation-error";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
@@ -61,11 +62,11 @@ export function validateExtendedAuthenticationFactor(toValidate: string): string
 
 /**
  * Validates all actual voting options are a valid xml xs:token.
- * @param {string[]} actualVotingOptions - the list of actual voting options. Must be non-null.
+ * @param {ImmutableArray<string>} actualVotingOptions - the list of actual voting options. Must be non-null.
  *
- * @return {string[]} the validated input array.
+ * @return {ImmutableArray<string>} the validated input array.
  */
-export function validateActualVotingOptions(actualVotingOptions: string[]): string[] {
+export function validateActualVotingOptions(actualVotingOptions: ImmutableArray<string>): ImmutableArray<string> {
 	checkNotNull(actualVotingOptions);
 	actualVotingOptions.forEach(actualVotingOption => {
 		validateActualVotingOption(actualVotingOption);

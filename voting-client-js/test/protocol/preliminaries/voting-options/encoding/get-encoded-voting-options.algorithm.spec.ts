@@ -4,6 +4,7 @@
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {PrimitivesParams} from "../../../../../src/domain/primitives-params.types";
@@ -23,27 +24,27 @@ describe("GetEncodedVotingOptions algorithm", (): void => {
 	describe("should return", (): void => {
 
 		test("all encoded voting options when actual vector is empty", (): void => {
-			const encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(primitivesParams.primesMappingTable, []);
+			const encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(primitivesParams.primesMappingTable, ImmutableArray.of());
 			expect(primitivesParams.primesMappingTable.getNumberOfVotingOptions()).toEqual(encodedVotingOptions.size);
 		});
 
 		test("the correct number of encoded voting options", (): void => {
-			const actualVotingOptions: string[] = [
+			const actualVotingOptions: ImmutableArray<string> = ImmutableArray.of(
 				primitivesParams.primesMappingTable.pTable.elements[0].actualVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[2].actualVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[4].actualVotingOption
-			];
+			);
 			const encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(primitivesParams.primesMappingTable, actualVotingOptions);
 
 			expect(actualVotingOptions.length).toEqual(encodedVotingOptions.size);
 		});
 
 		test("the encoded voting options in the provided order", (): void => {
-			const actualVotingOptions: string[] = [
+			const actualVotingOptions: ImmutableArray<string> = ImmutableArray.of(
 				primitivesParams.primesMappingTable.pTable.elements[4].actualVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[2].actualVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[0].actualVotingOption
-			];
+			);
 			const encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(primitivesParams.primesMappingTable, actualVotingOptions);
 
 			expect(encodedVotingOptions.elements[0].value.intValue()).toEqual(primitivesParams.primesMappingTable.pTable.elements[4].encodedVotingOption.value.intValue());
@@ -56,7 +57,7 @@ describe("GetEncodedVotingOptions algorithm", (): void => {
 	describe("should throw", (): void => {
 
 		test("when primesMappingTable is null", (): void => {
-			expect(() => getEncodedVotingOptions(null, [])).toThrow(NullPointerError);
+			expect(() => getEncodedVotingOptions(null, ImmutableArray.of())).toThrow(NullPointerError);
 		});
 
 		test("when actualVotingOptions is null", (): void => {
@@ -64,21 +65,21 @@ describe("GetEncodedVotingOptions algorithm", (): void => {
 		});
 
 		test("when pTable not contains all the actualVotingOptions", (): void => {
-			const actualVotingOptions: string[] = [
+			const actualVotingOptions: ImmutableArray<string> = ImmutableArray.of(
 				primitivesParams.primesMappingTable.pTable.elements[0].actualVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[1].actualVotingOption,
 				"not-in-pTable"
-			];
+			);
 
 			expect(() => getEncodedVotingOptions(primitivesParams.primesMappingTable, actualVotingOptions))
 				.toThrow(new IllegalArgumentError("Each actual voting option must be part of the pTable."));
 		});
 
 		test("when actualVotingOptions are not distinct", (): void => {
-			const actualVotingOptions: string[] = [
+			const actualVotingOptions: ImmutableArray<string> = ImmutableArray.of(
 				primitivesParams.primesMappingTable.pTable.elements[0].actualVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[0].actualVotingOption
-			];
+			);
 
 			expect(() => getEncodedVotingOptions(primitivesParams.primesMappingTable, actualVotingOptions))
 				.toThrow(new IllegalArgumentError("All actual voting options must be distinct."));

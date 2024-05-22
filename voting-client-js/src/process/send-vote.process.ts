@@ -7,6 +7,7 @@ import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {createVote} from "../protocol/voting-phase/send-vote/create-vote.algorithm";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {validateUUID} from "../domain/validations/validations";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {SessionService} from "../session.service";
 import {PrimitivesParams} from "../domain/primitives-params.types";
@@ -49,7 +50,7 @@ export class SendVoteProcess {
 		const primitivesParams: PrimitivesParams = this.sessionService.primitivesParams();
 		const voterAuthenticationData: VoterAuthenticationData = this.sessionService.voterAuthenticationData();
 
-		const selectedVotingOptions: string [] = this.convertToActualVotingOptions(selectedEncodedVotingOptions);
+		const selectedVotingOptions: ImmutableArray<string> = this.convertToActualVotingOptions(selectedEncodedVotingOptions);
 
 		// Call CreateVote algorithm
 		const createVoteOutput: Vote = createVote(
@@ -63,11 +64,11 @@ export class SendVoteProcess {
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 			},
 			selectedVotingOptions,
-			selectedWriteIns,
+			ImmutableArray.from(selectedWriteIns),
 			this.sessionService.verificationCardSecretKey()
 		);
 
-		const extendedAuthenticationFactor : string = this.sessionService.extendedAuthenticationFactor();
+		const extendedAuthenticationFactor: string = this.sessionService.extendedAuthenticationFactor();
 
 		// Call GetAuthenticationChallenge algorithm
 		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
@@ -94,9 +95,9 @@ export class SendVoteProcess {
 	 *
 	 * @param {string[]} selectedEncodedVotingOptions - the voter selected encoded voting options.
 	 *
-	 * @returns {string[]} - the list of actual voting options.
+	 * @returns {ImmutableArray<string>} - the list of actual voting options.
 	 */
-	private convertToActualVotingOptions(selectedEncodedVotingOptions: string[]): string[] {
+	private convertToActualVotingOptions(selectedEncodedVotingOptions: string[]): ImmutableArray<string> {
 		const primitivesParams: PrimitivesParams = this.sessionService.primitivesParams();
 
 		const selectedEncodedVotingOptionList: PrimeGqElement[] = selectedEncodedVotingOptions.map(function (o) {

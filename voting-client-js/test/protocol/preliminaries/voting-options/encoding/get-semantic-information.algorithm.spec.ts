@@ -2,6 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {PrimitivesParams} from "../../../../../src/domain/primitives-params.types";
 import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params-parser";
@@ -19,7 +20,7 @@ describe("GetSemanticInformation algorithm", (): void => {
 	describe("should return", (): void => {
 
 		test("all semantic information", (): void => {
-			const semanticInformationList: string[] = getSemanticInformation(primitivesParams.primesMappingTable);
+			const semanticInformationList: ImmutableArray<string> = getSemanticInformation(primitivesParams.primesMappingTable);
 			expect(primitivesParams.primesMappingTable.getNumberOfVotingOptions()).toEqual(semanticInformationList.length);
 		});
 

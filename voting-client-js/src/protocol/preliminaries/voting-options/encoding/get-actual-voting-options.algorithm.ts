@@ -4,6 +4,7 @@
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {PrimesMappingTable} from "../../../../domain/election/primes-mapping-table";
 import {PrimesMappingTableEntry} from "../../../../domain/election/primes-mapping-table-entry";
@@ -14,12 +15,12 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
  *
  * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null. The {@link PrimesMappingTableEntry}
  * constructor validates the actual voting option.
- * @param {string[]} encodedVotingOptions - the list of encoded voting options. Must be non-null and a subset of the pTable's actual voting options.
+ * @param {GroupVector<PrimeGqElement, GqGroup>} encodedVotingOptions - the list of encoded voting options. Must be non-null and a subset of the pTable's actual voting options.
  * All encoded voting options must be distinct.
  *
- * @returns {string[]} - the list of actual voting options.
+ * @returns {ImmutableArray<string>} - the list of actual voting options.
  */
-export function getActualVotingOptions(primesMappingTable: PrimesMappingTable, encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup>): string[] {
+export function getActualVotingOptions(primesMappingTable: PrimesMappingTable, encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup>): ImmutableArray<string> {
 	checkNotNull(primesMappingTable);
 	checkNotNull(encodedVotingOptions);
 
@@ -45,12 +46,13 @@ export function getActualVotingOptions(primesMappingTable: PrimesMappingTable, e
 	// Operation.
 	if (m_prime === 0) {
 		// m <- n
-		return pTable.elements.map(entry => entry.actualVotingOption);
+		return ImmutableArray.from(pTable.elements.map(entry => entry.actualVotingOption));
 	} else {
 		// m <- m'
-		return p_tilde_prime_vector.elements
+		return ImmutableArray.from(p_tilde_prime_vector.elements
 			.map(encodedVotingOption => primesMappingTable.getPrimesMappingTableEntry(encodedVotingOption))
-			.map(primesMappingTableEntry => primesMappingTableEntry.actualVotingOption);
+			.map(primesMappingTableEntry => primesMappingTableEntry.actualVotingOption));
+
 	}
 }
 

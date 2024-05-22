@@ -13,6 +13,8 @@ import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {encodeWriteIns} from "../../preliminaries/write-ins/encode-write-ins.algorithm";
 import {getHashContext} from "../../preliminaries/voting-options/encoding/get-hash-context.algorithm";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {LATIN_ALPHABET} from "../../../domain/latin-alphabet";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {integerToString} from "crypto-primitives-ts/lib/esm/conversions";
 import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table";
@@ -27,10 +29,9 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
 import {ElGamalMultiRecipientMessage} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_message";
 import {getBlankCorrectnessInformation} from "../../preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
+import {MAXIMUM_WRITE_IN_OPTION_LENGTH} from "../../../domain/voting-options-constants";
 import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
 import {validateActualVotingOptions, validateUUID} from "../../../domain/validations/validations";
-import {MAXIMUM_WRITE_IN_OPTION_LENGTH} from "../../../domain/voting-options-constants";
-import {LATIN_ALPHABET} from "../../../domain/latin-alphabet";
 
 const l_w: number = MAXIMUM_WRITE_IN_OPTION_LENGTH;
 
@@ -38,15 +39,15 @@ const l_w: number = MAXIMUM_WRITE_IN_OPTION_LENGTH;
  * Implements the CreateVote algorithm described in the cryptographic protocol.
  *
  * @param {CreateVoteContext} context - the createVote context.
- * @param {string[]} selectedActualVotingOptions - v_id_hat, the vector of selected actual voting options.
- * @param {string[]} selectedWriteIns - s_id_hat, the vector of selected write-ins.
+ * @param {ImmutableArray<string>} selectedActualVotingOptions - v_id_hat, the vector of selected actual voting options.
+ * @param {ImmutableArray<string>} selectedWriteIns - s_id_hat, the vector of selected write-ins.
  * @param {ZqElement} verificationCardSecretKey - k_id, the verification card secret key.
  * @returns {Vote} - the vote object.
  */
 export function createVote(
 	context: CreateVoteContext,
-	selectedActualVotingOptions: string[],
-	selectedWriteIns: string[],
+	selectedActualVotingOptions: ImmutableArray<string>,
+	selectedWriteIns: ImmutableArray<string>,
 	verificationCardSecretKey: ZqElement
 ): Vote {
 	// Context.
@@ -62,13 +63,12 @@ export function createVote(
 	const delta: number = getDelta(pTable);
 
 	// Input.
-	const v_id_hat = validateActualVotingOptions(selectedActualVotingOptions);
-	const s_id_hat = checkNotNull(selectedWriteIns);
+	const v_id_hat: ImmutableArray<string> = validateActualVotingOptions(selectedActualVotingOptions);
+	const s_id_hat: ImmutableArray<string> = checkNotNull(selectedWriteIns);
 	checkArgument(s_id_hat.every(s_i_hat => !s_i_hat.includes(LATIN_ALPHABET[0])),
 		`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`);
 	checkArgument(s_id_hat.every(s_i_hat => s_i_hat.split('').every(char => LATIN_ALPHABET.includes(char))),
 		"All characters in each selected write-in option must be in A_latin alphabet.");
-
 	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
 	const randomService: RandomService = new RandomService();
@@ -127,9 +127,9 @@ export function createVote(
 
 	const K_id: GqElement = p_q_g.generator.exponentiate(k_id);
 
-	const i_aux: string[] = ["CreateVote", vc_id, getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR),
+	const i_aux: ImmutableArray<string> = ImmutableArray.of("CreateVote", vc_id, getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR),
 		integerToString(E1.gamma.value), ...E1.phis.elements.map(phi_1_i => integerToString(phi_1_i.value)),
-		integerToString(E2.gamma.value), ...E2.phis.elements.map(phi_2_i => integerToString(phi_2_i.value))];
+		integerToString(E2.gamma.value), ...E2.phis.elements.map(phi_2_i => integerToString(phi_2_i.value)));
 
 	const bases: GroupVector<GqElement, GqGroup> = GroupVector.of(p_q_g.generator, E1.gamma, E1.get(0));
 	const gamma_1_k_id: GqElement = E1_tilde.gamma;

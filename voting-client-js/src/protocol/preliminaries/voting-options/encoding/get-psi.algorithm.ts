@@ -3,6 +3,7 @@
  */
 
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {PrimesMappingTable} from "../../../../domain/election/primes-mapping-table";
 import {getBlankCorrectnessInformation} from "./get-blank-correctness-information.algorithm";
 
@@ -19,7 +20,7 @@ export function getPsi(primesMappingTable: PrimesMappingTable): number {
 	const pTable: PrimesMappingTable = checkNotNull(primesMappingTable);
 
 	// Operation
-	const tau_hat_vector: string[] = getBlankCorrectnessInformation(pTable)
+	const tau_hat_vector: ImmutableArray<string> = getBlankCorrectnessInformation(pTable);
 
 	return tau_hat_vector.length;
 }

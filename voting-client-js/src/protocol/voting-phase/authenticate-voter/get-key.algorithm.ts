@@ -85,7 +85,7 @@ export async function getKey(
 
 	const KSkey_id: ImmutableUint8Array = hashService.recursiveHash("VerificationCardKeystore", ee, vcs, vc_id, dSVK_id);
 
-	const k_id_bytes: ImmutableUint8Array = await symmetricService.getPlaintextSymmetric(KSkey_id, VCks_id_ciphertext, VCks_id_nonce, i_aux.elements());
+	const k_id_bytes: ImmutableUint8Array = await symmetricService.getPlaintextSymmetric(KSkey_id, VCks_id_ciphertext, VCks_id_nonce, i_aux);
 
 	const k_id: ImmutableBigInteger = byteArrayToInteger(k_id_bytes);
 

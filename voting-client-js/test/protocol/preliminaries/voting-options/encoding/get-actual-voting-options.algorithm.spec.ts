@@ -3,6 +3,7 @@
  */
 
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {PrimitivesParams} from "../../../../../src/domain/primitives-params.types";
@@ -22,7 +23,7 @@ describe("GetActualVotingOptions algorithm", (): void => {
 	describe("should return", (): void => {
 
 		test("all actual voting options when encoded vector is empty", (): void => {
-			const actualVotingOptions: string[] = getActualVotingOptions(primitivesParams.primesMappingTable, GroupVector.from([]));
+			const actualVotingOptions: ImmutableArray<string> = getActualVotingOptions(primitivesParams.primesMappingTable, GroupVector.from([]));
 			expect(primitivesParams.primesMappingTable.getNumberOfVotingOptions()).toEqual(actualVotingOptions.length);
 		});
 
@@ -32,7 +33,7 @@ describe("GetActualVotingOptions algorithm", (): void => {
 				primitivesParams.primesMappingTable.pTable.elements[2].encodedVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[4].encodedVotingOption
 			];
-			const actualVotingOptions: string[] = getActualVotingOptions(primitivesParams.primesMappingTable, GroupVector.from(encodedVotingOptions));
+			const actualVotingOptions: ImmutableArray<string> = getActualVotingOptions(primitivesParams.primesMappingTable, GroupVector.from(encodedVotingOptions));
 
 			expect(encodedVotingOptions.length).toEqual(actualVotingOptions.length);
 		});
@@ -43,11 +44,11 @@ describe("GetActualVotingOptions algorithm", (): void => {
 				primitivesParams.primesMappingTable.pTable.elements[2].encodedVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[0].encodedVotingOption
 			];
-			const actualVotingOptions: string[] = getActualVotingOptions(primitivesParams.primesMappingTable, GroupVector.from(encodedVotingOptions));
+			const actualVotingOptions: ImmutableArray<string> = getActualVotingOptions(primitivesParams.primesMappingTable, GroupVector.from(encodedVotingOptions));
 
-			expect(actualVotingOptions[0]).toEqual(primitivesParams.primesMappingTable.pTable.elements[4].actualVotingOption);
-			expect(actualVotingOptions[1]).toEqual(primitivesParams.primesMappingTable.pTable.elements[2].actualVotingOption);
-			expect(actualVotingOptions[2]).toEqual(primitivesParams.primesMappingTable.pTable.elements[0].actualVotingOption);
+			expect(actualVotingOptions.get(0)).toEqual(primitivesParams.primesMappingTable.pTable.elements[4].actualVotingOption);
+			expect(actualVotingOptions.get(1)).toEqual(primitivesParams.primesMappingTable.pTable.elements[2].actualVotingOption);
+			expect(actualVotingOptions.get(2)).toEqual(primitivesParams.primesMappingTable.pTable.elements[0].actualVotingOption);
 		});
 
 	});

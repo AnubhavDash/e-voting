@@ -2,6 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {PrimitivesParams} from "../../../../../src/domain/primitives-params.types";
 import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params-parser";
@@ -21,7 +22,7 @@ describe("GetBlankCorrectnessInformation algorithm", (): void => {
 	describe("should return", (): void => {
 
 		test("the correct number of blank correctness information", (): void => {
-			const blankCorrectnessInformationList: string[] = getBlankCorrectnessInformation(primitivesParams.primesMappingTable);
+			const blankCorrectnessInformationList: ImmutableArray<string> = getBlankCorrectnessInformation(primitivesParams.primesMappingTable);
 			const numberOfBlankOptions = 12;
 
 			expect(blankCorrectnessInformationList.length).toEqual(numberOfBlankOptions);

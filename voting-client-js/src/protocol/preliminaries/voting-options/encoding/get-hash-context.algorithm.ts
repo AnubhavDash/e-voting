@@ -68,10 +68,10 @@ export function getHashContext(encryptionGroup: GqGroup, electionEventId: string
 	const h: ImmutableArray<Hashable> = ImmutableArray.of(
 		"EncryptionParameters", p, q, g,
 		"ElectionEventContext", ee, vcs,
-		"ActualVotingOptions", ...getActualVotingOptions(pTable, GroupVector.of()),
-		"EncodedVotingOptions", ...getEncodedVotingOptions(pTable, []).toHashableForm().elements(),
-		"SemanticInformation", ...getSemanticInformation(pTable),
-		"CorrectnessInformation", ...getCorrectnessInformation(pTable, []),
+		"ActualVotingOptions", ...getActualVotingOptions(pTable, GroupVector.of()).elements(),
+		"EncodedVotingOptions", ...getEncodedVotingOptions(pTable, ImmutableArray.of()).toHashableForm().elements(),
+		"SemanticInformation", ...getSemanticInformation(pTable).elements(),
+		"CorrectnessInformation", ...getCorrectnessInformation(pTable, ImmutableArray.of()).elements(),
 		"ELpk", ...EL_pk.stream().map(keyElement => keyElement.value),
 		"pkCCR", ...pk_CCR.stream().map(keyElement => keyElement.value)
 	);
