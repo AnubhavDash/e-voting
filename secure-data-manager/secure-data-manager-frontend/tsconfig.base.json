@@ -47,6 +47,7 @@
         "libs/shared/feature-scrollbar/src/index.ts"
       ],
       "@sdm/shared-feature-shell": ["libs/shared/feature-shell/src/index.ts"],
+      "@sdm/shared-feature-summary": ["libs/shared/feature-summary/src/index.ts"],
       "@sdm/shared-ui-assets": ["libs/shared/ui-assets/src/index.ts"],
       "@sdm/shared-ui-components": ["libs/shared/ui-components/src/index.ts"],
       "@sdm/shared-ui-config": ["libs/shared/ui-config/src/index.ts"],
