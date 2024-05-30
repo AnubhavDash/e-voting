@@ -6,8 +6,8 @@ import {
 	GeneratePrintFileComponent,
 	PreComputeComponent,
 	PreConfigureComponent,
-} from '@sdm/setup-process-day1';
-import {ConstituteElectoralBoardComponent} from '@sdm/setup-process-day2';
+	ConstituteElectoralBoardComponent,
+} from '@sdm/setup';
 import {DataCollectionComponent} from '@sdm/shared-feature-data-collection';
 import {
 	ExportComponent,

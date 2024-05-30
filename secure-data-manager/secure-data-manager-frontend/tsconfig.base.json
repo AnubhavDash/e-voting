@@ -23,10 +23,8 @@
     "lib": ["ES2022", "dom"],
     "paths": {
       "@sdm/launcher": ["libs/launcher/src/index.ts"],
-      "@sdm/online-process-day2": ["libs/online/process-day2/src/index.ts"],
-      "@sdm/online-process-day3": ["libs/online/process-day3/src/index.ts"],
-      "@sdm/setup-process-day1": ["libs/setup/process-day1/src/index.ts"],
-      "@sdm/setup-process-day2": ["libs/setup/process-day2/src/index.ts"],
+      "@sdm/setup": ["libs/setup/src/index.ts"],
+      "@sdm/online": ["libs/online/src/index.ts"],
       "@sdm/shared-feature-ballot-box-list": [
         "libs/shared/feature-ballot-box-list/src/index.ts"
       ],
@@ -58,7 +56,7 @@
       "@sdm/shared-util-helpers": ["libs/shared/util-helpers/src/index.ts"],
       "@sdm/shared-util-testing": ["libs/shared/util-testing/src/index.ts"],
       "@sdm/shared-util-types": ["libs/shared/util-types/src/index.ts"],
-      "@sdm/tally-process-day3": ["libs/tally/process-day3/src/index.ts"]
+      "@sdm/tally": ["libs/tally/src/index.ts"]
     },
     "rootDir": "."
   },

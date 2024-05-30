@@ -1,8 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ComputeComponent, DownloadComponent, RequestCcKeysComponent, UploadComponent} from '@sdm/online-process-day2';
-import {MixAndDownloadComponent} from '@sdm/online-process-day3';
+import {ComputeComponent, DownloadComponent, RequestCcKeysComponent, UploadComponent, MixAndDownloadComponent} from '@sdm/online';
 import {ExportComponent, ImportComponent} from '@sdm/shared-feature-data-exchange';
 import {SdmRoute, WorkflowStep} from '@sdm/shared-util-types';
 

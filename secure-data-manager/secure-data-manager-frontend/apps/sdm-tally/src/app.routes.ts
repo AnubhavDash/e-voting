@@ -4,7 +4,7 @@
 import {DataCollectionComponent} from '@sdm/shared-feature-data-collection';
 import {ImportComponent} from '@sdm/shared-feature-data-exchange';
 import {SdmRoute, WorkflowStep} from '@sdm/shared-util-types';
-import {AuthoriseDecryptComponent, DecryptComponent} from '@sdm/tally-process-day3';
+import {AuthoriseDecryptComponent, DecryptComponent} from '@sdm/tally';
 
 export const appRoutes: SdmRoute[] = [
 	{
