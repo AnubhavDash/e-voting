@@ -353,11 +353,11 @@
 			"setup": "Collecting Setup Data for the Verifier",
 			"tally": "Collecting Tally Data for the Verifier"
 		},
-		"instruction": "Please verify the output folder.",
+		"instruction": "Please start the collection of the Verifier dataset.",
 		"pageActions": {
 			"collect": "Collect",
 			"complete": "Dataset(s) has been successfully created.",
-			"instruction": "Please verify the output folder.",
+			"instruction": "Please start the collection of the Verifier dataset.",
 			"inProgress": "Data collection in progress...",
 			"error": {
 				"DEFAULT": "The data collection has failed.",
