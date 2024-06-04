@@ -33,6 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
+import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+
 @Component
 public class MessageHandler {
 
@@ -40,6 +43,7 @@ public class MessageHandler {
 
 	private final List<Configuration<?, ?>> configurations;
 	private final InProgressMessageService inProgressMessageService;
+	private final IdempotenceService<IdempotenceContext> idempotenceService;
 	private final boolean enableAggregationCheck;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
@@ -51,12 +55,14 @@ public class MessageHandler {
 			@Lazy
 			final List<Configuration<?, ?>> configurations,
 			final InProgressMessageService inProgressMessageService,
+			final IdempotenceService<IdempotenceContext> idempotenceService,
 			@Value("${message-handler.enable-aggregation-check}")
 			final boolean enableAggregationCheck) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
+		this.idempotenceService = idempotenceService;
 		this.enableAggregationCheck = enableAggregationCheck;
 	}
 
@@ -153,21 +159,24 @@ public class MessageHandler {
 		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
 		final boolean aggregateResults = configuration.aggregateResponseResults();
 
-		if (aggregateResults) {
-			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
-			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-			if (enableAggregationCheck && count == NODE_IDS.size()) {
-				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
-				inProgressMessageService.setDetectedForAggregation(correlationId);
-				handleResponseForAggregatedMessages(correlationId, messageType);
+		idempotenceService.execute(IdempotenceContext.RECEIVE_RESPONSE_FROM_CONTROL_COMPONENT, String.format("%s-%s", correlationId, nodeId), () ->
+		{
+			if (aggregateResults) {
+				inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
+				final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
+				if (enableAggregationCheck && count == NODE_IDS.size()) {
+					LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
+					inProgressMessageService.setDetectedForAggregation(correlationId);
+					handleResponseForAggregatedMessages(correlationId, messageType);
+				} else {
+					LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
+				}
 			} else {
-				LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
-			}
-		} else {
-			LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
+				LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
 
-			responseHandler.accept(correlationId, List.of(payload));
-		}
+				responseHandler.accept(correlationId, List.of(payload));
+			}
+		});
 	}
 
 	public <T, U> void handleResponseForAggregatedMessages(final String correlationId, final String messageType) {
@@ -180,7 +189,8 @@ public class MessageHandler {
 
 		final List<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
 
-		checkState(allNodesResponses.stream().allMatch(InProgressMessage::isDetectedForAggregation), "Not all nodes have completed their aggregation");
+		checkState(allNodesResponses.stream().allMatch(InProgressMessage::isDetectedForAggregation),
+				"Not all nodes have completed their aggregation");
 
 		final List<U> payloads = allNodesResponses.stream()
 				.map(InProgressMessage::getResponsePayload)
