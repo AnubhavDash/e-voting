@@ -420,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Bestätigen Sie das Mischen und Herunterladen von Urnen",
-			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von Urnen."
+			"body": "Bitte bestätigen Sie das Mischen und Herunterladen von Urnen:"
 		}
 	},
 	"authoriseDecrypt": {

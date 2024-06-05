@@ -420,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Confirm mixing and downloading Ballot Boxes",
-			"body": "Please confirm mixing and downloading of Ballot Box(es)."
+			"body": "Please confirm mixing and downloading of Ballot Box(es):"
 		}
 	},
 	"authoriseDecrypt": {

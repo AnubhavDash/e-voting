@@ -419,7 +419,7 @@
 		},
 		"confirmation": {
 			"title": "Conferma miscelazione e scaricamento Cabine Elettorali",
-			"body": "Per favore conferma la miscelazione e il download della/e Cabina/e Elettorale/i."
+			"body": "Per favore conferma la miscelazione e il download della/e Cabina/e Elettorale/i:"
 		}
 	},
 	"authoriseDecrypt": {

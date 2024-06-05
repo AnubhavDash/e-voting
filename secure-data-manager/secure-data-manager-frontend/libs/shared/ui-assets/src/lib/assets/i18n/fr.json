@@ -420,7 +420,7 @@
 		},
 		"confirmation": {
 			"title": "Confirmation du mélange et du téléchargement des urnes",
-			"body": "Veuiller s'il vou plaît confirmer le mélange et le téléchargement des urnes."
+			"body": "Veuiller s'il vous plaît confirmer le mélange et le téléchargement des urnes:"
 		}
 	},
 	"authoriseDecrypt": {
