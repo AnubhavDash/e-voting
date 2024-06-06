@@ -150,7 +150,7 @@ public class ImportExportService {
 			exportOrientDb(zipDirectory, electionEventId);
 			importExportFileSystemService.exportFileSystem(electionEventId, zipDirectory, exchangeIndex);
 
-			final String electionEventExportFilename = getExportFilename(electionEventId, exchangeIndex, null);
+			final String electionEventExportFilename = getExportFilename(electionEventId, exchangeIndex, true);
 			final Path filePath = pathResolver.resolveOutputPath().resolve(electionEventExportFilename);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
@@ -173,16 +173,16 @@ public class ImportExportService {
 		deleteDirectory(zipDirectory);
 	}
 
-	public String getExportFilename(final String electionEventId, final int exchangeIndex, final String exportDate) {
+	public String getExportFilename(final String electionEventId, final int exchangeIndex, final boolean withExportTime) {
 		final String electionEventAlias = validateNonBlankUCS(electionEventService.getElectionEventAlias(electionEventId));
 
 		final String exportTime;
-		if (exportDate == null) {
+		if (withExportTime) {
 			final LocalDateTime timestamp = LocalDateTime.now();
 			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
 			exportTime = timestamp.format(timeFormatter);
 		} else {
-			exportTime = exportDate;
+			exportTime = "*";
 		}
 
 		return String.format("export-[%s]-%s-%s.sdm", exchangeIndex, electionEventAlias, exportTime);

@@ -70,7 +70,7 @@ public class VerifierCollectorService {
 			final String electionEventAlias = validateNonBlankUCS(electionEventService.getElectionEventAlias(electionEventId));
 			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, electionEventAlias, zipDirectory);
 
-			final String datasetFilename = getExportFilename(verifierExportType, electionEventId);
+			final String datasetFilename = getExportFilename(verifierExportType, electionEventId, true);
 			final Path filePath = pathResolver.resolveVerifierOutputPath().resolve(datasetFilename);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
@@ -94,12 +94,18 @@ public class VerifierCollectorService {
 		deleteDirectory(zipDirectory);
 	}
 
-	public String getExportFilename(final VerifierExportType verifierExportType, final String electionEventAlias) {
+	public String getExportFilename(final VerifierExportType verifierExportType, final String electionEventAlias, final boolean withExportTime) {
 		final String verifierExportTypeName = verifierExportType.toString().toLowerCase(Locale.ENGLISH);
 
-		final LocalDateTime timestamp = LocalDateTime.now();
-		final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
-		final String exportTime = timestamp.format(timeFormatter);
+		final String exportTime;
+		if (withExportTime) {
+			final LocalDateTime timestamp = LocalDateTime.now();
+			final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_PATTERN);
+			exportTime = timestamp.format(timeFormatter);
+		} else {
+			exportTime = "*";
+		}
+
 
 		return String.format("dataset-%s-%s-%s.zip", verifierExportTypeName, electionEventAlias, exportTime);
 	}

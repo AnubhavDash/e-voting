@@ -65,7 +65,7 @@ public class CollectVerifierDataService {
 		final String verifierOutputFolderPath = pathResolver.resolveVerifierOutputPath().toString();
 
 		return new DatasetInfo(verifierOutputFolderPath,
-				List.of(verifierCollectorService.getExportFilename(VerifierExportType.TALLY, electionEventId)));
+				List.of(verifierCollectorService.getExportFilename(VerifierExportType.TALLY, electionEventId, false)));
 	}
 
 	private void performCollect(final String electionEventId) {
