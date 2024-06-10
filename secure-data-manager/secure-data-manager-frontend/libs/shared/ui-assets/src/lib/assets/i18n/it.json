@@ -459,7 +459,6 @@
 	"ballotBoxTestVoteList": {
 		"writeIns": "Write-ins",
 		"vote": "Voto",
-		"noWriteIns": "Nessun write-ins selezionato",
 		"emptyBallotBox": "Urna vuota",
 		"emptyCandidatePosition": "Posizione di candidato vuota",
 		"writeInPosition": "Candidato write-in"

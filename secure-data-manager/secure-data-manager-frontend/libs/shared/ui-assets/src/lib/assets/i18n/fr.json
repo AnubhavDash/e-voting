@@ -460,7 +460,6 @@
 	"ballotBoxTestVoteList": {
 		"writeIns": "Votes manuscrits",
 		"vote": "Vote",
-		"noWriteIns": "Aucun vote manuscrit sélectionné",
 		"emptyBallotBox": "Urne vide",
 		"emptyCandidatePosition": "Position de candidat vide",
 		"writeInPosition": "Vote manuscrit"

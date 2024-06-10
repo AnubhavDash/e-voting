@@ -460,7 +460,6 @@
 	"ballotBoxTestVoteList": {
 		"writeIns": "Nicht genannte Personen",
 		"vote": "Stimme",
-		"noWriteIns": "Keine nicht genannte Person ausgewählt",
 		"emptyBallotBox": "Leere Urne",
 		"emptyCandidatePosition": "Leere Kandidatenposition",
 		"writeInPosition": "Nicht genannte Person"
