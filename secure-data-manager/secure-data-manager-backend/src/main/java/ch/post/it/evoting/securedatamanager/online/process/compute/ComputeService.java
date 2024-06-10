@@ -77,6 +77,7 @@ public class ComputeService {
 		final List<String> precomputedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
 		final List<String> computingVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTING);
 
+		// Notify the workflow that the computation is in progress.
 		workflowService.notifyInProgress(COMPUTE);
 
 		// Run the computations asynchronously.
@@ -86,12 +87,13 @@ public class ComputeService {
 
 					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 					if (precomputedVotingCardSetIds.contains(votingCardSetId)) {
-						// Start computing
+						// Start computation.
 						verificationCardSetComputeService.computeVerificationCardSet(electionEventId, votingCardSetId, verificationCardSetId);
 
-						// Polling status
+						// Polling status.
 						pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
 					}
+					// If the voting card set is already computing, poll the status.
 					if (computingVotingCardSetIds.contains(votingCardSetId)) {
 						pollVerificationCardSetStatus(electionEventId, votingCardSetId, verificationCardSetId);
 					}
