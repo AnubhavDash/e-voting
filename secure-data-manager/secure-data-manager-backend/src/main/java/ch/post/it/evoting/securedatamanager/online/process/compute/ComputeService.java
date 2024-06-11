@@ -112,13 +112,13 @@ public class ComputeService {
 						LOGGER.info("The voting card sets has been successfully computed. [electionEventId: {}]", electionEventId);
 					} else {
 						workflowService.notifyError(COMPUTE, WorkflowExceptionCode.DEFAULT);
-						LOGGER.error("Not all voting card sets were computed. [electionEventId: {}}]", electionEventId);
+						LOGGER.error("Not all voting card sets were computed. [electionEventId: {}]", electionEventId);
 					}
 				})
 				.exceptionally(throwable -> {
 					final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(COMPUTE, throwable);
 					workflowService.notifyError(COMPUTE, exceptionCode);
-					LOGGER.error("Some of the computations failed. [electionEventId: {}}]", electionEventId, throwable);
+					LOGGER.error("Some of the computations failed. [electionEventId: {}]", electionEventId, throwable);
 					return null;
 				});
 	}

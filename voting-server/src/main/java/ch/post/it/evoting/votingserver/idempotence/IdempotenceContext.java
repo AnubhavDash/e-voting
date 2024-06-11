@@ -12,7 +12,7 @@ public enum IdempotenceContext implements Supplier<String> {
 	SAVE_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES,
 	SAVE_ELECTION_EVENT_CONTEXT,
 	SAVE_BALLOT_DATA,
-	RECEIVE_RESPONSE_FROM_CONTROL_COMPONENT;
+	COMPUTE_CHUNK;
 
 	@Override
 	public String get() {
