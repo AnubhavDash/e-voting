@@ -44,6 +44,8 @@ export class HeaderComponent implements OnInit {
 				this.votingServerName = votingServerHealth.serverName;
 			});
 
+		if (!environment.workflowEnabled) return;
+
 		this.summaryService
 			.getHeaderSummary()
 			.subscribe((configurationSummary: ConfigurationSummary) => {
@@ -51,14 +53,13 @@ export class HeaderComponent implements OnInit {
 			});
 	}
 
-	get eventInfo() {
-		if (!this.configurationSummary) return '';
-		return (
-			this.configurationSummary.contestDescription[this.translateService.currentLang]
-				? `${this.configurationSummary.contestDescription[this.translateService.currentLang]}, ${this.configurationSummary.electionEventSeed}`
-				: `${this.configurationSummary.contestDescription[this.translateService.defaultLang]}, ${this.configurationSummary.electionEventSeed}`
-		);
+	getTranslatedDescription(configurationSummary: ConfigurationSummary): string {
+		const descriptionInCurrentLang = configurationSummary.contestDescription[this.translateService.currentLang];
+		if (descriptionInCurrentLang) return descriptionInCurrentLang;
+
+		return configurationSummary.contestDescription[this.translateService.defaultLang];
 	}
+
 
 	private get initialLocale(): Locale {
 		const storedLocaleId = localStorage.getItem(LOCALE_ID);
