@@ -13,6 +13,7 @@ import java.security.cert.Certificate;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -20,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
+import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Key;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
 import ch.post.it.evoting.directtrusttool.backend.process.Zipper;
@@ -51,7 +53,7 @@ public class PublicKeysSharingService {
 
 		final Map<String, byte[]> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
 				.flatMap(component -> {
-					final ComponentStorageRepository.Key key = new ComponentStorageRepository.Key(sessionId, component, PUBLIC_KEY);
+					final Key key = new Key(sessionId, component, PUBLIC_KEY);
 					final String fileName = nameService.getFileName(sessionId, component, PUBLIC_KEY);
 					return componentStorageRepository.getBytes(key).map(bytes -> Map.entry(fileName, bytes)).stream();
 				})
@@ -74,12 +76,13 @@ public class PublicKeysSharingService {
 						e -> nameService.getAliasFromFileName(e.getKey()),
 						e -> pemConverterService.fromPem(e.getValue())));
 
-		componentStorageRepository.selectedComponents(sessionId).forEach(component -> {
+		final Set<Alias> selectedComponents = componentStorageRepository.selectedComponents(sessionId);
+		selectedComponents.forEach(component -> {
 			final byte[] keystore = componentStorageRepository.getBytes(
-							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE))
+							new Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE))
 					.orElseThrow(() -> new NoSuchElementException("Missing keystore."));
 			final char[] password = componentStorageRepository.getCharArray(
-							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD))
+							new Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD))
 					.orElseThrow(() -> new NoSuchElementException("Missing password for keystore."));
 
 			final byte[] updatedKeystore;
@@ -89,9 +92,16 @@ public class PublicKeysSharingService {
 				Arrays.fill(password, '0');
 			}
 
-			componentStorageRepository.putBytes(new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE),
+			componentStorageRepository.putBytes(new Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE),
 					updatedKeystore);
 		});
+
+		Arrays.stream(Alias.values())
+				.filter(component -> !selectedComponents.contains(component))
+				.filter(Alias::hasPrivateKey)
+				.forEach(component -> componentStorageRepository.putCharArray(new Key(sessionId, component, PUBLIC_KEY),
+						pemConverterService.toPem(componentKeys.get(component)).toCharArray()));
+
 
 		LOGGER.info("Imported public keys successfully. [sessionId: {}]", sessionId);
 

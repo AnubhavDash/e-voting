@@ -57,8 +57,6 @@ public class KeystoresGenerationService {
 
 		componentStorageRepository.putGlobalStorageKey(sessionId, "platform", properties.platform());
 		componentStorageRepository.putGlobalStorageKey(sessionId, "seed", properties.organisation());
-		componentStorageRepository.putGlobalStorageKey(sessionId, "keystores_archive_name", properties.organisation());
-		componentStorageRepository.putGlobalStorageKey(sessionId, "public_keys_archive_name", properties.organisation());
 
 		componentStorageRepository.selectedComponents(sessionId).parallelStream()
 				.forEach(component -> {

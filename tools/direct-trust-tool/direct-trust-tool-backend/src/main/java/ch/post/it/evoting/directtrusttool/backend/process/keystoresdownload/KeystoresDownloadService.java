@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -88,10 +89,14 @@ public class KeystoresDownloadService {
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD));
 
 		final Map<String, String> fingerprints = Arrays.stream(Alias.values())
-				.filter(Alias::hasPrivateKey)
-				.collect(Collectors.toUnmodifiableMap(
-						Alias::get,
-						component -> extractFingerprintForComponent(sessionId, component)));
+				.map(alias -> {
+					if (alias.hasPrivateKey()) {
+						return Map.entry(alias.get(), extractFingerprintForComponent(sessionId, alias));
+					} else {
+						return Map.entry(alias.get(), "-");
+					}
+				})
+				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
 		LOGGER.info("Fingerprints extracted successfully. [sessionId: {}]", sessionId);
 

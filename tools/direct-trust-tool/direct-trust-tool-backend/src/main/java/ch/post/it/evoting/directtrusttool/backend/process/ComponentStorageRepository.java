@@ -44,7 +44,8 @@ public class ComponentStorageRepository {
 		checkArgument(!wantedComponents.isEmpty());
 
 		final Path sessionDirectory = Path.of(sessionId);
-		wantedComponents.forEach(component -> fileRepository.createDirectory(sessionDirectory.resolve(component.name())));
+		Arrays.stream(Alias.values()).forEach(component -> fileRepository.createDirectory(sessionDirectory.resolve(component.name())));
+		putGlobalStorageKey(sessionId, "selected_component", wantedComponents.stream().map(Alias::get).collect(Collectors.joining(",")));
 	}
 
 	public void deleteStorage(final String sessionId) {
@@ -68,6 +69,13 @@ public class ComponentStorageRepository {
 		checkNotNull(key);
 		checkState(key.matches("^\\w+$"), "The key must only contain letters, numbers and underscore.");
 		return readGlobalMap(sessionId).get(key);
+	}
+
+	public String getGlobalStorageKey(final String sessionId, final String key, final String defaultValue) {
+		checkNotNull(defaultValue);
+
+		return Optional.ofNullable(readGlobalMap(sessionId).get(key))
+				.orElse(defaultValue);
 	}
 
 	private Map<String, String> readGlobalMap(final String sessionId) {
@@ -97,8 +105,9 @@ public class ComponentStorageRepository {
 
 	public Set<Alias> selectedComponents(final String sessionId) {
 		validateUUID(sessionId);
-		return Arrays.stream(Alias.values())
-				.filter(component -> fileRepository.isPresent(Path.of(sessionId).resolve(component.name())))
+		return Arrays.stream(getGlobalStorageKey(sessionId, "selected_component", "").split(","))
+				.filter(s -> !s.isBlank())
+				.map(Alias::getByComponentName)
 				.collect(Collectors.toSet());
 	}
 
