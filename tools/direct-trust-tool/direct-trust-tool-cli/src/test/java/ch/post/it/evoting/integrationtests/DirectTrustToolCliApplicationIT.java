@@ -24,9 +24,7 @@ import java.security.cert.CertificateException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -73,7 +71,7 @@ public class DirectTrustToolCliApplicationIT {
 		clear(sessionId);
 
 		// Validation of the key stores
-		validateKeystores(sessionId);
+		validateKeystores();
 	}
 
 	private void keystoreGeneration(final String sessionId) {
@@ -87,6 +85,7 @@ public class DirectTrustToolCliApplicationIT {
 		final String state = "Aargau";
 		final String locality = "testLocality";
 		final String organization = "DT_CT_20001212_TT01";
+		final String platform = "integration";
 
 		// when
 		application.run(
@@ -97,7 +96,8 @@ public class DirectTrustToolCliApplicationIT {
 				"--country", country,
 				"--state", state,
 				"--locality", locality,
-				"--organization", organization
+				"--organization", organization,
+				"--platform", platform
 		);
 
 		// then
@@ -111,7 +111,7 @@ public class DirectTrustToolCliApplicationIT {
 		assertEquals(Phase.PUBLIC_KEYS_SHARING, sessionService.getSessionPhase(sessionId));
 
 		// given
-		final Path publicKeysZip = tempDir.resolve("public-keys.zip");
+		final Path publicKeysZip = tempDir.resolve("pub_keys.zip");
 		final long expectedCount = Arrays.stream(Alias.values()).filter(Alias::hasPrivateKey).count();
 
 		// when / then
@@ -122,10 +122,10 @@ public class DirectTrustToolCliApplicationIT {
 		);
 		assertTrue(Files.exists(publicKeysZip));
 
-		unzip(publicKeysZip, tempDir.resolve("public-keys"));
+		unzip(publicKeysZip, tempDir.resolve("pub_keys"));
 
-		assertTrue(Files.exists(tempDir.resolve("public-keys")));
-		try (final Stream<Path> list = list(tempDir.resolve("public-keys"))) {
+		assertTrue(Files.exists(tempDir.resolve("pub_keys")));
+		try (final Stream<Path> list = list(tempDir.resolve("pub_keys"))) {
 			assertEquals(expectedCount, list.count());
 		}
 		assertEquals(Phase.PUBLIC_KEYS_SHARING, sessionService.getSessionPhase(sessionId));
@@ -136,7 +136,7 @@ public class DirectTrustToolCliApplicationIT {
 		assertEquals(Phase.PUBLIC_KEYS_SHARING, sessionService.getSessionPhase(sessionId));
 
 		// givens
-		final Path publicKeysPath = tempDir.resolve("public-keys");
+		final Path publicKeysPath = tempDir.resolve("pub_keys");
 
 		// when
 		application.run(
@@ -157,27 +157,26 @@ public class DirectTrustToolCliApplicationIT {
 
 		// givens
 		final String suffix = "Test";
-		final Path publicKeysZip = tempDir.resolve("out").resolve("keystores.zip");
+		final Path keystoreZip = tempDir.resolve("test_keystores.zip");
 
 		// when
 		application.run(
 				"keystores-download",
 				"--session-id", sessionId,
-				"--suffix", suffix,
-				"--output", publicKeysZip.toString()
+				"--output", keystoreZip.toString()
 		);
 
 		// then
-		assertTrue(Files.exists(publicKeysZip));
+		assertTrue(Files.exists(keystoreZip));
 
-		unzip(publicKeysZip, tempDir.resolve("keystores"));
-		try (final Stream<Path> components = list(tempDir.resolve("keystores"))) {
+		unzip(keystoreZip, tempDir.resolve("test_keystores"));
+		try (final Stream<Path> components = list(tempDir.resolve("test_keystores"))) {
 			assertEquals(Alias.values().length, components.count());
 		}
-		try (final Stream<Path> components = list(tempDir.resolve("keystores"))) {
+		try (final Stream<Path> components = list(tempDir.resolve("test_keystores"))) {
 			components.forEach(path -> {
 				try (final Stream<Path> contents = list(path)) {
-					assertEquals(2, contents.count());
+					assertEquals(Alias.getByComponentName(path.getFileName().toString()).hasPrivateKey() ? 3 : 2, contents.count());
 				} catch (final IOException e) {
 					throw new RuntimeException(e);
 				}
@@ -210,32 +209,15 @@ public class DirectTrustToolCliApplicationIT {
 		assertEquals(Phase.KEYSTORES_GENERATION, sessionService.getSessionPhase(sessionId));
 	}
 
-	private void validateKeystores(final String sessionId) throws IOException {
+	private void validateKeystores() {
 		// given
-		final String suffix = "Test";
-		final Path keystoresPath = tempDir.resolve("keystores");
-		final Map<String, String> passwordsMap = Arrays.stream(Alias.values())
-				.map(Alias::get)
-				.map(aliasName -> Map.entry(aliasName, keystoresPath.resolve(format("direct_trust_%s", aliasName))
-						.resolve(format("signing_pw_%s_%s.txt", aliasName, suffix))))
-				.map(entry -> {
-					try {
-						return Map.entry(entry.getKey(), Files.readString(entry.getValue()));
-					} catch (final IOException e) {
-						throw new RuntimeException(e);
-					}
-				})
-				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-
+		final Path keystoresPath = tempDir.resolve("test_keystores");
 		Arrays.stream(Alias.values())
 				.forEach(alias -> {
-					final Path keystorePath = keystoresPath.resolve(format("direct_trust_%s", alias.get()))
-							.resolve(format("signing_keystore_%s_%s.p12", alias.get(), suffix));
+					final Path keystorePath = keystoresPath.resolve(alias.get());
 					try {
-						final char[] password = Files.readString(
-								keystoresPath.resolve(format("direct_trust_%s", alias.get()))
-										.resolve(format("signing_pw_%s_%s.txt", alias.get(), suffix))).toCharArray();
-						final KeyStore keystore = KeyStore.getInstance(keystorePath.toFile(), password);
+						final char[] password = Files.readString(keystorePath.resolve(format("integration_direct_trust_pw_%s.txt", alias.get()))).toCharArray();
+						final KeyStore keystore = KeyStore.getInstance(keystorePath.resolve(format("integration_direct_trust_keystore_%s.p12", alias.get())).toFile(), password);
 						final Alias signingAlias = alias.hasPrivateKey() ? alias : null;
 						assertTrue(KeystoreValidator.validateKeystore(keystore, signingAlias, password).isVerified());
 					} catch (final KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {

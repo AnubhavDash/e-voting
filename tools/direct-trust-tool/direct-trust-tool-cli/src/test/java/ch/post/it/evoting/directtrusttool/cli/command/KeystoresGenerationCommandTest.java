@@ -61,7 +61,8 @@ class KeystoresGenerationCommandTest {
 						"--country", expected.country(),
 						"--state", expected.state(),
 						"--locality", expected.locality(),
-						"--organization", expected.organisation()
+						"--organization", expected.organisation(),
+						"--platform", expected.platform()
 				);
 
 		// then
@@ -127,6 +128,7 @@ class KeystoresGenerationCommandTest {
 		private final String locality = "testLocality";
 		private final String organization = "DT_CT_20001212_TT01";
 		private Set<Alias> aliases = new HashSet<>();
+		private final String platform = "integration";
 
 		private KeystorePropertiesDtoBuilder() {
 			// use static method
@@ -143,7 +145,7 @@ class KeystoresGenerationCommandTest {
 		}
 
 		public KeystorePropertiesDto build() {
-			return new KeystorePropertiesDto(date, country, state, locality, organization, aliases);
+			return new KeystorePropertiesDto(date, country, state, locality, organization, aliases, platform);
 		}
 
 		public static KeystorePropertiesDtoBuilder builder() {

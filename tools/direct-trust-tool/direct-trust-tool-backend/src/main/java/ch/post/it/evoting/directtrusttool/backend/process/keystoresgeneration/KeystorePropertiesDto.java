@@ -13,7 +13,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.KeystoreOrganisationValidation;
 
 public record KeystorePropertiesDto(LocalDate validUntil, String country, String state, String locality,
-									String organisation, Set<Alias> wantedComponents) {
+									String organisation, Set<Alias> wantedComponents, String platform) {
 
 	public KeystorePropertiesDto {
 		checkNotNull(validUntil);
@@ -22,10 +22,12 @@ public record KeystorePropertiesDto(LocalDate validUntil, String country, String
 		checkNotNull(locality);
 		checkNotNull(organisation);
 		checkNotNull(wantedComponents);
+		checkNotNull(platform);
 		checkState(!country.isBlank());
 		State.isValidLabel(state);
 		checkState(!locality.isBlank());
 		KeystoreOrganisationValidation.validate(organisation);
 		checkState(!wantedComponents.isEmpty());
+		checkState(platform.matches("^[a-z]*$"));
 	}
 }

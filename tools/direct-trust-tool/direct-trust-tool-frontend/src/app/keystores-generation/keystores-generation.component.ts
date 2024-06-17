@@ -41,6 +41,7 @@ export class KeystoresGeneration {
       state: ['', [Validators.required]],
       locality: ['', [Validators.required]],
       organisation: ['', [Validators.required, OrganisationValidator.validate()]],
+      platform: ['', [Validators.pattern(/^[a-z]*$/)]],
     });
 
     this.loadAvailableComponents();
@@ -76,7 +77,8 @@ export class KeystoresGeneration {
       state: this.generationForm.get('state')?.value,
       locality: this.generationForm.get('locality')?.value,
       organisation: this.generationForm.get('organisation')?.value,
-      wantedComponents: selectedComponents
+      wantedComponents: selectedComponents,
+      platform: this.generationForm.get('platform')?.value,
     };
 
     this.session.getSession().pipe(

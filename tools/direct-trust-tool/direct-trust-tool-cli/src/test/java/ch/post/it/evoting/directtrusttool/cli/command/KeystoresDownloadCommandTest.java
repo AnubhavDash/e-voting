@@ -48,10 +48,9 @@ class KeystoresDownloadCommandTest {
 		// given
 		final byte[] expectedZip = new byte[0];
 		final String expectedSessionId = "00000000000000000000000000000000";
-		final String expectedSuffix = "";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(keystoresDownloadService.downloadKeystores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
+		given(keystoresDownloadService.downloadKeystores(expectedSessionId)).willReturn(expectedZip);
 
 		// when
 		final int exitCode = new CommandLine(keystoresDownloadCommand, factory)
@@ -60,7 +59,7 @@ class KeystoresDownloadCommandTest {
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId, expectedSuffix);
+		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId);
 	}
 
 	@Test
@@ -68,10 +67,9 @@ class KeystoresDownloadCommandTest {
 		// given
 		final byte[] expectedZip = new byte[0];
 		final String expectedSessionId = "11111111111111111111111111111111";
-		final String expectedSuffix = "";
 		final Path expectedPath = Path.of("test.zip");
 
-		given(keystoresDownloadService.downloadKeystores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
+		given(keystoresDownloadService.downloadKeystores(expectedSessionId)).willReturn(expectedZip);
 
 		// when
 		final int exitCode = new CommandLine(keystoresDownloadCommand, factory)
@@ -83,29 +81,7 @@ class KeystoresDownloadCommandTest {
 		// then
 		assertEquals(0, exitCode);
 		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId, expectedSuffix);
+		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId);
 	}
 
-	@Test
-	void testDownloadKeystoresWithCustomSuffix() {
-		// given
-		final byte[] expectedZip = new byte[0];
-		final String expectedSessionId = "00000000000000000000000000000000";
-		final String expectedSuffix = "Test";
-		final Path expectedPath = Path.of("test.zip");
-
-		given(keystoresDownloadService.downloadKeystores(expectedSessionId, expectedSuffix)).willReturn(expectedZip);
-
-		// when
-		final int exitCode = new CommandLine(keystoresDownloadCommand, factory)
-				.execute(
-						"--output", "test.zip",
-						"--suffix", expectedSuffix
-				);
-
-		// then
-		assertEquals(0, exitCode);
-		then(fileService).should().saveByteArrayAsZip(expectedZip, expectedPath);
-		then(keystoresDownloadService).should().downloadKeystores(expectedSessionId, expectedSuffix);
-	}
 }

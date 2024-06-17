@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.directtrusttool.backend.process.FileRepository;
+import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
@@ -43,19 +44,26 @@ public class DirectTrustToolCliConfig {
 	}
 
 	@Bean
+	public NameService nameService(ComponentStorageRepository componentStorageRepository, SessionService sessionService) {
+		return new NameService(componentStorageRepository, sessionService);
+	}
+
+	@Bean
 	public KeystoresDownloadService keystoreDownloadService(
 			final ComponentStorageRepository componentStorageRepository,
 			final PemConverterService pemConverterService,
-			final SessionService sessionService) {
-		return new KeystoresDownloadService(componentStorageRepository, pemConverterService, sessionService);
+			final SessionService sessionService,
+			final NameService nameService) {
+		return new KeystoresDownloadService(componentStorageRepository, pemConverterService, sessionService, nameService);
 	}
 
 	@Bean
 	public PublicKeysSharingService publicKeysService(
 			final ComponentStorageRepository componentStorageRepository,
 			final PemConverterService pemConverterService,
-			final SessionService sessionService) {
-		return new PublicKeysSharingService(componentStorageRepository, sessionService, pemConverterService);
+			final SessionService sessionService,
+			final NameService nameService) {
+		return new PublicKeysSharingService(componentStorageRepository, sessionService, pemConverterService, nameService);
 	}
 
 	@Bean

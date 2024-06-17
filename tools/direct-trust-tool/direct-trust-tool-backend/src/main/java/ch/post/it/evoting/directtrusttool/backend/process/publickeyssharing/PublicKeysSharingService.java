@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
+import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PUBLIC_KEY;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -19,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
+import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
 import ch.post.it.evoting.directtrusttool.backend.process.Zipper;
 import ch.post.it.evoting.directtrusttool.backend.process.session.Phase;
@@ -29,17 +31,18 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 public class PublicKeysSharingService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PublicKeysSharingService.class);
-	private static final String KEY_FILE_EXTENSION = "pem";
 
 	private final ComponentStorageRepository componentStorageRepository;
 	private final SessionService sessionService;
 	private final PemConverterService pemConverterService;
+	private final NameService nameService;
 
 	public PublicKeysSharingService(final ComponentStorageRepository componentStorageRepository, final SessionService sessionService,
-			final PemConverterService pemConverterService) {
+			final PemConverterService pemConverterService, final NameService nameService) {
 		this.componentStorageRepository = componentStorageRepository;
 		this.sessionService = sessionService;
 		this.pemConverterService = pemConverterService;
+		this.nameService = nameService;
 	}
 
 	public byte[] downloadPublicKeys(final String sessionId) {
@@ -48,10 +51,9 @@ public class PublicKeysSharingService {
 
 		final Map<String, byte[]> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
 				.flatMap(component -> {
-					final ComponentStorageRepository.Key key = new ComponentStorageRepository.Key(sessionId, component,
-							ComponentStorageRepository.Type.PUBLIC_KEY);
-					final String name = component.name() + "." + KEY_FILE_EXTENSION;
-					return componentStorageRepository.getBytes(key).map(bytes -> Map.entry(name, bytes)).stream();
+					final ComponentStorageRepository.Key key = new ComponentStorageRepository.Key(sessionId, component, PUBLIC_KEY);
+					final String fileName = nameService.getFileName(sessionId, component, PUBLIC_KEY);
+					return componentStorageRepository.getBytes(key).map(bytes -> Map.entry(fileName, bytes)).stream();
 				})
 				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
@@ -69,7 +71,7 @@ public class PublicKeysSharingService {
 		// Convert the PEM map to X509 map
 		final Map<Alias, Certificate> componentKeys = componentKeysAsPem.entrySet().stream()
 				.collect(Collectors.toUnmodifiableMap(
-						e -> Alias.valueOf(e.getKey().replace("." + KEY_FILE_EXTENSION, "")),
+						e -> nameService.getAliasFromFileName(e.getKey()),
 						e -> pemConverterService.fromPem(e.getValue())));
 
 		componentStorageRepository.selectedComponents(sessionId).forEach(component -> {

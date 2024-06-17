@@ -73,6 +73,12 @@ public class KeystoresGenerationCommand implements Runnable {
 	)
 	private String organization;
 
+	@CommandLine.Option(
+			names = { "--platform" },
+			description = "The name of the platform to tag the downloaded files."
+	)
+	private String platform;
+
 	private final KeystoresGenerationService keystoresGenerationService;
 
 	public KeystoresGenerationCommand(final KeystoresGenerationService keystoresGenerationService) {
@@ -89,7 +95,8 @@ public class KeystoresGenerationCommand implements Runnable {
 						state,
 						locality,
 						organization,
-						components
+						components,
+						platform
 				)
 		);
 	}

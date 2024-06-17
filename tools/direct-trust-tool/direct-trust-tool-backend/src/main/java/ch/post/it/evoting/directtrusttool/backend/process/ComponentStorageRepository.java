@@ -6,6 +6,7 @@ package ch.post.it.evoting.directtrusttool.backend.process;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
@@ -65,10 +66,11 @@ public class ComponentStorageRepository {
 	public String getGlobalStorageKey(final String sessionId, final String key) {
 		validateUUID(sessionId);
 		checkNotNull(key);
+		checkState(key.matches("^\\w+$"), "The key must only contain letters, numbers and underscore.");
 		return readGlobalMap(sessionId).get(key);
 	}
 
-	public Map<String, String> readGlobalMap(final String sessionId) {
+	private Map<String, String> readGlobalMap(final String sessionId) {
 		final Path propertyFile = Path.of(sessionId).resolve(PROPERTY_FILE);
 
 		return fileRepository.readFile(propertyFile)
@@ -124,18 +126,30 @@ public class ComponentStorageRepository {
 	}
 
 	public enum Type {
-		KEYSTORE("keystore"),
-		PUBLIC_KEY("public-key"),
-		PASSWORD("password.txt");
+		KEYSTORE("keystore", "keystore", "p12"),
+		PUBLIC_KEY("public-key", "certificate", "pem"),
+		PASSWORD("password", "pw", "txt");
 
 		private final String keyLabel;
+		private final String fileNameId;
+		private final String extension;
 
-		Type(final String keyLabel) {
+		Type(final String keyLabel, final String fileNameId, final String extension) {
 			this.keyLabel = keyLabel;
+			this.fileNameId = fileNameId;
+			this.extension = extension;
 		}
 
 		public String getKeyLabel() {
 			return keyLabel;
+		}
+
+		public String getFileNameId() {
+			return fileNameId;
+		}
+
+		public String getExtension() {
+			return extension;
 		}
 	}
 

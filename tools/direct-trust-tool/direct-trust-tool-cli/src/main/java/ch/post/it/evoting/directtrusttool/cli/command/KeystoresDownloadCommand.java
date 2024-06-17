@@ -7,6 +7,7 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Component;
 
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadDto;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.FileService;
 
@@ -27,13 +28,6 @@ public class KeystoresDownloadCommand implements Runnable {
 	private String sessionId;
 
 	@CommandLine.Option(
-			names = { "--suffix" },
-			description = "The custom suffix you want to add to the generated keystores.",
-			defaultValue = ""
-	)
-	private String suffix;
-
-	@CommandLine.Option(
 			names = { "--output" },
 			description = "The path to save the generated keystores.",
 			required = true
@@ -50,7 +44,7 @@ public class KeystoresDownloadCommand implements Runnable {
 
 	@Override
 	public void run() {
-		final byte[] downloadedKeystoresAsZip = keystoresDownloadService.downloadKeystores(sessionId, suffix);
+		final byte[] downloadedKeystoresAsZip = keystoresDownloadService.downloadKeystores(sessionId);
 		fileService.saveByteArrayAsZip(downloadedKeystoresAsZip, output);
 	}
 }

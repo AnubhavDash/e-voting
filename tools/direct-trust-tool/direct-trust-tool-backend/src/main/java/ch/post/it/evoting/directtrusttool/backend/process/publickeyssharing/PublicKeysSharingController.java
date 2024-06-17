@@ -21,22 +21,29 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartRequest;
 
+import ch.post.it.evoting.directtrusttool.backend.process.NameService;
+
 @RestController
 @RequestMapping(BASE_PATH + "/public-keys")
 public class PublicKeysSharingController {
 
 	private final PublicKeysSharingService publicKeysSharingService;
+	private final NameService nameService;
 
-	public PublicKeysSharingController(final PublicKeysSharingService publicKeysSharingService) {
+	public PublicKeysSharingController(final PublicKeysSharingService publicKeysSharingService, final NameService nameService) {
 		this.publicKeysSharingService = publicKeysSharingService;
+		this.nameService = nameService;
 	}
 
 	@GetMapping(value = "{sessionId}")
-	public String downloadPublicKeys(
+	public CertificatesDownloadDto downloadPublicKeys(
 			@PathVariable
 			final String sessionId) {
 		validateUUID(sessionId);
-		return new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId)));
+		return new CertificatesDownloadDto(
+				nameService.getArchiveName(sessionId),
+				new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId)))
+		);
 	}
 
 	@PostMapping(value = "{sessionId}", consumes = "multipart/form-data")

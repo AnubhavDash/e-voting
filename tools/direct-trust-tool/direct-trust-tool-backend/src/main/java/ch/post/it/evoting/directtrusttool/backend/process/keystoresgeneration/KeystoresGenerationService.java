@@ -55,17 +55,25 @@ public class KeystoresGenerationService {
 						.setOrganisation(properties.organisation())
 						.build());
 
-		componentStorageRepository.selectedComponents(sessionId).forEach(component -> {
-			final KeystoreCreator.Output output = keystoreCreator.generateKeystore(component);
-			componentStorageRepository.putCharArray(
-					new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD), output.password());
-			componentStorageRepository.putBytes(new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE),
-					output.keyStore());
-			Optional.ofNullable(output.publicKey())
-					.ifPresent(bytes -> componentStorageRepository.putBytes(
-							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PUBLIC_KEY),
-							pemConverterService.toPem(bytes).getBytes(StandardCharsets.UTF_8)));
-		});
+		componentStorageRepository.putGlobalStorageKey(sessionId, "platform", properties.platform());
+		componentStorageRepository.putGlobalStorageKey(sessionId, "seed", properties.organisation());
+		componentStorageRepository.putGlobalStorageKey(sessionId, "keystores_archive_name", properties.organisation());
+		componentStorageRepository.putGlobalStorageKey(sessionId, "public_keys_archive_name", properties.organisation());
+
+		componentStorageRepository.selectedComponents(sessionId).parallelStream()
+				.forEach(component -> {
+					final KeystoreCreator.Output output = keystoreCreator.generateKeystore(component);
+					componentStorageRepository.putCharArray(
+							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD), output.password());
+					componentStorageRepository.putBytes(
+							new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE),
+							output.keyStore());
+					Optional.ofNullable(output.publicKey())
+							.ifPresent(bytes -> componentStorageRepository.putBytes(
+									new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PUBLIC_KEY),
+									pemConverterService.toPem(bytes).getBytes(StandardCharsets.UTF_8)));
+					LOGGER.info("component {} end saving", component);
+				});
 
 		LOGGER.info("Generated keystore successfully. [sessionId: {}]", sessionId);
 
