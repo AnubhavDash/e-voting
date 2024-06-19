@@ -4,8 +4,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, DestroyRef } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { PageActionsComponent } from '@sdm/shared-ui-components';
-import { RouterLinkNextDirective } from '@sdm/shared-ui-directives';
+import { NextButtonComponent, PageActionsComponent } from '@sdm/shared-ui-components';
 import { GeneratePrintFileService } from './generate-print-file.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProgressComponent } from '@sdm/shared-feature-progress';
@@ -15,13 +14,13 @@ import { PrintInfo } from '@sdm/shared-util-types';
   selector: 'sdm-generate-print-file',
   standalone: true,
   providers: [DatePipe],
-  imports: [
-    CommonModule,
-    TranslateModule,
-    PageActionsComponent,
-    RouterLinkNextDirective,
-    ProgressComponent,
-  ],
+	imports: [
+		CommonModule,
+		TranslateModule,
+		PageActionsComponent,
+		ProgressComponent,
+		NextButtonComponent,
+	],
   templateUrl: './generate-print-file.component.html',
 })
 export class GeneratePrintFileComponent {

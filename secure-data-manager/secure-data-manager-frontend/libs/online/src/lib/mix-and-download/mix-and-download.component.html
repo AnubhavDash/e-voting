@@ -43,9 +43,10 @@
 					{{ 'mixAndDownload.exportSection.fullExportReady' | translate }}
 				</p>
 				<button (click)="export()" [ngClass]="isFullExportDone ? 'btn-link' : 'btn-primary'" class="btn" type="button">
-					{{ 'mixAndDownload.exportSection.export' | translate }}
 					<i aria-hidden="true" class="bi bi-upload"></i>
+					{{ 'mixAndDownload.exportSection.export' | translate }}
 				</button>
+				<sdm-next-button *ngIf="isFullExportDone"></sdm-next-button>
 			</ng-container>
 		</sdm-page-actions>
 

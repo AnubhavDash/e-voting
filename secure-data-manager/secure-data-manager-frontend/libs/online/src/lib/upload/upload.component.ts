@@ -5,8 +5,7 @@ import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
-import {PageActionsComponent} from '@sdm/shared-ui-components';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
+import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {UploadService} from './upload.service';
 import {ClipboardModule} from 'ngx-clipboard';
@@ -17,14 +16,14 @@ import {filter, mergeMap, take} from "rxjs";
 @Component({
   selector: 'sdm-upload',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslateModule,
-    ProgressComponent,
-    PageActionsComponent,
-    RouterLinkNextDirective,
-    ClipboardModule,
-  ],
+	imports: [
+		CommonModule,
+		TranslateModule,
+		ProgressComponent,
+		PageActionsComponent,
+		ClipboardModule,
+		NextButtonComponent,
+	],
   templateUrl: './upload.component.html',
 })
 export class UploadComponent {

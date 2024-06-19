@@ -15,20 +15,19 @@ import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {ConstituteElectoralBoardService} from './constitute-electoral-board.service';
 import {map, Observable} from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
-import {PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
 
 @Component({
   selector: 'sdm-constitute-electoral-board',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslateModule,
-    ProgressComponent,
-    PasswordCreationComponent,
-    PageActionsComponent,
-    RouterLinkNextDirective,
-  ],
+	imports: [
+		CommonModule,
+		TranslateModule,
+		ProgressComponent,
+		PasswordCreationComponent,
+		PageActionsComponent,
+		NextButtonComponent,
+	],
   templateUrl: './constitute-electoral-board.component.html',
 })
 export class ConstituteElectoralBoardComponent {

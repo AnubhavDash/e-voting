@@ -5,11 +5,11 @@ import {HttpClient} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {NgbProgressbar} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {ToastService} from '@sdm/shared-ui-services';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
-import {MockComponent, MockDirective, MockModule, MockProvider,} from 'ng-mocks';
+import {MockComponent, MockModule, MockProvider,} from 'ng-mocks';
 import {PreComputeComponent} from './pre-compute.component';
+import {NextButtonComponent} from "@sdm/shared-ui-components";
 
 describe('PreComputationComponent', () => {
 	let component: PreComputeComponent;
@@ -22,7 +22,7 @@ describe('PreComputationComponent', () => {
 			imports: [
 				PreComputeComponent,
 				MockModule(TranslateModule),
-				MockDirective(RouterLinkNextDirective),
+				MockComponent(NextButtonComponent),
 				MockComponent(NgbProgressbar),
 				MockComponent(ProgressComponent),
 			],

@@ -44,10 +44,9 @@ export const appRoutes: SdmRoute[] = [
 				data: {
 					workflowStep: WorkflowStep.TallyDataCollection,
 					mode: 'tally',
-					hideNextButton: true,
 				},
 			},
+			{path: '', redirectTo: 'data-collect-tally', pathMatch: 'full'},
 		],
 	},
-	{path: '', redirectTo: 'tally-1', pathMatch: 'full'},
 ];

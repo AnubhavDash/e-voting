@@ -5,8 +5,7 @@ import {CommonModule} from '@angular/common';
 import {Component, DestroyRef} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslateModule} from '@ngx-translate/core';
-import {PageActionsComponent, PolicyComponent} from '@sdm/shared-ui-components';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
+import {NextButtonComponent, PageActionsComponent, PolicyComponent} from '@sdm/shared-ui-components';
 import {
 	ConfigurationSummary,
 	WorkflowStatus,
@@ -31,13 +30,13 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 		NgxMaskDirective,
 		PolicyComponent,
 		PageActionsComponent,
-		RouterLinkNextDirective,
 		ProgressComponent,
 		MarkdownPipe,
 		FormsModule,
 		ScrollbarComponent,
 		SummaryComponent,
 		TranslateModule,
+		NextButtonComponent,
 	],
 	templateUrl: './pre-configure.component.html',
 })

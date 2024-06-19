@@ -14,7 +14,7 @@ import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, WorkflowState, WorkflowStatus, WorkflowStep,} from '@sdm/shared-util-types';
 import {filter, map, merge, Observable, switchMap, take, tap} from 'rxjs';
 import {MixAndDownloadService} from './mix-and-download.service';
-import {PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
 
 @Component({
 	selector: 'sdm-mix-and-download',
@@ -25,6 +25,7 @@ import {PageActionsComponent} from '@sdm/shared-ui-components';
 		TranslateModule,
 		BallotBoxListComponent,
 		PageActionsComponent,
+		NextButtonComponent,
 	],
 	templateUrl: './mix-and-download.component.html',
 })

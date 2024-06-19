@@ -44,6 +44,7 @@ export const appRoutes: SdmRoute[] = [
 					exchangeIndex: '1',
 				},
 			},
+			{path: '', redirectTo: 'export-1', pathMatch: 'full'},
 		],
 	},
 
@@ -84,6 +85,7 @@ export const appRoutes: SdmRoute[] = [
 					exchangeIndex: '3',
 				},
 			},
+			{path: '', redirectTo: 'export-3', pathMatch: 'full'},
 		],
 	},
 
@@ -114,11 +116,9 @@ export const appRoutes: SdmRoute[] = [
 				data: {
 					workflowStep: WorkflowStep.ExportToOnline4,
 					exchangeIndex: '4',
-					hideNextButton: true,
 				},
 			},
+			{path: '', redirectTo: 'export-4', pathMatch: 'full'},
 		],
 	},
-
-	{path: '', redirectTo: 'setup-1', pathMatch: 'full'},
 ];

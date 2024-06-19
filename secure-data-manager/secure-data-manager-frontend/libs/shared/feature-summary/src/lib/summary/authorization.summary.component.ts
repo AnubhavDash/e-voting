@@ -6,7 +6,6 @@ import {Component, Input, OnInit} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {PageActionsComponent} from '@sdm/shared-ui-components';
 import {AuthorizationSummary} from '@sdm/shared-util-types';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {MarkdownPipe} from 'ngx-markdown';
 
@@ -17,7 +16,6 @@ import {MarkdownPipe} from 'ngx-markdown';
 		CommonModule,
 		TranslateModule,
 		PageActionsComponent,
-		RouterLinkNextDirective,
 		ProgressComponent,
 		MarkdownPipe,
 	],

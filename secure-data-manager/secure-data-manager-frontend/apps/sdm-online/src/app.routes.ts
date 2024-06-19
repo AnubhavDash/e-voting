@@ -51,6 +51,7 @@ export const appRoutes: SdmRoute[] = [
           exchangeIndex: '2',
         },
       },
+      { path: '', redirectTo: 'export-2', pathMatch: 'full' },
     ],
   },
 
@@ -75,6 +76,7 @@ export const appRoutes: SdmRoute[] = [
           day: 1,
         },
       },
+      { path: '', redirectTo: 'upload-1', pathMatch: 'full' },
     ],
   },
 
@@ -99,6 +101,7 @@ export const appRoutes: SdmRoute[] = [
           day: 2,
         },
       },
+      { path: '', redirectTo: 'upload-2', pathMatch: 'full' },
     ],
   },
 
@@ -114,8 +117,7 @@ export const appRoutes: SdmRoute[] = [
           exchangeIndex: '5',
         },
       },
+      { path: '', redirectTo: 'mix-and-download', pathMatch: 'full' },
     ],
   },
-
-  { path: '', redirectTo: 'online-1', pathMatch: 'full' },
 ];

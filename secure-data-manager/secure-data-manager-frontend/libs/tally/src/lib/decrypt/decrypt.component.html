@@ -19,19 +19,13 @@
 				<i aria-hidden="true" class="bi bi-eye"></i>
 				{{ 'decrypt.tallySection.displayTestVotes' | translate }}
 			</button>
-			<button [disabled]="true" class="btn btn-primary" onReady sdmRouterLinkNext type="button">
-				{{ 'common.next' | translate }}
-				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-			</button>
+			<sdm-next-button onReady [disabled]="true"></sdm-next-button>
 
 			<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
 			<p onComplete>
 				{{ 'decrypt.tallySection.fullTallyReady' | translate }}
 			</p>
-			<button [disabled]="decryptStatus !== WorkflowStatus.Complete" class="btn btn-primary" onComplete sdmRouterLinkNext type="button">
-				{{ 'common.next' | translate }}
-				<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-			</button>
+			<sdm-next-button onComplete [disabled]="decryptStatus !== WorkflowStatus.Complete"></sdm-next-button>
 		</sdm-page-actions>
 
 		<sdm-ballot-box-list

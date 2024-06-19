@@ -6,6 +6,7 @@
 		"loading": "Wird geladen",
 		"previous": "Zurück",
 		"next": "Weiter",
+		"finish": "Beenden",
 		"cancel": "Abbrechen",
 		"confirm": "Bestätigen",
 		"save": "Speichern",
@@ -562,5 +563,11 @@
 				"bigElectionEvent": "20 (Grosser Urnengang)"
 			}
 		}
+	},
+	"goodbye": {
+		"completed": "Abgeschlossen",
+		"title": "{{appName}}-PC abgeschlossen",
+		"instruction": "Die Vorgänge auf dem {{appName}}-PC sind abgeschlossen.",
+		"message": "Die Schritte auf dem {{appName}}-PC sind abgeschlossen und der {{appName}}-SDM kann nun geschlossen werden."
 	}
 }

@@ -6,6 +6,7 @@
 		"loading": "Chargement",
 		"previous": "Précédent",
 		"next": "Suivant",
+		"finish": "Terminer",
 		"cancel": "Annuler",
 		"confirm": "Confirmer",
 		"save": "Enregistrer",
@@ -562,5 +563,11 @@
 				"bigElectionEvent": "20 (Scrutin important)"
 			}
 		}
+	},
+	"goodbye": {
+		"completed": "Terminé",
+		"title": "{{appName}}-PC terminé",
+		"instruction": "Les opérations sur le {{appName}}-PC sont terminées.",
+		"message": "Les étapes sur le {{appName}}-PC sont terminées et le {{appName}}-SDM peut maintenant être fermé."
 	}
 }

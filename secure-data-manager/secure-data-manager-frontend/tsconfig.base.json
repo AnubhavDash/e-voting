@@ -23,8 +23,8 @@
     "lib": ["ES2022", "dom"],
     "paths": {
       "@sdm/launcher": ["libs/launcher/src/index.ts"],
-      "@sdm/setup": ["libs/setup/src/index.ts"],
       "@sdm/online": ["libs/online/src/index.ts"],
+      "@sdm/setup": ["libs/setup/src/index.ts"],
       "@sdm/shared-feature-ballot-box-list": [
         "libs/shared/feature-ballot-box-list/src/index.ts"
       ],

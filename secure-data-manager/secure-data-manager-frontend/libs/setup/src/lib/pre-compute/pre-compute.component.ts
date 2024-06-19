@@ -4,8 +4,7 @@
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
-import {PageActionsComponent} from '@sdm/shared-ui-components';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
+import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {PreComputeService} from './pre-compute.service';
 
@@ -13,11 +12,11 @@ import {PreComputeService} from './pre-compute.service';
 	selector: 'sdm-pre-compute',
 	standalone: true,
 	imports: [
-	  CommonModule,
-	  TranslateModule,
-	  ProgressComponent,
-	  PageActionsComponent,
-	  RouterLinkNextDirective,
+		CommonModule,
+		TranslateModule,
+		ProgressComponent,
+		PageActionsComponent,
+		NextButtonComponent,
 	],
 	templateUrl: './pre-compute.component.html',
 })

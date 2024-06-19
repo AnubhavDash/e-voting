@@ -12,8 +12,7 @@ import {WorkflowStateService} from '@sdm/shared-ui-services';
 import {BallotBox, BallotBoxTestVote, WorkflowState, WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
 import {map, merge, Observable, startWith, switchMap, tap} from 'rxjs';
 import {DecryptService} from './decrypt.service';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
-import {BallotBoxTestVoteListComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+import {BallotBoxTestVoteListComponent, NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
 
 
 @Component({
@@ -23,9 +22,9 @@ import {BallotBoxTestVoteListComponent, PageActionsComponent} from '@sdm/shared-
 		CommonModule,
 		TranslateModule,
 		BallotBoxListComponent,
-		RouterLinkNextDirective,
 		PageActionsComponent,
-		BallotBoxTestVoteListComponent
+		BallotBoxTestVoteListComponent,
+		NextButtonComponent
 	],
 	templateUrl: './decrypt.component.html',
 })

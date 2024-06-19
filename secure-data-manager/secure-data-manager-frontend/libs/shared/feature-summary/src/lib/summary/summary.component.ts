@@ -6,7 +6,6 @@ import {Component, Input, OnInit} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {PageActionsComponent} from '@sdm/shared-ui-components';
 import {AuthorizationSummary, ConfigurationSummary, ContestSummary,} from '@sdm/shared-util-types';
-import {RouterLinkNextDirective} from '@sdm/shared-ui-directives';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {SummaryService} from '@sdm/shared-ui-services';
 import {MarkdownPipe} from 'ngx-markdown';
@@ -23,7 +22,6 @@ import {VoteSummaryComponent} from './vote.summary.component';
 		CommonModule,
 		TranslateModule,
 		PageActionsComponent,
-		RouterLinkNextDirective,
 		ProgressComponent,
 		MarkdownPipe,
 		ElectionEventSummaryComponent,
