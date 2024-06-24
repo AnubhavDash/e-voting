@@ -9,8 +9,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -26,6 +29,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardRepository;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 @Service
 public class VerificationCardService {
@@ -68,10 +72,12 @@ public class VerificationCardService {
 	}
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
-	public boolean exists(final String verificationCardId) {
-		validateUUID(verificationCardId);
+	public boolean existsNone(final List<String> verificationCardIds) {
+		final Set<String> ids = checkNotNull(verificationCardIds).stream()
+				.map(Validations::validateUUID)
+				.collect(Collectors.toSet());
 
-		return verificationCardRepository.existsByVerificationCardId(verificationCardId);
+		return !verificationCardRepository.existsByVerificationCardIdIn(ids);
 	}
 
 	@Transactional

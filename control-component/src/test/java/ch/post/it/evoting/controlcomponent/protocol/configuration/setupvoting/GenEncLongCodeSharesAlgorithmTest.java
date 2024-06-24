@@ -107,7 +107,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 				.setEncryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys)
 				.build();
 
-		when(verificationCardService.exists(any())).thenReturn(false);
+		when(verificationCardService.existsNone(any())).thenReturn(true);
 		when(keyDerivation.KDFToZq(any(), any(), any())).thenReturn(zqGroupGenerator.genRandomZqElementMember());
 		when(zeroKnowledgeProof.genExponentiationProof(any(), any(), any(), any()))
 				.thenReturn(new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()));
@@ -118,7 +118,7 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 	void validParamDoesNotThrow() {
 		assertDoesNotThrow(() -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input));
 
-		verify(verificationCardService, times(3)).exists(any());
+		verify(verificationCardService, times(1)).existsNone(any());
 		verify(verificationCardService, times(1)).saveAll(any());
 	}
 
@@ -133,10 +133,10 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("parameters already been generated voting cards IllegalArgumentException")
 	void alreadyGeneratedVotingCardThrow() {
-		when(verificationCardService.exists(any())).thenReturn(false, true, false);
+		when(verificationCardService.existsNone(any())).thenReturn(false);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input));
-		assertEquals("Voting cards have already been generated.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("At least one of the voting cards has already been generated.", Throwables.getRootCause(exception).getMessage());
 
 	}
 

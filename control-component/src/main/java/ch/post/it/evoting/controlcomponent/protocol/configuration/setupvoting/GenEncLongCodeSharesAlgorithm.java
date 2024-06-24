@@ -97,9 +97,7 @@ public class GenEncLongCodeSharesAlgorithm {
 		}
 
 		// Require.
-		vc.stream()
-				.parallel()
-				.forEach(vc_id -> checkArgument(!verificationCardService.exists(vc_id), "Voting cards have already been generated."));
+		checkArgument(verificationCardService.existsNone(vc), "At least one of the voting cards has already been generated.");
 
 		// Operation.
 		final byte[] PRK = integerToByteArray(k_j_prime.getValue());

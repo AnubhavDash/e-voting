@@ -63,7 +63,7 @@ class GenEncLongCodeSharesServiceTest {
 				elGamalGenerator.genRandomKeyPair(4)
 		);
 
-		when(verificationCardService.exists(anyString())).thenReturn(false);
+		when(verificationCardService.existsNone(any())).thenReturn(true);
 		doNothing().when(verificationCardService).saveAll(any());
 	}
 
