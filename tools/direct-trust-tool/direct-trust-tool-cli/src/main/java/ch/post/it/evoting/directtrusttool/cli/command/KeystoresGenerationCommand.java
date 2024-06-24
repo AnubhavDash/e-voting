@@ -75,7 +75,8 @@ public class KeystoresGenerationCommand implements Runnable {
 
 	@CommandLine.Option(
 			names = { "--platform" },
-			description = "The name of the platform to tag the downloaded files."
+			description = "The name of the platform to tag the downloaded files.",
+			defaultValue = ""
 	)
 	private String platform;
 

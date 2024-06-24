@@ -80,6 +80,8 @@ java -jar direct-trust-tool-cli-{VERSION}-runnable.jar \
 
 This will initialize a keystore for each component you own.
 
+Note that you can add the optional parameter `--platfrom`. By default, it will be blank.
+
 ## 3.2. Downloading Public Keys
 
 After generating the keystores, you can download the public keys of the components you own by running a command like this:

@@ -85,6 +85,31 @@ class KeystoresGenerationCommandTest {
 						"--country", expected.country(),
 						"--state", expected.state(),
 						"--locality", expected.locality(),
+						"--organization", expected.organisation(),
+						"--platform", expected.platform()
+				);
+
+		// then
+		assertEquals(0, exitCode);
+		then(keystoresGenerationService).should().generateKeystores("00000000000000000000000000000000", expected);
+	}
+
+	@Test
+	void testWithoutPlatform() {
+		// given
+		final KeystorePropertiesDto expected = KeystorePropertiesDtoBuilder.builder()
+				.aliases(Set.of(Alias.values()))
+				.platform("")
+				.build();
+
+		// when
+		final int exitCode = new CommandLine(keyStoresGenerationCommand, factory)
+				.execute(
+						"--components", aliasSetToCliString(expected.wantedComponents()),
+						"--valid-until", expected.validUntil().format(DateTimeFormatter.ISO_LOCAL_DATE),
+						"--country", expected.country(),
+						"--state", expected.state(),
+						"--locality", expected.locality(),
 						"--organization", expected.organisation()
 				);
 
@@ -109,7 +134,8 @@ class KeystoresGenerationCommandTest {
 						"--country", expected.country(),
 						"--state", expected.state(),
 						"--locality", expected.locality(),
-						"--organization", expected.organisation()
+						"--organization", expected.organisation(),
+						"--platform", expected.platform()
 				);
 
 		// then
@@ -128,7 +154,7 @@ class KeystoresGenerationCommandTest {
 		private final String locality = "testLocality";
 		private final String organization = "DT_CT_20001212_TT01";
 		private Set<Alias> aliases = new HashSet<>();
-		private final String platform = "integration";
+		private String platform = "integration";
 
 		private KeystorePropertiesDtoBuilder() {
 			// use static method
@@ -150,6 +176,11 @@ class KeystoresGenerationCommandTest {
 
 		public static KeystorePropertiesDtoBuilder builder() {
 			return new KeystorePropertiesDtoBuilder();
+		}
+
+		public KeystorePropertiesDtoBuilder platform(final String platform) {
+			this.platform = platform;
+			return this;
 		}
 	}
 }
