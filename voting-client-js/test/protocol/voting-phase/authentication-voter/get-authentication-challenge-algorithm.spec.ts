@@ -2,14 +2,16 @@
  * (c) Copyright 2023 Swiss Post Ltd
  */
 
+import {SVK_ALPHABET} from "../../../../src/domain/start-voting-key-alphabet";
+import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
 import {FailedValidationError} from "../../../../src/domain/validations/failed-validation-error";
 import {AuthenticationChallenge} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 
 import getAuthenticationChallengeJson from "./get-authentication-challenge.json";
-import {SVK_ALPHABET} from "../../../../src/domain/start-voting-key-alphabet";
 
 describe("Get authentication challenge", function (): void {
 
@@ -199,19 +201,44 @@ describe("Get authentication challenge", function (): void {
 
 	});
 
-	describe("with specific values should give expected output", function (): void {
 
+	describe("with specific values should give expected output", function (): void {
 		const parameters = JSON.parse(JSON.stringify(getAuthenticationChallengeJson));
+
+		let genRandomIntegerMock: jest.SpyInstance<ImmutableBigInteger>;
+		let dateNowMock: jest.SpyInstance<number>;
+
+		// Use beforeEach to set the mocked value before each test
+		beforeEach(() => {
+			// Mock the genRandomInteger method on RandomService prototype
+			genRandomIntegerMock = jest.spyOn(RandomService.prototype, 'genRandomInteger');
+			// Mock the Date.now() call in the getTimestamp function
+			dateNowMock = jest.spyOn(global.Date, 'now');
+		});
+
+		// Clean up mocks after each test to avoid interference
+		afterEach(() => {
+			jest.clearAllMocks();
+		});
 
 		parameters.forEach((x) => {
 			const electionEventId = x.context.ee;
 			const authenticationStep = x.context.authStep;
 			const startVotingKey = x.input.SVK_id;
 			const extendedAuthenticationFactor = x.input.EA_id;
-
 			const expectedDerivedVoterIdentifier = x.output.credentialID_id;
+			const expectedDerivedAuthenticationChallenge = x.output.hhAuth_id;
+			const expectedNonceValue = ImmutableBigInteger.fromString(x.output.nonce).toString(10);
+
+			const mockedNonceValue = ImmutableBigInteger.fromString(x.mocked.nonce);
+			const mockedTimestampValue = x.mocked.t;
 
 			test(x.description, async function (): Promise<void> {
+				// Set the mock to return the correct nonce value for this test
+				genRandomIntegerMock.mockReturnValueOnce(mockedNonceValue);
+				// Set the mock to return the correct timestamp value for this test
+				dateNowMock.mockReturnValueOnce(mockedTimestampValue);
+
 				const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 					{
 						electionEventId: electionEventId,
@@ -223,8 +250,9 @@ describe("Get authentication challenge", function (): void {
 				);
 
 				expect(authenticationChallenge.derivedVoterIdentifier).toEqual(expectedDerivedVoterIdentifier);
+				expect(authenticationChallenge.derivedAuthenticationChallenge).toEqual(expectedDerivedAuthenticationChallenge);
+				expect(authenticationChallenge.authenticationNonce).toEqual(expectedNonceValue);
 			});
 		});
-
 	});
 });
