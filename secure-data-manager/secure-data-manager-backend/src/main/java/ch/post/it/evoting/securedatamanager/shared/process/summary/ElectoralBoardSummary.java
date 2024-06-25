@@ -13,7 +13,7 @@ public class ElectoralBoardSummary {
 
 	private boolean constituted;
 
-	private ElectoralBoardSummary(final String electoralBoardId, final String electoralBoardName, final String electoralBoardDescription, List<String> members) {
+	private ElectoralBoardSummary(final String electoralBoardId, final String electoralBoardName, final String electoralBoardDescription, final List<String> members) {
 		this.electoralBoardId = electoralBoardId;
 		this.electoralBoardName = electoralBoardName;
 		this.electoralBoardDescription = electoralBoardDescription;
@@ -46,22 +46,22 @@ public class ElectoralBoardSummary {
 		private String electoralBoardDescription;
 		private List<String> members;
 
-		public Builder electoralBoardId(String electoralBoardId) {
+		public Builder electoralBoardId(final String electoralBoardId) {
 			this.electoralBoardId = electoralBoardId;
 			return this;
 		}
 
-		public Builder electoralBoardName(String electoralBoardName) {
+		public Builder electoralBoardName(final String electoralBoardName) {
 			this.electoralBoardName = electoralBoardName;
 			return this;
 		}
 
-		public Builder electoralBoardDescription(String electoralBoardDescription) {
+		public Builder electoralBoardDescription(final String electoralBoardDescription) {
 			this.electoralBoardDescription = electoralBoardDescription;
 			return this;
 		}
 
-		public Builder members(List<String> members) {
+		public Builder members(final List<String> members) {
 			this.members = members;
 			return this;
 		}

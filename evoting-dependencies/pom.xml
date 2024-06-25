@@ -21,11 +21,11 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.5.0.0-b4</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-b7</crypto-primitives.version>
 		<crypto-primitives-ts.version>1.5.0.0-b2</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.0-b10</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.0.0-b13</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
@@ -34,7 +34,8 @@
 		<xml-signature.version>${project.version}</xml-signature.version>
 
 		<!-- PROD properties -->
-		<artemis-jakarta-client.version>2.35.0</artemis-jakarta-client.version> <!-- version used to patch artemis brought in spring-boot-starter-artemis -->
+		<artemis-jakarta-client.version>2.35.0
+		</artemis-jakarta-client.version> <!-- version used to patch artemis brought in spring-boot-starter-artemis -->
 		<bouncycastle.version>1.78.1</bouncycastle.version>
 		<guava.version>33.2.1-jre</guava.version>
 		<jackson.version>2.17.1</jackson.version>

@@ -28,6 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -168,7 +169,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
 
-			final byte[] payloadHash = HashFactory.createHash().recursiveHash(setupComponentTallyDataPayload);
+			final ImmutableByteArray payloadHash = HashFactory.createHash().recursiveHash(setupComponentTallyDataPayload);
 			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
 
 			final GenCredDatOutput genCredDatOutput =
@@ -190,7 +191,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			when(genCredDatService.genCredDat(any(), any(), any(), any(), any())).thenReturn(genCredDatOutput);
 
 			// In createSetupComponentVerificationCardKeystoresPayload method:
-			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn("signature".getBytes(StandardCharsets.UTF_8));
+			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(
+					new ImmutableByteArray("signature".getBytes(StandardCharsets.UTF_8)));
 
 			// In loadSetupComponentTallyDataPayload method:
 			when(setupComponentTallyDataPayloadService.load(anyString(), anyString())).thenReturn(setupComponentTallyDataPayload);

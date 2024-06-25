@@ -69,6 +69,7 @@ import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysServi
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -192,7 +193,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 	@DisplayName("a request with a valid number and combination of voting options executes correctly")
 	void firstTimeCommand() throws JsonProcessingException, JMSException {
 		// Selected voting options: Q1_YES, Q2_NO, C
-		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 4, 8);
+		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 4, 8).elements();
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
@@ -218,7 +219,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		final GroupVector<GqElement, GqGroup> pCC = partialChoiceReturnCodes.append(partialChoiceReturnCodes.getFirst());
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_NO, Q2_YES, B
-		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 1, 3, 7);
+		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 1, 3, 7).elements();
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
@@ -247,7 +248,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 				numberOfVotingOptions - 1);
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_EMPTY, Q2_YES, A
-		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 2, 3, 6);
+		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 2, 3, 6).elements();
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
@@ -276,7 +277,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 				numberOfVotingOptions + 1);
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_YES, Q2_EMPTY, A
-		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 5, 6);
+		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 5, 6).elements();
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
@@ -302,7 +303,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 	@DisplayName("a request with an invalid combination of voting options (two voting options from the same question) writes to the dead letter queue")
 	void twoPccForSameQuestion() throws IOException, JMSException {
 		// Selected voting options: Q1_YES, Q1_NO, D
-		final byte[] combinedControlComponentPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 1, 9);
+		final byte[] combinedControlComponentPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 1, 9).elements();
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
 		final String correlationId = UUID.randomUUID().toString();
@@ -403,7 +404,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 	 * @return the request message as a byte array
 	 * @throws JsonProcessingException if the request message cannot be written as bytes
 	 */
-	private byte[] prepareRequestPayload(final VoteData voteData, final int... selections) throws JsonProcessingException {
+	private ImmutableByteArray prepareRequestPayload(final VoteData voteData, final int... selections) throws JsonProcessingException {
 		final ContextIds contextIds = voteData.contextIds;
 
 		// CreateVote
@@ -450,7 +451,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 				ccrEncryptionKeyPairs.getFirst());
 		ccrjReturnCodesKeysService.save(ccrjReturnCodesKeys);
 
-		return objectMapper.writeValueAsBytes(combinedControlComponentPartialDecryptPayload);
+		return new ImmutableByteArray(objectMapper.writeValueAsBytes(combinedControlComponentPartialDecryptPayload));
 	}
 
 	/**
@@ -491,7 +492,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 						final GqElement pCC_id_k = p_k_tilde.exponentiate(k_id);
 						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
 						final String ci = tau.get(k);
-						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
+						final ImmutableByteArray lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(ci));
 						L_pCC_id.add(base64.base64Encode(lpCC_id_k));
 

@@ -37,6 +37,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -179,7 +180,8 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 			when(evotingConfigService.load()).thenReturn(getConfiguration());
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).remove(electionEventId, verificationCardSetId);
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).store(any());
-			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(
+					new ImmutableByteArray(electionEventId.getBytes(StandardCharsets.UTF_8)));
 			doNothing().when(setupComponentTallyDataPayloadService).save(any());
 			doNothing().when(verificationCardSecretKeyPayloadService).save(any());
 			doNothing().when(voterInitialCodesPayloadService).save(any(), any());

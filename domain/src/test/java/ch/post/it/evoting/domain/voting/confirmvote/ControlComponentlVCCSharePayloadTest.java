@@ -18,6 +18,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -55,7 +56,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		// Generate random bytes for signature content and create payload signature.
 		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
 		// Create payload.
 		final LongVoteCastReturnCodesShare payload = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId,
@@ -159,7 +160,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNodeLocal.set("signature", signatureNode);
@@ -199,7 +200,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNodeLocal.set("signature", signatureNode);

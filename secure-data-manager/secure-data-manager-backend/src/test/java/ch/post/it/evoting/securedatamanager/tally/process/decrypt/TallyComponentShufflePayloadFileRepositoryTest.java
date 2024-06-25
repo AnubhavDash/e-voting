@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
@@ -56,7 +57,7 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		new SecureRandom().nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
 		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, verifiableShuffle,
 				verifiablePlaintextDecryption, signature);

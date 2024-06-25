@@ -8,7 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComp
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -20,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -122,10 +122,8 @@ public class MixDecryptOnlineService {
 		return mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getNodeId();
 	}
 
-	public MixDecryptOnlineResponsePayload deserialize(final byte[] messageBytes) {
+	public MixDecryptOnlineResponsePayload deserialize(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
-		return serializer.deserialize(messageBytesCopy, MixDecryptOnlineResponsePayload.class);
+		return serializer.deserialize(messageBytes, MixDecryptOnlineResponsePayload.class);
 	}
 }

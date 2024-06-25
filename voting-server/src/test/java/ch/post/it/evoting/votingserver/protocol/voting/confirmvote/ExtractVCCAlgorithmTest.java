@@ -18,8 +18,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
-import com.google.common.primitives.Bytes;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -68,7 +68,7 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		shortVoteCastReturnCode = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).get(0);
+		shortVoteCastReturnCode = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).getFirst();
 
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -127,14 +127,14 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
 		final GqElement combinedShares = longVoteCastReturnCodeShares.stream().reduce(identity, GqElement::multiply);
-		final byte[] hashedCombinedShares = hash.recursiveHash(combinedShares, HashableString.from(verificationCardId),
+		final ImmutableByteArray hashedCombinedShares = hash.recursiveHash(combinedShares, HashableString.from(verificationCardId),
 				HashableString.from(electionEventId));
-		final byte[] skVCC = keyDerivation.KDF(hashedCombinedShares, List.of(), 32);
+		final ImmutableByteArray skVCC = keyDerivation.KDF(hashedCombinedShares, List.of(), 32);
 
 		final SymmetricCiphertext encryptedLVCC = symmetric.genCiphertextSymmetric(skVCC, Conversions.stringToByteArray(shortVoteCastReturnCode),
 				List.of());
 
-		return base64.base64Encode(Bytes.concat(encryptedLVCC.getCiphertext(), encryptedLVCC.getNonce()));
+		return base64.base64Encode(ImmutableByteArray.concat(encryptedLVCC.ciphertext(), encryptedLVCC.nonce()));
 	}
 
 }

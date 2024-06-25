@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -143,7 +144,7 @@ public class GenVerDatAlgorithm {
 						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), p_q_g);
 
 						final String ci = tau.get(k);
-						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
+						final ImmutableByteArray lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(ci));
 
 						L_pCC_id.add(base64.base64Encode(lpCC_id_k));

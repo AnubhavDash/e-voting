@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -197,7 +197,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, verificationCardSetId,
 				verificationCardId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentlVCCSharePayload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(controlComponentlVCCSharePayload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
@@ -207,20 +207,19 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 	}
 
-	public ControlComponenthlVCCRequestPayload deserializeRequest(final byte[] bytes) {
+	public ControlComponenthlVCCRequestPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 		try {
-			return objectMapper.readValue(bytesCopy, ControlComponenthlVCCRequestPayload.class);
+			return objectMapper.readValue(bytes.elements(), ControlComponenthlVCCRequestPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public byte[] serializeResponse(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
 		checkNotNull(controlComponentlVCCSharePayload);
 		try {
-			return objectMapper.writeValueAsBytes(controlComponentlVCCSharePayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentlVCCSharePayload));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

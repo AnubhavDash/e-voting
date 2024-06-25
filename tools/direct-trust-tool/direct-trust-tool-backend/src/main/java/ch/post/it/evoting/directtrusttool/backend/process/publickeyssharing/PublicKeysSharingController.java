@@ -42,7 +42,7 @@ public class PublicKeysSharingController {
 		validateUUID(sessionId);
 		return new CertificatesDownloadDto(
 				nameService.getArchiveName(sessionId),
-				new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId)))
+				new String(Base64.getEncoder().encode(publicKeysSharingService.downloadPublicKeys(sessionId).elements()))
 		);
 	}
 

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -37,9 +38,9 @@ class BoardPasswordHashServiceTest {
 
 	@Test
 	void cyclicTest() {
-		final List<byte[]> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(BOARD_PASSWORDS));
+		final List<ImmutableByteArray> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(BOARD_PASSWORDS));
 		assertAll(
-				() -> assertTrue(boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.get(0))),
+				() -> assertTrue(boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.getFirst())),
 				() -> assertTrue(boardPasswordHashService.verifyPassword(BOARD_PASSWORD_2, hashes.get(1)))
 		);
 	}
@@ -48,7 +49,7 @@ class BoardPasswordHashServiceTest {
 	class HashPasswords {
 		@Test
 		void hashPasswordsHappyPath() {
-			final List<byte[]> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(BOARD_PASSWORDS));
+			final List<ImmutableByteArray> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(BOARD_PASSWORDS));
 			assertEquals(2, hashes.size());
 		}
 
@@ -60,13 +61,13 @@ class BoardPasswordHashServiceTest {
 
 	@Nested
 	class VerifyPassword {
-		private final List<byte[]> hashes = boardPasswordHashService.hashPasswords(BOARD_PASSWORDS);
+		private final List<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(BOARD_PASSWORDS);
 
 		@Test
 		void verifyPasswordHappyPath() {
 			assertAll(
 					() -> assertTrue(
-							boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.get(0))),
+							boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.getFirst())),
 					() -> assertTrue(
 							boardPasswordHashService.verifyPassword(BOARD_PASSWORD_2, hashes.get(1)))
 			);
@@ -80,7 +81,7 @@ class BoardPasswordHashServiceTest {
 		@Test
 		void verifyPasswordInvalidBoardMemberHashThrows() {
 			final char[] invalidPassword = "invalid".toCharArray();
-			final byte[] passwordHash = hashes.get(0);
+			final ImmutableByteArray passwordHash = hashes.getFirst();
 			assertFalse(boardPasswordHashService.verifyPassword(invalidPassword, passwordHash));
 		}
 	}

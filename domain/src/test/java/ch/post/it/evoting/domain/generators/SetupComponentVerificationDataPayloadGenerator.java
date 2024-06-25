@@ -10,6 +10,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import java.util.List;
 import java.util.stream.Stream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -68,7 +69,7 @@ public class SetupComponentVerificationDataPayloadGenerator {
 		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(electionEventId,
 				verificationCardSetId, partialChoiceReturnCodesAllowList, 1, encryptionGroup, setupComponentVerificationData);
 
-		final byte[] payloadHash = hash.recursiveHash(setupComponentVerificationDataPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentVerificationDataPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentVerificationDataPayload.setSignature(signature);
 

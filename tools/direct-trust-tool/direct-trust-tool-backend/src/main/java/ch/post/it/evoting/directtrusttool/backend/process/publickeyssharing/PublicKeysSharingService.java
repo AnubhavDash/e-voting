@@ -20,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Key;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
@@ -47,11 +48,11 @@ public class PublicKeysSharingService {
 		this.nameService = nameService;
 	}
 
-	public byte[] downloadPublicKeys(final String sessionId) {
+	public ImmutableByteArray downloadPublicKeys(final String sessionId) {
 		validateUUID(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.PUBLIC_KEYS_SHARING));
 
-		final Map<String, byte[]> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
+		final Map<String, ImmutableByteArray> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
 				.flatMap(component -> {
 					final Key key = new Key(sessionId, component, PUBLIC_KEY);
 					final String fileName = nameService.getFileName(sessionId, component, PUBLIC_KEY);
@@ -78,14 +79,14 @@ public class PublicKeysSharingService {
 
 		final Set<Alias> selectedComponents = componentStorageRepository.selectedComponents(sessionId);
 		selectedComponents.forEach(component -> {
-			final byte[] keystore = componentStorageRepository.getBytes(
+			final ImmutableByteArray keystore = componentStorageRepository.getBytes(
 							new Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE))
 					.orElseThrow(() -> new NoSuchElementException("Missing keystore."));
 			final char[] password = componentStorageRepository.getCharArray(
 							new Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD))
 					.orElseThrow(() -> new NoSuchElementException("Missing password for keystore."));
 
-			final byte[] updatedKeystore;
+			final ImmutableByteArray updatedKeystore;
 			try {
 				updatedKeystore = KeystoreKeysImporter.importPublicKeys(keystore, password.clone(), component, componentKeys);
 			} finally {
@@ -101,7 +102,6 @@ public class PublicKeysSharingService {
 				.filter(Alias::hasPrivateKey)
 				.forEach(component -> componentStorageRepository.putCharArray(new Key(sessionId, component, PUBLIC_KEY),
 						pemConverterService.toPem(componentKeys.get(component)).toCharArray()));
-
 
 		LOGGER.info("Imported public keys successfully. [sessionId: {}]", sessionId);
 

@@ -22,6 +22,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -154,6 +155,6 @@ class IdentifierValidationServiceTest {
 				.setElectionEventEntity(electionEventEntity)
 				.build();
 		return new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
-				new byte[] { 0b0000001 });
+				ImmutableByteArray.of((byte) 0b0000001));
 	}
 }

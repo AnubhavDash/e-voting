@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -88,9 +89,9 @@ public class VerifyElectoralBoardPasswordService {
 		}
 		LOGGER.info("Validated signature of electoral board hashes payload. [electionEventId: {}]", electionEventId);
 
-		final List<byte[]> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
+		final List<ImmutableByteArray> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 		checkArgument(electoralBoardMemberIdx < electoralBoardMembersHashes.size());
-		final byte[] electoralBoardMemberArgonHash = electoralBoardMembersHashes.get(electoralBoardMemberIdx);
+		final ImmutableByteArray electoralBoardMemberArgonHash = electoralBoardMembersHashes.get(electoralBoardMemberIdx);
 
 		return boardPasswordHashService.verifyPassword(electoralBoardMemberPassword, electoralBoardMemberArgonHash);
 	}

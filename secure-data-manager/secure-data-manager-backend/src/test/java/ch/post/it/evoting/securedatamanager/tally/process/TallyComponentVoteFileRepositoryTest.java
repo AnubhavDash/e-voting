@@ -26,6 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -49,7 +50,7 @@ class TallyComponentVoteFileRepositoryTest {
 	private final String ballotId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
+	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8)));
 
 	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
 	private List<List<String>> actualSelectedVotingOptions;

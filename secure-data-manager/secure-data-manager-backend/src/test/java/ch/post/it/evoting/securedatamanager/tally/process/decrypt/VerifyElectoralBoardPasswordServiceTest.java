@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -36,7 +37,8 @@ class VerifyElectoralBoardPasswordServiceTest {
 	private static final List<String> ELECTORAL_BOARD_HASHES = List.of(
 			"Q+Lo83LsPZejxGFv4rDvOBLe72gvMcJw6yT7/HkG8PU0ZWZXWWRzYzZUS1gvZndRODlrdWckRGczd1g1ZEUzZ2Q1UGY3cXV0VlNockpCMHdjeTQxM0RJL3J2OG4zWUJHTQ==",
 			"4LAw7fKOvybxsxRqN8WcFtUCN4FcUgvwSUmmeZUHOQtuaDBkYVRQd1dTOWJMVjRyYU5DbVEkcGZnUmJ6MWR2RU1XdE50YnRTbHl1Zjk3RUwyeWpncHRpaThPZ2hJTkgrTQ==");
-	private static final CryptoPrimitivesSignature ELECTORAL_BOARD_HASHES_SIGNATURE = new CryptoPrimitivesSignature(new byte[] { 1, 2 });
+	private static final CryptoPrimitivesSignature ELECTORAL_BOARD_HASHES_SIGNATURE = new CryptoPrimitivesSignature(
+			ImmutableByteArray.of((byte) 1, (byte) 2));
 	private static final ElectoralBoardHashesPayload ELECTORAL_BOARD_HASHES_PAYLOAD = new ElectoralBoardHashesPayload(ELECTION_EVENT_ID,
 			ELECTORAL_BOARD_HASHES, ELECTORAL_BOARD_HASHES_SIGNATURE);
 	private static final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = mock(ElectoralBoardHashesPayloadService.class);
@@ -70,7 +72,7 @@ class VerifyElectoralBoardPasswordServiceTest {
 	void verifyElectoralBoardMembersPasswordsInvalidPassword() {
 		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(ELECTORAL_BOARD_HASHES_PAYLOAD);
 		when(boardPasswordHashService.verifyPassword("Not_EB1_password".toCharArray(),
-				ELECTORAL_BOARD_HASHES_PAYLOAD.getElectoralBoardHashes().get(0))).thenReturn(false);
+				ELECTORAL_BOARD_HASHES_PAYLOAD.getElectoralBoardHashes().getFirst())).thenReturn(false);
 		assertFalse(verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 0, "Not_EB1_password".toCharArray()));
 	}
 

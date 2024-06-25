@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 
 @Service
@@ -24,16 +25,16 @@ public class WorkflowShelfService {
 	/**
 	 * Push a data to a shelf in database
 	 *
-	 * @param id the key identifying the data that will be shelf
-	 * @param data          the data to be shelved.
-	 * @param <T>           the type of the data
+	 * @param id   the key identifying the data that will be shelf
+	 * @param data the data to be shelved.
+	 * @param <T>  the type of the data
 	 */
 	@Transactional
 	public <T> void pushToShelf(final String id, final T data) {
 		checkNotNull(id);
 		checkNotNull(data);
 
-		final byte[] dataAsBytes = serializer.serialize(data);
+		final ImmutableByteArray dataAsBytes = serializer.serialize(data);
 
 		final WorkflowShelfEntity entity = new WorkflowShelfEntity(id, dataAsBytes);
 
@@ -43,9 +44,9 @@ public class WorkflowShelfService {
 	/**
 	 * Pull data from shelf in database
 	 *
-	 * @param id the key identifying the data to retrieve from shelf
-	 * @param clazz         the clazz of the data to be pull
-	 * @param <T>           the type of the data
+	 * @param id    the key identifying the data to retrieve from shelf
+	 * @param clazz the clazz of the data to be pull
+	 * @param <T>   the type of the data
 	 * @return the data
 	 */
 	@Transactional

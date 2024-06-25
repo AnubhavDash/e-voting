@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
 import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
-import static com.google.common.primitives.Bytes.concat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -30,6 +30,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -158,12 +159,12 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 	private VerifyAuthenticationChallengeInput getAuthenticationChallenge(final String electionEventId, final String credentialId,
 			final AuthenticationStep authenticationStep, final String baseAuthenticationChallenge) {
 		final BigInteger nonce = random.genRandomInteger(TWO_POW_256);
-		final byte[] salt = cutToBitLength(
+		final ImmutableByteArray salt = cutToBitLength(
 				hash.recursiveHash(HashableString.from(electionEventId), HashableString.from(credentialId), HashableString.from("dAuth"),
 						HashableString.from(authenticationStep.getName()), HashableBigInteger.from(nonce)), 128);
 		final BigInteger timeStep = BigInteger.valueOf(getTimeStep());
-		final byte[] k = concat(stringToByteArray(baseAuthenticationChallenge), stringToByteArray("Auth"), integerToByteArray(timeStep));
-		final byte[] authenticationBytes = argon2.getArgon2id(k, salt);
+		final ImmutableByteArray k = concat(stringToByteArray(baseAuthenticationChallenge), stringToByteArray("Auth"), integerToByteArray(timeStep));
+		final ImmutableByteArray authenticationBytes = argon2.getArgon2id(k, salt);
 		final String derivedAuthenticationChallenge = base64.base64Encode(authenticationBytes);
 
 		return new VerifyAuthenticationChallengeInput(authenticationStep, derivedAuthenticationChallenge, baseAuthenticationChallenge, nonce);

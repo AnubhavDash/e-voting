@@ -16,7 +16,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,7 +27,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.ech.xmlns.ech_0110._4.Delivery;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -55,6 +57,7 @@ class TallyComponentFilesServiceTest {
 	private static final String SEED = "NE_20231124_TT05";
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final Hash hash = HashFactory.createHash();
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	private static final TallyPathResolver pathResolverMock = mock(TallyPathResolver.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
@@ -73,7 +76,7 @@ class TallyComponentFilesServiceTest {
 			@TempDir
 			final Path tempDir) throws SignatureException, URISyntaxException, IOException {
 
-		when(signatureKeystoreMock.generateSignature(any(), any())).thenReturn("signature".getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreMock.generateSignature(any(), any())).thenReturn(new ImmutableByteArray("signature".getBytes(StandardCharsets.UTF_8)));
 		when(signatureKeystoreMock.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		testFolderPath = Paths.get(
@@ -105,13 +108,13 @@ class TallyComponentFilesServiceTest {
 		tallyComponentEch0110Service = new TallyComponentEch0110Service(
 				tallyComponentDecryptService,
 				evotingConfigService,
-				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock, SEED),
+				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock, objectMapper, SEED),
 				XML_NORMALIZER);
 
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
 				tallyComponentDecryptService,
 				evotingConfigService,
-				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock, SEED),
+				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock, objectMapper, SEED),
 				XML_NORMALIZER);
 
 		final TallyComponentVotesService tallyComponentVotesService = new TallyComponentVotesService(
@@ -144,7 +147,7 @@ class TallyComponentFilesServiceTest {
 		final Hashable hashableEvotingDecryptXML = HashableResultsFactory.fromResults(evotingDecryptXML);
 		final Hashable hashableEvotingDecryptXMLRegenerated = HashableResultsFactory.fromResults(evotingDecryptXMLRegenerated);
 
-		return Arrays.equals(hash.recursiveHash(hashableEvotingDecryptXML), hash.recursiveHash(hashableEvotingDecryptXMLRegenerated));
+		return Objects.equals(hash.recursiveHash(hashableEvotingDecryptXML), hash.recursiveHash(hashableEvotingDecryptXMLRegenerated));
 	}
 
 	private boolean sameEch0110() {
@@ -152,7 +155,7 @@ class TallyComponentFilesServiceTest {
 		final Delivery eCH0110XML = new TallyComponentEch0110Service(
 				tallyComponentDecryptService,
 				evotingConfigService,
-				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock, SEED),
+				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock, objectMapper, SEED),
 				XML_NORMALIZER)
 				.load(ELECTION_EVENT_ID);
 
@@ -167,14 +170,14 @@ class TallyComponentFilesServiceTest {
 		final Hashable hashableECH0110XML = HashableEch0110Factory.fromDelivery(eCH0110XML);
 		final Hashable hashableECH0110XMLRegenerated = HashableEch0110Factory.fromDelivery(regenerated);
 
-		return Arrays.equals(hash.recursiveHash(hashableECH0110XML), hash.recursiveHash(hashableECH0110XMLRegenerated));
+		return Objects.equals(hash.recursiveHash(hashableECH0110XML), hash.recursiveHash(hashableECH0110XMLRegenerated));
 	}
 
 	private boolean sameEch0222() {
 		final ch.ech.xmlns.ech_0222._1.Delivery eCH0222XML = new TallyComponentEch0222Service(
 				tallyComponentDecryptService,
 				evotingConfigService,
-				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock, SEED),
+				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock, objectMapper, SEED),
 				XML_NORMALIZER)
 				.load(ELECTION_EVENT_ID);
 
@@ -189,7 +192,7 @@ class TallyComponentFilesServiceTest {
 		final Hashable hashableECH0222XML = HashableEch0222Factory.fromDelivery(eCH0222XML);
 		final Hashable hashableECH0222XMLRegenerated = HashableEch0222Factory.fromDelivery(regenerated);
 
-		return Arrays.equals(hash.recursiveHash(hashableECH0222XML), hash.recursiveHash(hashableECH0222XMLRegenerated));
+		return Objects.equals(hash.recursiveHash(hashableECH0222XML), hash.recursiveHash(hashableECH0222XMLRegenerated));
 	}
 
 }

@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
@@ -34,7 +35,7 @@ public class EncryptionDecryptionService {
 	private final Path sourcePath;
 	private final Path targetPath;
 
-	private final byte[] associatedData = {};
+	private final ImmutableByteArray associatedData = ImmutableByteArray.EMPTY;
 
 	public EncryptionDecryptionService(
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,

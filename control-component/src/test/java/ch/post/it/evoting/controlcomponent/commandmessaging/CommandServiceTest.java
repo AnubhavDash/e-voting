@@ -20,6 +20,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -54,11 +55,15 @@ class CommandServiceTest {
 				.build();
 
 		final SecureRandom secureRandom = new SecureRandom();
-		final byte[] requestPayload = new byte[10];
+		final byte[] requestPayloadBytes = new byte[10];
 
-		secureRandom.nextBytes(requestPayload);
-		commandService.save(commandIdOneNodeOne, requestPayload, LocalDateTime.now(), new byte[] { 1, 2, 3 }, LocalDateTime.now());
-		commandService.save(commandIdOneNodeTwo, requestPayload, LocalDateTime.now(), new byte[] { 1, 2, 3 }, LocalDateTime.now());
+		secureRandom.nextBytes(requestPayloadBytes);
+
+		final ImmutableByteArray requestPayload = new ImmutableByteArray(requestPayloadBytes);
+		final ImmutableByteArray responsePayload = ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3);
+
+		commandService.save(commandIdOneNodeOne, requestPayload, LocalDateTime.now(), responsePayload, LocalDateTime.now());
+		commandService.save(commandIdOneNodeTwo, requestPayload, LocalDateTime.now(), responsePayload, LocalDateTime.now());
 	}
 
 	@Test

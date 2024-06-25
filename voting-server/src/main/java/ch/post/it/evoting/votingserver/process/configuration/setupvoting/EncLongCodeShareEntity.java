@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -15,6 +16,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @Table(name = "ENC_LONG_CODE_SHARE")
@@ -34,7 +38,8 @@ class EncLongCodeShareEntity {
 
 	private int nodeId;
 
-	private byte[] encLongCodeShare;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray encLongCodeShare;
 
 	@Version
 	private Integer changeControlId;
@@ -44,7 +49,7 @@ class EncLongCodeShareEntity {
 	}
 
 	public EncLongCodeShareEntity(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final int nodeId, final byte[] encLongCodeShare) {
+			final int nodeId, final ImmutableByteArray encLongCodeShare) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		checkState(chunkId >= 0);
@@ -54,7 +59,7 @@ class EncLongCodeShareEntity {
 		this.encLongCodeShare = checkNotNull(encLongCodeShare);
 	}
 
-	public byte[] getEncLongCodeShare() {
+	public ImmutableByteArray getEncLongCodeShare() {
 		return encLongCodeShare;
 	}
 }

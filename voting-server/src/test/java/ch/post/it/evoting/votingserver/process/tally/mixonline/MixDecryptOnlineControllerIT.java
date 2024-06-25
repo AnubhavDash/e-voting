@@ -263,7 +263,6 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 			LOGGER.debug("Message received. [correlationId: {}]", correlationId);
 
 			// Create response
-			final byte[] responsePayload;
 			try {
 				final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(body, MixDecryptOnlineRequestPayload.class);
 
@@ -272,7 +271,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 				final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = controlComponentBallotBoxPayloads.get(nodeId - 1);
 				final ControlComponentShufflePayload controlComponentShufflePayload = mixnetShufflePayloads.get(nodeId - 1);
 
-				responsePayload = domainMapper.writeValueAsBytes(
+				final byte[] responsePayload = domainMapper.writeValueAsBytes(
 						new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload, controlComponentShufflePayload));
 
 				// Send response

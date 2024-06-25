@@ -26,6 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -39,8 +40,9 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String EXISTING_ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
-	private static final List<byte[]> ELECTORAL_BOARD_HASHES = List.of("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8),
-			"Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8));
+	private static final List<ImmutableByteArray> ELECTORAL_BOARD_HASHES = List.of(
+			new ImmutableByteArray("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8)),
+			new ImmutableByteArray("Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8)));
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
@@ -67,7 +69,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload =
 				new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID, ELECTORAL_BOARD_HASHES);
 
-		final byte[] signature = new byte[] { 1, 2 };
+		final ImmutableByteArray signature = ImmutableByteArray.of((byte) 1, (byte) 2);
 		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
 
@@ -119,7 +121,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 			final ElectoralBoardHashesPayload electoralBoardHashesPayload =
 					new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID, ELECTORAL_BOARD_HASHES);
 
-			final byte[] payloadHash = HashFactory.createHash().recursiveHash(electoralBoardHashesPayload);
+			final ImmutableByteArray payloadHash = HashFactory.createHash().recursiveHash(electoralBoardHashesPayload);
 			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 			electoralBoardHashesPayload.setSignature(signature);
 

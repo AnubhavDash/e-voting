@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.domain.MixnetInitialCiphertextsEntity;
 import ch.post.it.evoting.controlcomponent.repository.MixnetInitialCiphertextsRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -51,9 +52,10 @@ public class MixnetInitialCiphertextsService {
 		validateUUID(ballotBoxId);
 		checkNotNull(getMixnetInitialCiphertextsOutput);
 
-		final byte[] serializedMixnetInitialCiphertexts;
+		final ImmutableByteArray serializedMixnetInitialCiphertexts;
 		try {
-			serializedMixnetInitialCiphertexts = objectMapper.writeValueAsBytes(getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts());
+			serializedMixnetInitialCiphertexts = new ImmutableByteArray(
+					objectMapper.writeValueAsBytes(getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts()));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to serialize mixnet initial ciphertexts. [electionEventId: %s, ballotBoxId: %s]", electionEventId,
@@ -86,7 +88,7 @@ public class MixnetInitialCiphertextsService {
 		try {
 			mixnetInitialCiphertexts = objectMapper.reader()
 					.withAttribute(GROUP, encryptionGroup)
-					.readValue(mixnetInitialCiphertextsEntity.getMixnetInitialCiphertexts(), ElGamalMultiRecipientCiphertext[].class);
+					.readValue(mixnetInitialCiphertextsEntity.getMixnetInitialCiphertexts().elements(), ElGamalMultiRecipientCiphertext[].class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to deserialize mixnet initial ciphertexts. [electionEventId: %s, ballotBoxId: %s]", electionEventId,

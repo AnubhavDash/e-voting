@@ -139,7 +139,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		final HashableString hlVCC_id_2 = HashableString.from(hlVCC.get(1));
 		final HashableString hlVCC_id_3 = HashableString.from(hlVCC.get(2));
 		final HashableString hlVCC_id_4 = HashableString.from(hlVCC.get(3));
-		final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
+		final String hhlVCC_id = Base64.getEncoder()
+				.encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4).elements());
 
 		final List<String> L_lVCC = new ArrayList<>();
 		L_lVCC.add(hhlVCC_id);

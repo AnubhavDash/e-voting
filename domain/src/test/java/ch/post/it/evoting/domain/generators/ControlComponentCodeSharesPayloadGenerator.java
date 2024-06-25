@@ -10,6 +10,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import java.util.List;
 import java.util.stream.IntStream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -18,7 +19,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -41,10 +41,6 @@ public class ControlComponentCodeSharesPayloadGenerator {
 		this.elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
 		this.zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-	}
-
-	public ControlComponentCodeSharesPayloadGenerator() {
-		this(GroupTestData.getLargeGqGroup());
 	}
 
 	public List<ControlComponentCodeSharesPayload> generate() {
@@ -72,7 +68,7 @@ public class ControlComponentCodeSharesPayloadGenerator {
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
 				verificationCardSetId, chunkId, encryptionGroup, controlComponentCodeShares, nodeId);
 
-		final byte[] payloadHash = hash.recursiveHash(controlComponentCodeSharesPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(controlComponentCodeSharesPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		controlComponentCodeSharesPayload.setSignature(signature);
 

@@ -9,7 +9,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -19,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
@@ -78,15 +78,12 @@ public class GetMixnetInitialCiphertextsService {
 
 	public int extractNodeId(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
 		checkNotNull(controlComponentVotesHashPayload);
-
 		return controlComponentVotesHashPayload.getNodeId();
 	}
 
-	public ControlComponentVotesHashPayload deserialize(final byte[] messageBytes) {
+	public ControlComponentVotesHashPayload deserialize(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
-		return serializer.deserialize(messageBytesCopy, ControlComponentVotesHashPayload.class);
+		return serializer.deserialize(messageBytes, ControlComponentVotesHashPayload.class);
 	}
 
 }

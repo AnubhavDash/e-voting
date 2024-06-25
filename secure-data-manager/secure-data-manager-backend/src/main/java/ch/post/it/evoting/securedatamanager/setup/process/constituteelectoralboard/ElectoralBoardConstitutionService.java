@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -67,23 +68,22 @@ public class ElectoralBoardConstitutionService {
 	 * @throws IllegalStateException     if any hash is empty.
 	 */
 	public void constitute(final String electionEventId, final List<char[]> electoralBoardMembersPasswords,
-			final List<byte[]> electoralBoardMembersHashes) {
+			final List<ImmutableByteArray> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
-		checkNotNull(electoralBoardMembersPasswords);
 		checkArgument(electionEventService.exists(electionEventId));
-		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
-		final List<char[]> passwords = electoralBoardMembersPasswords.stream().parallel().map(char[]::clone).toList();
-		passwords.stream().parallel().forEach(Preconditions::checkNotNull);
+		final List<char[]> passwords = checkNotNull(electoralBoardMembersPasswords).stream()
+				.map(Preconditions::checkNotNull)
+				.map(char[]::clone)
+				.toList();
 		checkArgument(passwords.size() >= 2);
 
 		// Wipe the passwords after usage
-		electoralBoardMembersPasswords.stream().parallel().forEach(pw -> Arrays.fill(pw, '\u0000'));
+		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '\u0000'));
 
-		checkNotNull(electoralBoardMembersHashes);
-		electoralBoardMembersHashes.stream().parallel().forEach(Preconditions::checkNotNull);
-		final List<byte[]> passwordHashes = checkNotNull(electoralBoardMembersHashes).stream().parallel().map(byte[]::clone).toList();
-		passwordHashes.stream().parallel().forEach(Preconditions::checkNotNull);
-		passwordHashes.stream().parallel().forEach(hash -> checkArgument(hash.length > 0));
+		final List<ImmutableByteArray> passwordHashes = checkNotNull(electoralBoardMembersHashes).stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
+		passwordHashes.forEach(hash -> checkArgument(!hash.isEmpty()));
 
 		checkArgument(passwords.size() == passwordHashes.size());
 

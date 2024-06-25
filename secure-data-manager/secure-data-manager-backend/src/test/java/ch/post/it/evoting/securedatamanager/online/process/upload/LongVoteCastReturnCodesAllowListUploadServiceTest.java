@@ -30,6 +30,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -149,7 +150,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
 						Collections.singletonList(Base64.getEncoder().encodeToString(new byte[] { 1 })));
 
-		final byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
 		setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
 

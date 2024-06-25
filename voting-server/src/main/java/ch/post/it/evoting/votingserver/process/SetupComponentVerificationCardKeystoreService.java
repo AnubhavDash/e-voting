@@ -22,6 +22,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -77,9 +78,9 @@ public class SetupComponentVerificationCardKeystoreService {
 					final String verificationCardId = verificationCardKeystore.verificationCardId();
 					final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
 
-					final byte[] serializedVerificationCardKeystore;
+					final ImmutableByteArray serializedVerificationCardKeystore;
 					try {
-						serializedVerificationCardKeystore = objectMapper.writeValueAsBytes(verificationCardKeystore);
+						serializedVerificationCardKeystore = new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCardKeystore));
 					} catch (final JsonProcessingException e) {
 						throw new UncheckedIOException(String.format(
 								"Failed to serialize the setup component verification card keystore. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]",
@@ -139,7 +140,7 @@ public class SetupComponentVerificationCardKeystoreService {
 		final SetupComponentVerificationCardKeystoreEntity entity = load(electionEventId, verificationCardId);
 
 		try {
-			return objectMapper.readValue(entity.getVerificationCardKeystore(), VerificationCardKeystore.class);
+			return objectMapper.readValue(entity.getVerificationCardKeystore().elements(), VerificationCardKeystore.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format(
 					"Failed to deserialize the setup component verification card keystore. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]",

@@ -22,12 +22,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
@@ -55,15 +55,15 @@ public class KeystoresDownloadService {
 		this.nameService = nameService;
 	}
 
-	public byte[] downloadKeystores(final String sessionId) {
+	public ImmutableByteArray downloadKeystores(final String sessionId) {
 		validateUUID(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD));
 
 		final String platform = componentStorageRepository.getGlobalStorageKey(sessionId, "platform");
-		final Map<String, byte[]> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
+		final Map<String, ImmutableByteArray> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
 				.flatMap(
 						component -> {
-							final List<Map.Entry<String, byte[]>> element = new ArrayList<>();
+							final List<Map.Entry<String, ImmutableByteArray>> element = new ArrayList<>();
 							element.add(createDownloableEntry(sessionId, component, KEYSTORE));
 							element.add(createDownloableEntry(sessionId, component, PASSWORD));
 
@@ -103,18 +103,19 @@ public class KeystoresDownloadService {
 		return fingerprints;
 	}
 
-	private Map.Entry<String, byte[]> createDownloableEntry(final String sessionId, final Alias component,
+	private Map.Entry<String, ImmutableByteArray> createDownloableEntry(final String sessionId, final Alias component,
 			final ComponentStorageRepository.Type type) {
 		final String folderName = component.get() + ZIP_PATH_SEPARATOR;
-		final byte[] data = componentStorageRepository.getBytes(new ComponentStorageRepository.Key(sessionId, component, type)).orElseThrow();
+		final ImmutableByteArray data = componentStorageRepository.getBytes(new ComponentStorageRepository.Key(sessionId, component, type))
+				.orElseThrow();
 		return Map.entry(folderName + nameService.getFileName(sessionId, component, type), data);
 	}
 
 	private String extractFingerprintForComponent(final String sessionId, final Alias component) {
-		final byte[] certificateBytes = componentStorageRepository.getBytes(
+		final ImmutableByteArray certificateBytes = componentStorageRepository.getBytes(
 						new ComponentStorageRepository.Key(sessionId, component, PUBLIC_KEY))
 				.orElseThrow(() -> new NoSuchElementException("Missing public key."));
-		final Certificate certificate = pemConverterService.fromPem(new String(certificateBytes, StandardCharsets.UTF_8));
+		final Certificate certificate = pemConverterService.fromPem(new String(certificateBytes.elements(), StandardCharsets.UTF_8));
 
 		final byte[] encodedCertificate;
 		try {

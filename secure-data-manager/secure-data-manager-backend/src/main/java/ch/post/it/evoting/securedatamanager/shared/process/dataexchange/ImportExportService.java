@@ -39,6 +39,7 @@ import org.springframework.util.FileSystemUtils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -53,7 +54,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 public class ImportExportService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportService.class);
-	private static final byte[] ASSOCIATED_DATA = new byte[] {};
+	private static final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
 	private static final String FILE_NAME_PATTERN = "export-[%s]-%s-%s.sdm"; // export-[StepNumber]-{Seed}-{timestamp].sdm
 
 	private final String electionEventSeed;

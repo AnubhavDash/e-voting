@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
 import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.primitives.Bytes.concat;
 
 import java.math.BigInteger;
 import java.time.Instant;
@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -102,7 +103,7 @@ public class VerifyAuthenticationChallengeAlgorithm {
 			return VerifyAuthenticationChallengeOutput.authenticationChallengeError(errorMessage);
 		}
 
-		final byte[] salt_id = cutToBitLength(hash.recursiveHash(HashableString.from(ee),
+		final ImmutableByteArray salt_id = cutToBitLength(hash.recursiveHash(HashableString.from(ee),
 						HashableString.from(credentialID_id),
 						HashableString.from("dAuth"),
 						HashableString.from(authStep),
@@ -110,8 +111,8 @@ public class VerifyAuthenticationChallengeAlgorithm {
 				128);
 
 		for (final long T_i : List.of(T_1, T_0, T_2)) {
-			final byte[] k = concat(stringToByteArray(hAuth_id), stringToByteArray("Auth"), integerToByteArray(BigInteger.valueOf(T_i)));
-			final byte[] bhhAuth_id_i_prime = argon2.getArgon2id(k, salt_id);
+			final ImmutableByteArray k = concat(stringToByteArray(hAuth_id), stringToByteArray("Auth"), integerToByteArray(BigInteger.valueOf(T_i)));
+			final ImmutableByteArray bhhAuth_id_i_prime = argon2.getArgon2id(k, salt_id);
 			final String hhAuth_id_i_prime = base64.base64Encode(bhhAuth_id_i_prime);
 
 			if (hhAuth_id_i_prime.equals(hhAuth_id)) {

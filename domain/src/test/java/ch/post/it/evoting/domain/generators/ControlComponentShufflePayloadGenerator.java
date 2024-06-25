@@ -10,6 +10,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 
 import java.util.List;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -73,7 +74,7 @@ public class ControlComponentShufflePayloadGenerator {
 		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayload(encryptionGroup, electionEventId,
 				ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions);
 
-		final byte[] payloadHash = hash.recursiveHash(controlComponentShufflePayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(controlComponentShufflePayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		controlComponentShufflePayload.setSignature(signature);
 

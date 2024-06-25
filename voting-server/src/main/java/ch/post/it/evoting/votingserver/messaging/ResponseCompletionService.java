@@ -23,6 +23,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+
 @Service
 public class ResponseCompletionService {
 
@@ -133,16 +135,11 @@ public class ResponseCompletionService {
 		return registerForResponseCompletion(correlationId, Empty.class);
 	}
 
-	public void unregisterResponseCompletion(final String correlationId) {
-		checkNotNull(correlationId);
-		cache.invalidate(correlationId);
-	}
-
 	private <T> void produceMessageToBroadcastQueue(final String correlationId, final T message) {
 		checkNotNull(correlationId);
 		checkNotNull(message);
 
-		final byte[] payload = serializer.serialize(message);
+		final byte[] payload = serializer.serialize(message).elements();
 
 		multicastJmsTemplate.convertAndSend(BROADCAST_TOPIC_EXCHANGE, payload, jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
@@ -164,7 +161,7 @@ public class ResponseCompletionService {
 		if (cachedElement != null) {
 			if (!messageType.contains("Exception")) {
 				final T o;
-				final byte[] messageBytes = message.getBody(byte[].class);
+				final ImmutableByteArray messageBytes = new ImmutableByteArray(message.getBody(byte[].class));
 				if (cachedElement.clazz != null) {
 					o = serializer.deserialize(messageBytes, cachedElement.clazz);
 				} else {
@@ -174,7 +171,7 @@ public class ResponseCompletionService {
 				cache.invalidate(correlationId);
 				LOGGER.info("Response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
 			} else {
-				final byte[] messageBytes = message.getBody(byte[].class);
+				final ImmutableByteArray messageBytes = new ImmutableByteArray(message.getBody(byte[].class));
 				final RuntimeException o = (RuntimeException) serializer.deserialize(messageBytes, getExceptionType(messageType));
 
 				cachedElement.completableFuture().completeExceptionally(o);
@@ -210,6 +207,6 @@ public class ResponseCompletionService {
 	}
 
 	@SuppressWarnings("Java:S2094")
-	record Empty() {
+	public record Empty() {
 	}
 }

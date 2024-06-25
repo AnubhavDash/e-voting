@@ -17,6 +17,8 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+
 @Service
 public class FileService {
 	//Keystore
@@ -41,13 +43,13 @@ public class FileService {
 		return fileContents;
 	}
 
-	public void saveByteArrayAsZip(final byte[] zipContent, final Path outputPath) {
+	public void saveByteArrayAsZip(final ImmutableByteArray zipContent, final Path outputPath) {
 		checkNotNull(zipContent);
 		checkNotNull(outputPath);
 
 		try {
 			Files.createDirectories(outputPath.getParent());
-			Files.write(outputPath, zipContent);
+			Files.write(outputPath, zipContent.elements());
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error while saving zip.", e);
 		}

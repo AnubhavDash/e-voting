@@ -24,6 +24,7 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
@@ -110,19 +111,20 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		return isSignatureValid;
 	}
 
-	public SetupComponentLVCCAllowListPayload deserializeRequest(final byte[] bytes) {
+	public SetupComponentLVCCAllowListPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
 		try {
-			return objectMapper.readValue(bytes, SetupComponentLVCCAllowListPayload.class);
+			return objectMapper.readValue(bytes.elements(), SetupComponentLVCCAllowListPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public byte[] serializeResponse(final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload) {
+	public ImmutableByteArray serializeResponse(
+			final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload) {
 		checkNotNull(longVoteCastReturnCodesAllowListResponsePayload);
 		try {
-			return objectMapper.writeValueAsBytes(longVoteCastReturnCodesAllowListResponsePayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(longVoteCastReturnCodesAllowListResponsePayload));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

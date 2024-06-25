@@ -35,6 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -92,7 +93,12 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_4 =
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.4.json";
 	private static final List<char[]> PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
-	private static final List<byte[]> HASHES = PASSWORDS.stream().map(pw -> CharBuffer.wrap(pw).toString().getBytes(StandardCharsets.UTF_8)).toList();
+	private static final List<ImmutableByteArray> HASHES = PASSWORDS.stream()
+			.map(CharBuffer::wrap)
+			.map(CharBuffer::toString)
+			.map(s -> s.getBytes(StandardCharsets.UTF_8))
+			.map(ImmutableByteArray::new)
+			.toList();
 
 	private static PathResolver pathResolver;
 	private static ElectoralBoardConstitutionService electoralBoardConstitutionService;
@@ -169,7 +175,7 @@ class ElectoralBoardConstitutionServiceTest {
 		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(
 				setupComponentPublicKeysPayloadService, signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
-		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
+		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
 
 		when(electionEventContextPayloadService.load(ELECTION_EVENT_ID)).thenReturn(electionEventContextPayload);
 

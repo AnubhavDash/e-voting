@@ -38,6 +38,7 @@ import ch.post.it.evoting.controlcomponent.repository.KeystoreRepository;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
@@ -95,7 +96,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 				new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
 		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(),
 				"PKCS12", repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG);
-		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
+		final ImmutableByteArray signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
 				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, verificationCardSetId));
 		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(signature));
 	}

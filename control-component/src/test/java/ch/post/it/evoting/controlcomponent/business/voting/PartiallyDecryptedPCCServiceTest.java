@@ -35,6 +35,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.PartiallyDecryptedPCCRepository;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -172,8 +173,9 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 					.build();
 
 			final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
-					new byte[] {});
-			final PartiallyDecryptedPCCEntity partiallyDecryptedPCCEntity = new PartiallyDecryptedPCCEntity(verificationCardEntity, new byte[] {});
+					ImmutableByteArray.EMPTY);
+			final PartiallyDecryptedPCCEntity partiallyDecryptedPCCEntity = new PartiallyDecryptedPCCEntity(verificationCardEntity,
+					ImmutableByteArray.EMPTY);
 			when(partiallyDecryptedPCCRepository.findByVerificationCardId(verificationCardId)).thenReturn(Optional.of(partiallyDecryptedPCCEntity));
 
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,

@@ -31,6 +31,7 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
@@ -104,7 +105,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		when(electionEventServiceMock.getEncryptionGroup(any())).thenReturn(requestPayload.getEncryptionGroup());
 
 		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
-		doReturn(new byte[] { 1, 2, 3, 4 }).when(signatureKeystoreService).generateSignature(any(), any());
+		doReturn(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3, (byte) 4)).when(signatureKeystoreService).generateSignature(any(), any());
 
 		doReturn(null).when(verificationCardService).getPrimesMappingTable(anyString());
 		doReturn(List.of("1")).when(primesMappingTableAlgorithms).getBlankCorrectnessInformation(any());

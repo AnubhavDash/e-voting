@@ -31,6 +31,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -169,7 +170,7 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 				elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys));
 
 		return new SetupComponentPublicKeysPayload(gqGroup, electionEventId, setupComponentPublicKeys,
-				new CryptoPrimitivesSignature(new byte[] { 0, 1, 2 }));
+				new CryptoPrimitivesSignature(ImmutableByteArray.of((byte) 0, (byte) 1, (byte) 2)));
 	}
 
 	private GroupVector<SchnorrProof, ZqGroup> getSchnorrProofs() {

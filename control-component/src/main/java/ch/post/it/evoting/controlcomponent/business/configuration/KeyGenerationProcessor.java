@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -90,20 +90,19 @@ public class KeyGenerationProcessor {
 		return controlComponentPublicKeysPayload;
 	}
 
-	public ElectionEventContextPayload deserializeRequest(final byte[] messageBytes) {
+	public ElectionEventContextPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
 		try {
-			return objectMapper.readValue(messageBytesCopy, ElectionEventContextPayload.class);
+			return objectMapper.readValue(messageBytes.elements(), ElectionEventContextPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to deserialize Election Event Context payload", e);
 		}
 	}
 
-	public byte[] serializeResponse(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
 		checkNotNull(controlComponentPublicKeysPayload);
 		try {
-			return objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload));
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to serialize Control Component Public Keys Payload", e);
 		}
@@ -140,7 +139,7 @@ public class KeyGenerationProcessor {
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPublicKeys(nodeId, electionEventId);
 
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {

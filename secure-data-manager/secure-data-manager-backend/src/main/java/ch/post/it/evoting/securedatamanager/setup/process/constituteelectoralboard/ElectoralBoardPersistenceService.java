@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -72,7 +73,7 @@ public class ElectoralBoardPersistenceService {
 	public void persist(final String electionEventId, final List<ControlComponentPublicKeys> controlComponentPublicKeys,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
-			final List<byte[]> electoralBoardMembersHashes) {
+			final List<ImmutableByteArray> electoralBoardMembersHashes) {
 
 		validateUUID(electionEventId);
 		checkNotNull(controlComponentPublicKeys);
@@ -80,9 +81,8 @@ public class ElectoralBoardPersistenceService {
 		checkNotNull(electionPublicKey);
 		checkNotNull(electoralBoardPublicKey);
 		checkNotNull(electoralBoardSchnorrProofs);
-		final List<byte[]> immutableHashes = List.copyOf(checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
-		immutableHashes.forEach(Preconditions::checkNotNull);
-		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
+		final List<ImmutableByteArray> immutableHashes = checkNotNull(electoralBoardMembersHashes).stream().map(Preconditions::checkNotNull).toList();
+		immutableHashes.forEach(hash -> checkArgument(!hash.isEmpty()));
 
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload = createElectoralBoardHashesPayload(electionEventId, immutableHashes);
 		electoralBoardHashesPayloadService.save(electoralBoardHashesPayload);
@@ -98,7 +98,8 @@ public class ElectoralBoardPersistenceService {
 		LOGGER.info("Election event context payload successfully persisted. [electionEventId: {}]", electionEventId);
 	}
 
-	private ElectoralBoardHashesPayload createElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> immutableHashes) {
+	private ElectoralBoardHashesPayload createElectoralBoardHashesPayload(final String electionEventId,
+			final List<ImmutableByteArray> immutableHashes) {
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload = new ElectoralBoardHashesPayload(electionEventId, immutableHashes);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentElectoralBoardHashes(electionEventId);
@@ -125,7 +126,7 @@ public class ElectoralBoardPersistenceService {
 
 	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -65,8 +66,8 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 		LOGGER.debug("Signing tally component decrypt... [electionEventId: {}]", electionEventId);
 
-		final byte[] signature = getSignature(results, electionEventId);
-		results.setSignature(signature);
+		final ImmutableByteArray signature = getSignature(results, electionEventId);
+		results.setSignature(signature.elements());
 
 		LOGGER.debug("Tally component decrypt successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename, electionEventId);
 
@@ -77,7 +78,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);
 	}
 
-	private byte[] getSignature(final Results results, final String electionEventId) {
+	private ImmutableByteArray getSignature(final Results results, final String electionEventId) {
 		final Hashable hashable = HashableResultsFactory.fromResults(results);
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt();
 
@@ -97,7 +98,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 	 * <p>
 	 * This method also validates the signature of the loaded file.
 	 *
-	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the tally component decrypt as an {@link Optional}.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
@@ -126,7 +127,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 	}
 
 	private boolean isSignatureValid(final Results results, final String electionEventId) {
-		final byte[] signature = results.getSignature();
+		final ImmutableByteArray signature = new ImmutableByteArray(results.getSignature());
 		final Hashable hashable = HashableResultsFactory.fromResults(results);
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt();
 		try {

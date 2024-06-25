@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -40,6 +39,7 @@ import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.PCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -188,22 +188,20 @@ public class GenEncLongCodeSharesProcessor {
 		return isSignatureValid;
 	}
 
-	public SetupComponentVerificationDataPayload deserializeRequest(final byte[] messageBytes) {
+	public SetupComponentVerificationDataPayload deserializeRequest(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
 		try {
-			return objectMapper.readValue(messageBytesCopy, SetupComponentVerificationDataPayload.class);
+			return objectMapper.readValue(messageBytes.elements(), SetupComponentVerificationDataPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to deserialize Setup Component Verification Data Payload", e);
 		}
 	}
 
-	public byte[] serializeResponse(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
 		checkNotNull(controlComponentCodeSharesPayload);
 
 		try {
-			return objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload));
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to serialize Control Component Code Shares Payload", e);
 		}
@@ -279,7 +277,7 @@ public class GenEncLongCodeSharesProcessor {
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId);
 
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException se) {

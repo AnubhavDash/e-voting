@@ -33,6 +33,7 @@ import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.utils.Validations;
@@ -77,9 +78,10 @@ public class LongVoteCastReturnCodesShareService {
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
-		final byte[] longVoteCastReturnCodeShareSerialised;
+		final ImmutableByteArray longVoteCastReturnCodeShareSerialised;
 		try {
-			longVoteCastReturnCodeShareSerialised = objectMapper.writeValueAsBytes(createLVCCShareOutput.longVoteCastReturnCodeShare());
+			longVoteCastReturnCodeShareSerialised = new ImmutableByteArray(
+					objectMapper.writeValueAsBytes(createLVCCShareOutput.longVoteCastReturnCodeShare()));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize long Vote Cast Return Code Share.", e);
 		}
@@ -174,12 +176,12 @@ public class LongVoteCastReturnCodesShareService {
 				electionEventId, ballotBox.getBallotBoxId(), verificationCardId);
 	}
 
-	private GqElement deserializeLongVoteCastReturnCodeShare(final byte[] longVoteCastReturnCodeShareBytes, final ContextIds contextIds,
+	private GqElement deserializeLongVoteCastReturnCodeShare(final ImmutableByteArray longVoteCastReturnCodeShareBytes, final ContextIds contextIds,
 			final GqGroup encryptionGroup) {
 		final GqElement longVoteCastReturnCodeShare;
 		try {
 			longVoteCastReturnCodeShare = objectMapper.reader().withAttribute(GROUP, encryptionGroup)
-					.readValue(longVoteCastReturnCodeShareBytes, GqElement.class);
+					.readValue(longVoteCastReturnCodeShareBytes.elements(), GqElement.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize long vote cast return code share. [contextIds: %s]", contextIds), e);
 		}

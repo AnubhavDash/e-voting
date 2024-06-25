@@ -21,6 +21,7 @@ import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -100,7 +101,7 @@ public class GenEncLongCodeSharesAlgorithm {
 		checkArgument(verificationCardService.existsNone(vc), "At least one of the voting cards has already been generated.");
 
 		// Operation.
-		final byte[] PRK = integerToByteArray(k_j_prime.getValue());
+		final ImmutableByteArray PRK = integerToByteArray(k_j_prime.getValue());
 
 		final List<EncLongCodeShare> encLongCodeShares = IntStream.range(0, N_E)
 				.parallel()

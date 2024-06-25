@@ -10,6 +10,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import java.util.List;
 import java.util.stream.IntStream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -17,7 +18,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -43,10 +43,6 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		this.elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		this.zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
 		this.zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-	}
-
-	public ControlComponentBallotBoxPayloadGenerator() {
-		this(GroupTestData.getLargeGqGroup());
 	}
 
 	public List<ControlComponentBallotBoxPayload> generate() {
@@ -85,7 +81,7 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(encryptionGroup,
 				electionEventId, ballotBoxId, nodeId, encryptedVerifiableVote);
 
-		final byte[] payloadHash = hash.recursiveHash(controlComponentBallotBoxPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(controlComponentBallotBoxPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		controlComponentBallotBoxPayload.setSignature(signature);
 

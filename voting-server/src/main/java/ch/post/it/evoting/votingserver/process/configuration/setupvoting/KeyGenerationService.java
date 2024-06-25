@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -19,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -101,14 +101,11 @@ public class KeyGenerationService {
 
 	public int extractNodeId(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
 		checkNotNull(controlComponentPublicKeysPayload);
-
 		return controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 	}
 
-	public ControlComponentPublicKeysPayload deserialize(final byte[] messageBytes) {
+	public ControlComponentPublicKeysPayload deserialize(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
-		return serializer.deserialize(messageBytesCopy, ControlComponentPublicKeysPayload.class);
+		return serializer.deserialize(messageBytes, ControlComponentPublicKeysPayload.class);
 	}
 }

@@ -14,6 +14,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -62,7 +63,7 @@ public class CreateLVCCShareAlgorithm {
 	 *                                      <li>The context and input do not have the same group.</li>
 	 *                                      <li>The verification card is not in L<sub>sentVotes,j</sub>.</li>
 	 *                                      <li>The verification card is in in L<sub>confirmedVotes, j</sub>.</li>
-     *                                      <li>The verification card exceeded the maximum number of confirmation attempts.</li>
+	 *                                      <li>The verification card exceeded the maximum number of confirmation attempts.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -100,7 +101,7 @@ public class CreateLVCCShareAlgorithm {
 
 		checkArgument(attempts_id < MAX_CONFIRMATION_ATTEMPTS, String.format("Max confirmation attempts of %s exceeded.", MAX_CONFIRMATION_ATTEMPTS));
 
-		final byte[] PRK = integerToByteArray(k_j_prime.getValue());
+		final ImmutableByteArray PRK = integerToByteArray(k_j_prime.getValue());
 
 		final List<String> info_CK = List.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
 

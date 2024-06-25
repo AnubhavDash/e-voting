@@ -16,6 +16,7 @@ import java.security.cert.CertificateException;
 import java.util.Arrays;
 import java.util.Map;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -26,12 +27,12 @@ public class KeystoreKeysImporter {
 		// utility class
 	}
 
-	public static byte[] importPublicKeys(final byte[] keyStoreBytes, final char[] password, final Alias component,
+	public static ImmutableByteArray importPublicKeys(final ImmutableByteArray keyStoreBytes, final char[] password, final Alias component,
 			final Map<Alias, Certificate> componentKeys) {
 		try {
 			final KeyStore keystore = KeyStore.getInstance("PKCS12");
 
-			try (final ByteArrayInputStream keyStoreStream = new ByteArrayInputStream(keyStoreBytes)) {
+			try (final ByteArrayInputStream keyStoreStream = new ByteArrayInputStream(keyStoreBytes.elements())) {
 				keystore.load(keyStoreStream, password.clone());
 			}
 
@@ -55,7 +56,7 @@ public class KeystoreKeysImporter {
 
 			try (final ByteArrayOutputStream updatedKeystoreStream = new ByteArrayOutputStream()) {
 				keystore.store(updatedKeystoreStream, password.clone());
-				return updatedKeystoreStream.toByteArray();
+				return new ImmutableByteArray(updatedKeystoreStream.toByteArray());
 			}
 		} catch (final IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 			throw new KeystoreImportException(e);

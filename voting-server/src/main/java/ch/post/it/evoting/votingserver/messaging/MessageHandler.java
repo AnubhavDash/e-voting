@@ -34,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+
 @Component
 public class MessageHandler {
 
@@ -117,10 +119,9 @@ public class MessageHandler {
 			checkState(nodes.size() == 1);
 		}
 
-		final byte[] payload = serializer.serialize(msg);
-
 		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId));
 
+		final byte[] payload = serializer.serialize(msg).elements();
 		// As this call is not transactional, it must be the last operation done in the current transaction.
 		mutlicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, payload, jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
@@ -145,7 +146,7 @@ public class MessageHandler {
 
 		LOGGER.info("Received new response. [messageType: {}, correlationId: {}]", messageType, correlationId);
 
-		final byte[] messageBody = message.getBody(byte[].class);
+		final ImmutableByteArray messageBody = new ImmutableByteArray(message.getBody(byte[].class));
 
 		@SuppressWarnings("unchecked")
 		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
@@ -219,7 +220,7 @@ public class MessageHandler {
 			boolean broadcastRequest,
 			Class<U> responseMessageType,
 			Function<U, Integer> nodeIdExtractor,
-			Function<byte[], U> responseDeserializer, BiConsumer<String, List<U>> ResponseHandler,
+			Function<ImmutableByteArray, U> responseDeserializer, BiConsumer<String, List<U>> ResponseHandler,
 			boolean aggregateResponseResults) {
 	}
 }

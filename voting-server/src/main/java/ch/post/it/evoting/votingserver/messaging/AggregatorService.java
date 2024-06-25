@@ -21,6 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+
 @Service
 public class AggregatorService {
 
@@ -62,7 +64,7 @@ public class AggregatorService {
 		checkNotNull(correlationId);
 		checkNotNull(messageType);
 
-		final byte[] payload = serializer.serialize(new AggregationInformationMessage(correlationId, messageType));
+		final byte[] payload = serializer.serialize(new AggregationInformationMessage(correlationId, messageType)).elements();
 		jmsTemplate.convertAndSend(AGGREGATED_MESSAGE_QUEUE, payload);
 		LOGGER.debug("Message information for aggregation sent through the queue. [correlationId: {}].", correlationId);
 	}
@@ -72,7 +74,7 @@ public class AggregatorService {
 	public void onMessageReceived(final Message message) throws JMSException {
 		checkNotNull(message);
 
-		final byte[] messageBody = message.getBody(byte[].class);
+		final ImmutableByteArray messageBody = new ImmutableByteArray(message.getBody(byte[].class));
 		final AggregationInformationMessage aggregationInformationMessage = serializer.deserialize(messageBody, AggregationInformationMessage.class);
 
 		checkNotNull(aggregationInformationMessage);

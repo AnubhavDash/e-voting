@@ -38,6 +38,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -105,7 +106,7 @@ class MixDecryptMessagingCC1ITCase extends MixDecryptMessagingTestBase {
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.
-		addResponseMessage(NODE_ID_1, electionEventId, ballotBoxIdToMix, responseMessage.getBody(byte[].class));
+		addResponseMessage(NODE_ID_1, electionEventId, ballotBoxIdToMix, new ImmutableByteArray(responseMessage.getBody(byte[].class)));
 	}
 
 }

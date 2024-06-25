@@ -69,8 +69,8 @@ public class MixDecOnlineService {
 		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsCopy = checkNotNull(controlComponentVotesHashPayloads).stream()
 				.map(Preconditions::checkNotNull)
 				.toList();
-		final String electionEventId = controlComponentVotesHashPayloadsCopy.getFirst().getElectionEventId();
-		final String ballotBoxId = controlComponentVotesHashPayloadsCopy.getFirst().getBallotBoxId();
+		final String electionEventId = controlComponentVotesHashPayloadsCopy.get(0).getElectionEventId();
+		final String ballotBoxId = controlComponentVotesHashPayloadsCopy.get(0).getBallotBoxId();
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes = nodeId == 1
 				? getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts()

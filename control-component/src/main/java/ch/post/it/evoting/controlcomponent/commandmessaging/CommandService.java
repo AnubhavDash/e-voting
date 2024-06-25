@@ -12,6 +12,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+
 @Service
 @Transactional
 public class CommandService {
@@ -22,9 +24,8 @@ public class CommandService {
 		this.commandRepository = commandRepository;
 	}
 
-	public CommandEntity save(final CommandId commandId, final byte[] requestPayload, final LocalDateTime requestDateTime,
-			final byte[] responsePayload,
-			final LocalDateTime responseDateTime) {
+	public CommandEntity save(final CommandId commandId, final ImmutableByteArray requestPayload, final LocalDateTime requestDateTime,
+			final ImmutableByteArray responsePayload, final LocalDateTime responseDateTime) {
 		checkNotNull(commandId);
 		checkNotNull(requestPayload);
 		checkNotNull(responsePayload);

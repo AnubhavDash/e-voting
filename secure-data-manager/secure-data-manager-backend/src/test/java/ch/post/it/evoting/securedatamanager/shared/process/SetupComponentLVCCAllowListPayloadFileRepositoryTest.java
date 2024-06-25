@@ -28,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -80,7 +81,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Arrays.asList(lVCC1, lVCC2, lVCC3));
 
-		final byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
 		setupComponentLVCCAllowListPayload.setSignature(
 				new CryptoPrimitivesSignature(payloadHash));

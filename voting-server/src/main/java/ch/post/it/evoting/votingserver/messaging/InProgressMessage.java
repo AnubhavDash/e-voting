@@ -7,14 +7,14 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
-
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.converters.BooleanConverter;
+import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @IdClass(InProgressMessageId.class)
@@ -26,7 +26,8 @@ public class InProgressMessage {
 	@Id
 	private int nodeId;
 
-	private byte[] responsePayload;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray responsePayload;
 
 	@Convert(converter = BooleanConverter.class)
 	private boolean detectedForAggregation;
@@ -46,25 +47,21 @@ public class InProgressMessage {
 		this.detectedForAggregation = false;
 	}
 
-	public InProgressMessage(final String correlationId, final int nodeId, final byte[] responsePayload) {
-		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.contains(nodeId));
-		checkNotNull(responsePayload);
-
-		this.correlationId = correlationId;
+	public InProgressMessage(final String correlationId, final int nodeId, final ImmutableByteArray responsePayload) {
+		this.correlationId = checkNotNull(correlationId);
 		this.nodeId = nodeId;
-		this.responsePayload = Arrays.copyOf(responsePayload, responsePayload.length);
+		this.responsePayload = checkNotNull(responsePayload);
 		this.detectedForAggregation = false;
+
+		checkArgument(NODE_IDS.contains(nodeId));
 	}
 
-	public byte[] getResponsePayload() {
-		return Arrays.copyOf(responsePayload, responsePayload.length);
+	public ImmutableByteArray getResponsePayload() {
+		return responsePayload;
 	}
 
-	public void setResponsePayload(final byte[] responsePayload) {
-		checkNotNull(responsePayload);
-		final byte[] responsePayloadCopy = Arrays.copyOf(responsePayload, responsePayload.length);
-		this.responsePayload = responsePayloadCopy;
+	public void setResponsePayload(final ImmutableByteArray responsePayload) {
+		this.responsePayload = checkNotNull(responsePayload);
 	}
 
 	public String getCorrelationId() {

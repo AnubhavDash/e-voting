@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -20,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -195,16 +195,14 @@ public class VoteCastReturnCodeService {
 		}
 	}
 
-	public ControlComponentlVCCSharePayload deserializeControlComponentLVCCSharePayload(final byte[] bytes) {
+	public ControlComponentlVCCSharePayload deserializeControlComponentLVCCSharePayload(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
-		return serializer.deserialize(bytesCopy, ControlComponentlVCCSharePayload.class);
+		return serializer.deserialize(bytes, ControlComponentlVCCSharePayload.class);
 	}
 
-	public ControlComponenthlVCCPayload deserializeControlComponenthlVCCPayload(final byte[] bytes) {
+	public ControlComponenthlVCCPayload deserializeControlComponenthlVCCPayload(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
-		return serializer.deserialize(bytesCopy, ControlComponenthlVCCPayload.class);
+		return serializer.deserialize(bytes, ControlComponenthlVCCPayload.class);
 	}
 
 	public int extractNodeId(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
@@ -242,7 +240,7 @@ public class VoteCastReturnCodeService {
 				verificationCardId);
 
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(votingServerConfirmPayload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(votingServerConfirmPayload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 

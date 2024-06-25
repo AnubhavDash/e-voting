@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -88,6 +89,6 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 				electionEventId,
 				verificationCardSetId,
 				Arrays.asList(lVCC1, lVCC2),
-				new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
+				new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8))));
 	}
 }

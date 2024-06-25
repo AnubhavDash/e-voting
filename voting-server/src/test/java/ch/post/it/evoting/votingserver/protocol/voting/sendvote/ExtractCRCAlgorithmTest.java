@@ -23,11 +23,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
-import com.google.common.primitives.Bytes;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -163,17 +162,17 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 			final GqElement combinedLCCShares = longChoiceReturnCodeShares.stream().map(lCC_j_id -> lCC_j_id.get(final_i))
 					.reduce(identity, GqElement::multiply);
 
-			final byte[] hashedCombinedShares = hash.recursiveHash(
+			final ImmutableByteArray hashedCombinedShares = hash.recursiveHash(
 					combinedLCCShares,
 					HashableString.from(verificationCardId),
 					HashableString.from(electionEventId),
 					HashableString.from(blankCorrectnessInformation.get(i)));
-			final byte[] skLCC = keyDerivation.KDF(hashedCombinedShares, List.of(), 32);
+			final ImmutableByteArray skLCC = keyDerivation.KDF(hashedCombinedShares, List.of(), 32);
 			final SymmetricCiphertext encryptedLCC = symmetric.genCiphertextSymmetric(skLCC,
 					Conversions.stringToByteArray(shortChoiceReturnCodes.get(i)), List.of());
 
-			final String key = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(hashedCombinedShares)));
-			final String encodedLCC = base64.base64Encode(Bytes.concat(encryptedLCC.getCiphertext(), encryptedLCC.getNonce()));
+			final String key = base64.base64Encode(hash.recursiveHash(hashedCombinedShares));
+			final String encodedLCC = base64.base64Encode(ImmutableByteArray.concat(encryptedLCC.ciphertext(), encryptedLCC.nonce()));
 			encodedLCCTable.put(key, encodedLCC);
 		}
 

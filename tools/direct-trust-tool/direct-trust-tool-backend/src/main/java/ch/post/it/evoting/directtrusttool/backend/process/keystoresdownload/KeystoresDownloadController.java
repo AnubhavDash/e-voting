@@ -5,7 +5,6 @@ package ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Base64;
 import java.util.Map;
@@ -36,7 +35,7 @@ public class KeystoresDownloadController {
 		validateUUID(sessionId);
 		return new KeystoresDownloadDto(
 				nameService.getArchiveName(sessionId),
-				new String(Base64.getEncoder().encode(keystoresDownloadService.downloadKeystores(sessionId)))
+				new String(Base64.getEncoder().encode(keystoresDownloadService.downloadKeystores(sessionId).elements()))
 		);
 	}
 

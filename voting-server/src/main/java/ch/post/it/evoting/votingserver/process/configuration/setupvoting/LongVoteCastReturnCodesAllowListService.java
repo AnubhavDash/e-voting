@@ -8,7 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -18,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
@@ -90,10 +90,8 @@ public class LongVoteCastReturnCodesAllowListService {
 		return longVoteCastReturnCodesAllowListResponsePayload.nodeId();
 	}
 
-	public LongVoteCastReturnCodesAllowListResponsePayload deserializePayload(final byte[] messageBytes) {
+	public LongVoteCastReturnCodesAllowListResponsePayload deserializePayload(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
-		return serializer.deserialize(messageBytesCopy, LongVoteCastReturnCodesAllowListResponsePayload.class);
+		return serializer.deserialize(messageBytes, LongVoteCastReturnCodesAllowListResponsePayload.class);
 	}
 }

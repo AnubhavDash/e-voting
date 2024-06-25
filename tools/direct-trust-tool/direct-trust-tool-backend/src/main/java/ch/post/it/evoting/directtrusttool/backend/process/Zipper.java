@@ -10,13 +10,15 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+
 public class Zipper {
 
 	private Zipper() {
 		// utility class
 	}
 
-	public static byte[] zip(final Map<String, byte[]> filesMap) {
+	public static ImmutableByteArray zip(final Map<String, ImmutableByteArray> filesMap) {
 		final ByteArrayOutputStream baos = new ByteArrayOutputStream();
 		final ZipOutputStream zos = new ZipOutputStream(baos);
 
@@ -26,13 +28,13 @@ public class Zipper {
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
-		return baos.toByteArray();
+		return new ImmutableByteArray(baos.toByteArray());
 	}
 
-	private static void writeFileEntry(final ZipOutputStream zos, final String key, final byte[] value) {
+	private static void writeFileEntry(final ZipOutputStream zos, final String key, final ImmutableByteArray value) {
 		try {
 			zos.putNextEntry(new ZipEntry(key));
-			zos.write(value);
+			zos.write(value.elements());
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}

@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
@@ -54,10 +55,11 @@ class SetupComponentPublicKeysServiceTest {
 
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId,
 				setupComponentPublicKeysPayload.getEncryptionGroup());
-		final byte[] electionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey());
-		final byte[] ccrEncryptionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey());
-		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity(electionEventEntity, new byte[] {},
-				new byte[] {}, new byte[] {}, electionPublicKey, ccrEncryptionPublicKey);
+		final ImmutableByteArray electionPublicKey = new ImmutableByteArray(mapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey()));
+		final ImmutableByteArray ccrEncryptionPublicKey = new ImmutableByteArray(
+				mapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey()));
+		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity(electionEventEntity,
+				ImmutableByteArray.EMPTY, ImmutableByteArray.EMPTY, ImmutableByteArray.EMPTY, electionPublicKey, ccrEncryptionPublicKey);
 		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findById(electionEventId)).thenReturn(Optional.of(setupComponentPublicKeysEntity));
 
 		when(ELECTION_EVENT_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);

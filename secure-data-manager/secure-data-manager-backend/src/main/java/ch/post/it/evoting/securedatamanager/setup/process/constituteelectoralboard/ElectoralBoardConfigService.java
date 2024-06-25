@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
@@ -61,16 +62,17 @@ public class ElectoralBoardConfigService {
 		validateUUID(electionEventId);
 		validateUUID(electoralBoardId);
 
-		checkNotNull(electoralBoardMembersPasswords);
-		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
-		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
+		final List<char[]> passwords = checkNotNull(electoralBoardMembersPasswords).stream()
+				.map(Preconditions::checkNotNull)
+				.map(char[]::clone)
+				.toList();
 		checkArgument(passwords.size() >= 2);
 		// Wipe the passwords after usage
 		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '\u0000'));
 
 		LOGGER.debug("Constituting electoral board... [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 
-		final List<byte[]> hashes = boardPasswordHashService.hashPasswords(passwords);
+		final List<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(passwords);
 
 		LOGGER.debug("Hashed electoral board members passwords. [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 

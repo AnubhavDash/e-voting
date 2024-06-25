@@ -7,11 +7,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
 @Service
 public class InProgressMessageService {
@@ -31,18 +32,16 @@ public class InProgressMessageService {
 	}
 
 	@Transactional
-	public void storeResponse(final String correlationId, final int nodeId, final byte[] payload, final String responseMessageType) {
+	public void storeResponse(final String correlationId, final int nodeId, final ImmutableByteArray payload, final String responseMessageType) {
 		checkNotNull(correlationId);
 		checkArgument(NODE_IDS.contains(nodeId));
 		checkNotNull(payload);
-
-		final byte[] payloadCopy = Arrays.copyOf(payload, payload.length);
 
 		final InProgressMessage inProgressMessage = inProgressMessageRepository.findById(new InProgressMessageId(correlationId, nodeId))
 				.orElseThrow(() -> new IllegalArgumentException(
 						String.format("Unable to find the InProgressMessage. [correlationId: %s, nodeId: %s]", correlationId, nodeId)));
 
-		inProgressMessage.setResponsePayload(payloadCopy);
+		inProgressMessage.setResponsePayload(payload);
 		inProgressMessage.setResponseMessageType(responseMessageType);
 		inProgressMessageRepository.save(inProgressMessage);
 	}
@@ -57,15 +56,6 @@ public class InProgressMessageService {
 	public List<InProgressMessage> getAllNodesResponses(final String correlationId) {
 		checkNotNull(correlationId);
 		return inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
-	}
-
-	@Transactional
-	public void removeInProgressMessage(final String correlationId, final int nodeId) {
-		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.contains(nodeId));
-
-		final InProgressMessageId inProgressMessageId = new InProgressMessageId(correlationId, nodeId);
-		inProgressMessageRepository.deleteById(inProgressMessageId);
 	}
 
 	@Transactional

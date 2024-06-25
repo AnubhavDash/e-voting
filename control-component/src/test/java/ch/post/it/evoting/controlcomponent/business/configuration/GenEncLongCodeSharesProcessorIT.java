@@ -49,6 +49,7 @@ import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.PCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -147,7 +148,8 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 	@Test
 	@DisplayName("Happy Path Gen Enc Long Code Share Processing")
 	void happyPathGenEncLongCodeShareProcessing() throws SignatureException, IOException, JMSException {
-		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(
+				new ImmutableByteArray(electionEventId.getBytes(StandardCharsets.UTF_8)));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
 
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
@@ -180,7 +182,8 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 	@Test
 	@DisplayName("Happy Path concurrent Gen Enc Long Code Share Processing")
 	void happyPathConcurrentGenEncLongCodeShareProcessing() throws SignatureException, IOException, JMSException {
-		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(
+				new ImmutableByteArray(electionEventId.getBytes(StandardCharsets.UTF_8)));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
 
 		final Resource payloadsResource0 = new ClassPathResource(

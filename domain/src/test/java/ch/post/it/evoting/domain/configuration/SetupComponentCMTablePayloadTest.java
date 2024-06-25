@@ -21,6 +21,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -47,7 +48,8 @@ class SetupComponentCMTablePayloadTest {
 		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		chunkId = SECURE_RANDOM.nextInt(100);
 		returnCodesMappingTable = new TreeMap<>();
-		signature = new CryptoPrimitivesSignature(RANDOM.genRandomString(100, base64Alphabet).getBytes(StandardCharsets.UTF_8));
+		signature = new CryptoPrimitivesSignature(
+				new ImmutableByteArray(RANDOM.genRandomString(100, base64Alphabet).getBytes(StandardCharsets.UTF_8)));
 	}
 
 	private static Stream<Arguments> nullArgumentProvider() {
@@ -55,7 +57,8 @@ class SetupComponentCMTablePayloadTest {
 		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final int chunkId = SECURE_RANDOM.nextInt(100);
 		final SortedMap<String, String> returnCodesMappingTable = new TreeMap<>();
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(RANDOM.genRandomString(100, base64Alphabet).getBytes(StandardCharsets.UTF_8));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
+				new ImmutableByteArray(RANDOM.genRandomString(100, base64Alphabet).getBytes(StandardCharsets.UTF_8)));
 
 		return Stream.of(
 				Arguments.of(null, verificationCardSetId, chunkId, returnCodesMappingTable, signature),

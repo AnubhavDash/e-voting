@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -101,7 +102,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(PSI, 1);
 
 			final List<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
-			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
+			doReturn(ImmutableByteArray.of((byte) 0x4)).when(hash).recursiveHash(any());
 			final List<String> allowList = partialChoiceReturnCodes.stream()
 					.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
 					.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(verificationCardId), HashableString.from(electionEventId)))

@@ -64,10 +64,8 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
 		final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, nodeId));
 
-		final byte[] payloadBytes;
 		try {
-			payloadBytes = objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
-
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
 			final Path writePath = Files.write(payloadPath, payloadBytes);
 			LOGGER.debug("Successfully persisted control component public keys payloads. [electionEventId: {}, nodeId: {}, path: {}]",
 					electionEventId, nodeId, payloadPath);

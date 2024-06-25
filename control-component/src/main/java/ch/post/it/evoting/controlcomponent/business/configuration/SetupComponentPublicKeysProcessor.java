@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +26,7 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
@@ -147,20 +147,19 @@ public class SetupComponentPublicKeysProcessor {
 		return new SetupComponentPublicKeysResponsePayload(nodeId, electionEventId);
 	}
 
-	public SetupComponentPublicKeysPayload deserializeRequest(final byte[] bytes) {
+	public SetupComponentPublicKeysPayload deserializeRequest(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 		try {
-			return objectMapper.readValue(bytesCopy, SetupComponentPublicKeysPayload.class);
+			return objectMapper.readValue(bytes.elements(), SetupComponentPublicKeysPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	public byte[] serializeResponse(final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
+	public ImmutableByteArray serializeResponse(final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
 		checkNotNull(setupComponentPublicKeysResponsePayload);
 		try {
-			return objectMapper.writeValueAsBytes(setupComponentPublicKeysResponsePayload);
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(setupComponentPublicKeysResponsePayload));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

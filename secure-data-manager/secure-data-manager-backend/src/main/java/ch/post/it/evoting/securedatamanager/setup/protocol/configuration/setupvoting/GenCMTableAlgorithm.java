@@ -21,14 +21,12 @@ import java.util.stream.IntStream;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.primitives.Bytes;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -86,7 +84,7 @@ public class GenCMTableAlgorithm {
 	 *                                      <li>The context and input do not have the same group.</li>
 	 *                                      <li>The setup secret key has not n<sub>max</sub> elements.</li>
 	 *                                      <li>The size of the vector of encrypted pre-Choice Return Codes differs from the number of eligible voters.</li>
-     *                                      <li>The size of the encrypted pre-Choice Return Code differs from the number of voting options.</li>
+	 *                                      <li>The size of the encrypted pre-Choice Return Code differs from the number of voting options.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -135,31 +133,31 @@ public class GenCMTableAlgorithm {
 					final String vc_id = vc.get(id);
 
 					for (int k = 0; k < n; k++) {
-						final byte[] lCC_id_k = hash.recursiveHash(pC_id.get(k), HashableString.from(vc_id), HashableString.from(ee),
+						final ImmutableByteArray lCC_id_k = hash.recursiveHash(pC_id.get(k), HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(tau.get(k)));
 
-						final byte[] skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTES_LENGTH);
+						final ImmutableByteArray skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
 						final SymmetricCiphertext ctCC_id_k = symmetric.genCiphertextSymmetric(skcc_id_k, Conversions.stringToByteArray(CC_id.get(k)),
 								List.of());
 
-						final String lCC_id_k_HB64 = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lCC_id_k)));
-						final String ctCC_id_k_B64 = base64.base64Encode(Bytes.concat(ctCC_id_k.getCiphertext(), ctCC_id_k.getNonce()));
+						final String lCC_id_k_HB64 = base64.base64Encode(hash.recursiveHash(lCC_id_k));
+						final String ctCC_id_k_B64 = base64.base64Encode(ImmutableByteArray.concat(ctCC_id_k.ciphertext(), ctCC_id_k.nonce()));
 						CMtable.put(lCC_id_k_HB64, ctCC_id_k_B64);
 					}
 
 					final GqElement pVCC_id = pVCC.get(id);
 
-					final byte[] lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
+					final ImmutableByteArray lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 
 					final String VCC_id = random.genUniqueDecimalStrings(L_VCC, 1).get(0);
 
-					final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
+					final ImmutableByteArray skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
 					final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id), List.of());
 
-					final String lVCC_id_HB64 = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
-					final String ctVCC_id_B64 = base64.base64Encode(Bytes.concat(ctVCC_id.getCiphertext(), ctVCC_id.getNonce()));
+					final String lVCC_id_HB64 = base64.base64Encode(hash.recursiveHash(lVCC_id));
+					final String ctVCC_id_B64 = base64.base64Encode(ImmutableByteArray.concat(ctVCC_id.ciphertext(), ctVCC_id.nonce()));
 					CMtable.put(lVCC_id_HB64, ctVCC_id_B64);
 
 					return new ReturnCodes(CC_id, VCC_id);

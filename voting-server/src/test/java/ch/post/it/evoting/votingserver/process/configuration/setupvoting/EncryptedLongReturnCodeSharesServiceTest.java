@@ -29,6 +29,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -165,12 +166,15 @@ class EncryptedLongReturnCodeSharesServiceTest {
 					final List<ControlComponentCodeShare> controlComponentCodeShares = Stream.generate(() -> createControlComponentCodeShare(gqGroup))
 							.limit(5)
 							.toList();
-					final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(new byte[] { 0b0101010 });
+					final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(
+							ImmutableByteArray.of((byte) 0b0101010));
 					final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
 							verificationCardSetId, chunkId, gqGroup, controlComponentCodeShares, nodeId, payloadSignature);
 					try {
+						final ImmutableByteArray controlComponentCodeSharesPayloadBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(
+								controlComponentCodeSharesPayload));
 						return new EncLongCodeShareEntity(electionEventId, verificationCardSetId, chunkId, nodeId,
-								objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload));
+								controlComponentCodeSharesPayloadBytes);
 					} catch (final JsonProcessingException e) {
 						throw new RuntimeException(e);
 					}
@@ -184,7 +188,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		assertEquals(encLongCodeShareEntities.size(), controlComponentCodeSharesPayloads.size());
 		for (int i = 0; i < controlComponentCodeSharesPayloads.size(); i++) {
 			final ControlComponentCodeSharesPayload expectedPayload = objectMapper.readValue(
-					encLongCodeShareEntities.get(i).getEncLongCodeShare(), ControlComponentCodeSharesPayload.class);
+					encLongCodeShareEntities.get(i).getEncLongCodeShare().elements(), ControlComponentCodeSharesPayload.class);
 			assertEquals(expectedPayload, controlComponentCodeSharesPayloads.get(i));
 		}
 	}

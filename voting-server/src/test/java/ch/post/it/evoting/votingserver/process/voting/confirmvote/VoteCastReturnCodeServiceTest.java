@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -165,7 +166,7 @@ class VoteCastReturnCodeServiceTest {
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
 
-		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
 
 		when(messageHandler.generateCorrelationId()).thenReturn(FIRST_CORRELATION_ID).thenReturn(SECOND_CORRELATION_ID);
 
@@ -227,8 +228,6 @@ class VoteCastReturnCodeServiceTest {
 				electionEventId, verificationCardSetId, verificationCardId, 3, new ConfirmationKey(contextIds, confirmationKey), false);
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4 = new ControlComponentlVCCSharePayload(encryptionGroup,
 				electionEventId, verificationCardSetId, verificationCardId, 4, new ConfirmationKey(contextIds, confirmationKey), false);
-		final List<ControlComponentlVCCSharePayload> longVoteCastReturnCodesContributions = List.of(controlComponentlVCCSharePayload1,
-				controlComponentlVCCSharePayload2, controlComponentlVCCSharePayload3, controlComponentlVCCSharePayload4);
 
 		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
 
@@ -271,22 +270,22 @@ class VoteCastReturnCodeServiceTest {
 				verificationCardId, 1, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 1, encryptionGroup, longVoteCastReturnCodesShare1, true,
-				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare2 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
 				verificationCardId, 2, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload2 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 2, encryptionGroup, longVoteCastReturnCodesShare2, true,
-				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare3 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
 				verificationCardId, 3, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload3 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 3, encryptionGroup, longVoteCastReturnCodesShare3, true,
-				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare4 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
 				verificationCardId, 4, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 4, encryptionGroup, longVoteCastReturnCodesShare4, true,
-				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, List.of(controlComponentlVCCSharePayload1,
@@ -329,24 +328,22 @@ class VoteCastReturnCodeServiceTest {
 				verificationCardId, 1, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 1, encryptionGroup, longVoteCastReturnCodesShare1, true,
-				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare2 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
 				verificationCardId, 2, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload2 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 2, encryptionGroup, longVoteCastReturnCodesShare2, true,
-				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare3 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
 				verificationCardId, 3, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload3 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 3, encryptionGroup, longVoteCastReturnCodesShare3, true,
-				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare4 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
 				verificationCardId, 4, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 4, encryptionGroup, longVoteCastReturnCodesShare4, true,
-				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
-		final List<ControlComponentlVCCSharePayload> longVoteCastReturnCodesContributions = List.of(controlComponentlVCCSharePayload1,
-				controlComponentlVCCSharePayload2, controlComponentlVCCSharePayload3, controlComponentlVCCSharePayload4);
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
@@ -396,7 +393,7 @@ class VoteCastReturnCodeServiceTest {
 
 	private ControlComponenthlVCCPayload getControlComponenthlVCCPayload(final int nodeId, final GqGroup encryptionGroup) {
 		final int unsuccessfulConfirmationAttemptCount = 0;
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] { 1, 2, 3 });
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
 		final ConfirmationKey confKey = new ConfirmationKey(contextIds, confirmationKey);
 		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "1234567890", confKey, unsuccessfulConfirmationAttemptCount, signature);
 	}

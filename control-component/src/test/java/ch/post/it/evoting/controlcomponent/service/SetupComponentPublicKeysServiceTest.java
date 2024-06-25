@@ -28,6 +28,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.SetupComponentPublicKeysEntity;
 import ch.post.it.evoting.controlcomponent.repository.SetupComponentPublicKeysRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -60,11 +61,14 @@ class SetupComponentPublicKeysServiceTest {
 
 		final SetupComponentPublicKeysEntity electionContextEntity = new SetupComponentPublicKeysEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
-				.setCombinedControlComponentPublicKey(mapper.writeValueAsBytes(setupComponentPublicKeys.combinedControlComponentPublicKeys()))
-				.setElectoralBoardPublicKey(mapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardPublicKey()))
-				.setElectoralBoardSchnorrProofs(mapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardSchnorrProofs()))
-				.setElectionPublicKey(mapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey()))
-				.setChoiceReturnCodesEncryptionPublicKey(mapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey()))
+				.setCombinedControlComponentPublicKey(
+						new ImmutableByteArray(mapper.writeValueAsBytes(setupComponentPublicKeys.combinedControlComponentPublicKeys())))
+				.setElectoralBoardPublicKey(new ImmutableByteArray(mapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardPublicKey())))
+				.setElectoralBoardSchnorrProofs(
+						new ImmutableByteArray(mapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardSchnorrProofs())))
+				.setElectionPublicKey(new ImmutableByteArray(mapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey())))
+				.setChoiceReturnCodesEncryptionPublicKey(
+						new ImmutableByteArray(mapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey())))
 				.build();
 
 		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.save(any())).thenReturn(new SetupComponentPublicKeysEntity());

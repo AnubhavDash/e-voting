@@ -9,14 +9,13 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -55,7 +54,7 @@ public class ExtractCRCAlgorithm {
 	 * @param input   the {@link ExtractCRCInput} containing all needed inputs. Must be non-null.
 	 * @return the short Choice Return Codes CC<sub>id</sub>.
 	 * @throws NullPointerException     if any of the fields is null.
-     * @throws IllegalStateException    if an encrypted short Choice Return Code cannot be retrieved from the CMtable.
+	 * @throws IllegalStateException    if an encrypted short Choice Return Code cannot be retrieved from the CMtable.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
@@ -95,10 +94,10 @@ public class ExtractCRCAlgorithm {
 					.map(lCC_j_id -> lCC_j_id.get(final_i))
 					.reduce(identity, GqElement::multiply);
 
-			final byte[] lCC_id_i = hash.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee),
+			final ImmutableByteArray lCC_id_i = hash.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee),
 					HashableString.from(tau_hat.get(i)));
 
-			final String key = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lCC_id_i)));
+			final String key = base64.base64Encode(hash.recursiveHash(lCC_id_i));
 
 			final Optional<String> ctCC_id_i_encoded_optional = CMtable.get(key);
 			if (ctCC_id_i_encoded_optional.isEmpty()) {
@@ -109,20 +108,20 @@ public class ExtractCRCAlgorithm {
 			} else {
 				final String ctCC_id_i_encoded = ctCC_id_i_encoded_optional.get();
 
-				final byte[] ctCC_id_i_combined = base64.base64Decode(ctCC_id_i_encoded);
+				final ImmutableByteArray ctCC_id_i_combined = base64.base64Decode(ctCC_id_i_encoded);
 
-				final int length = ctCC_id_i_combined.length;
+				final int length = ctCC_id_i_combined.length();
 
 				final int split = length - symmetric.getNonceLength();
 
-				final byte[] ctCC_id_i_ciphertext = Arrays.copyOfRange(ctCC_id_i_combined, 0, split);
+				final ImmutableByteArray ctCC_id_i_ciphertext = ImmutableByteArray.copyOfRange(ctCC_id_i_combined, 0, split);
 
-				final byte[] ctCC_id_i_nonce = Arrays.copyOfRange(ctCC_id_i_combined, split, length);
+				final ImmutableByteArray ctCC_id_i_nonce = ImmutableByteArray.copyOfRange(ctCC_id_i_combined, split, length);
 
 				final int l_KD = KEY_DERIVATION_BYTES_LENGTH;
-				final byte[] skcc_id_i = keyDerivation.KDF(lCC_id_i, List.of(), l_KD);
+				final ImmutableByteArray skcc_id_i = keyDerivation.KDF(lCC_id_i, List.of(), l_KD);
 
-				final byte[] CC_id_i_bytes = symmetric.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce, List.of());
+				final ImmutableByteArray CC_id_i_bytes = symmetric.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce, List.of());
 
 				final String CC_id_i = byteArrayToString(CC_id_i_bytes);
 				CC_id.add(CC_id_i);

@@ -24,7 +24,6 @@ import jakarta.json.JsonString;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -74,7 +73,6 @@ public class PreConfigureRepository {
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
-	@Autowired
 	public PreConfigureRepository(final ElectionEventRepository electionEventRepository,
 			final BallotBoxRepository ballotBoxRepository,
 			final BallotRepository ballotRepository,
@@ -134,10 +132,9 @@ public class PreConfigureRepository {
 	/**
 	 * Loads the election event in the database based on the election_config json.
 	 *
-	 * @return The id of the loaded election event.
 	 * @throws IOException if there are any problem during json parsing.
 	 */
-	public String loadElectionEventInDatabase() throws IOException {
+	public void loadElectionEventInDatabase() throws IOException {
 		// result
 		final JsonObjectBuilder jsonBuilderResult = Json.createObjectBuilder();
 
@@ -187,7 +184,6 @@ public class PreConfigureRepository {
 			if (!arrayBallotBoxes.isEmpty()) {
 				updateBallotBoxes(arrayBallotBoxes.getValuesAs(JsonString.class));
 			}
-			return result.toString();
 		}
 	}
 

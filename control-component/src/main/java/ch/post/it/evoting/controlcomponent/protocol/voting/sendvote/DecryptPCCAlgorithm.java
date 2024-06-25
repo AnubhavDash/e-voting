@@ -59,7 +59,7 @@ public class DecryptPCCAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the context's encryption group is different from the input's group.</li>
-     *                                      <li>the other CCRs' choice return codes encryption keys are missing.</li>
+	 *                                      <li>the other CCRs' choice return codes encryption keys are missing.</li>
 	 *                                      <li>The encrypted partial Choice Return Codes size is not equal to &psi;.</li>
 	 *                                      <li>The encrypted vote size is not equal to &delta;.</li>
 	 *                                  </ul>
@@ -134,7 +134,7 @@ public class DecryptPCCAlgorithm {
 		}
 
 		final GroupVector<GqElement, GqGroup> d = IntStream.range(0, psi)
-				.mapToObj(i -> d_j.get(i).multiply(d_j_hat.getFirst().get(i)).multiply(d_j_hat.get(1).get(i)).multiply(d_j_hat.get(2).get(i)))
+				.mapToObj(i -> d_j.get(i).multiply(d_j_hat.get(0).get(i)).multiply(d_j_hat.get(1).get(i)).multiply(d_j_hat.get(2).get(i)))
 				.collect(GroupVector.toGroupVector());
 
 		final GroupVector<GqElement, GqGroup> Phi_2 = E2.getPhis();

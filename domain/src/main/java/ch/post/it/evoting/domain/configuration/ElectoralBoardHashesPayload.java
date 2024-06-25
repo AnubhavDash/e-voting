@@ -15,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -47,12 +48,12 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 		this.signature = checkNotNull(signature);
 	}
 
-	public ElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> electoralBoardHashes) {
+	public ElectoralBoardHashesPayload(final String electionEventId, final List<ImmutableByteArray> electoralBoardHashes) {
 		this.electionEventId = validateUUID(electionEventId);
-		final List<byte[]> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
+		final List<ImmutableByteArray> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
 		checkArgument(electoralBoardHashesCopy.size() >= 2);
 		this.electoralBoardHashes = electoralBoardHashesCopy.stream().parallel()
-				.map(byte[]::clone)
+				.map(ImmutableByteArray::elements)
 				.map(hash -> Base64.getEncoder().encodeToString(hash))
 				.toList();
 	}
@@ -61,9 +62,10 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 		return electionEventId;
 	}
 
-	public List<byte[]> getElectoralBoardHashes() {
+	public List<ImmutableByteArray> getElectoralBoardHashes() {
 		return List.copyOf(electoralBoardHashes.stream()
 				.map(hash -> Base64.getDecoder().decode(hash))
+				.map(ImmutableByteArray::new)
 				.toList());
 	}
 

@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.security.SignatureException;
 import java.util.List;
 
-import org.bouncycastle.util.Arrays;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -20,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -178,32 +178,26 @@ public class ChoiceReturnCodesService {
 		return controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId();
 	}
 
-	public ControlComponentPartialDecryptPayload deserializePartialDecryptPayload(final byte[] bytes) {
+	public ControlComponentPartialDecryptPayload deserializePartialDecryptPayload(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
-
-		return serializer.deserialize(bytesCopy, ControlComponentPartialDecryptPayload.class);
+		return serializer.deserialize(bytes, ControlComponentPartialDecryptPayload.class);
 	}
 
 	public int extractNodeId(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
 		checkNotNull(controlComponentLCCSharePayload);
-
 		return controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().nodeId();
 	}
 
-	public ControlComponentLCCSharePayload deserializeLCCSharePayload(final byte[] bytes) {
+	public ControlComponentLCCSharePayload deserializeLCCSharePayload(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
-
-		return serializer.deserialize(bytesCopy, ControlComponentLCCSharePayload.class);
+		return serializer.deserialize(bytes, ControlComponentLCCSharePayload.class);
 	}
 
 	private CryptoPrimitivesSignature getPayloadSignature(final ContextIds contextIds, final VotingServerEncryptedVotePayload payload) {
 		final Hashable additionalContextData = ChannelSecurityContextData.votingServerEncryptedVote(contextIds.electionEventId(),
 				contextIds.verificationCardSetId(), contextIds.verificationCardId());
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			final ImmutableByteArray signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

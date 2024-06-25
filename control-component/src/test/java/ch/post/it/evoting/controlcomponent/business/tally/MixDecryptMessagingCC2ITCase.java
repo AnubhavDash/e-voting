@@ -39,6 +39,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
@@ -89,12 +90,12 @@ class MixDecryptMessagingCC2ITCase extends MixDecryptMessagingTestBase {
 		final MixDecryptResponse mixDecryptResponseNode1 = getResponseMessage(1);
 		final String electionEventId = mixDecryptResponseNode1.getElectionEventId();
 		final String ballotBoxIdToMix = mixDecryptResponseNode1.getBallotBoxId();
-		final byte[] responseMessageNode1 = mixDecryptResponseNode1.getMessage();
+		final ImmutableByteArray responseMessageNode1 = mixDecryptResponseNode1.getMessage();
 		final GqGroup gqGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = objectMapper.reader()
 				.withAttribute("group", gqGroup)
-				.readValue(responseMessageNode1, MixDecryptOnlineResponsePayload.class);
+				.readValue(responseMessageNode1.elements(), MixDecryptOnlineResponsePayload.class);
 
 		// Send to node 2.
 		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_2,
@@ -123,7 +124,7 @@ class MixDecryptMessagingCC2ITCase extends MixDecryptMessagingTestBase {
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.
-		addResponseMessage(NODE_ID_2, electionEventId, ballotBoxIdToMix, responseMessage.getBody(byte[].class));
+		addResponseMessage(NODE_ID_2, electionEventId, ballotBoxIdToMix, new ImmutableByteArray(responseMessage.getBody(byte[].class)));
 	}
 
 }

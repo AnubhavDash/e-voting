@@ -19,7 +19,6 @@ import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.CertificateException;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.KeyManagerFactory;
@@ -36,6 +35,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
@@ -140,9 +140,8 @@ public class WebClientFactory {
 
 	private SslContext getSslContext() {
 		try {
-			final byte[] fileContent = Files.readAllBytes(Paths.get(keystorePasswordLocation));
+			final ImmutableByteArray fileContent = new ImmutableByteArray(Files.readAllBytes(Paths.get(keystorePasswordLocation)));
 			final char[] keystorePassword = ConversionUtils.byteArrayToCharArray(fileContent);
-			Arrays.fill(fileContent, (byte) 0);
 
 			final KeyStore keyStore = KeyStore.getInstance(Paths.get(keystoreLocation).toFile(), keystorePassword);
 

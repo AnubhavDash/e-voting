@@ -25,6 +25,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Repository
@@ -82,6 +83,7 @@ public class ComponentStorageRepository {
 		final Path propertyFile = Path.of(sessionId).resolve(PROPERTY_FILE);
 
 		return fileRepository.readFile(propertyFile)
+				.map(ImmutableByteArray::elements)
 				.map(bytes -> new String(bytes, StandardCharsets.UTF_8))
 				.map(s -> {
 					try {
@@ -97,7 +99,7 @@ public class ComponentStorageRepository {
 	public void writeGlobalMap(final String sessionId, final Map<String, String> map) {
 		final Path propertyFile = Path.of(sessionId).resolve(PROPERTY_FILE);
 		try {
-			fileRepository.writeFile(propertyFile, mapper.writeValueAsBytes(map));
+			fileRepository.writeFile(propertyFile, new ImmutableByteArray(mapper.writeValueAsBytes(map)));
 		} catch (final JsonProcessingException e) {
 			throw new ComponentStorageRepositoryException(e);
 		}
@@ -112,21 +114,23 @@ public class ComponentStorageRepository {
 	}
 
 	public Optional<char[]> getCharArray(final Key key) {
-		return getBytes(key).map(ByteBuffer::wrap)
+		return getBytes(key)
+				.map(ImmutableByteArray::elements)
+				.map(ByteBuffer::wrap)
 				.map(StandardCharsets.UTF_8::decode)
 				.map(charBuffer -> Arrays.copyOfRange(charBuffer.array(), charBuffer.arrayOffset(), charBuffer.limit()));
 	}
 
-	public Optional<byte[]> getBytes(final Key key) {
+	public Optional<ImmutableByteArray> getBytes(final Key key) {
 		return fileRepository.readFile(getKeyLocation(key));
 	}
 
 	public void putCharArray(final Key key, final char[] value) {
 		final ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(CharBuffer.wrap(value));
-		putBytes(key, Arrays.copyOfRange(byteBuffer.array(), byteBuffer.arrayOffset(), byteBuffer.limit()));
+		putBytes(key, new ImmutableByteArray(Arrays.copyOfRange(byteBuffer.array(), byteBuffer.arrayOffset(), byteBuffer.limit())));
 	}
 
-	public void putBytes(final Key key, final byte[] value) {
+	public void putBytes(final Key key, final ImmutableByteArray value) {
 		fileRepository.writeFile(getKeyLocation(key), value);
 	}
 

@@ -8,15 +8,14 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DE
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -51,7 +50,7 @@ public class ExtractVCCAlgorithm {
 	 * @return the short Vote Cast Return Code VCC<sub>id</sub>.
 	 * @throws NullPointerException     if any of the fields is null.
 	 * @throws IllegalArgumentException if the context and input do not have the same group.
-     * @throws IllegalStateException    if the encrypted short Vote Cast Return Code cannot be retrieved from the CMtable.
+	 * @throws IllegalStateException    if the encrypted short Vote Cast Return Code cannot be retrieved from the CMtable.
 	 */
 	@SuppressWarnings("java:S117")
 	public ExtractVCCOutput extractVCC(final ExtractVCCContext context, final ExtractVCCInput input) {
@@ -74,9 +73,9 @@ public class ExtractVCCAlgorithm {
 		final GqElement identity = p_q_g.getIdentity();
 		final GqElement pVCC_id = lVCC_id_vector.stream().reduce(identity, GqElement::multiply);
 
-		final byte[] lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
+		final ImmutableByteArray lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 
-		final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
+		final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(lVCC_id).elements());
 
 		final Optional<String> ctVCC_id_encoded_optional = CMtable.get(key);
 		if (ctVCC_id_encoded_optional.isEmpty()) {
@@ -86,20 +85,20 @@ public class ExtractVCCAlgorithm {
 		} else {
 			final String ctVCC_id_encoded = ctVCC_id_encoded_optional.get();
 
-			final byte[] ctVCC_id_combined = Base64.getDecoder().decode(ctVCC_id_encoded);
+			final ImmutableByteArray ctVCC_id_combined = new ImmutableByteArray(Base64.getDecoder().decode(ctVCC_id_encoded));
 
-			final int length = ctVCC_id_combined.length;
+			final int length = ctVCC_id_combined.length();
 
 			final int split = length - symmetric.getNonceLength();
 
-			final byte[] ctVCC_id_ciphertext = Arrays.copyOfRange(ctVCC_id_combined, 0, split);
+			final ImmutableByteArray ctVCC_id_ciphertext = ImmutableByteArray.copyOfRange(ctVCC_id_combined, 0, split);
 
-			final byte[] ctVCC_id_nonce = Arrays.copyOfRange(ctVCC_id_combined, split, length);
+			final ImmutableByteArray ctVCC_id_nonce = ImmutableByteArray.copyOfRange(ctVCC_id_combined, split, length);
 
 			final int l_KD = KEY_DERIVATION_BYTES_LENGTH;
-			final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), l_KD);
+			final ImmutableByteArray skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), l_KD);
 
-			final byte[] VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce, List.of());
+			final ImmutableByteArray VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce, List.of());
 
 			final String VCC_id = byteArrayToString(VCC_id_bytes);
 

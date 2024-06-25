@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.primitives.Bytes.concat;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -17,11 +17,11 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -103,17 +103,16 @@ public class GenCredDatAlgorithm {
 				.boxed()
 				.map(id -> {
 					final Argon2Hash argon2Hash = argon2.genArgon2id(stringToByteArray(SVK.get(id)));
-					final byte[] dSVK_id = argon2Hash.getTag();
-					final byte[] VCks_id_salt = argon2Hash.getSalt();
+					final ImmutableByteArray dSVK_id = argon2Hash.tag();
+					final ImmutableByteArray VCks_id_salt = argon2Hash.salt();
 
-					final byte[] KSkey_id = hash.recursiveHash(
-							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)),
-									HashableByteArray.from(dSVK_id)));
+					final ImmutableByteArray KSkey_id = hash.recursiveHash(
+							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)), dSVK_id));
 
 					final SymmetricCiphertext VCks_id_ciphertextSymmetric = symmetric.genCiphertextSymmetric(KSkey_id,
 							integerToByteArray(k.get(id).getValue()), i_aux);
-					final byte[] VCks_id_ciphertext = VCks_id_ciphertextSymmetric.getCiphertext();
-					final byte[] VCks_id_nonce = VCks_id_ciphertextSymmetric.getNonce();
+					final ImmutableByteArray VCks_id_ciphertext = VCks_id_ciphertextSymmetric.ciphertext();
+					final ImmutableByteArray VCks_id_nonce = VCks_id_ciphertextSymmetric.nonce();
 
 					return base64.base64Encode(concat(VCks_id_ciphertext, VCks_id_nonce, VCks_id_salt));
 				})

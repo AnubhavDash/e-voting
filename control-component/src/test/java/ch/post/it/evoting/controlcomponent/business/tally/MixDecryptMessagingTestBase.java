@@ -31,6 +31,7 @@ import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteServic
 import ch.post.it.evoting.controlcomponent.service.MixnetInitialCiphertextsService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -244,7 +245,8 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 		return ccmjElectionKeyPairs.get(nodeId - 1);
 	}
 
-	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId, final byte[] responseMessage) {
+	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId,
+			final ImmutableByteArray responseMessage) {
 		responseMessages.put(nodeId, new MixDecryptResponse(electionEventId, ballotBoxId, responseMessage));
 	}
 
@@ -256,9 +258,9 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 
 		private final String electionEventId;
 		private final String ballotBoxId;
-		private final byte[] message;
+		private final ImmutableByteArray message;
 
-		MixDecryptResponse(final String electionEventId, final String ballotBoxId, final byte[] message) {
+		MixDecryptResponse(final String electionEventId, final String ballotBoxId, final ImmutableByteArray message) {
 			this.electionEventId = electionEventId;
 			this.ballotBoxId = ballotBoxId;
 			this.message = message;
@@ -272,7 +274,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 			return ballotBoxId;
 		}
 
-		public byte[] getMessage() {
+		public ImmutableByteArray getMessage() {
 			return message;
 		}
 	}

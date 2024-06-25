@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -27,6 +26,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
@@ -104,7 +104,7 @@ public class VerificationCardService {
 		try {
 			verificationCardPublicKey = objectMapper.reader()
 					.withAttribute("group", encryptionGroup)
-					.readValue(verificationCardEntity.getVerificationCardPublicKey(), ElGamalMultiRecipientPublicKey.class);
+					.readValue(verificationCardEntity.getVerificationCardPublicKey().elements(), ElGamalMultiRecipientPublicKey.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize verification card. [verificationCardId: %s]", verificationCardId), e);
 		}
@@ -126,9 +126,9 @@ public class VerificationCardService {
 		final String verificationCardId = verificationCard.verificationCardId();
 		final String verificationCardSetId = verificationCard.verificationCardSetId();
 
-		final byte[] publicKeyBytes;
+		final ImmutableByteArray publicKeyBytes;
 		try {
-			publicKeyBytes = objectMapper.writeValueAsBytes(verificationCard.verificationCardPublicKey());
+			publicKeyBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCard.verificationCardPublicKey()));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to serialize verification card public key. [verificationCardId: %s]", verificationCardId), e);

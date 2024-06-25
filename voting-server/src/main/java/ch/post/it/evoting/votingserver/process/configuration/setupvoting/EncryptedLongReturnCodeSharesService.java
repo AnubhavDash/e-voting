@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -72,7 +73,7 @@ public class EncryptedLongReturnCodeSharesService {
 
 		return encLongCodeShareEntities.stream()
 				.map(encLongCodeShareEntity -> {
-					final byte[] bytes = encLongCodeShareEntity.getEncLongCodeShare();
+					final ImmutableByteArray bytes = encLongCodeShareEntity.getEncLongCodeShare();
 					return serializer.deserialize(bytes, ControlComponentCodeSharesPayload.class);
 				})
 				.toList();
@@ -109,7 +110,7 @@ public class EncryptedLongReturnCodeSharesService {
 		final int chunkId = controlComponentCodeSharesPayload.getChunkId();
 		final int nodeId = controlComponentCodeSharesPayload.getNodeId();
 
-		final byte[] encLongCodeShare = serializer.serialize(controlComponentCodeSharesPayload);
+		final ImmutableByteArray encLongCodeShare = serializer.serialize(controlComponentCodeSharesPayload);
 
 		final EncLongCodeShareEntity encLongCodeShareEntity = new EncLongCodeShareEntity(electionEventId, verificationCardSetId, chunkId, nodeId,
 				encLongCodeShare);
@@ -154,11 +155,10 @@ public class EncryptedLongReturnCodeSharesService {
 		return controlComponentCodeSharesPayload.getNodeId();
 	}
 
-	public ControlComponentCodeSharesPayload deserialize(final byte[] messageBytes) {
+	public ControlComponentCodeSharesPayload deserialize(final ImmutableByteArray messageBytes) {
 		checkNotNull(messageBytes);
-		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
 
-		return serializer.deserialize(messageBytesCopy, ControlComponentCodeSharesPayload.class);
+		return serializer.deserialize(messageBytes, ControlComponentCodeSharesPayload.class);
 	}
 
 	private String getContextId(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
