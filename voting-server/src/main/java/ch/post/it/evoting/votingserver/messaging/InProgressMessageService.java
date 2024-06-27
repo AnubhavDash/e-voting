@@ -23,11 +23,13 @@ public class InProgressMessageService {
 	}
 
 	@Transactional
-	public void storeRequest(final String correlationId, final int nodeId) {
+	public void storeRequest(final String correlationId, final int nodeId, final String requestMessageType, final String contextId) {
 		checkNotNull(correlationId);
 		checkArgument(NODE_IDS.contains(nodeId));
+		checkNotNull(requestMessageType);
+		checkNotNull(contextId);
 
-		final InProgressMessage inProgressMessage = new InProgressMessage(correlationId, nodeId);
+		final InProgressMessage inProgressMessage = new InProgressMessage(correlationId, nodeId, requestMessageType, contextId);
 		inProgressMessageRepository.save(inProgressMessage);
 	}
 
@@ -36,6 +38,7 @@ public class InProgressMessageService {
 		checkNotNull(correlationId);
 		checkArgument(NODE_IDS.contains(nodeId));
 		checkNotNull(payload);
+		checkNotNull(responseMessageType);
 
 		final InProgressMessage inProgressMessage = inProgressMessageRepository.findById(new InProgressMessageId(correlationId, nodeId))
 				.orElseThrow(() -> new IllegalArgumentException(
@@ -56,6 +59,15 @@ public class InProgressMessageService {
 	public List<InProgressMessage> getAllNodesResponses(final String correlationId) {
 		checkNotNull(correlationId);
 		return inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
+	}
+
+	@Transactional
+	public void removeInProgressMessage(final String correlationId, final int nodeId) {
+		checkNotNull(correlationId);
+		checkArgument(NODE_IDS.contains(nodeId));
+
+		final InProgressMessageId inProgressMessageId = new InProgressMessageId(correlationId, nodeId);
+		inProgressMessageRepository.deleteById(inProgressMessageId);
 	}
 
 	@Transactional

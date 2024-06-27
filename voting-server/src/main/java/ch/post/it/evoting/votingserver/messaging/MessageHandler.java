@@ -21,6 +21,7 @@ import java.util.function.Function;
 
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
+import jakarta.persistence.EntityManager;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +44,7 @@ public class MessageHandler {
 
 	private final List<Configuration<?, ?>> configurations;
 	private final InProgressMessageService inProgressMessageService;
+	private final EntityManager entityManager;
 	private final boolean enableAggregationCheck;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
@@ -54,12 +56,14 @@ public class MessageHandler {
 			@Lazy
 			final List<Configuration<?, ?>> configurations,
 			final InProgressMessageService inProgressMessageService,
+			final EntityManager entityManager,
 			@Value("${message-handler.enable-aggregation-check}")
 			final boolean enableAggregationCheck) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
+		this.entityManager = entityManager;
 		this.enableAggregationCheck = enableAggregationCheck;
 	}
 
@@ -119,7 +123,13 @@ public class MessageHandler {
 			checkState(nodes.size() == 1);
 		}
 
-		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId));
+		final String requestMessageType = msg.getClass().getName();
+		final String contextId = configuration.contextIdExtractor().apply(msg);
+
+		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId, requestMessageType, contextId));
+
+		//ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
+		entityManager.flush();
 
 		final byte[] payload = serializer.serialize(msg).elements();
 		// As this call is not transactional, it must be the last operation done in the current transaction.
@@ -168,7 +178,7 @@ public class MessageHandler {
 			}
 		} else {
 			LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
-
+			inProgressMessageService.removeInProgressMessage(correlationId, nodeId);
 			responseHandler.accept(correlationId, List.of(payload));
 		}
 	}
@@ -218,6 +228,7 @@ public class MessageHandler {
 	public record Configuration<T, U>(
 			Class<T> requestMessageType,
 			boolean broadcastRequest,
+			Function<T, String> contextIdExtractor,
 			Class<U> responseMessageType,
 			Function<U, Integer> nodeIdExtractor,
 			Function<ImmutableByteArray, U> responseDeserializer, BiConsumer<String, List<U>> ResponseHandler,
