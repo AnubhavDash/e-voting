@@ -3,7 +3,7 @@
 	"version": "0.0.1",
 	"dependencies": {
 		"@ng-bootstrap/ng-bootstrap": "16.0.0",
-		"tslib": "2.6.2"
+		"tslib": "2.6.3"
 	},
 	"type": "commonjs",
 	"main": "./src/index.js",
