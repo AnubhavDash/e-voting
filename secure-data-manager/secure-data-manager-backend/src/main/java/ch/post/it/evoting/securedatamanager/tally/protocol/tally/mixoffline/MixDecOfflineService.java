@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -22,6 +21,7 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -68,7 +68,7 @@ public class MixDecOfflineService {
 	 */
 	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final PrimesMappingTable primesMappingTable, final ControlComponentShufflePayload controlComponentShufflePayload,
-			final List<char[]> electoralBoardMembersPasswords) {
+			final List<SafePasswordHolder> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
@@ -76,13 +76,8 @@ public class MixDecOfflineService {
 		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
 		checkNotNull(primesMappingTable);
 		checkNotNull(controlComponentShufflePayload);
-
-		checkNotNull(electoralBoardMembersPasswords);
-		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
-		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
-		checkArgument(passwords.size() >= 2);
-		// Wipe the passwords after usage
-		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
+		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
@@ -97,7 +92,7 @@ public class MixDecOfflineService {
 				.setBallotBoxId(ballotBoxId)
 				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 				.build();
-		final MixDecOfflineInput mixDecOfflineInput = new MixDecOfflineInput(ciphertexts, passwords);
+		final MixDecOfflineInput mixDecOfflineInput = new MixDecOfflineInput(ciphertexts, electoralBoardMembersPasswords);
 
 		final Instant start = Instant.now();
 

@@ -10,6 +10,7 @@ import java.util.List;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 /**
@@ -21,12 +22,12 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
  * </ul>
  */
 public record MixDecOfflineInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
-								 List<char[]> electoralBoardMembersPasswords) {
+								 List<SafePasswordHolder> electoralBoardMembersPasswords) {
 
 	public MixDecOfflineInput {
 		checkNotNull(partiallyDecryptedVotes);
 		checkNotNull(electoralBoardMembersPasswords);
 
-		electoralBoardMembersPasswords.forEach(pwd -> PasswordValidation.validate(pwd, "electoral board member"));
+		electoralBoardMembersPasswords.forEach(pwd -> PasswordValidation.validate(pwd.get(), "electoral board member"));
 	}
 }

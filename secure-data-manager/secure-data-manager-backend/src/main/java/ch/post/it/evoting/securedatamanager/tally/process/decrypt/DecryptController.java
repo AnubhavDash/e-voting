@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -16,6 +17,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.google.common.base.Preconditions;
+
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
@@ -47,7 +51,13 @@ public class DecryptController {
 
 		LOGGER.debug("Received request to decrypt ballot boxes. [electionEventId: {}]", electionEventId);
 
-		decryptService.decrypt(electionEventId, decryptInput.ballotBoxIds(), decryptInput.electoralBoardPasswords());
+		final List<SafePasswordHolder> electoralBoardPasswords = checkNotNull(decryptInput.electoralBoardPasswords()).stream()
+				.map(Preconditions::checkNotNull)
+				.map(SafePasswordHolder::new)
+				.toList();
+		decryptInput.electoralBoardPasswords().forEach(pw -> Arrays.fill(pw, '0'));
+
+		decryptService.decrypt(electionEventId, decryptInput.ballotBoxIds(), electoralBoardPasswords);
 
 		LOGGER.info("Decryption process has been started. [electionEventId: {}]", electionEventId);
 	}

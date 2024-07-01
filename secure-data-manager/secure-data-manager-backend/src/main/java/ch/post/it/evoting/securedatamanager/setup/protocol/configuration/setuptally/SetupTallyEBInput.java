@@ -9,13 +9,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-import com.google.common.base.Preconditions;
-
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 /**
@@ -28,7 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
  */
 public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 								GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmSchnorrProofs,
-								List<char[]> electoralBoardMembersPasswords) {
+								List<SafePasswordHolder> electoralBoardMembersPasswords) {
 
 	/**
 	 * Constructor for a SetupTallyEBInput.
@@ -61,9 +60,7 @@ public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGr
 		checkArgument(ccmElectionPublicKeys.getElementSize() == ccmSchnorrProofs.getElementSize(),
 				"The size of the CCM election public keys must be equal to the size of the CCM Schnorr proofs.");
 
-		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
-		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
-		checkArgument(passwords.size() >= 2, "There must be at least 2 electoral board members.");
-		passwords.forEach(pwd -> PasswordValidation.validate(pwd, "electoral board member"));
+		checkNotNull(electoralBoardMembersPasswords).forEach(pwd -> PasswordValidation.validate(pwd.get(), "electoral board member"));
+		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least 2 electoral board members.");
 	}
 }

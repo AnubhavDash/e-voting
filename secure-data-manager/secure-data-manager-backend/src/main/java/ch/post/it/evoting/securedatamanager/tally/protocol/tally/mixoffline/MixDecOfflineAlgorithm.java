@@ -40,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 
 /**
@@ -88,8 +89,6 @@ public class MixDecOfflineAlgorithm {
 		checkArgument(context.getEncryptionGroup().equals(input.partiallyDecryptedVotes().getGroup()),
 				"The context and input must have the same encryption group.");
 
-		final List<char[]> passwords = input.electoralBoardMembersPasswords().stream().map(char[]::clone).toList();
-
 		// Context.
 		final GqGroup p_q_g = context.getEncryptionGroup();
 		final BigInteger q = p_q_g.getQ();
@@ -99,7 +98,8 @@ public class MixDecOfflineAlgorithm {
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = input.partiallyDecryptedVotes();
-		final List<ImmutableByteArray> PW = passwords.stream()
+		final List<ImmutableByteArray> PW = input.electoralBoardMembersPasswords().stream()
+				.map(SafePasswordHolder::get)
 				.map(CharBuffer::wrap)
 				.map(StandardCharsets.UTF_8::encode)
 				.map(ByteBuffer::array)
@@ -149,8 +149,8 @@ public class MixDecOfflineAlgorithm {
 		// Corresponds to L_bb,Tally = L_bb,Tally ∪ bb.
 		ballotBoxService.setDecrypted(bb);
 
-		// Wipe the passwords after usage
-		passwords.forEach(PW_i -> Arrays.fill(PW_i, '0'));
+		// Wipe the passwords after usage.
+		input.electoralBoardMembersPasswords().forEach(SafePasswordHolder::clear);
 
 		return new MixDecOfflineOutput(c_mix_5_pi_mix_5, m, pi_dec_5);
 	}

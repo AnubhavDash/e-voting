@@ -22,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -61,7 +62,7 @@ public class VerifyElectoralBoardPasswordService {
 	 * @throws IllegalStateException            if the signature verification of the electoral board hashes was not possible.
 	 */
 	public boolean verifyElectoralBoardMemberPassword(final String electionEventId, final int electoralBoardMemberIdx,
-			final char[] electoralBoardMemberPassword) {
+			final SafePasswordHolder electoralBoardMemberPassword) {
 		validateUUID(electionEventId);
 		checkArgument(electoralBoardMemberIdx >= 0);
 		checkNotNull(electoralBoardMemberPassword);

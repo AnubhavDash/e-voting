@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -20,12 +21,13 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 
 class BoardPasswordHashServiceTest {
 
-	private static final char[] BOARD_PASSWORD_1 = "Password_LongBoardPassword1".toCharArray();
-	private static final char[] BOARD_PASSWORD_2 = "Password_LongBoardPassword2".toCharArray();
-	private static final List<char[]> BOARD_PASSWORDS = List.of(BOARD_PASSWORD_1, BOARD_PASSWORD_2);
+	private final SafePasswordHolder BOARD_PASSWORD_1 = new SafePasswordHolder("Password_LongBoardPassword1".toCharArray());
+	private final SafePasswordHolder BOARD_PASSWORD_2 = new SafePasswordHolder("Password_LongBoardPassword2".toCharArray());
+	private final List<SafePasswordHolder> BOARD_PASSWORDS = List.of(BOARD_PASSWORD_1, BOARD_PASSWORD_2);
 
 	private static BoardPasswordHashService boardPasswordHashService;
 
@@ -38,7 +40,8 @@ class BoardPasswordHashServiceTest {
 
 	@Test
 	void cyclicTest() {
-		final List<ImmutableByteArray> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(BOARD_PASSWORDS));
+		final List<SafePasswordHolder> passwordsForHashing = BOARD_PASSWORDS.stream().map(SafePasswordHolder::copy).toList();
+		final List<ImmutableByteArray> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(passwordsForHashing));
 		assertAll(
 				() -> assertTrue(boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.getFirst())),
 				() -> assertTrue(boardPasswordHashService.verifyPassword(BOARD_PASSWORD_2, hashes.get(1)))
@@ -61,10 +64,11 @@ class BoardPasswordHashServiceTest {
 
 	@Nested
 	class VerifyPassword {
-		private final List<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(BOARD_PASSWORDS);
 
 		@Test
 		void verifyPasswordHappyPath() {
+			final List<SafePasswordHolder> passwordsForHashing = BOARD_PASSWORDS.stream().map(SafePasswordHolder::copy).toList();
+			final List<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(passwordsForHashing);
 			assertAll(
 					() -> assertTrue(
 							boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.getFirst())),
@@ -80,7 +84,8 @@ class BoardPasswordHashServiceTest {
 
 		@Test
 		void verifyPasswordInvalidBoardMemberHashThrows() {
-			final char[] invalidPassword = "invalid".toCharArray();
+			final List<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(BOARD_PASSWORDS);
+			final SafePasswordHolder invalidPassword = new SafePasswordHolder("invalid".toCharArray());
 			final ImmutableByteArray passwordHash = hashes.getFirst();
 			assertFalse(boardPasswordHashService.verifyPassword(invalidPassword, passwordHash));
 		}

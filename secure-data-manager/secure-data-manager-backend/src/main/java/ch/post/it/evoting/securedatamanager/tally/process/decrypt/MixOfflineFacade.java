@@ -24,6 +24,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -36,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -99,10 +101,10 @@ public class MixOfflineFacade {
 	 * @param ballotBoxId                    the id of the ballot box to mix. Must be non-null and a valid UUID.
 	 * @param electoralBoardMembersPasswords the list of electoral board members' password. Not null
 	 */
-	public void mixOffline(final String electionEventId, final String ballotBoxId, final List<char[]> electoralBoardMembersPasswords) {
+	public void mixOffline(final String electionEventId, final String ballotBoxId, final List<SafePasswordHolder> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-		checkNotNull(electoralBoardMembersPasswords);
+		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);

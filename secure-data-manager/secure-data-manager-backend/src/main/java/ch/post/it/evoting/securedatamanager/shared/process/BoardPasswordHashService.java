@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 @Service
@@ -42,13 +43,18 @@ public class BoardPasswordHashService {
 	 * @throws NullPointerException     if the passwords are null.
 	 * @throws IllegalArgumentException if any password is invalid.
 	 */
-	public List<ImmutableByteArray> hashPasswords(final List<char[]> boardMembersPasswords) {
-		checkNotNull(boardMembersPasswords);
-		boardMembersPasswords.forEach(pwd -> PasswordValidation.validate(pwd, "board member"));
+	public List<ImmutableByteArray> hashPasswords(final List<SafePasswordHolder> boardMembersPasswords) {
+		checkNotNull(boardMembersPasswords).forEach(pwd -> PasswordValidation.validate(pwd.get(), "board member"));
 
-		return boardMembersPasswords.stream().parallel()
+		// Get the hashes of the passwords
+		final List<ImmutableByteArray> hashes = boardMembersPasswords.stream().parallel()
+				.map(SafePasswordHolder::get)
 				.map(this::hashPassword)
 				.toList();
+
+		// Will wipe the passwords after usage
+		boardMembersPasswords.stream().parallel().forEach(SafePasswordHolder::clear);
+		return hashes;
 	}
 
 	/**
@@ -60,9 +66,9 @@ public class BoardPasswordHashService {
 	 * @throws NullPointerException     if password or password hash is null.
 	 * @throws IllegalArgumentException if password is invalid.
 	 */
-	public boolean verifyPassword(final char[] boardMemberPassword, final ImmutableByteArray boardMemberArgonHash) {
+	public boolean verifyPassword(final SafePasswordHolder boardMemberPassword, final ImmutableByteArray boardMemberArgonHash) {
 		try {
-			PasswordValidation.validate(boardMemberPassword, "board member");
+			PasswordValidation.validate(boardMemberPassword.get(), "board member");
 		} catch (final Exception e) {
 			LOGGER.error("Password does not comply with policy requirements.", e);
 			return false;
@@ -71,7 +77,10 @@ public class BoardPasswordHashService {
 
 		final ImmutableByteArray boardMemberHashTag = ImmutableByteArray.copyOfRange(boardMemberArgonHash, 0, 32);
 		final ImmutableByteArray boardMemberHashSalt = ImmutableByteArray.copyOfRange(boardMemberArgonHash, 32, 48);
-		final ImmutableByteArray boardMemberHash = argon2.getArgon2id(toBytes(boardMemberPassword), boardMemberHashSalt);
+		final ImmutableByteArray boardMemberHash = argon2.getArgon2id(toBytes(boardMemberPassword.get()), boardMemberHashSalt);
+
+		// Wipe the password after usage.
+		boardMemberPassword.clear();
 
 		return Objects.equals(boardMemberHashTag, boardMemberHash);
 	}

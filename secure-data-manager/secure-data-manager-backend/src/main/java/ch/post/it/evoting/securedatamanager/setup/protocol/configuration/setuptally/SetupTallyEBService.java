@@ -8,7 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -23,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -62,19 +62,12 @@ public class SetupTallyEBService {
 	 *                                    <li>there is a wrong number of control component public keys.</li>
 	 *                                   </ul>
 	 */
-	public SetupTallyEBOutput setupTallyEB(final String electionEventId, final List<char[]> electoralBoardMembersPasswords,
+	public SetupTallyEBOutput setupTallyEB(final String electionEventId, final List<SafePasswordHolder> electoralBoardMembersPasswords,
 			final List<ControlComponentPublicKeys> controlComponentPublicKeys) {
 		validateUUID(electionEventId);
 		checkArgument(electionEventService.exists(electionEventId));
-		checkNotNull(electoralBoardMembersPasswords);
-
-		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
-		final List<char[]> passwords = electoralBoardMembersPasswords.stream().parallel().map(char[]::clone).toList();
-		passwords.stream().parallel().forEach(Preconditions::checkNotNull);
-		checkArgument(passwords.size() >= 2);
-
-		// Wipe the passwords after usage
-		electoralBoardMembersPasswords.stream().parallel().forEach(pw -> Arrays.fill(pw, '\u0000'));
+		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
+		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
 		final List<ControlComponentPublicKeys> controlComponentPublicKeysCopy = checkNotNull(controlComponentPublicKeys).stream()
 				.map(Preconditions::checkNotNull)
@@ -92,7 +85,7 @@ public class SetupTallyEBService {
 				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
 
-		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmElectionPublicKeys, ccmSchnorrProofs, passwords);
+		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmElectionPublicKeys, ccmSchnorrProofs, electoralBoardMembersPasswords);
 
 		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);
 

@@ -40,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -116,7 +117,8 @@ class MixOfflineFacadeTest {
 	@Nested
 	class ValidateInputTest {
 
-		private static final List<char[]> PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
+		private static final List<SafePasswordHolder> PASSWORDS = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 		private static String electionEventId;
 		private static String ballotBoxId;
 

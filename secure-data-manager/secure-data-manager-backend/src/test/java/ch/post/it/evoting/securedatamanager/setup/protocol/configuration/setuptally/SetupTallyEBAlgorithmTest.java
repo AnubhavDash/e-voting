@@ -14,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +45,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -71,7 +71,7 @@ class SetupTallyEBAlgorithmTest {
 	private static GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
 	private static ZeroKnowledgeProof zeroKnowledgeProof;
 	private static Random random;
-	private List<char[]> passwords;
+	private List<SafePasswordHolder> passwords;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -118,7 +118,8 @@ class SetupTallyEBAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		passwords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
+		passwords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 	}
 
 	@Test
@@ -261,11 +262,9 @@ class SetupTallyEBAlgorithmTest {
 		@Test
 		@DisplayName("less than 2 electoral board members throws an IllegalArgumentException.")
 		void nonValidNumberOfElectoralBoardMembersThrowsAnIllegalArgument() {
-			final List<char[]> nonValidK = Stream.of("Password_ElectoralBoard1".toCharArray()).map(char[].class::cast).toList();
+			final List<SafePasswordHolder> nonValidK = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()));
 
-			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
-							nonValidK));
+			assertThrows(IllegalArgumentException.class, () -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, nonValidK));
 		}
 	}
 }

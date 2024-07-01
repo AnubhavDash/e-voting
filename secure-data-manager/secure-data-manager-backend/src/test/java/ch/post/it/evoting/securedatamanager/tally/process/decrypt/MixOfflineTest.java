@@ -44,6 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -127,8 +128,8 @@ class MixOfflineTest {
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId)).thenReturn(
 				invalidNodeIdsPayloads.get(nodeId - 1)));
 
-		final List<char[]> electoralBoardMembersPasswords = List.of("Password_ElectoralBoard1".toCharArray(),
-				"Password_ElectoralBoard2".toCharArray());
+		final List<SafePasswordHolder> electoralBoardMembersPasswords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardMembersPasswords));
 
@@ -143,8 +144,8 @@ class MixOfflineTest {
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId)).thenReturn(
 				invalidVotingClientProofsPayloads.get(nodeId - 1)));
 
-		final List<char[]> electoralBoardMembersPasswords = List.of("Password_ElectoralBoard1".toCharArray(),
-				"Password_ElectoralBoard2".toCharArray());
+		final List<SafePasswordHolder> electoralBoardMembersPasswords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardMembersPasswords));
 
@@ -159,7 +160,8 @@ class MixOfflineTest {
 	void failedVerifyMixDecOfflineThrows() {
 		when(verifyMixDecOfflineService.verifyMixDecOffline(any(), any(), any(), any(), any())).thenReturn(false);
 
-		final List<char[]> electoralBoardPasswords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
+		final List<SafePasswordHolder> electoralBoardPasswords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswords));
 
@@ -174,7 +176,8 @@ class MixOfflineTest {
 	void failedMixDecOfflineThrows() {
 		when(ballotBoxService.isDecrypted(ballotBoxId)).thenReturn(true);
 
-		final List<char[]> electoralBoardPasswords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
+		final List<SafePasswordHolder> electoralBoardPasswords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswords));
 
@@ -187,7 +190,8 @@ class MixOfflineTest {
 	@Test
 	@DisplayName("happy path does not throw.")
 	void happyPathDoesNotThrow() {
-		final List<char[]> passwords = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
+		final List<SafePasswordHolder> passwords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevelInternal.STANDARD);
 			mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, passwords);
@@ -195,7 +199,7 @@ class MixOfflineTest {
 
 		passwords.forEach(pw -> assertArrayEquals(
 				new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' },
-				pw));
+				pw.get()));
 		verify(tallyComponentShufflePayloadFileRepository, times(1)).savePayload(any(), any(), any(), any());
 		verify(tallyComponentVotesService, times(1)).save(any());
 	}

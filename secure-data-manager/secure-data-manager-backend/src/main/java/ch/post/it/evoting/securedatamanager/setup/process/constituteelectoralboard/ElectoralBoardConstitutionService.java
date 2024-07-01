@@ -7,7 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -22,6 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBOutput;
@@ -67,25 +67,20 @@ public class ElectoralBoardConstitutionService {
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws IllegalStateException     if any hash is empty.
 	 */
-	public void constitute(final String electionEventId, final List<char[]> electoralBoardMembersPasswords,
+	public void constitute(final String electionEventId, final List<SafePasswordHolder> electoralBoardMembersPasswords,
 			final List<ImmutableByteArray> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
 		checkArgument(electionEventService.exists(electionEventId));
-		final List<char[]> passwords = checkNotNull(electoralBoardMembersPasswords).stream()
-				.map(Preconditions::checkNotNull)
-				.map(char[]::clone)
-				.toList();
-		checkArgument(passwords.size() >= 2);
 
-		// Wipe the passwords after usage
-		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '\u0000'));
+		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
+		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
-		final List<ImmutableByteArray> passwordHashes = checkNotNull(electoralBoardMembersHashes).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		passwordHashes.forEach(hash -> checkArgument(!hash.isEmpty()));
+		checkNotNull(electoralBoardMembersHashes).forEach(hash -> {
+			checkNotNull(hash);
+			checkArgument(!hash.isEmpty());
+		});
 
-		checkArgument(passwords.size() == passwordHashes.size());
+		checkArgument(electoralBoardMembersPasswords.size() == electoralBoardMembersHashes.size());
 
 		LOGGER.debug("Loading control component public keys... [electionEventId: {}]", electionEventId);
 
@@ -99,7 +94,7 @@ public class ElectoralBoardConstitutionService {
 
 		LOGGER.info("GenVerCardSetKeys algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
-		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBService.setupTallyEB(electionEventId, passwords, controlComponentPublicKeys);
+		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBService.setupTallyEB(electionEventId, electoralBoardMembersPasswords, controlComponentPublicKeys);
 
 		LOGGER.info("Setup Tally EB algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
@@ -110,7 +105,7 @@ public class ElectoralBoardConstitutionService {
 		LOGGER.debug("Persisting Electoral Board... [electionEventId: {}]", electionEventId);
 
 		electoralBoardPersistenceService.persist(electionEventId, controlComponentPublicKeys, choiceReturnCodesEncryptionPublicKey, electionPublicKey,
-				electoralBoardPublicKey, electoralBoardSchnorrProofs, passwordHashes);
+				electoralBoardPublicKey, electoralBoardSchnorrProofs, electoralBoardMembersHashes);
 
 		LOGGER.info("Electoral board successfully constituted and persisted. [electionEventId: {}]", electionEventId);
 

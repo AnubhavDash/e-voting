@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -50,6 +51,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -92,11 +94,13 @@ class ElectoralBoardConstitutionServiceTest {
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.3.json";
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_4 =
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.4.json";
-	private static final List<char[]> PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
+	private static final List<SafePasswordHolder> PASSWORDS = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 	private static final List<ImmutableByteArray> HASHES = PASSWORDS.stream()
+			.map(SafePasswordHolder::get)
 			.map(CharBuffer::wrap)
-			.map(CharBuffer::toString)
-			.map(s -> s.getBytes(StandardCharsets.UTF_8))
+			.map(StandardCharsets.UTF_8::encode)
+			.map(ByteBuffer::array)
 			.map(ImmutableByteArray::new)
 			.toList();
 

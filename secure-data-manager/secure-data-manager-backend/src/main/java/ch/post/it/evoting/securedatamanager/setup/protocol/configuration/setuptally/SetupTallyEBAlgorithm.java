@@ -37,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
@@ -102,6 +103,7 @@ public class SetupTallyEBAlgorithm {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = input.ccmElectionPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_ELpk_vector = input.ccmSchnorrProofs();
 		final List<ImmutableByteArray> PW = input.electoralBoardMembersPasswords().stream()
+				.map(SafePasswordHolder::get)
 				.map(CharBuffer::wrap)
 				.map(StandardCharsets.UTF_8::encode)
 				.map(ByteBuffer::array)
@@ -153,8 +155,8 @@ public class SetupTallyEBAlgorithm {
 				EL_pk_vector.get(2), EL_pk_vector.get(3), EB_pk);
 		final ElGamalMultiRecipientPublicKey EL_pk = elGamal.combinePublicKeys(EL_pk_vector_EB_pk);
 
-		// Wipe the passwords after usage
-		input.electoralBoardMembersPasswords().forEach(PW_i -> Arrays.fill(PW_i, '0'));
+		// Wipe the passwords after usage.
+		input.electoralBoardMembersPasswords().forEach(SafePasswordHolder::clear);
 
 		// Output.
 		return new SetupTallyEBOutput(EL_pk, EB_pk, pi_EB);

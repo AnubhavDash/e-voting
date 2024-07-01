@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -71,20 +72,27 @@ public class DecryptService {
 		this.verifyElectoralBoardPasswordService = verifyElectoralBoardPasswordService;
 	}
 
-	public void decrypt(final String electionEventId, final List<String> ballotBoxIds, final List<char[]> electoralBoardPasswords) {
+	public void decrypt(final String electionEventId, final List<String> ballotBoxIds, final List<SafePasswordHolder> electoralBoardPasswords) {
 		validateUUID(electionEventId);
 		final List<String> ballotBoxIdsCopy = checkNotNull(ballotBoxIds).stream().map(Validations::validateUUID).toList();
+		checkNotNull(electoralBoardPasswords).forEach(Preconditions::checkNotNull);
+		checkArgument(electoralBoardPasswords.size() >= 2, "There must be at least two passwords.");
 
-		final List<char[]> electoralBoardPasswordsCopy = checkNotNull(electoralBoardPasswords).stream()
-				.map(Preconditions::checkNotNull)
-				.map(char[]::clone)
+		// Create a safe copy of the passwords for validations.
+		final List<SafePasswordHolder> electoralBoardPasswordsCopyForValidation = electoralBoardPasswords.stream()
+				.map(SafePasswordHolder::copy)
 				.toList();
-		electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
 
-		checkArgument(electoralBoardPasswordsCopy.size() >= 2, "There must be at least two passwords.");
+		// Create a safe copy of the passwords for decryption.
+		final List<SafePasswordHolder> electoralBoardPasswordsCopyForDecryption = electoralBoardPasswords.stream()
+				.map(SafePasswordHolder::copy)
+				.toList();
 
-		validatePasswords(electionEventId, electoralBoardPasswordsCopy.stream().map(char[]::clone).toList())
-				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIdsCopy, electoralBoardPasswordsCopy));
+		// Wipe the passwords after usage.
+		electoralBoardPasswords.forEach(SafePasswordHolder::clear);
+
+		validatePasswords(electionEventId, electoralBoardPasswordsCopyForValidation)
+				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIdsCopy, electoralBoardPasswordsCopyForDecryption));
 	}
 
 	public List<BallotBox> getBallotBoxes(final String electionEventId) {
@@ -121,17 +129,17 @@ public class DecryptService {
 	 * Validates the electoral board passwords and returns a future that completes normally when all passwords have been validated or exceptionally if
 	 * any validation failed.
 	 */
-	private CompletableFuture<Void> validatePasswords(final String electionEventId, final List<char[]> electoralBoardPasswords) {
+	private CompletableFuture<Void> validatePasswords(final String electionEventId, final List<SafePasswordHolder> electoralBoardPasswords) {
 		workflowService.notifyInProgress(DECRYPT);
 		LOGGER.debug("Validating electoral board passwords... [electionEventId: {}]", electionEventId);
 
 		return CompletableFuture.allOf(IntStream.range(0, electoralBoardPasswords.size())
 						.mapToObj(memberIndex -> {
 							final Runnable verificationTask = () -> {
-								final List<char[]> electoralBoardPasswordsCopy = electoralBoardPasswords.stream().map(char[]::clone).toList();
+								final SafePasswordHolder electoralBoardPasswordCopyForVerification = electoralBoardPasswords.get(memberIndex).copy();
 
 								checkArgument(verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(
-										electionEventId, memberIndex, electoralBoardPasswordsCopy.get(memberIndex)), "The password is invalid.");
+										electionEventId, memberIndex, electoralBoardPasswordCopyForVerification), "The password is invalid.");
 							};
 
 							return CompletableFuture.runAsync(verificationTask, executorService)
@@ -149,7 +157,7 @@ public class DecryptService {
 						.toArray(CompletableFuture[]::new))
 				.whenComplete((unused, throwable) -> {
 					// Wipe the passwords after usage.
-					electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+					electoralBoardPasswords.forEach(SafePasswordHolder::clear);
 
 					if (throwable != null) {
 						final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DECRYPT, throwable);
@@ -164,15 +172,18 @@ public class DecryptService {
 	/**
 	 * Decrypts the ballot boxes asynchronously.
 	 */
-	private void performDecrypt(final String electionEventId, final List<String> ballotBoxIdsCopy, final List<char[]> electoralBoardPasswords) {
+	private void performDecrypt(final String electionEventId, final List<String> ballotBoxIdsCopy,
+			final List<SafePasswordHolder> electoralBoardPasswords) {
 		LOGGER.debug("Decrypting ballot boxes... [electionEventId: {}]", electionEventId);
 
 		final List<CompletableFuture<Void>> futures = ballotBoxIdsCopy.stream()
 				.map(ballotBoxId -> {
 					final Runnable decryptTask = () -> {
-						final List<char[]> electoralBoardPasswordsCopy = electoralBoardPasswords.stream().map(char[]::clone).toList();
+						final List<SafePasswordHolder> electoralBoardPasswordsCopyForBallotBoxDecryption = electoralBoardPasswords.stream()
+								.map(SafePasswordHolder::copy)
+								.toList();
 						workflowService.notifyInProgress(DECRYPT_BALLOT_BOX, ballotBoxId);
-						mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswordsCopy);
+						mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswordsCopyForBallotBoxDecryption);
 					};
 
 					return CompletableFuture.runAsync(decryptTask, executorService)
@@ -193,7 +204,7 @@ public class DecryptService {
 		CompletableFuture.allOf(futures.toArray(new CompletableFuture[] {}))
 				.whenComplete((unused, throwable) -> {
 					// Wipe the passwords after usage.
-					electoralBoardPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+					electoralBoardPasswords.forEach(SafePasswordHolder::clear);
 
 					if (throwable != null) {
 						final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DECRYPT, throwable);

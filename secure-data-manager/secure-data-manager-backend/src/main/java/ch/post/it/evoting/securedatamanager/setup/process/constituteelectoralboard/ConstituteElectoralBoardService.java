@@ -8,7 +8,6 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -18,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardMember;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoard;
@@ -48,21 +48,21 @@ public class ConstituteElectoralBoardService {
 		this.electoralBoardConfigService = electoralBoardConfigService;
 	}
 
-	public void constitute(final String electionEventId, final List<char[]> electoralBoardMembersPasswords) {
+	public void constitute(final String electionEventId, final List<SafePasswordHolder> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
-		final List<char[]> passwords = checkNotNull(electoralBoardMembersPasswords).stream()
-				.map(Preconditions::checkNotNull)
-				.map(char[]::clone)
-				.toList();
-		// Wipe the passwords after usage.
-		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '\u0000'));
 
-		checkArgument(passwords.size() >= 2, "There must be at least two passwords.");
+		// Create a safe copy of the passwords and clear the original ones.
+		final List<SafePasswordHolder> electoralBoardMembersPasswordsCopy = checkNotNull(electoralBoardMembersPasswords).stream()
+				.map(Preconditions::checkNotNull)
+				.map(SafePasswordHolder::copy)
+				.toList();
+		electoralBoardMembersPasswords.forEach(SafePasswordHolder::clear);
+		checkArgument(electoralBoardMembersPasswordsCopy.size() >= 2, "There must be at least two passwords.");
 
 		LOGGER.debug("Constituting Electoral Board... [electionEventId: {}]", electionEventId);
 
 		final WorkflowTask workflowTask = new WorkflowTask(
-				() -> performConstitute(electionEventId, passwords),
+				() -> performConstitute(electionEventId, electoralBoardMembersPasswordsCopy),
 				() -> LOGGER.info("Constitution of the Electoral Board successful. [electionEventId: {}]", electionEventId),
 				throwable -> LOGGER.error("Constitution of the Electoral Board failed. [electionEventId: {}]", electionEventId, throwable)
 		);
@@ -75,11 +75,11 @@ public class ConstituteElectoralBoardService {
 		return electoralBoard.members();
 	}
 
-	private void performConstitute(final String electionEventId, final List<char[]> passwords) {
+	private void performConstitute(final String electionEventId, final List<SafePasswordHolder> electoralBoardMembersPasswords) {
 		final ElectoralBoard electoralBoard = electoralBoardService.getElectoralBoard();
 
 		LOGGER.debug("Constituting the Electoral Board... [electionEventId: {}]", electionEventId);
-		final boolean constituted = electoralBoardConfigService.constitute(electionEventId, electoralBoard.id(), passwords);
+		final boolean constituted = electoralBoardConfigService.constitute(electionEventId, electoralBoard.id(), electoralBoardMembersPasswords);
 		if (!constituted) {
 			throw new IllegalStateException(
 					"Failed to constitute the Electoral Board. [electionEventId: %s, electoralBoardId: %s]".formatted(electionEventId,
