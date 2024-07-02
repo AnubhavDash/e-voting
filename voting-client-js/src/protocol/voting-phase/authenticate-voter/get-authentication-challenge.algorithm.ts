@@ -19,7 +19,7 @@ import {validateExtendedAuthenticationFactor, validateUUID} from "../../../domai
 import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
 
 const AUTHENTICATION_STEPS: string[] = ["authenticateVoter", "sendVote", "confirmVote"];
-const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.fromString("115792089237316195423570985008687907853269984665640564039457584007913129639936");
+const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.ONE.shiftLeft(256);
 
 /**
  * Implements the GetAuthenticationChallenge algorithm described in the cryptographic protocol.
