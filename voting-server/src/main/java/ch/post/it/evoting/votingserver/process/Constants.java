@@ -10,8 +10,6 @@ import java.math.BigInteger;
  */
 public final class Constants {
 
-	public static final String PARAMETER_VALUE_TENANT_ID = "tenantId";
-
 	public static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 
 	public static final String PARAMETER_VALUE_BALLOT_ID = "ballotId";

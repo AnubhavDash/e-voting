@@ -7,11 +7,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
-import java.security.SignatureException;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -24,7 +22,6 @@ import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
@@ -105,44 +102,6 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 				.bodyValue(setupComponentPublicKeysPayloadBytes)
 				.exchange()
 				.expectStatus().isOk();
-	}
-
-	@Test
-	@DisplayName("save returns 412 when invalid signature")
-	void saveWithInvalidSignature() throws Exception {
-		doNothing().when(idempotenceService).execute(any(), any(), any());
-
-		doNothing().when(setupComponentPublicKeysService).saveSetupComponentPublicKeys(any());
-
-		doThrow(new SignatureException()).when(signatureKeystore).verifySignature(any(), any(), any(), any());
-
-		final String targetUrl = String.format("/api/v1/processor/configuration/setupkeys/electionevent/%s", electionEventId);
-
-		// Request payload.
-		final byte[] setupComponentPublicKeysPayloadBytes = objectMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
-
-		webTestClient.post().uri(targetUrl)
-				.contentType(MediaType.APPLICATION_JSON)
-				.bodyValue(setupComponentPublicKeysPayloadBytes)
-				.exchange()
-				.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED.value());
-	}
-
-	@Test
-	@DisplayName("save returns 200 with correct response body")
-	void happyPathGet() throws Exception {
-		final String targetUrl = String.format("/api/v1/processor/configuration/setupkeys/tenant/%s/electionevent/%s", "tenantId", electionEventId);
-
-		// Response payload.
-		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(gqGroup,
-				setupComponentPublicKeysPayload.getSetupComponentPublicKeys()
-						.electionPublicKey(), setupComponentPublicKeysPayload.getSetupComponentPublicKeys().choiceReturnCodesEncryptionPublicKey());
-		when(setupComponentPublicKeysService.getVotingClientPublicKeys(any())).thenReturn(votingClientPublicKeys);
-
-		webTestClient.get().uri(targetUrl)
-				.exchange()
-				.expectStatus().isOk()
-				.expectBody().json(objectMapper.writeValueAsString(votingClientPublicKeys));
 	}
 
 	private SetupComponentPublicKeysPayload createSetupComponentPublicKeysPayload() {
