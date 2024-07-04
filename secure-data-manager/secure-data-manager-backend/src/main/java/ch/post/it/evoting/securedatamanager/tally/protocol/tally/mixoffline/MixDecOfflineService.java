@@ -26,7 +26,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierValidationService;
 
 /**
@@ -38,16 +37,14 @@ public class MixDecOfflineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecOfflineService.class);
 
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private final IdentifierValidationService identifierValidationService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
-	public MixDecOfflineService(final ElectionEventContextPayloadService electionEventContextPayloadService,
+	public MixDecOfflineService(
 			final MixDecOfflineAlgorithm mixDecOfflineAlgorithm,
 			final IdentifierValidationService identifierValidationService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
 		this.identifierValidationService = identifierValidationService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
@@ -79,8 +76,11 @@ public class MixDecOfflineService {
 		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
-		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
-		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
+		checkArgument(encryptionGroup.equals(controlComponentShufflePayload.getEncryptionGroup()),
+				"The primes mapping table encryption group and the control component shuffle payload encryption group do not match.");
+
+		LOGGER.info("Mixing and decrypting. [electionEventId: {},  ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = controlComponentShufflePayload.getVerifiableDecryptions()
 				.getCiphertexts();
 
@@ -96,8 +96,8 @@ public class MixDecOfflineService {
 
 		final Instant start = Instant.now();
 
-		LOGGER.debug("Performing MixDecOffline algorithm... [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId,
-				ballotId, ballotBoxId);
+		LOGGER.debug("Performing MixDecOffline algorithm... [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
+				ballotBoxId);
 
 		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm.mixDecOffline(mixDecOfflineContext, mixDecOfflineInput);
 

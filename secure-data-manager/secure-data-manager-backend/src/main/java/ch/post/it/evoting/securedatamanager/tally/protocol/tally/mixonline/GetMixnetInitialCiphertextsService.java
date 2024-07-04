@@ -25,6 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
@@ -33,7 +34,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.G
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierValidationService;
 
 @Service
@@ -44,17 +44,14 @@ public class GetMixnetInitialCiphertextsService {
 
 	private final IdentifierValidationService identifierValidationService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 
 	public GetMixnetInitialCiphertextsService(
 			final IdentifierValidationService identifierValidationService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm) {
 		this.identifierValidationService = identifierValidationService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
 	}
 
@@ -77,11 +74,12 @@ public class GetMixnetInitialCiphertextsService {
 		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 
-		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
+		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
+		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		verifyConsistency(encryptionGroup, electionEventId, ballotBoxId, controlComponentBallotBoxPayloads);
 
 		final int numberOfEligibleVoters = verificationCardSetContext.getNumberOfVotingCards();
-		final int numberOfWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(verificationCardSetContext.getPrimesMappingTable());
+		final int numberOfWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 

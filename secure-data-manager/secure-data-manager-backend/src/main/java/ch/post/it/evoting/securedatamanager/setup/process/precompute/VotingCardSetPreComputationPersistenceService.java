@@ -42,6 +42,7 @@ import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayl
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -132,7 +133,8 @@ public class VotingCardSetPreComputationPersistenceService {
 
 		checkArgument(electionEventService.exists(electionEventId), "The election event id of the given context does not exist.");
 
-		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(precomputeContext.electionEventId());
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		// Load the configuration-anonymized
 		final Configuration configuration = evotingConfigService.load();
 
@@ -174,8 +176,8 @@ public class VotingCardSetPreComputationPersistenceService {
 				extendedAuthenticationFactors);
 		persistSetupComponentTallyDataPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs,
 				ballotBoxesByElectionEvent);
-		persistVoterAuthenticationData(precomputeContext, verificationCardIds, startVotingKeys, extendedAuthenticationFactors, ballotId,
-				configuration);
+		persistVoterAuthenticationData(precomputeContext, electionEventContextPayload, verificationCardIds, startVotingKeys,
+				extendedAuthenticationFactors, ballotId, configuration);
 
 		LOGGER.info("Successfully persisted all pre-computation payloads. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
@@ -348,9 +350,9 @@ public class VotingCardSetPreComputationPersistenceService {
 				electionEventId, verificationCardSetId);
 	}
 
-	private void persistVoterAuthenticationData(final VerificationCardSet precomputeContext, final List<String> verificationCardIds,
-			final List<String> startVotingKeys, final List<String> extendedAuthenticationFactors, final String ballotId,
-			final Configuration configuration) {
+	private void persistVoterAuthenticationData(final VerificationCardSet precomputeContext,
+			final ElectionEventContextPayload electionEventContextPayload, final List<String> verificationCardIds, final List<String> startVotingKeys,
+			final List<String> extendedAuthenticationFactors, final String ballotId, final Configuration configuration) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final String votingCardSetId = precomputeContext.votingCardSetId();
@@ -361,7 +363,7 @@ public class VotingCardSetPreComputationPersistenceService {
 				electionEventId, verificationCardSetId);
 
 		final GetVoterAuthenticationDataOutput getVoterAuthenticationDataOutput = getVoterAuthenticationDataService.getVoterAuthenticationData(
-				electionEventId, verificationCardSetId, configuration, startVotingKeys, extendedAuthenticationFactors);
+				electionEventContextPayload, verificationCardSetId, configuration, startVotingKeys, extendedAuthenticationFactors);
 
 		LOGGER.info("GetVoterAuthenticationData algorithm successfully performed. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);

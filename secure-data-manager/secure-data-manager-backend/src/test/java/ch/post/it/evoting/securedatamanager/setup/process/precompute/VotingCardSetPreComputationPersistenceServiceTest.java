@@ -139,7 +139,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 	@BeforeEach
 	void setUp() {
 		final GetVoterAuthenticationDataService getVoterAuthenticationDataService = new GetVoterAuthenticationDataService(
-				electionEventContextPayloadService, getVoterAuthenticationDataAlgorithm);
+				getVoterAuthenticationDataAlgorithm);
 		votingCardSetPrecomputationPersistenceService = new VotingCardSetPreComputationPersistenceService(
 				VOTING_CARD_ID_SUFFIX, electionEventService,
 				evotingConfigService, signatureKeystoreService, voterInitialCodesPayloadService, getVoterAuthenticationDataService,
@@ -175,7 +175,6 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 			generator.initialize(SIGNING_KEY_LENGTH);
 
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
-			when(electionEventContextPayloadService.loadEncryptionGroup(any())).thenReturn(gqGroup);
 			when(electionEventContextPayloadService.load(any())).thenReturn(electionEventContextPayload);
 			when(evotingConfigService.load()).thenReturn(getConfiguration());
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).remove(electionEventId, verificationCardSetId);

@@ -10,11 +10,15 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
@@ -36,28 +40,34 @@ public class VerificationCardSetPreComputeService {
 
 	private final BallotBoxService ballotBoxService;
 	private final GenVerDatService genVerDatService;
+	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventService electionEventService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final VotingCardSetPreComputationPersistenceService votingCardSetPrecomputationPersistenceService;
+	private final int chunkSize;
 
-	@Autowired
 	public VerificationCardSetPreComputeService(
 			final BallotBoxService ballotBoxService,
 			final GenVerDatService genVerDatService,
+			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventService electionEventService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final VotingCardSetPreComputationPersistenceService votingCardSetPrecomputationPersistenceService) {
+			final VotingCardSetPreComputationPersistenceService votingCardSetPrecomputationPersistenceService,
+			@Value("${choiceCodeGenerationChunkSize:100}")
+			final int chunkSize) {
 		this.ballotBoxService = ballotBoxService;
 		this.genVerDatService = genVerDatService;
+		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventService = electionEventService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.votingCardSetPrecomputationPersistenceService = votingCardSetPrecomputationPersistenceService;
+		this.chunkSize = chunkSize;
 	}
 
 	public void preComputeVerificationCardSet(final VerificationCardSet precomputeContext)
@@ -72,11 +82,17 @@ public class VerificationCardSetPreComputeService {
 				electionEventId, verificationCardSetId, votingCardSetId);
 
 		final int numberOfVotingCardsToGenerate = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		final ElGamalMultiRecipientPublicKey setupPublicKey = setupKeyPairService.load(electionEventId).getPublicKey();
+		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
+				verificationCardSetId);
+
 		LOGGER.debug(
 				"Generating voting cards... [numberOfVotingCardsToGenerate: {}, electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
 				numberOfVotingCardsToGenerate, electionEventId, verificationCardSetId, votingCardSetId);
 
-		final List<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfVotingCardsToGenerate);
+		final List<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfVotingCardsToGenerate, chunkSize,
+				electionEventContextPayload, setupPublicKey, primesMappingTable);
 
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(precomputeContext.electionEventId());
 		checkState(genVerDatOutputs.stream().parallel().map(GenVerDatOutput::getGroup).allMatch(group -> group.equals(encryptionGroup)),

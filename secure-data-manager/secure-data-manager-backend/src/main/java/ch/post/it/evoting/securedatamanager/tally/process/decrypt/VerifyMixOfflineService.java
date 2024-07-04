@@ -27,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -39,8 +40,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyMixDecOfflineService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyVotingClientProofsService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline.GetMixnetInitialCiphertextsService;
@@ -59,7 +60,7 @@ public class VerifyMixOfflineService {
 	private final IdentifierValidationService identifierValidationService;
 	private final VerifyVotingClientProofsService verifyVotingClientProofsService;
 	private final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
@@ -70,7 +71,7 @@ public class VerifyMixOfflineService {
 			final IdentifierValidationService identifierValidationService,
 			final VerifyVotingClientProofsService verifyVotingClientProofsService,
 			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
@@ -79,7 +80,7 @@ public class VerifyMixOfflineService {
 		this.identifierValidationService = identifierValidationService;
 		this.verifyVotingClientProofsService = verifyVotingClientProofsService;
 		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
@@ -118,16 +119,19 @@ public class VerifyMixOfflineService {
 				ballotBoxId);
 
 		// Verify mixnet payloads consistency.
-		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 		verifyConsistency(encryptionGroup, controlComponentBallotBoxPayloads, controlComponentShufflePayloads);
+
+		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
+				verificationCardSetContext.getVerificationCardSetId());
 
 		// After consistency checks, we know all payloads have the same votes, so we can pick one (first here).
 		final List<EncryptedVerifiableVote> confirmedEncryptedVotes = controlComponentBallotBoxPayloads.get(0).getConfirmedEncryptedVotes();
 
 		// The algorithm VerifyVotingClientProofs runs with at least one confirmed vote
 		if (!confirmedEncryptedVotes.isEmpty()) {
-			checkState(verifyVotingClientProofsService.verifyVotingClientProofs(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
-							confirmedEncryptedVotes),
+			checkState(verifyVotingClientProofsService.verifyVotingClientProofs(verificationCardSetContext, setupComponentPublicKeys,
+							setupComponentTallyDataPayload, confirmedEncryptedVotes),
 					"The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId,
 					ballotId, ballotBoxId);
 			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
@@ -205,8 +209,8 @@ public class VerifyMixOfflineService {
 
 		final boolean isSignatureValid;
 		try {
-			isSignatureValid = signatureKeystore.verifySignature(Alias.SDM_CONFIG, setupComponentPublicKeysPayload,
-					additionalContextData, signature.signatureContents());
+			isSignatureValid = signatureKeystore.verifySignature(Alias.SDM_CONFIG, setupComponentPublicKeysPayload, additionalContextData,
+					signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the setup component public keys. [electionEventId: %s]", electionEventId));
@@ -217,6 +221,37 @@ public class VerifyMixOfflineService {
 					String.format("[electionEventId: %s]", electionEventId));
 		}
 		return setupComponentPublicKeysPayload;
+	}
+
+	private SetupComponentTallyDataPayload loadSetupComponentTallyDataPayload(final String electionEventId, final String verificationCardSetId) {
+		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = setupComponentTallyDataPayloadService.load(electionEventId,
+				verificationCardSetId);
+
+		final CryptoPrimitivesSignature signature = setupComponentTallyDataPayload.getSignature();
+
+		checkState(signature != null,
+				"The signature of the setup component tally data payload is null. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
+
+		final boolean isSignatureValid;
+		try {
+			isSignatureValid = signatureKeystore.verifySignature(Alias.SDM_CONFIG, setupComponentTallyDataPayload, additionalContextData,
+					setupComponentTallyDataPayload.getSignature().signatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format(
+							"Could not verify the signature of the setup component tally data payload. [electionEventId: %s, verificationCardSetId: %s]",
+							electionEventId, verificationCardSetId));
+		}
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(SetupComponentTallyDataPayload.class,
+					String.format("[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId));
+		}
+
+		return setupComponentTallyDataPayload;
 	}
 
 	private List<ControlComponentBallotBoxPayload> loadControlComponentBallotBoxPayloads(final String electionEventId, final String ballotId,

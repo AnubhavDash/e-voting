@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -25,9 +26,11 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -36,7 +39,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierValidationService;
 
@@ -53,8 +55,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	private static ControlComponentShufflePayload controlComponentShufflePayload;
 	private static List<SafePasswordHolder> electoralBoardPasswords;
 	private MixDecOfflineService mixDecOfflineService;
-	private ElectionEventService electionEventService;
-	private BallotBoxService ballotBoxService;
 
 	@BeforeAll
 	static void setUpSuite() {
@@ -75,16 +75,14 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@BeforeEach
 	void setUp() {
 		final MixDecOfflineAlgorithm mixDecOfflineAlgorithm = mock(MixDecOfflineAlgorithm.class);
-		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		electionEventService = mock(ElectionEventService.class);
-		ballotBoxService = mock(BallotBoxService.class);
+		final ElectionEventService electionEventService = mock(ElectionEventService.class);
+		final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 		final IdentifierValidationService identifierValidationService = new IdentifierValidationService(electionEventService, ballotBoxService);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
 		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(1);
 
-		mixDecOfflineService = new MixDecOfflineService(electionEventContextPayloadService, mixDecOfflineAlgorithm, identifierValidationService,
-				primesMappingTableAlgorithms);
+		mixDecOfflineService = new MixDecOfflineService(mixDecOfflineAlgorithm, identifierValidationService, primesMappingTableAlgorithms);
 
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 		when(ballotBoxService.getBallotBoxesId(electionEventId)).thenReturn(List.of(ballotBoxId));
@@ -192,5 +190,29 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final String expectedMessage = String.format(
 				"The given ballot ID does not belong to the given ballot box ID. [ballotId: %s, ballotBoxId: %s]", nonExistingBallotId, ballotBoxId);
 		assertEquals(expectedMessage, exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("mixDecOffline with different encryption group throws IllegalArgumentException")
+	void mixDecryptWithNonMatchingEncryptionGroup() {
+		final GqGroup anotherEncryptionGroup = GroupTestData.getDifferentGqGroup(controlComponentShufflePayload.getEncryptionGroup());
+
+		final PrimesMappingTable anotherPrimesMappingTable = mock(PrimesMappingTable.class);
+		when(anotherPrimesMappingTable.getEncryptionGroup()).thenReturn(anotherEncryptionGroup);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> mixDecOfflineService.mixDecOffline(electionEventId, ballotId, ballotBoxId, anotherPrimesMappingTable,
+						controlComponentShufflePayload, electoralBoardPasswords));
+
+		final String expectedMessage = "The primes mapping table encryption group and the control component shuffle payload encryption group do not match.";
+		assertEquals(expectedMessage, exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("mixDecOffline with valid parameters does not throw")
+	void mixDecOfflineWithValidParameters() {
+		assertDoesNotThrow(
+				() -> mixDecOfflineService.mixDecOffline(electionEventId, ballotId, ballotBoxId, primesMappingTable, controlComponentShufflePayload,
+						electoralBoardPasswords));
 	}
 }

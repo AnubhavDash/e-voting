@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -27,8 +26,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -36,22 +33,16 @@ public class SetupTallyEBService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupTallyEBService.class);
 
-	private final ElectionEventService electionEventService;
 	private final SetupTallyEBAlgorithm setupTallyEBAlgorithm;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
-	public SetupTallyEBService(final ElectionEventService electionEventService,
-			final SetupTallyEBAlgorithm setupTallyEBAlgorithm,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
-		this.electionEventService = electionEventService;
+	public SetupTallyEBService(final SetupTallyEBAlgorithm setupTallyEBAlgorithm) {
 		this.setupTallyEBAlgorithm = setupTallyEBAlgorithm;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
 	 * Invokes the SetupTallyEB algorithm.
 	 *
-	 * @param electionEventId                the election event id. Must be non-null and a valid UUID.
+	 * @param electionEventContextPayload    the election event context payload. Must be non-null.
 	 * @param electoralBoardMembersPasswords the passwords of the electoral board members. Must be non-null and a valid EBPassword.
 	 * @param controlComponentPublicKeys     the control component public keys. Must be non-null.
 	 * @throws NullPointerException      if any parameter is null.
@@ -62,10 +53,9 @@ public class SetupTallyEBService {
 	 *                                    <li>there is a wrong number of control component public keys.</li>
 	 *                                   </ul>
 	 */
-	public SetupTallyEBOutput setupTallyEB(final String electionEventId, final List<SafePasswordHolder> electoralBoardMembersPasswords,
+	public SetupTallyEBOutput setupTallyEB(final ElectionEventContextPayload electionEventContextPayload, final List<SafePasswordHolder> electoralBoardMembersPasswords,
 			final List<ControlComponentPublicKeys> controlComponentPublicKeys) {
-		validateUUID(electionEventId);
-		checkArgument(electionEventService.exists(electionEventId));
+		checkNotNull(electionEventContextPayload);
 		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
@@ -75,9 +65,7 @@ public class SetupTallyEBService {
 		checkArgument(controlComponentPublicKeysCopy.size() == NODE_IDS.size(),
 				"Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS, controlComponentPublicKeysCopy.size());
 
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeysCopy.stream()
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
@@ -87,6 +75,7 @@ public class SetupTallyEBService {
 
 		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmElectionPublicKeys, ccmSchnorrProofs, electoralBoardMembersPasswords);
 
+		final String electionEventId = electionEventContext.electionEventId();
 		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);
 
 		return setupTallyEBAlgorithm.setupTallyEB(electionEventContext, setupTallyEBInput);

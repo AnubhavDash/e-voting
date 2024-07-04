@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +43,6 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBo
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierValidationService;
 
 @DisplayName("getMixnetInitialCiphertexts called with")
@@ -67,10 +65,9 @@ class GetMixnetInitialCiphertextsServiceTest {
 		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
 		final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(createHash(),
 				createBase64(), createElGamal());
-		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 		getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(identifierValidationService, primesMappingTableAlgorithms,
-				electionEventContextPayloadService, getMixnetInitialCiphertextsAlgorithm);
+				getMixnetInitialCiphertextsAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
@@ -87,8 +84,6 @@ class GetMixnetInitialCiphertextsServiceTest {
 				verificationCardSetContext.getBallotBoxId(), psi, delta);
 
 		doNothing().when(identifierValidationService).validateBallotBoxRelatedIds(electionEventId, verificationCardSetContext.getBallotBoxId());
-		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId))
-				.thenReturn(electionEventContextPayload.getEncryptionGroup());
 	}
 
 	private static Stream<Arguments> provideNullParameters() {

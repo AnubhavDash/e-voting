@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,53 +28,41 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @DisplayName("genVerCardSetKeys called with")
 class GenVerCardSetKeysServiceTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final ElectionEventService electionEventService = mock(ElectionEventService.class);
-
 	private static GenVerCardSetKeysService genVerCardSetKeysService;
-	private static String electionEventId;
 	private static List<ControlComponentPublicKeys> controlComponentPublicKeys;
+	private static ElectionEventContextPayload electionEventContextPayload;
 
 	@BeforeAll
 	static void setUpAll() {
 		final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm = spy(new VerifyCCSchnorrProofsAlgorithm(createZeroKnowledgeProof()));
 		final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm = new GenVerCardSetKeysAlgorithm(createElGamal(), verifyCCSchnorrProofsAlgorithm);
-		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		genVerCardSetKeysService = new GenVerCardSetKeysService(genVerCardSetKeysAlgorithm, electionEventService, electionEventContextPayloadService);
+		genVerCardSetKeysService = new GenVerCardSetKeysService(genVerCardSetKeysAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
+		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		electionEventId = electionEventContext.electionEventId();
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(encryptionGroup)
 				.generate(electionEventContext.maximumNumberOfSelections(), electionEventContext.maximumNumberOfWriteInsPlusOne())
 				.getSetupComponentPublicKeys();
 		controlComponentPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys();
-
-		when(electionEventService.exists(electionEventId)).thenReturn(true);
-
-		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
 
 		doReturn(true).when(verifyCCSchnorrProofsAlgorithm).verifyCCSchnorrProofs(any(), any());
 	}
@@ -86,35 +73,18 @@ class GenVerCardSetKeysServiceTest {
 
 		return Stream.of(
 				Arguments.of(null, controlComponentPublicKeys),
-				Arguments.of(electionEventId, null),
-				Arguments.of(electionEventId, controlComponentPublicKeysWithNull)
+				Arguments.of(electionEventContextPayload, null),
+				Arguments.of(electionEventContextPayload, controlComponentPublicKeysWithNull)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
-	void genVerCardSetKeysWithNullParametersThrows(final String electionEventId, final List<ControlComponentPublicKeys> controlComponentPublicKeys) {
+	void genVerCardSetKeysWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload,
+			final List<ControlComponentPublicKeys> controlComponentPublicKeys) {
 		assertThrows(NullPointerException.class,
-				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventId, controlComponentPublicKeys));
-	}
-
-	@Test
-	@DisplayName("invalid election event id throws FailedValidationException")
-	void genVerCardSetKeysWithInvalidElectionEventIdThrows() {
-		assertThrows(FailedValidationException.class,
-				() -> genVerCardSetKeysService.genVerCardSetKeys("InvalidElectionEventId", controlComponentPublicKeys));
-	}
-
-	@Test
-	@DisplayName("non existent election event id throws IllegalArgumentException")
-	void genVerCardSetKeysWithNonExistentElectionEventIdThrows() {
-		final String nonExistentElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-
-		when(electionEventService.exists(nonExistentElectionEventId)).thenReturn(false);
-
-		assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysService.genVerCardSetKeys(nonExistentElectionEventId, controlComponentPublicKeys));
+				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, controlComponentPublicKeys));
 	}
 
 	@Test
@@ -123,7 +93,7 @@ class GenVerCardSetKeysServiceTest {
 		final List<ControlComponentPublicKeys> tooFewControlComponentPublicKeys = List.of();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventId, tooFewControlComponentPublicKeys));
+				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, tooFewControlComponentPublicKeys));
 
 		final String expected = String.format("Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS,
 				tooFewControlComponentPublicKeys.size());
@@ -131,10 +101,64 @@ class GenVerCardSetKeysServiceTest {
 	}
 
 	@Test
+	@DisplayName("encryption group of election event context payload does not match encryption group of control component public keys throws IllegalArgumentException")
+	void genVerCardSetKeysWithInconsistentGroupsThrows() {
+		final ElectionEventContextPayload anotherElectionEventContextPayload = mock(ElectionEventContextPayload.class);
+		when(anotherElectionEventContextPayload.getEncryptionGroup()).thenReturn(
+				GroupTestData.getDifferentGqGroup(electionEventContextPayload.getEncryptionGroup()));
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> genVerCardSetKeysService.genVerCardSetKeys(anotherElectionEventContextPayload, controlComponentPublicKeys));
+
+		assertEquals(
+				"The encryption group of the control component public keys does not match the encryption group of the election event context payload.",
+				Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("all ccrjChoiceReturnCodesEncryptionPublicKey elements must belong to the same group throws IllegalArgumentException")
+	void genVerCardSetKeysWithDifferentGroupsThrows() {
+		final ControlComponentPublicKeys anotherControlComponentPublicKeys = mock(ControlComponentPublicKeys.class);
+		final ElGamalMultiRecipientPublicKey anotherElGamalMultiRecipientPublicKey = mock(ElGamalMultiRecipientPublicKey.class);
+		when(anotherControlComponentPublicKeys.ccrjChoiceReturnCodesEncryptionPublicKey()).thenReturn(anotherElGamalMultiRecipientPublicKey);
+		when(anotherElGamalMultiRecipientPublicKey.getGroup()).thenReturn(
+				GroupTestData.getDifferentGqGroup(controlComponentPublicKeys.getFirst().ccrjChoiceReturnCodesEncryptionPublicKey().getGroup()));
+
+		final List<ControlComponentPublicKeys> controlComponentPublicKeysWithDifferentGroups = new ArrayList<>(controlComponentPublicKeys);
+		controlComponentPublicKeysWithDifferentGroups.set(1, anotherControlComponentPublicKeys);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, controlComponentPublicKeysWithDifferentGroups));
+
+		assertEquals("All ccrjChoiceReturnCodesEncryptionPublicKey elements must belong to the same group.",
+				Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("all ccrjSchnorrProofs elements must belong to the same group throws IllegalArgumentException")
+	void genVerCardSetKeysWithDifferentGroupsSchnorrProofsThrows() {
+		final ControlComponentPublicKeys anotherControlComponentPublicKeys = mock(ControlComponentPublicKeys.class);
+		final ElGamalMultiRecipientPublicKey originalElGamalMultiRecipientPublicKey = controlComponentPublicKeys.getFirst()
+				.ccrjChoiceReturnCodesEncryptionPublicKey();
+		when(anotherControlComponentPublicKeys.ccrjChoiceReturnCodesEncryptionPublicKey()).thenReturn(originalElGamalMultiRecipientPublicKey);
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = mock(GroupVector.class);
+		when(anotherControlComponentPublicKeys.ccrjSchnorrProofs()).thenReturn(schnorrProofs);
+		when(schnorrProofs.getGroup()).thenReturn(
+				GroupTestData.getDifferentZqGroup(controlComponentPublicKeys.getFirst().ccmjSchnorrProofs().getGroup()));
+
+		final List<ControlComponentPublicKeys> controlComponentPublicKeysWithDifferentGroups = new ArrayList<>(controlComponentPublicKeys);
+		controlComponentPublicKeysWithDifferentGroups.set(1, anotherControlComponentPublicKeys);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, controlComponentPublicKeysWithDifferentGroups));
+
+		assertEquals("All ccrjSchnorrProofs elements must belong to the same group.", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
 	@DisplayName("valid parameters does not throw")
 	void genVerCardSetKeysWithValidParametersDoesNotThrow() {
-		assertDoesNotThrow(
-				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventId, controlComponentPublicKeys));
+		assertDoesNotThrow(() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, controlComponentPublicKeys));
 	}
 
 }

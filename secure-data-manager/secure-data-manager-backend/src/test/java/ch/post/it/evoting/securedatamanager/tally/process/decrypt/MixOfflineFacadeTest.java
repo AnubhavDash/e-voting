@@ -55,6 +55,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallo
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.ProcessPlaintextsService;
@@ -84,6 +85,9 @@ class MixOfflineFacadeTest {
 
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private ElectionEventContextPayloadService electionEventContextPayloadService;
+
+	@Mock
+	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	@Mock
 	private SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
@@ -129,13 +133,13 @@ class MixOfflineFacadeTest {
 					BaseEncodingFactory.createBase64(),
 					ElGamalFactory.createElGamal());
 			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(
-					identifierValidationService, primesMappingTableAlgorithms, electionEventContextPayloadService,
+					identifierValidationService, primesMappingTableAlgorithms,
 					getMixnetInitialCiphertextsAlgorithm);
 			final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
 			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(signatureKeystoreSdmTallyService,
 					verifyMixDecOfflineService, identifierValidationService, verifyVotingClientProofsService, getMixnetInitialCiphertextsService,
-					electionEventContextPayloadService, setupComponentPublicKeysPayloadService, controlComponentShufflePayloadFileRepository,
+					setupComponentTallyDataPayloadService, setupComponentPublicKeysPayloadService, controlComponentShufflePayloadFileRepository,
 					controlComponentBallotBoxPayloadFileRepository);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, mixDecOfflineService, verifyMixOfflineService, processPlaintextsService,

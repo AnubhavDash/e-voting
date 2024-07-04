@@ -26,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -34,7 +35,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierValidationService;
 
 @Service
@@ -46,17 +46,14 @@ public class VerifyMixDecOfflineService {
 	private final IdentifierValidationService identifierValidationService;
 	private final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public VerifyMixDecOfflineService(
 			final IdentifierValidationService identifierValidationService,
 			final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.identifierValidationService = identifierValidationService;
 		this.verifyMixDecOfflineAlgorithm = verifyMixDecOfflineAlgorithm;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -80,10 +77,11 @@ public class VerifyMixDecOfflineService {
 		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 
-		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
+		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
+		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		verifyConsistency(encryptionGroup, electionEventId, ballotBoxId, controlComponentShufflePayloads);
 
-		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(verificationCardSetContext.getPrimesMappingTable());
+		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKey = setupComponentPublicKeys.combinedControlComponentPublicKeys()

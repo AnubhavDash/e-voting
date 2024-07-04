@@ -6,8 +6,6 @@ package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.util.stream.Stream;
 
@@ -42,7 +40,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 @DisplayName("processPlaintexts called with")
 class ProcessPlaintextsServiceTest {
@@ -66,8 +63,7 @@ class ProcessPlaintextsServiceTest {
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(createElGamal(), new FactorizeAlgorithm(),
 				decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
-		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm, electionEventContextPayloadService);
+		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm);
 
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -87,8 +83,6 @@ class ProcessPlaintextsServiceTest {
 		);
 		tallyComponentShufflePayload = new TallyComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId,
 				controlComponentShufflePayload.getVerifiableShuffle(), verifiablePlaintextDecryption);
-
-		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(encryptionGroup);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {

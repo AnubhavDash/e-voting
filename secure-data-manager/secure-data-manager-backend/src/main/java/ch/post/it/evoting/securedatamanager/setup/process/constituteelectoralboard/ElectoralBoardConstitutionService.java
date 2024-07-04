@@ -23,10 +23,12 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @Service
@@ -41,6 +43,7 @@ public class ElectoralBoardConstitutionService {
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
 	private final ElectionEventService electionEventService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ElectoralBoardConstitutionService(
 			final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
@@ -48,13 +51,15 @@ public class ElectoralBoardConstitutionService {
 			final SetupTallyEBService setupTallyEBService,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
 			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
-			final ElectionEventService electionEventService) {
+			final ElectionEventService electionEventService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
 		this.genVerCardSetKeysService = genVerCardSetKeysService;
 		this.setupTallyEBService = setupTallyEBService;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
 		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
 		this.electionEventService = electionEventService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -83,18 +88,20 @@ public class ElectoralBoardConstitutionService {
 		checkArgument(electoralBoardMembersPasswords.size() == electoralBoardMembersHashes.size());
 
 		LOGGER.debug("Loading control component public keys... [electionEventId: {}]", electionEventId);
-
 		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.loadOrderByNodeId(
 				electionEventId);
-
 		LOGGER.debug("Loaded control component public keys. [electionEventId: {}]", electionEventId);
 
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysService.genVerCardSetKeys(electionEventId,
+		LOGGER.debug("Loading election event context payload... [electionEventId: {}]", electionEventId);
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		LOGGER.debug("Loaded election event context payload. [electionEventId: {}]", electionEventId);
+
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload,
 				controlComponentPublicKeys);
 
 		LOGGER.info("GenVerCardSetKeys algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
-		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBService.setupTallyEB(electionEventId, electoralBoardMembersPasswords, controlComponentPublicKeys);
+		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords, controlComponentPublicKeys);
 
 		LOGGER.info("Setup Tally EB algorithm successfully performed. [electionEventId: {}]", electionEventId);
 

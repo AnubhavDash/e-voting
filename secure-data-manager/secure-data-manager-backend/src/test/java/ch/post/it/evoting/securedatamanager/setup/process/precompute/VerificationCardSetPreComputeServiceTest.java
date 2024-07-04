@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -42,6 +43,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFac
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatService;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
@@ -84,10 +86,12 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
 	private VotingCardSetPreComputationPersistenceService votingCardSetPrecomputationPersistenceService;
-	@InjectMocks
-	private VerificationCardSetPreComputeService verificationCardSetPreComputeService;
 	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
+	@Mock
+	private SetupKeyPairService setupKeyPairService;
+
+	private VerificationCardSetPreComputeService verificationCardSetPreComputeService;
 
 	@BeforeAll
 	static void setUp() throws NoSuchAlgorithmException, NoSuchProviderException {
@@ -100,6 +104,16 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 		generator.initialize(SIGNING_KEY_LENGTH);
 	}
 
+	@BeforeEach
+	void setUpEach() {
+		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, RandomFactory.createRandom());
+		when(setupKeyPairService.load(any())).thenReturn(keyPair);
+
+		verificationCardSetPreComputeService = new VerificationCardSetPreComputeService(ballotBoxService, genVerDatService, setupKeyPairService,
+				electionEventService, votingCardSetRepository, configurationEntityStatusService, electionEventContextPayloadService,
+				votingCardSetPrecomputationPersistenceService, 100);
+	}
+
 	@Test
 	void precompute() throws ResourceNotFoundException {
 
@@ -110,7 +124,7 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 
 		when(electionEventContextPayloadService.loadEncryptionGroup(any())).thenReturn(gqGroup);
 
-		when(genVerDatService.genVerDat(any(), anyInt())).thenReturn(
+		when(genVerDatService.genVerDat(any(), anyInt(), anyInt(), any(), any(), any())).thenReturn(
 				List.of(getGenVerDatOutput(
 								random.genRandomString(ID_LENGTH, base16Alphabet),
 								random.genRandomString(ID_LENGTH, base16Alphabet),
@@ -142,7 +156,7 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 		final String prefix = "{\"" + JsonConstants.RESULT + "\":[";
 		final String ballotBox = "{ \"id\": \"" + BALLOT_BOX_ID
 				+ "\", \"defaultTitle\": \"Ballot Box Title\", \"defaultDescription\": \"Ballot Box Description\", \"alias\": \""
-				+ BALLOT_ALIAS_LIST.get(0)
+				+ BALLOT_ALIAS_LIST.getFirst()
 				+ "\", "
 				+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\"," + "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
 				+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
@@ -151,7 +165,6 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 		when(ballotBoxService.listByElectionEvent(any())).thenReturn(prefix + ballotBox + suffix);
 		when(ballotBoxService.listAliases(any())).thenReturn(BALLOT_ALIAS_LIST);
 		when(votingCardSetRepository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(10);
-		//		when(votingCardSetRepository.getBallotBoxId(any())).thenReturn(BALLOT_BOX_ID);
 	}
 
 	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {

@@ -41,7 +41,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 @DisplayName("getVoterAuthenticationData called with")
 class GetVoterAuthenticationDataServiceTest {
@@ -49,30 +48,26 @@ class GetVoterAuthenticationDataServiceTest {
 	private static final Random random = RandomFactory.createRandom();
 
 	private static GetVoterAuthenticationDataService getVoterAuthenticationDataService;
-	private static String electionEventId;
 	private static String verificationCardSetId;
 	private static Configuration configuration;
 	private static List<String> startVotingKeys;
 	private static List<String> extendedAuthenticationFactors;
+	private static ElectionEventContextPayload electionEventContextPayload;
 
 	@BeforeAll
 	static void setUpAll() {
 		final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = mock(GetVoterAuthenticationDataAlgorithm.class);
-		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		getVoterAuthenticationDataService = new GetVoterAuthenticationDataService(electionEventContextPayloadService,
-				getVoterAuthenticationDataAlgorithm);
+		getVoterAuthenticationDataService = new GetVoterAuthenticationDataService(getVoterAuthenticationDataAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
-		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		verificationCardSetId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().getFirst()
 				.getVerificationCardSetId();
 		configuration = new Configuration().withContest(
 				new ContestType().withExtendedAuthenticationKeys(new ExtendedAuthenticationKeysDefinitionType().withKeyName(BIRTH_DATE)));
 
 		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext()
-				.verificationCardSetContexts()
-				.stream()
+				.verificationCardSetContexts().stream()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
 				.map(VerificationCardSetContext::getNumberOfVotingCards)
 				.collect(MoreCollectors.onlyElement());
@@ -83,13 +78,10 @@ class GetVoterAuthenticationDataServiceTest {
 				.mapToObj(ignored -> String.join("", random.genUniqueDecimalStrings(4, 2)))
 				.toList();
 
-		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
-
-		when(getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(any(), any()))
-				.thenReturn(new GetVoterAuthenticationDataOutput(
-						List.of(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())),
-						List.of(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance())))
-				);
+		when(getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(any(), any())).thenReturn(new GetVoterAuthenticationDataOutput(
+				List.of(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())),
+				List.of(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance())))
+		);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
@@ -101,30 +93,25 @@ class GetVoterAuthenticationDataServiceTest {
 
 		return Stream.of(
 				Arguments.of(null, verificationCardSetId, configuration, startVotingKeys, extendedAuthenticationFactors),
-				Arguments.of(electionEventId, null, configuration, startVotingKeys, extendedAuthenticationFactors),
-				Arguments.of(electionEventId, verificationCardSetId, null, startVotingKeys, extendedAuthenticationFactors),
-				Arguments.of(electionEventId, verificationCardSetId, configuration, null, extendedAuthenticationFactors),
-				Arguments.of(electionEventId, verificationCardSetId, configuration, startVotingKeysWithNull, extendedAuthenticationFactors),
-				Arguments.of(electionEventId, verificationCardSetId, configuration, startVotingKeys, null),
-				Arguments.of(electionEventId, verificationCardSetId, configuration, startVotingKeys, extendedAuthenticationFactorsWithNull)
+				Arguments.of(electionEventContextPayload, null, configuration, startVotingKeys, extendedAuthenticationFactors),
+				Arguments.of(electionEventContextPayload, verificationCardSetId, null, startVotingKeys, extendedAuthenticationFactors),
+				Arguments.of(electionEventContextPayload, verificationCardSetId, configuration, null, extendedAuthenticationFactors),
+				Arguments.of(electionEventContextPayload, verificationCardSetId, configuration, startVotingKeysWithNull,
+						extendedAuthenticationFactors),
+				Arguments.of(electionEventContextPayload, verificationCardSetId, configuration, startVotingKeys, null),
+				Arguments.of(electionEventContextPayload, verificationCardSetId, configuration, startVotingKeys,
+						extendedAuthenticationFactorsWithNull)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
-	void getVoterAuthenticationDataWithNullParametersThrows(final String electionEventId, final String verificationCardSetId,
-			final Configuration configuration, final List<String> startVotingKeys, final List<String> extendedAuthenticationFactors) {
+	void getVoterAuthenticationDataWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload,
+			final String verificationCardSetId, final Configuration configuration, final List<String> startVotingKeys,
+			final List<String> extendedAuthenticationFactors) {
 		assertThrows(NullPointerException.class,
-				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventId, verificationCardSetId, configuration,
-						startVotingKeys, extendedAuthenticationFactors));
-	}
-
-	@Test
-	@DisplayName("invalid election event id throws FailedValidationException")
-	void getVoterAuthenticationDataWithInvalidElectionEventIdThrows() {
-		assertThrows(FailedValidationException.class,
-				() -> getVoterAuthenticationDataService.getVoterAuthenticationData("InvalidElectionEventId", verificationCardSetId, configuration,
+				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventContextPayload, verificationCardSetId, configuration,
 						startVotingKeys, extendedAuthenticationFactors));
 	}
 
@@ -132,8 +119,8 @@ class GetVoterAuthenticationDataServiceTest {
 	@DisplayName("invalid verification card set id throws FailedValidationException")
 	void getVoterAuthenticationDataWithInvalidVerificationCardSetIdThrows() {
 		assertThrows(FailedValidationException.class,
-				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventId, "InvalidVerificationCardSetId", configuration,
-						startVotingKeys, extendedAuthenticationFactors));
+				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventContextPayload, "InvalidVerificationCardSetId",
+						configuration, startVotingKeys, extendedAuthenticationFactors));
 	}
 
 	@Test
@@ -145,8 +132,8 @@ class GetVoterAuthenticationDataServiceTest {
 		invalidConfiguration.setContest(new ContestType().withExtendedAuthenticationKeys(multipleExtendedAuthenticationFactors));
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventId, verificationCardSetId, invalidConfiguration,
-						startVotingKeys, extendedAuthenticationFactors));
+				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventContextPayload, verificationCardSetId,
+						invalidConfiguration, startVotingKeys, extendedAuthenticationFactors));
 
 		final String expected = String.format("There must be a single extended authentication key name. [size: %s]",
 				multipleExtendedAuthenticationFactors.getKeyName().size());
@@ -162,8 +149,8 @@ class GetVoterAuthenticationDataServiceTest {
 		invalidConfiguration.setContest(new ContestType().withExtendedAuthenticationKeys(invalidExtendedAuthenticationFactor));
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventId, verificationCardSetId, invalidConfiguration,
-						startVotingKeys, extendedAuthenticationFactors));
+				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventContextPayload, verificationCardSetId,
+						invalidConfiguration, startVotingKeys, extendedAuthenticationFactors));
 
 		final String expected = String.format("Unsupported extended authentication factor. [name: %s]",
 				invalidExtendedAuthenticationFactor.getKeyName().getFirst());
@@ -173,8 +160,9 @@ class GetVoterAuthenticationDataServiceTest {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void getVoterAuthenticationDataWithValidParametersDoesNotThrow() {
-		assertDoesNotThrow(() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventId, verificationCardSetId, configuration,
-				startVotingKeys, extendedAuthenticationFactors));
+		assertDoesNotThrow(
+				() -> getVoterAuthenticationDataService.getVoterAuthenticationData(electionEventContextPayload, verificationCardSetId, configuration,
+						startVotingKeys, extendedAuthenticationFactors));
 	}
 
 }

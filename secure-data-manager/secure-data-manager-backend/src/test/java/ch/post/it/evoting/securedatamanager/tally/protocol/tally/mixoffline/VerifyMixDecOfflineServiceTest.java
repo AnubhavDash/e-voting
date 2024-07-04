@@ -74,7 +74,7 @@ class VerifyMixDecOfflineServiceTest {
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 		verifyMixDecOfflineService = new VerifyMixDecOfflineService(identifierValidationService, verifyMixDecOfflineAlgorithm,
-				primesMappingTableAlgorithms, electionEventContextPayloadService);
+				primesMappingTableAlgorithms);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
@@ -98,7 +98,6 @@ class VerifyMixDecOfflineServiceTest {
 		);
 
 		doNothing().when(identifierValidationService).validateBallotBoxRelatedIds(electionEventId, verificationCardSetContext.getBallotBoxId());
-		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(encryptionGroup);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {

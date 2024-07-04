@@ -23,9 +23,13 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.CombineEncLongCodeSharesOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.CombineEncLongCodeSharesService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenCMTableOutput;
@@ -42,8 +46,10 @@ public class VotingCardSetDataGenerationService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDataGenerationService.class);
 
 	private final GenCMTableService genCMTableService;
+	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventService electionEventService;
 	private final VotingCardSetRepository votingCardSetRepository;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final CombineEncLongCodeSharesService combineEncLongCodeSharesService;
 	private final NodeContributionsResponsesService nodeContributionsResponsesService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -51,15 +57,21 @@ public class VotingCardSetDataGenerationService {
 
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
-	public VotingCardSetDataGenerationService(final GenCMTableService genCMTableService, final ElectionEventService electionEventService,
-			final VotingCardSetRepository votingCardSetRepository, final CombineEncLongCodeSharesService combineEncLongCodeSharesService,
+	public VotingCardSetDataGenerationService(final GenCMTableService genCMTableService,
+			final SetupKeyPairService setupKeyPairService,
+			final ElectionEventService electionEventService,
+			final VotingCardSetRepository votingCardSetRepository,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
+			final CombineEncLongCodeSharesService combineEncLongCodeSharesService,
 			final NodeContributionsResponsesService nodeContributionsResponsesService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.genCMTableService = genCMTableService;
+		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventService = electionEventService;
 		this.votingCardSetRepository = votingCardSetRepository;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.combineEncLongCodeSharesService = combineEncLongCodeSharesService;
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -95,6 +107,12 @@ public class VotingCardSetDataGenerationService {
 						+ " [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunks: {}]", electionEventId, votingCardSetId,
 				verificationCardSetId, nodeContributionsChunkPaths.size());
 
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
+				verificationCardSetId);
+		final List<String> correctnessInformation = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable, List.of());
+		final ElGamalMultiRecipientPrivateKey setupSecretKey = setupKeyPairService.load(electionEventId).getPrivateKey();
+
 		final List<ReturnCodesGenerationOutputChunk> returnCodesGenerationOutputChunks = nodeContributionsChunkPaths.stream().parallel()
 				.map(nodeContributionsPath -> {
 					// Load node contributions chunk and convert it
@@ -106,13 +124,14 @@ public class VotingCardSetDataGenerationService {
 					final int chunkId = encryptedNodeLongReturnCodeSharesChunk.getChunkId();
 
 					final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput = combineEncLongCodeSharesService.combineEncLongCodeShares(
-							electionEventId, verificationCardSetId, encryptedNodeLongReturnCodeSharesChunk);
+							electionEventContextPayload, primesMappingTable, verificationCardSetId, encryptedNodeLongReturnCodeSharesChunk,
+							setupSecretKey);
 					LOGGER.info(
 							"Encrypted long return code shares successfully combined. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
 							electionEventId, votingCardSetId, verificationCardSetId, chunkId);
 
-					final GenCMTableOutput genCMTableOutput = genCMTableService.genCMTable(electionEventId, encryptedNodeLongReturnCodeSharesChunk,
-							combineEncLongCodeSharesOutput);
+					final GenCMTableOutput genCMTableOutput = genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation,
+							setupSecretKey, encryptedNodeLongReturnCodeSharesChunk, combineEncLongCodeSharesOutput);
 					LOGGER.info(
 							"Return codes mapping table successfully generated. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
 							electionEventId, votingCardSetId, verificationCardSetId, chunkId);
@@ -121,10 +140,10 @@ public class VotingCardSetDataGenerationService {
 							combineEncLongCodeSharesOutput.getLongVoteCastReturnCodesAllowList(), genCMTableOutput);
 				}).toList();
 
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream().parallel()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
-				.map(VerificationCardSetContext::getNumberOfVotingCards).collect(MoreCollectors.onlyElement());
+				.map(VerificationCardSetContext::getNumberOfVotingCards)
+				.collect(MoreCollectors.onlyElement());
 		final Set<String> treatedVerificationCardIds = returnCodesGenerationOutputChunks.stream()
 				.flatMap(chunk -> chunk.verificationCardIds().stream()).collect(Collectors.toUnmodifiableSet());
 		checkState(numberOfEligibleVoters == treatedVerificationCardIds.size());
@@ -170,16 +189,17 @@ public class VotingCardSetDataGenerationService {
 						+ "[electionEventId: %s, verificationCardSetId: %s, setupComponentChunkCount: %s, , controlComponentChunkCount: %s]",
 				electionEventId, verificationCardSetId, verificationDataPayloadChunkPaths.size(), nodeContributionsChunkPaths.size());
 
-		IntStream.range(0, nodeContributionsChunkPaths.size()).parallel().forEach(i -> {
-			final Path nodeContributionChunkPath = nodeContributionsChunkPaths.get(i);
-			final Path verificationDataPayloadChunkPath = verificationDataPayloadChunkPaths.get(i);
-			final int nodeContributionsChunkId = nodeContributionsResponsesService.getChunkId(nodeContributionChunkPath);
-			final int verificationDataPayloadChunkId = setupComponentVerificationDataPayloadFileRepository.getChunkId(
-					verificationDataPayloadChunkPath);
-			checkState(i == nodeContributionsChunkId && nodeContributionsChunkId == verificationDataPayloadChunkId,
-					"The chunk ID sequence is interrupted or incomplete. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
-					verificationCardSetId);
-		});
+		IntStream.range(0, nodeContributionsChunkPaths.size()).parallel()
+				.forEach(i -> {
+					final Path nodeContributionChunkPath = nodeContributionsChunkPaths.get(i);
+					final Path verificationDataPayloadChunkPath = verificationDataPayloadChunkPaths.get(i);
+					final int nodeContributionsChunkId = nodeContributionsResponsesService.getChunkId(nodeContributionChunkPath);
+					final int verificationDataPayloadChunkId = setupComponentVerificationDataPayloadFileRepository.getChunkId(
+							verificationDataPayloadChunkPath);
+					checkState(i == nodeContributionsChunkId && nodeContributionsChunkId == verificationDataPayloadChunkId,
+							"The chunk ID sequence is interrupted or incomplete. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+							verificationCardSetId);
+				});
 	}
 
 	record ReturnCodesGenerationOutputChunk(List<String> verificationCardIds, List<String> longVoteCastReturnCodesAllowList,

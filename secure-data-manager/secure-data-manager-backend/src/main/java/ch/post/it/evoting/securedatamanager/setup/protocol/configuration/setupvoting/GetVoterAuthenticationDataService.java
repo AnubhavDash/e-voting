@@ -24,7 +24,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -32,45 +31,42 @@ public class GetVoterAuthenticationDataService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GetVoterAuthenticationDataService.class);
 
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm;
 
-	public GetVoterAuthenticationDataService(
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm) {
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
+	public GetVoterAuthenticationDataService(final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm) {
 		this.getVoterAuthenticationDataAlgorithm = getVoterAuthenticationDataAlgorithm;
 	}
 
 	/**
 	 * Invokes the GetVoterAuthenticationData algorithm.
 	 *
-	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
-	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @param electionEventContextPayload   the election event context payload. Must be non-null.
+	 * @param verificationCardSetId         the verification card set id. Must be non-null and a valid UUID.
+	 * @param configuration                 the configuration. Must be non-null.
+	 * @param startVotingKeys               the start voting keys. Must be non-null.
+	 * @param extendedAuthenticationFactors the extended authentication factors. Must be non-null.
 	 */
-	public GetVoterAuthenticationDataOutput getVoterAuthenticationData(final String electionEventId, final String verificationCardSetId,
-			final Configuration configuration, final List<String> startVotingKeys, final List<String> extendedAuthenticationFactors) {
-		validateUUID(electionEventId);
+	public GetVoterAuthenticationDataOutput getVoterAuthenticationData(final ElectionEventContextPayload electionEventContextPayload,
+			final String verificationCardSetId, final Configuration configuration, final List<String> startVotingKeys,
+			final List<String> extendedAuthenticationFactors) {
+		checkNotNull(electionEventContextPayload);
 		validateUUID(verificationCardSetId);
 		checkNotNull(configuration);
 
 		final List<String> startVotingKeysCopy = checkNotNull(startVotingKeys).stream().parallel()
 				.map(StartVotingKeyValidation::validate)
 				.toList();
-		final List<String> extendedAuthenticationFactorsCopy = checkNotNull(extendedAuthenticationFactors).stream().parallel()
+		final List<String> extendedAuthenticationFactorsCopy = checkNotNull(extendedAuthenticationFactors).stream()
 				.map(Preconditions::checkNotNull)
 				.toList();
 
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext()
-				.verificationCardSetContexts()
-				.stream()
+		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
 				.map(VerificationCardSetContext::getNumberOfVotingCards)
 				.collect(MoreCollectors.onlyElement());
 
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final int extendedAuthenticationFactor = getExtendedAuthenticationFactorLength(configuration);
-
 		final GetVoterAuthenticationDataContext voterAuthenticationDataContext = new GetVoterAuthenticationDataContext(electionEventId,
 				numberOfEligibleVoters, extendedAuthenticationFactor);
 		final GetVoterAuthenticationDataInput voterAuthenticationDataInput = new GetVoterAuthenticationDataInput(startVotingKeysCopy,
@@ -87,7 +83,7 @@ public class GetVoterAuthenticationDataService {
 		final List<String> keyNames = configuration.getContest().getExtendedAuthenticationKeys().getKeyName();
 		checkState(keyNames.size() == 1, "There must be a single extended authentication key name. [size: %s]", keyNames.size());
 
-		final String extendedAuthenticationFactorName = keyNames.get(0);
+		final String extendedAuthenticationFactorName = keyNames.getFirst();
 		final ExtendedAuthenticationFactor extendedAuthenticationFactor = EXTENDED_AUTHENTICATION_FACTORS.get(extendedAuthenticationFactorName);
 
 		checkState(Objects.nonNull(extendedAuthenticationFactor), "Unsupported extended authentication factor. [name: %s]",

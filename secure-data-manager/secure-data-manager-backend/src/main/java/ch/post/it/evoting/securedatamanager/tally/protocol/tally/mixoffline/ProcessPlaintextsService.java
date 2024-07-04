@@ -21,7 +21,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsOutput;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 /**
  * Handles the processing plaintexts step of the offline mixing.
@@ -33,12 +32,9 @@ public class ProcessPlaintextsService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ProcessPlaintextsService.class);
 
 	private final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
-	public ProcessPlaintextsService(final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
+	public ProcessPlaintextsService(final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm) {
 		this.processPlaintextsAlgorithm = processPlaintextsAlgorithm;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -66,7 +62,7 @@ public class ProcessPlaintextsService {
 		checkArgument(tallyComponentShufflePayload.getEncryptionGroup().equals(primesMappingTable.getEncryptionGroup()),
 				"The tally component shuffle payload and primes mapping table must have the same group.");
 
-		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 
 		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(encryptionGroup, primesMappingTable);
 

@@ -189,16 +189,15 @@ class ElectoralBoardConstitutionServiceTest {
 		final SetupTallyEBAlgorithm setupTallyEBAlgorithm = new SetupTallyEBAlgorithm(hash, ElGamalFactory.createElGamal(),
 				zeroKnowledgeProofServiceMock,
 				new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock), getHashElectionEventContextAlgorithm);
-		final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(electionEventServiceMock, setupTallyEBAlgorithm,
-				electionEventContextPayloadService);
+		final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(setupTallyEBAlgorithm
+		);
 
 		final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm = new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(),
 				new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock));
-		final GenVerCardSetKeysService genVerCardSetKeysService = new GenVerCardSetKeysService(genVerCardSetKeysAlgorithm,
-				electionEventServiceMock, electionEventContextPayloadService);
+		final GenVerCardSetKeysService genVerCardSetKeysService = new GenVerCardSetKeysService(genVerCardSetKeysAlgorithm);
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				genVerCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
-				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class), electionEventServiceMock);
+				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class), electionEventServiceMock, electionEventContextPayloadService);
 	}
 
 	@Test
