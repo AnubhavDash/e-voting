@@ -47,16 +47,15 @@ public class TallyComponentEch0222Service {
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public void generate(final String electionEventId) {
+	public void generate(final String electionEventId, final Results results) {
 		validateUUID(electionEventId);
 
 		LOGGER.debug("Generating tally component eCH-0222 file... [electionEventId: {}]", electionEventId);
 
-		final Results results = tallyComponentDecryptService.load(electionEventId);
 		final Configuration configuration = evotingConfigService.load();
 
 		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, results);
-		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0220(delivery);
+		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0222(delivery);
 
 		tallyComponentEch0222FileRepository.save(normalizedDelivery, electionEventId);
 

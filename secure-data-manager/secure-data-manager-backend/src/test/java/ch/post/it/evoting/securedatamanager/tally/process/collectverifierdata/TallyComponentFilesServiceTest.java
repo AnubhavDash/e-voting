@@ -29,7 +29,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.ech.xmlns.ech_0110._4.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -38,10 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
-import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0110Factory;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0222Factory;
-import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableResultsFactory;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
@@ -67,7 +63,6 @@ class TallyComponentFilesServiceTest {
 	private static Path testFolderPath;
 	private static EvotingConfigService evotingConfigService;
 	private static TallyComponentDecryptService tallyComponentDecryptService;
-	private static TallyComponentEch0110Service tallyComponentEch0110Service;
 	private static TallyComponentEch0222Service tallyComponentEch0222Service;
 	private static TallyComponentFilesService tallyComponentFilesService;
 
@@ -102,14 +97,7 @@ class TallyComponentFilesServiceTest {
 		evotingConfigService = new EvotingConfigService(electionEventServiceMock,
 				new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, signatureKeystoreMock));
 
-		tallyComponentDecryptService = new TallyComponentDecryptService(evotingConfigService,
-				new TallyComponentDecryptFileRepository(pathResolverMock, signatureKeystoreMock, SEED));
-
-		tallyComponentEch0110Service = new TallyComponentEch0110Service(
-				tallyComponentDecryptService,
-				evotingConfigService,
-				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock, objectMapper, SEED),
-				XML_NORMALIZER);
+		tallyComponentDecryptService = new TallyComponentDecryptService(evotingConfigService);
 
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
 				tallyComponentDecryptService,
@@ -122,7 +110,7 @@ class TallyComponentFilesServiceTest {
 
 		when(ballotBoxRepositoryMock.listByElectionEvent(ELECTION_EVENT_ID)).thenReturn(Files.readString(testFolderPath.resolve("ballotBoxes.json")));
 
-		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentDecryptService, tallyComponentEch0110Service,
+		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentDecryptService,
 				tallyComponentEch0222Service, evotingConfigService, ballotBoxRepositoryMock, tallyComponentVotesService);
 	}
 
@@ -130,47 +118,7 @@ class TallyComponentFilesServiceTest {
 	void happyPath() {
 		assertDoesNotThrow(() -> tallyComponentFilesService.generate(ELECTION_EVENT_ID));
 
-		assertTrue(sameEvotingDecrypt());
-		assertTrue(sameEch0110());
 		assertTrue(sameEch0222());
-	}
-
-	private boolean sameEvotingDecrypt() {
-
-		final Results evotingDecryptXML = new TallyComponentDecryptService(
-				evotingConfigService,
-				new TallyComponentDecryptFileRepository(pathResolverMock, signatureKeystoreMock, SEED))
-				.load(ELECTION_EVENT_ID);
-
-		final Results evotingDecryptXMLRegenerated = tallyComponentDecryptService.load(ELECTION_EVENT_ID);
-
-		final Hashable hashableEvotingDecryptXML = HashableResultsFactory.fromResults(evotingDecryptXML);
-		final Hashable hashableEvotingDecryptXMLRegenerated = HashableResultsFactory.fromResults(evotingDecryptXMLRegenerated);
-
-		return Objects.equals(hash.recursiveHash(hashableEvotingDecryptXML), hash.recursiveHash(hashableEvotingDecryptXMLRegenerated));
-	}
-
-	private boolean sameEch0110() {
-
-		final Delivery eCH0110XML = new TallyComponentEch0110Service(
-				tallyComponentDecryptService,
-				evotingConfigService,
-				new TallyComponentEch0110FileRepository(pathResolverMock, signatureKeystoreMock, objectMapper, SEED),
-				XML_NORMALIZER)
-				.load(ELECTION_EVENT_ID);
-
-		final Delivery regenerated = tallyComponentEch0110Service.load(ELECTION_EVENT_ID);
-
-		// Ignore timestamp fields (use original timestamps in re-generated file).
-		final XMLGregorianCalendar eCH0110OriginalMessageDate = eCH0110XML.getDeliveryHeader().getMessageDate();
-		regenerated.getDeliveryHeader().withMessageDate(eCH0110OriginalMessageDate);
-		final XMLGregorianCalendar eCH0110OriginalCreationDateTime = eCH0110XML.getResultDelivery().getReportingBody().getCreationDateTime();
-		regenerated.getResultDelivery().getReportingBody().withCreationDateTime(eCH0110OriginalCreationDateTime);
-
-		final Hashable hashableECH0110XML = HashableEch0110Factory.fromDelivery(eCH0110XML);
-		final Hashable hashableECH0110XMLRegenerated = HashableEch0110Factory.fromDelivery(regenerated);
-
-		return Objects.equals(hash.recursiveHash(hashableECH0110XML), hash.recursiveHash(hashableECH0110XMLRegenerated));
 	}
 
 	private boolean sameEch0222() {

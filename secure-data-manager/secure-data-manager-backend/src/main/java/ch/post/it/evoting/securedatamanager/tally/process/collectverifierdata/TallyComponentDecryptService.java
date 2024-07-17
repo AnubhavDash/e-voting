@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Map;
@@ -32,13 +31,9 @@ public class TallyComponentDecryptService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentDecryptService.class);
 
 	private final EvotingConfigService evotingConfigService;
-	private final TallyComponentDecryptFileRepository tallyComponentDecryptFileRepository;
 
-	public TallyComponentDecryptService(
-			final EvotingConfigService evotingConfigService,
-			final TallyComponentDecryptFileRepository tallyComponentDecryptFileRepository) {
+	public TallyComponentDecryptService(final EvotingConfigService evotingConfigService) {
 		this.evotingConfigService = evotingConfigService;
-		this.tallyComponentDecryptFileRepository = tallyComponentDecryptFileRepository;
 	}
 
 	/**
@@ -51,7 +46,7 @@ public class TallyComponentDecryptService {
 	 *                                   key or value.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public void generate(final String electionEventId,
+	public Results generate(final String electionEventId,
 			final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadInputMap) {
 		validateUUID(electionEventId);
 		checkNotNull(authorizationToTallyComponentVotesPayloadInputMap);
@@ -72,28 +67,9 @@ public class TallyComponentDecryptService {
 
 		final Results results = ResultDeliveryMapper.toResults(configuration, authorizationNameToTallyComponentVotesPayloadMap);
 
-		tallyComponentDecryptFileRepository.save(electionEventId, results);
-
 		LOGGER.info("Tally component decrypt file successfully generated. [electionEventId: {}]", electionEventId);
-	}
 
-	/**
-	 * Loads the tally component decrypt for the given election event id and validates its signature.
-	 * <p>
-	 * The result of this method is cached.
-	 *
-	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
-	 * @return the tally component decrypt as {@link Results}.
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws IllegalArgumentException  if the contest identification is blank.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
-	 */
-	public Results load(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return tallyComponentDecryptFileRepository.load(electionEventId)
-				.orElseThrow(() -> new IllegalStateException(
-						String.format("Could not find the requested tally component decrypt file. [electionEventId: %s]", electionEventId)));
+		return results;
 	}
 
 }

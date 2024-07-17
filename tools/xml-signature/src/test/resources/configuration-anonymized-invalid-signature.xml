@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<configuration xmlns="http://www.evoting.ch/xmlns/config/6">
+<configuration xmlns="http://www.evoting.ch/xmlns/config/7">
 	<header>
 		<fileDate>2024-03-11T17:33:34.451+01:00</fileDate>
 		<voterTotal>43</voterTotal>

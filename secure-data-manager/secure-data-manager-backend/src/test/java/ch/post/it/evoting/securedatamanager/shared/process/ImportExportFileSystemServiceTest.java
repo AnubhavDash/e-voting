@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0110_VERSION;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOTS;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
@@ -15,8 +14,6 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_DECRYPT_XML;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0110_XML;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -242,8 +239,8 @@ class ImportExportFileSystemServiceTest {
 		validateTargetDirectory(baseDirectory, (WorkflowStep) null);
 	}
 
-	private void validateTargetDirectory(final Path baseDirectory, final WorkflowStep workflowSetp) {
-		final Predicate<FileExportInformation> isInPhase = file -> workflowSetp == null || file.workflowSteps().contains(workflowSetp);
+	private void validateTargetDirectory(final Path baseDirectory, final WorkflowStep workflowStep) {
+		final Predicate<FileExportInformation> isInPhase = file -> workflowStep == null || file.workflowSteps().contains(workflowStep);
 		final Map<Boolean, List<FileExportInformation>> filesByExistence = files.stream()
 				.collect(Collectors.partitioningBy(file -> file.workflowSteps() != null && isInPhase.test(file)));
 
@@ -288,21 +285,12 @@ class ImportExportFileSystemServiceTest {
 		files.addAll(List.of(
 				new FileExportInformation(configurationDirectory, CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED, context,
 						List.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5), VerifierExportType.CONTEXT),
-				new FileExportInformation(electionEventDirectory,
-						String.format(TALLY_COMPONENT_ECH_0110_XML, TALLY_COMPONENT_ECH_0110_VERSION, ELECTION_EVENT_SEED), tally,
-						VerifierExportType.TALLY),
-				new FileExportInformation(electionEventDirectory,
-						String.format(TALLY_COMPONENT_ECH_0110_XML, TALLY_COMPONENT_ECH_0110_VERSION, ELECTION_EVENT_SEED + "-wrong")),
 				// unwanted file
 				new FileExportInformation(electionEventDirectory,
 						String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, ELECTION_EVENT_SEED), tally,
 						VerifierExportType.TALLY),
 				new FileExportInformation(electionEventDirectory,
-						String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, ELECTION_EVENT_SEED + "-wrong")),
-				// unwanted file
-				new FileExportInformation(electionEventDirectory, String.format(TALLY_COMPONENT_DECRYPT_XML, ELECTION_EVENT_SEED), tally,
-						VerifierExportType.TALLY),
-				new FileExportInformation(electionEventDirectory, String.format(TALLY_COMPONENT_DECRYPT_XML, ELECTION_EVENT_SEED + "-wrong"))
+						String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, ELECTION_EVENT_SEED + "-wrong"))
 				// unwanted file
 		));
 

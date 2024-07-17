@@ -27,6 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPaylo
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
@@ -40,7 +41,6 @@ public class TallyComponentFilesService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentFilesService.class);
 
 	private final TallyComponentDecryptService tallyComponentDecryptService;
-	private final TallyComponentEch0110Service tallyComponentEch0110Service;
 	private final TallyComponentEch0222Service tallyComponentEch0222Service;
 	private final EvotingConfigService evotingConfigService;
 	private final BallotBoxRepository ballotBoxRepository;
@@ -48,13 +48,11 @@ public class TallyComponentFilesService {
 
 	public TallyComponentFilesService(
 			final TallyComponentDecryptService tallyComponentDecryptService,
-			final TallyComponentEch0110Service tallyComponentEch0110Service,
 			final TallyComponentEch0222Service tallyComponentEch0222Service,
 			final EvotingConfigService evotingConfigService,
 			final BallotBoxRepository ballotBoxRepository,
 			final TallyComponentVotesService tallyComponentVotesService) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;
-		this.tallyComponentEch0110Service = tallyComponentEch0110Service;
 		this.tallyComponentEch0222Service = tallyComponentEch0222Service;
 		this.evotingConfigService = evotingConfigService;
 		this.ballotBoxRepository = ballotBoxRepository;
@@ -76,9 +74,8 @@ public class TallyComponentFilesService {
 		final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap =
 				getAuthorizationToTallyComponentVotesPayloadMap(electionEventId);
 
-		tallyComponentDecryptService.generate(electionEventId, authorizationToTallyComponentVotesPayloadMap);
-		tallyComponentEch0110Service.generate(electionEventId, authorizationToTallyComponentVotesPayloadMap.keySet());
-		tallyComponentEch0222Service.generate(electionEventId);
+		final Results results = tallyComponentDecryptService.generate(electionEventId, authorizationToTallyComponentVotesPayloadMap);
+		tallyComponentEch0222Service.generate(electionEventId, results);
 
 		LOGGER.info("Tally files successfully generated. [electionEventId: {}]", electionEventId);
 	}
