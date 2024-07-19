@@ -221,7 +221,7 @@
 	"candidateselection.candidateresult.alreadyselectedonposition": "Auf dieser Listenposition bereits ausgewählt",
 	"candidateselection.candidateresult.maximumcumulreached": "Maximal erlaubte Anzahl Kumulierungen erreicht",
 	"candidateselection.candidateresult.notinprimary": "Nicht in Hauptwahl ausgewählt",
-	"candidateselection.candidateresult.noteligible": "Nicht wählbar",
+	"candidateselection.candidateresult.noteligible": "Nicht auswählbar",
 	"listselection.title": "Liste suchen und auswählen",
 	"listselection.namefilter.label": "Liste mit Namen suchen",
 	"listselection.namefilter.clear": "Liste löschen",
