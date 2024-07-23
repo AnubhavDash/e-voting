@@ -52,6 +52,7 @@ public class VerificationCardSetService {
 							.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 							.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 							.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
+							.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 							.build();
 
 				})

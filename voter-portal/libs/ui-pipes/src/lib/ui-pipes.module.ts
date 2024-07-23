@@ -5,10 +5,12 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {MarkdownPipe} from './markdown/markdown.pipe';
+import {TranslateTextPipe} from "./translate-text/translate-text.pipe";
 
 @NgModule({
 	imports: [CommonModule],
-	declarations: [MarkdownPipe],
-	exports: [MarkdownPipe],
+	declarations: [MarkdownPipe, TranslateTextPipe],
+	exports: [MarkdownPipe, TranslateTextPipe],
 })
-export class UiPipesModule {}
+export class UiPipesModule {
+}

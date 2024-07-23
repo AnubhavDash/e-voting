@@ -214,7 +214,7 @@ class MixOfflineTest {
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
-		ballotBoxId = verificationCardSetContexts.get(1).getBallotBoxId();
+		ballotBoxId = verificationCardSetContexts.get(0).getBallotBoxId();
 
 		final URL setupComponentPublicKeysPayloadUrl = MixOfflineFacadeTest.class.getResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");

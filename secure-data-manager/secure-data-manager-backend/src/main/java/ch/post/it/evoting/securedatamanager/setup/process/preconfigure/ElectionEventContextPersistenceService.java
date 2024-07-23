@@ -27,15 +27,22 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.xml.mapper.ElectionTextsMapper;
+import ch.post.it.evoting.evotinglibraries.xml.mapper.VoteTextsMapper;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 
@@ -47,6 +54,7 @@ public class ElectionEventContextPersistenceService {
 
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ElectionEventService electionEventService;
+	private final EvotingConfigService evotingConfigService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -54,11 +62,13 @@ public class ElectionEventContextPersistenceService {
 	public ElectionEventContextPersistenceService(
 			final BallotBoxRepository ballotBoxRepository,
 			final ElectionEventService electionEventService,
+			final EvotingConfigService evotingConfigService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventService = electionEventService;
+		this.evotingConfigService = evotingConfigService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -89,9 +99,21 @@ public class ElectionEventContextPersistenceService {
 		final int maximumNumberOfVotingOptions = genSetupDataOutput.getMaximumNumberOfVotingOptions();
 		final int maximumNumberOfSelections = genSetupDataOutput.getMaximumNumberOfSelections();
 		final int maximumNumberOfWriteInsPlusOne = genSetupDataOutput.getMaximumNumberOfWriteInsPlusOne();
+
+		final Configuration configuration = evotingConfigService.load();
+		final List<VoteInformationType> voteInformation = configuration.getContest().getVoteInformation();
+		final List<VoteTexts> votesTexts = voteInformation.stream()
+				.map(VoteInformationType::getVote)
+				.map(VoteTextsMapper.INSTANCE::voteTypeToVoteTexts)
+				.toList();
+		final List<ElectionTexts> electionsTexts = configuration.getContest().getElectionGroupBallot()
+				.stream()
+				.map(ElectionTextsMapper.INSTANCE::electionTypeToElectionTexts)
+				.toList();
+
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
 				verificationCardSetContexts, startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections,
-				maximumNumberOfWriteInsPlusOne);
+				maximumNumberOfWriteInsPlusOne, votesTexts, electionsTexts);
 
 		final GqGroup encryptionGroup = genSetupDataOutput.getEncryptionGroup();
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = genSetupDataOutput.getSmallPrimes();
@@ -143,6 +165,8 @@ public class ElectionEventContextPersistenceService {
 										votingCardSetId));
 					}
 
+					final List<String> domainsOfInfluence = votingCardSetRepository.getVotingCardSetDomainsOfInfluence(votingCardSetId);
+
 					return new VerificationCardSetContext.Builder()
 							.setVerificationCardSetId(verificationCardSetId)
 							.setVerificationCardSetAlias(votingCardSetAlias)
@@ -154,6 +178,7 @@ public class ElectionEventContextPersistenceService {
 							.setNumberOfVotingCards(numberOfVotingCards)
 							.setGracePeriod(gracePeriod)
 							.setPrimesMappingTable(primesMappingTable)
+							.setDomainsOfInfluence(domainsOfInfluence)
 							.build();
 				})
 				.toList();

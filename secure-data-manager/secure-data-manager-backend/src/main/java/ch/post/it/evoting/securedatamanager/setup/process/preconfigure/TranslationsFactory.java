@@ -10,7 +10,6 @@ import static ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Langua
 import static ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType.RM;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
-import static java.util.function.Predicate.not;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,7 +33,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateTextInformationType.CandidateTextInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DisplayLineInformationType;
@@ -43,9 +41,11 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroup
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionRulesExplanationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType.ListDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PositionTextInfoType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
@@ -166,7 +166,7 @@ public class TranslationsFactory {
 		final ElectionType electionType = electionInformationType.getElection();
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
 		final Map<String, String> listAttributeIdsMap = electionTypeAttributeIds.listAttributeIdsMap();
-		final boolean electionWithLists = electionInformationType.getList().stream().anyMatch(not(ListType::isListEmpty));
+		final boolean electionWithLists = !electionInformationType.getList().isEmpty();
 
 		return Arrays.stream(LanguageType.values())
 				.map(languageType -> {
@@ -174,7 +174,6 @@ public class TranslationsFactory {
 
 					if (electionWithLists) {
 						texts.setAll(electionInformationType.getList().stream()
-								.filter(not(ListType::isListEmpty))
 								.map(listType -> {
 									// create a candidate text with list information
 									final ObjectNode textsListsElection = createGenericElectionTranslationTextListCandidate(electionInformationType,
@@ -364,34 +363,31 @@ public class TranslationsFactory {
 
 	private static ObjectNode createElectionTranslationTextBlank(final ElectionInformationType electionInformationType,
 			final ElectionTypeAttributeIds electionTypeAttributeIds, final LanguageType languageType, final boolean electionWithLists) {
-		return electionInformationType.getList().stream()
-				.filter(ListType::isListEmpty)
-				.map(emptyList -> {
-					// blank candidate
-					final ObjectNode textBlank = objectMapper.createObjectNode();
-					emptyList.getCandidatePosition()
-							.forEach(emptyListCandidate -> {
-								final String blankCandidateId = electionTypeAttributeIds.candidateAttributeIdsMap()
-										.get(emptyListCandidate.getCandidateListIdentification());
-								final String textCandidate = getInLanguage(languageType,
-										emptyListCandidate.getCandidateTextOnPosition().getCandidateTextInfo(),
-										CandidateTextInfo::getLanguage, CandidateTextInfo::getCandidateText);
-								textBlank.putArray(blankCandidateId).addObject().put(JsonConstants.TEXT, textCandidate);
-							});
+		final EmptyListType emptyList = electionInformationType.getEmptyList();
+		// blank candidate
+		final ObjectNode textBlank = objectMapper.createObjectNode();
+		emptyList.getEmptyPosition()
+				.forEach(emptyListCandidate -> {
+					final String blankCandidateId = electionTypeAttributeIds.candidateAttributeIdsMap()
+							.get(emptyListCandidate.getEmptyPositionIdentification());
+					final String textCandidate = getInLanguage(languageType,
+							emptyListCandidate.getEmptyPositionTextInfo().getPositionText(),
+							PositionTextInfoType.PositionText::getLanguage, PositionTextInfoType.PositionText::getPositionTextLong);
+					textBlank.putArray(blankCandidateId).addObject().put(JsonConstants.TEXT, textCandidate);
+				});
 
-					// blank list
-					if (electionWithLists) {
-						final String blankListId = electionTypeAttributeIds.listAttributeIdsMap().get(emptyList.getListIdentification());
-						final String textList = getInLanguage(languageType, emptyList.getListDescription().getListDescriptionInfo(),
-								ListDescriptionInfo::getLanguage, ListDescriptionInfo::getListDescription);
-						final ObjectNode textBlankList = objectMapper.createObjectNode();
-						textBlankList.putArray(blankListId).addObject().put(JsonConstants.TEXT, textList);
+		// blank list
+		if (electionWithLists) {
+			final String blankListId = electionTypeAttributeIds.listAttributeIdsMap().get(emptyList.getListIdentification());
+			final String textList = getInLanguage(languageType, emptyList.getListDescription().getListDescriptionInfo(),
+					ListDescriptionInfo::getLanguage, ListDescriptionInfo::getListDescription);
+			final ObjectNode textBlankList = objectMapper.createObjectNode();
+			textBlankList.putArray(blankListId).addObject().put(JsonConstants.TEXT, textList);
 
-						textBlank.setAll(textBlankList);
-					}
+			textBlank.setAll(textBlankList);
+		}
 
-					return textBlank;
-				}).collect(MoreCollectors.onlyElement());
+		return textBlank;
 	}
 
 	private static Stream<Translation> createVoteTranslations(final VoteType voteType,

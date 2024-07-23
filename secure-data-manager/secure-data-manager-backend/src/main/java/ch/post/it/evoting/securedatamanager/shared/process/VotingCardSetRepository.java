@@ -7,23 +7,28 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Collections.singletonMap;
 
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.StreamSupport;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonString;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.VotingCardSet;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
@@ -34,6 +39,8 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
  */
 @Repository
 public class VotingCardSetRepository extends AbstractEntityRepository {
+
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	BallotBoxRepository ballotBoxRepository;
 	BallotRepository ballotRepository;
@@ -312,6 +319,28 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 			throw new DatabaseException("Failed to get voting card set alias.", e);
 		}
 		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.ALIAS, String.class);
+	}
+
+	public List<String> getVotingCardSetDomainsOfInfluence(final String votingCardSetId) {
+		validateUUID(votingCardSetId);
+
+		final String sql = "select domainsOfInfluence from " + entityName() + " where id = :id";
+		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
+		final List<ODocument> documents;
+		try {
+			documents = selectDocuments(sql, parameters, 1);
+		} catch (final OException e) {
+			throw new DatabaseException("Failed to get voting card set domainsOfInfluence.", e);
+		}
+
+		final String json = documents.getFirst().toJSON();
+		try {
+			return StreamSupport.stream(objectMapper.readTree(json).get("domainsOfInfluence").spliterator(), false)
+					.map(JsonNode::textValue)
+					.toList();
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	/**

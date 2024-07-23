@@ -114,7 +114,8 @@ class VerifyAuthenticationChallengeServiceTest {
 				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
 				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-				.setTestBallotBox(verificationCardSetContext.isTestBallotBox());
+				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
+				.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence());
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetEntityBuilder.build();
 		when(verificationCardService.getVerificationCardSetEntity(authenticationChallenge.derivedVoterIdentifier()))
 				.thenReturn(verificationCardSetEntity);

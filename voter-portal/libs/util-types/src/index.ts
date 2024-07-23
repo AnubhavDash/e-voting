@@ -21,3 +21,5 @@ export * from './lib/voter-portal-config';
 export * from './lib/route-data';
 export * from './lib/confirmation-modal-config';
 export * from './lib/voting-step';
+export * from './lib/texts';
+export * from './lib/voter-answers';

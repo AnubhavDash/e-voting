@@ -18,7 +18,7 @@
 		<module>voting-server</module>
 		<module>control-component</module>
 		<module>secure-data-manager</module>
-		<module>voting-client-js</module>
+		<module>voting-client</module>
 		<module>voter-portal</module>
 		<module>tools/direct-trust-tool</module>
 		<module>tools/xml-signature</module>

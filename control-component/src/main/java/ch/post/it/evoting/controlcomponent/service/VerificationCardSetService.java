@@ -83,6 +83,7 @@ public class VerificationCardSetService {
 						.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
 						.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
 						.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
+						.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 						.setElectionEventEntity(electionEventEntity)
 						.build())
 				.toList();

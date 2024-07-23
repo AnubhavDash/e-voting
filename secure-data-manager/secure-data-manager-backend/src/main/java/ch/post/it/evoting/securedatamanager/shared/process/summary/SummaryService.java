@@ -242,7 +242,7 @@ public class SummaryService {
 									.filter(candidate -> candidateIdentifications.contains(candidate.getCandidateId())).toList();
 
 							return new ListSummary(listInformationType.getListIdentification(), listInformationType.getListIndentureNumber(), descriptionList,
-									listInformationType.getListOrderOfPrecedence(), listInformationType.isListEmpty(), listCandidates);
+									listInformationType.getListOrderOfPrecedence(), listCandidates);
 						}
 				)
 				.toList();

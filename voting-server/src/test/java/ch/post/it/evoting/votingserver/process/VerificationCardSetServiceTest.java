@@ -95,6 +95,7 @@ class VerificationCardSetServiceTest {
 				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
+				.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 				.build();
 
 		doReturn(Optional.of(verificationCardSetEntity)).when(verificationCardSetRepository).findById(verificationCardSetId);

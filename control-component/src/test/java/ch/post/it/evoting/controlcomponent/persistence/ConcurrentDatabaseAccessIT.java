@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -210,6 +211,7 @@ class ConcurrentDatabaseAccessIT {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setDomainsOfInfluence(List.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 		verificationCardSetService.save(verificationCardSetEntity);

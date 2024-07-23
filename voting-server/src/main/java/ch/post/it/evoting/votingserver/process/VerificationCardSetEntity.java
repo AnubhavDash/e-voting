@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -18,7 +19,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.domain.converters.BooleanConverter;
+import ch.post.it.evoting.domain.converters.ListConverter;
 import ch.post.it.evoting.domain.converters.PrimesMappingTableConverter;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
@@ -50,6 +54,9 @@ public class VerificationCardSetEntity {
 	@Convert(converter = BooleanConverter.class)
 	private boolean testBallotBox;
 
+	@Convert(converter = ListConverter.class)
+	private List<String> domainsOfInfluence;
+
 	@Version
 	private Integer changeControlId;
 
@@ -58,7 +65,7 @@ public class VerificationCardSetEntity {
 
 	private VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity, final String ballotBoxId,
 			final int gracePeriod, final PrimesMappingTable primesMappingTable, final LocalDateTime ballotBoxStartTime,
-			final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox) {
+			final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox, final List<String> domainsOfInfluence) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.ballotBoxId = validateUUID(ballotBoxId);
@@ -71,6 +78,8 @@ public class VerificationCardSetEntity {
 
 		this.primesMappingTable = checkNotNull(primesMappingTable);
 		this.testBallotBox = testBallotBox;
+		this.domainsOfInfluence = checkNotNull(domainsOfInfluence).stream().map(Preconditions::checkNotNull).toList();
+		checkArgument(!this.domainsOfInfluence.isEmpty(), "The list of domain of influence must not be empty.");
 	}
 
 	public String getVerificationCardSetId() {
@@ -101,6 +110,10 @@ public class VerificationCardSetEntity {
 		return primesMappingTable;
 	}
 
+	public List<String> getDomainsOfInfluence() {
+		return List.copyOf(domainsOfInfluence);
+	}
+
 	public static class Builder {
 		private String verificationCardSetId;
 		private ElectionEventEntity electionEventEntity;
@@ -110,6 +123,7 @@ public class VerificationCardSetEntity {
 		private LocalDateTime ballotBoxStartTime;
 		private LocalDateTime ballotBoxFinishTime;
 		private boolean testBallotBox;
+		private List<String> domainsOfInfluence;
 
 		public Builder setVerificationCardSetId(final String verificationCardSetId) {
 			this.verificationCardSetId = verificationCardSetId;
@@ -151,9 +165,14 @@ public class VerificationCardSetEntity {
 			return this;
 		}
 
+		public Builder setDomainsOfInfluence(final List<String> domainsOfInfluence) {
+			this.domainsOfInfluence = domainsOfInfluence;
+			return this;
+		}
+
 		public VerificationCardSetEntity build() {
 			return new VerificationCardSetEntity(verificationCardSetId, electionEventEntity, ballotBoxId, gracePeriod, primesMappingTable,
-					ballotBoxStartTime, ballotBoxFinishTime, testBallotBox);
+					ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, domainsOfInfluence);
 		}
 	}
 }

@@ -2,14 +2,12 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {createActionGroup, emptyProps, props} from '@ngrx/store';
-import {BackendConfig, BackendError, Ballot, BallotUserData, Voter,} from '@vp/util-types';
+import {BackendConfig, BackendError, ElectionTexts, Voter, VoterAnswers, VoteTexts,} from '@vp/util-types';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
 	events: {
 		'Language Clicked': props<{ lang: string }>(),
-		'Ballot Translated': props<{ ballot: Ballot }>(),
-		'Ballot Translation Failed': props<{ error: BackendError }>(),
 	},
 });
 
@@ -24,10 +22,16 @@ export const StartVotingActions = createActionGroup({
 	source: 'Start Voting Page',
 	events: {
 		'Start Clicked': props<{ voter: Voter }>(),
-		'Ballot Loaded': props<{ ballot: Ballot }>(),
+		'Texts Loaded': props<{
+			voteTexts: VoteTexts[] | undefined,
+			electionTexts: ElectionTexts[] | undefined,
+			writeInAlphabet: string
+		}>(),
 		'Choice Return Codes Loaded': props<{
 			choiceReturnCodes: string[];
-			ballot: Ballot;
+			voteTexts: VoteTexts[] | undefined;
+			electionTexts: ElectionTexts[] | undefined;
+			writeInAlphabet: string;
 		}>(),
 		'Vote Cast Return Code Loaded': props<{ voteCastReturnCode: string }>(),
 		'Authentication Failed': props<{ error: BackendError }>(),
@@ -37,7 +41,7 @@ export const StartVotingActions = createActionGroup({
 export const ChooseActions = createActionGroup({
 	source: 'Choose Page',
 	events: {
-		'User Data Changes': props<{ ballotUserData: BallotUserData }>(),
+		'Voter Answers Changes': props<{ voterAnswers: VoterAnswers }>(),
 		'Review Clicked': emptyProps(),
 	},
 });

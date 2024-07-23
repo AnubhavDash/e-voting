@@ -49,7 +49,7 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "BB4E536C3C02A992FD337BDD1F40FCBE";
+	private static final String ELECTION_EVENT_ID = "39A1DF13C014F49C41886A9A26194CD5";
 	private static final String SEED = "NE_20231124_TT05";
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final Hash hash = HashFactory.createHash();
@@ -84,10 +84,10 @@ class TallyComponentFilesServiceTest {
 		}
 
 		final List<BallotBox> ballotBoxes = List.of(
-				new BallotBox("8F21286191782B442B44F449EA432B65", "8318B5DEBBBA7AFC09A1D7DBFDBD65B3"),
-				new BallotBox("758E591E2CEB67D02101A65FE14072C1", "43F9F6E598837CEB254C9830417F912F"),
-				new BallotBox("A578C04473ED1B3EB8037CEFC41F40FC", "E1328A455652329955D42283CDD4EF86"),
-				new BallotBox("D3BFE04CC5EB4437F54F82C51855DB12", "BAF31AAE0B00BC1C57E46750AE2C5C9A"));
+				new BallotBox("3CF4BD34FA9159F94A0251DE59F84072", "045080AF50A328FAF010AE2C7BD08F02"),
+				new BallotBox("4C8F6D239ACA682C7089A3997B7A8684", "B7E6A5D66D85CD7877DC7128C1AD0302"),
+				new BallotBox("606915854C9B70E06BAF83D7EE9247ED", "8F65FE8AFC20D39D499DC28ADCAF1D6C"),
+				new BallotBox("AA70B01D66FF135539216734E17B4BF3", "3994EC8660A19856E544161C10A3BA81"));
 
 		ballotBoxes.forEach(
 				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox.ballotId, ballotBox.ballotBoxId)).thenReturn(
@@ -110,8 +110,8 @@ class TallyComponentFilesServiceTest {
 
 		when(ballotBoxRepositoryMock.listByElectionEvent(ELECTION_EVENT_ID)).thenReturn(Files.readString(testFolderPath.resolve("ballotBoxes.json")));
 
-		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentDecryptService,
-				tallyComponentEch0222Service, evotingConfigService, ballotBoxRepositoryMock, tallyComponentVotesService);
+		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentDecryptService, tallyComponentEch0222Service, evotingConfigService,
+				ballotBoxRepositoryMock, tallyComponentVotesService);
 	}
 
 	@Test

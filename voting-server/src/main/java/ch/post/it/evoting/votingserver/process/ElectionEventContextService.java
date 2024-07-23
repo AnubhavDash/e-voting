@@ -23,6 +23,8 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -80,6 +82,31 @@ public class ElectionEventContextService {
 		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
 	}
 
+	@Transactional
+	public VotesElectionsTexts getVerificationCardSetTexts(final String electionEventId, final String verificationCardSetId) {
+		final ElectionEventContextEntity electionEventContextEntity = electionEventContextRepository.findById(electionEventId)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("No election event context entity found. [electionEventId: %s]", electionEventId)));
+
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
+
+		final List<String> domainsOfInfluence = verificationCardSetEntity.getDomainsOfInfluence();
+
+		final List<VoteTexts> votesTexts = electionEventContextEntity.getVotesTexts().stream()
+				.filter(voteTexts -> domainsOfInfluence.contains(voteTexts.domainOfInfluence()))
+				.toList();
+		final List<ElectionTexts> electionsTexts = electionEventContextEntity.getElectionsTexts().stream()
+				.filter(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence()))
+				.toList();
+
+		return new VotesElectionsTexts(votesTexts, electionsTexts);
+	}
+
+	/**
+	 * Encapsulates the {@link VoteTexts} and {@link ElectionTexts} lists.
+	 */
+	public record VotesElectionsTexts(List<VoteTexts> votesTexts, List<ElectionTexts> electionsTexts) {}
+
 	/**
 	 * Gets the election event context entity.
 	 *
@@ -101,7 +128,8 @@ public class ElectionEventContextService {
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
 
 		return new ElectionEventContextEntity(electionEventEntity, electionEventContext.startTime(), electionEventContext.finishTime(),
-				electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription());
+				electionEventContext.electionEventAlias(), electionEventContext.electionEventDescription(), electionEventContext.votesTexts(),
+				electionEventContext.electionsTexts());
 	}
 
 	/**

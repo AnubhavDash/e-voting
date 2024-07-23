@@ -13,6 +13,7 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -241,6 +242,7 @@ class IdentifierValidationServiceTest {
 				.setBallotBoxStartTime(ballotBoxStartTime)
 				.setBallotBoxFinishTime(ballotBoxFinishTime)
 				.setTestBallotBox(true)
+				.setDomainsOfInfluence(List.of("domain1", "domain2"))
 				.build();
 
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,

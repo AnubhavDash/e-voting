@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -179,6 +180,7 @@ class BallotBoxServiceIT {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setDomainsOfInfluence(List.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 		verificationCardSetService.save(verificationCardSetEntity);

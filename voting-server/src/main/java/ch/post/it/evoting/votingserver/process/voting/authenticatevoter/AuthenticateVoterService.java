@@ -13,8 +13,8 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthentication
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.process.BallotData;
-import ch.post.it.evoting.votingserver.process.BallotDataService;
+import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
+import ch.post.it.evoting.votingserver.process.ElectionEventContextService.VotesElectionsTexts;
 import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.process.SetupComponentVerificationCardKeystoreService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
@@ -27,23 +27,23 @@ import ch.post.it.evoting.votingserver.process.voting.VoterAuthenticationData;
 @Service
 public class AuthenticateVoterService {
 
-	private final BallotDataService ballotDataService;
 	private final VerificationCardService verificationCardService;
 	private final VerificationCardSetService verificationCardSetService;
+	private final ElectionEventContextService electionEventContextService;
 	private final VoterAuthenticationDataService voterAuthenticationDataService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
 	public AuthenticateVoterService(
-			final BallotDataService ballotDataService,
 			final VerificationCardService verificationCardService,
+			final VerificationCardSetService verificationCardSetService,
+			final ElectionEventContextService electionEventContextService,
 			final VoterAuthenticationDataService voterAuthenticationDataService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
-			final VerificationCardSetService verificationCardSetService) {
-		this.ballotDataService = ballotDataService;
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 		this.verificationCardService = verificationCardService;
 		this.verificationCardSetService = verificationCardSetService;
+		this.electionEventContextService = electionEventContextService;
 		this.voterAuthenticationDataService = voterAuthenticationDataService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
@@ -80,8 +80,10 @@ public class AuthenticateVoterService {
 
 		return switch (verificationCardState) {
 			case INITIAL -> {
-				final BallotData ballotData = ballotDataService.getBallotData(electionEventId, ballotId);
-				final VoterMaterial voterMaterial = new VoterMaterial(ballotData.ballot(), ballotData.ballotTextsJson());
+				final VotesElectionsTexts verificationCardSetTexts = electionEventContextService.getVerificationCardSetTexts(
+						electionEventId, verificationCardSetId);
+				final VoterMaterial voterMaterial = new VoterMaterial(verificationCardSetTexts.votesTexts(),
+						verificationCardSetTexts.electionsTexts());
 
 				final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(
 						electionEventId, verificationCardSetId, verificationCardId);
@@ -95,9 +97,11 @@ public class AuthenticateVoterService {
 						votingClientPublicKeys, primesMappingTable);
 			}
 			case SENT -> {
-				final BallotData ballotData = ballotDataService.getBallotData(electionEventId, ballotId);
+				final VotesElectionsTexts verificationCardSetTexts = electionEventContextService.getVerificationCardSetTexts(
+						electionEventId, verificationCardSetId);
 				final List<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
-				final VoterMaterial voterMaterial = new VoterMaterial(ballotData.ballot(), ballotData.ballotTextsJson(), shortChoiceReturnCodes);
+				final VoterMaterial voterMaterial = new VoterMaterial(verificationCardSetTexts.votesTexts(),
+						verificationCardSetTexts.electionsTexts(), shortChoiceReturnCodes);
 
 				final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(
 						electionEventId, verificationCardSetId, verificationCardId);

@@ -31,6 +31,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePosi
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DomainOfInfluenceType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.AnswerType;
@@ -38,6 +39,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.CandidateListT
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.EmptyListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.QuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VoteType;
@@ -265,8 +267,7 @@ public class VotingCardListMapper {
 
 					// Candidates
 					// Only for elections without defined lists
-					if (configurationElectionInformationType.getList().stream()
-							.allMatch(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType::isListEmpty)) {
+					if (configurationElectionInformationType.getList().isEmpty()) {
 						electionType.getCandidate()
 								.addAll(toCandidates(configurationElectionInformationType, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
 					}
@@ -274,6 +275,10 @@ public class VotingCardListMapper {
 					// Lists
 					electionType.getList()
 							.addAll(toLists(configurationElectionInformationType, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
+
+					// Empty list
+					electionType.withEmptyList(
+							toEmptyList(configurationElectionInformationType, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
 
 					// Write-ins
 					if (configurationElectionInformationType.getElection().isWriteInsAllowed()) {
@@ -326,21 +331,33 @@ public class VotingCardListMapper {
 							encodedVotingOptionToChoiceCodeMap)
 							.orElse(null);
 
-					final List<CandidateListType> candidateListTypes;
-					if (!configListType.isListEmpty()) {
-						candidateListTypes = toCandidateLists(configListType.getCandidatePosition(), primesMappingTable,
-								encodedVotingOptionToChoiceCodeMap, electionIdentification, configurationElectionInformationType.getElection());
-					} else {
-						candidateListTypes = toCandidateEmptyLists(configListType.getCandidatePosition(), primesMappingTable,
-								encodedVotingOptionToChoiceCodeMap, electionIdentification);
-					}
-
+					final List<CandidateListType> candidateListTypes = toCandidateLists(configListType.getCandidatePosition(), primesMappingTable,
+							encodedVotingOptionToChoiceCodeMap, electionIdentification, configurationElectionInformationType.getElection());
 					return new ListType()
 							.withListIdentification(configListType.getListIdentification())
 							.withChoiceReturnCode(choiceCode)
 							.withCandidate(candidateListTypes);
 				})
 				.toList();
+	}
+
+	private static EmptyListType toEmptyList(final ElectionInformationType configurationElectionInformationType,
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
+
+		final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType configEmptyList = configurationElectionInformationType.getEmptyList();
+		final String electionIdentification = configurationElectionInformationType.getElection().getElectionIdentification();
+
+		final List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.EmptyPositionType> emptyPositions = toEmptyPositions(
+				configEmptyList.getEmptyPosition(), primesMappingTable, encodedVotingOptionToChoiceCodeMap, electionIdentification);
+
+		final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, configEmptyList.getListIdentification());
+		final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap)
+				.orElse(null);
+
+		return new EmptyListType()
+				.withEmptyListIdentification(configEmptyList.getListIdentification())
+				.withChoiceReturnCode(choiceCode)
+				.withEmptyPosition(emptyPositions);
 	}
 
 	private static List<WriteInCandidateType> toWriteInsChoiceCodes(final String electionIdentification,
@@ -407,20 +424,22 @@ public class VotingCardListMapper {
 				.toList();
 	}
 
-	private static List<CandidateListType> toCandidateEmptyLists(final List<CandidatePositionType> candidatePositionTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
+	private static List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.EmptyPositionType> toEmptyPositions(
+			final List<EmptyPositionType> emptyPositions, final PrimesMappingTable primesMappingTable,
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
 			final String electionIdentification) {
-		return candidatePositionTypeList.stream()
-				.map(CandidatePositionType::getCandidateListIdentification)
+
+		return emptyPositions.stream()
+				.map(EmptyPositionType::getEmptyPositionIdentification)
 				.map(candidateListIdentification -> {
 					final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, candidateListIdentification);
 					final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
 							encodedVotingOptionToChoiceCodeMap)
 							.orElseThrow(() -> new IllegalStateException(String.format(
-									"The candidate list position does not have a corresponding a choice code. [candidateListIdentification: %s]",
+									"The empty list position does not have a corresponding a choice code. [candidateListIdentification: %s]",
 									candidateListIdentification)));
-					return new CandidateListType()
-							.withCandidateListIdentification(candidateListIdentification)
+					return new ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.EmptyPositionType()
+							.withEmptyPositionIdentification(candidateListIdentification)
 							.withChoiceReturnCode(choiceCode);
 				})
 				.toList();

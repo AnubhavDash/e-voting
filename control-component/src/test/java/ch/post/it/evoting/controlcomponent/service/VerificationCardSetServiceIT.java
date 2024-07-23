@@ -67,6 +67,7 @@ class VerificationCardSetServiceIT {
 				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
 				.setVerificationCardSetAlias("alias-" + VERIFICATION_CARD_SET_ID)
 				.setVerificationCardSetDescription("Description " + VERIFICATION_CARD_SET_ID)
+				.setDomainsOfInfluence(List.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 
@@ -74,6 +75,7 @@ class VerificationCardSetServiceIT {
 				.setVerificationCardSetId(ALREADY_SET_VERIFICATION_CARD_SET_ID)
 				.setVerificationCardSetAlias("alias-" + ALREADY_SET_VERIFICATION_CARD_SET_ID)
 				.setVerificationCardSetDescription("Description " + ALREADY_SET_VERIFICATION_CARD_SET_ID)
+				.setDomainsOfInfluence(List.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
 

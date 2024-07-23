@@ -12,9 +12,11 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -23,6 +25,11 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+
+import ch.post.it.evoting.domain.converters.ElectionsTextsConverter;
+import ch.post.it.evoting.domain.converters.VotesTextsConverter;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
 @Entity
 @Table(name = "ELECTION_EVENT_CONTEXT")
@@ -42,6 +49,10 @@ public class ElectionContextEntity {
 	private int maxNumberOfVotingOptions;
 	private int maxNumberOfSelections;
 	private int maxNumberOfWriteInsPlusOne;
+	@Convert(converter = VotesTextsConverter.class)
+	private List<VoteTexts> votesTexts;
+	@Convert(converter = ElectionsTextsConverter.class)
+	private List<ElectionTexts> electionsTexts;
 
 	@Version
 	@Column(name = "CHANGE_CONTROL_ID")
@@ -53,7 +64,8 @@ public class ElectionContextEntity {
 
 	private ElectionContextEntity(final ElectionEventEntity electionEventEntity, final String electionEventAlias,
 			final String electionEventDescription, final LocalDateTime startTime, final LocalDateTime finishTime, final int maxNumberOfVotingOptions,
-			final int maxNumberOfSelections, final int maxNumberOfWriteInsPlusOne) {
+			final int maxNumberOfSelections, final int maxNumberOfWriteInsPlusOne, final List<VoteTexts> votesTexts,
+			final List<ElectionTexts> electionsTexts) {
 
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.electionEventAlias = validateXsToken(electionEventAlias);
@@ -78,6 +90,10 @@ public class ElectionContextEntity {
 		this.maxNumberOfVotingOptions = maxNumberOfVotingOptions;
 		this.maxNumberOfSelections = maxNumberOfSelections;
 		this.maxNumberOfWriteInsPlusOne = maxNumberOfWriteInsPlusOne;
+
+		this.votesTexts = List.copyOf(checkNotNull(votesTexts));
+		this.electionsTexts = List.copyOf(checkNotNull(electionsTexts));
+		checkArgument(!this.votesTexts.isEmpty() || !this.electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	public String getElectionEventAlias() {
@@ -112,6 +128,14 @@ public class ElectionContextEntity {
 		return electionEventEntity;
 	}
 
+	public List<VoteTexts> getVotesTexts() {
+		return List.copyOf(votesTexts);
+	}
+
+	public List<ElectionTexts> getElectionsTexts() {
+		return List.copyOf(electionsTexts);
+	}
+
 	@Override
 	public boolean equals(final Object o) {
 		if (this == o) {
@@ -125,14 +149,14 @@ public class ElectionContextEntity {
 				&& maxNumberOfWriteInsPlusOne == that.maxNumberOfWriteInsPlusOne && Objects.equals(id, that.id) && Objects.equals(
 				electionEventEntity, that.electionEventEntity) && Objects.equals(electionEventAlias, that.electionEventAlias)
 				&& Objects.equals(electionEventDescription, that.electionEventDescription) && Objects.equals(startTime,
-				that.startTime) && Objects.equals(finishTime, that.finishTime) && Objects.equals(changeControlId,
-				that.changeControlId);
+				that.startTime) && Objects.equals(finishTime, that.finishTime) && Objects.equals(votesTexts, that.votesTexts)
+				&& Objects.equals(electionsTexts, that.electionsTexts) && Objects.equals(changeControlId, that.changeControlId);
 	}
 
 	@Override
 	public int hashCode() {
 		return Objects.hash(id, electionEventEntity, electionEventAlias, electionEventDescription, startTime, finishTime, maxNumberOfVotingOptions,
-				maxNumberOfSelections, maxNumberOfWriteInsPlusOne, changeControlId);
+				maxNumberOfSelections, maxNumberOfWriteInsPlusOne, votesTexts, electionsTexts, changeControlId);
 	}
 
 	public static class Builder {
@@ -145,6 +169,8 @@ public class ElectionContextEntity {
 		private int maxNumberOfVotingOptions;
 		private int maxNumberOfSelections;
 		private int maxNumberOfWriteInsPlusOne;
+		private List<VoteTexts> votesTexts;
+		private List<ElectionTexts> electionsTexts;
 
 		public Builder() {
 			// Do nothing
@@ -192,9 +218,19 @@ public class ElectionContextEntity {
 			return this;
 		}
 
+		public Builder setVotesTexts(final List<VoteTexts> votesTexts) {
+			this.votesTexts = votesTexts;
+			return this;
+		}
+
+		public Builder setElectionsTexts(final List<ElectionTexts> electionsTexts) {
+			this.electionsTexts = electionsTexts;
+			return this;
+		}
+
 		public ElectionContextEntity build() {
 			return new ElectionContextEntity(electionEventEntity, electionEventAlias, electionEventDescription, startTime, finishTime,
-					maxNumberOfVotingOptions, maxNumberOfSelections, maxNumberOfWriteInsPlusOne);
+					maxNumberOfVotingOptions, maxNumberOfSelections, maxNumberOfWriteInsPlusOne, votesTexts, electionsTexts);
 		}
 	}
 }

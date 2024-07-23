@@ -12,6 +12,7 @@ import {QuestionsModule} from '@vp/feature-question';
 import {UiComponentsModule} from '@vp/ui-components';
 import {UiDirectivesModule} from '@vp/ui-directives';
 import {SharedStateModule} from '@vp/ui-state';
+import {UiPipesModule} from '@vp/ui-pipes';
 import {ChooseCandidateListComponent} from './choose-candidate-list/choose-candidate-list.component';
 import {ChooseCandidateComponent} from './choose-candidate/choose-candidate.component';
 import {ChooseContestContainerComponent} from './choose-contest-container/choose-contest-container.component';
@@ -33,6 +34,7 @@ import {ChooseComponent} from './choose/choose.component';
 		CandidateModule,
 		ListModule,
 		UiDirectivesModule,
+		UiPipesModule,
 	],
 	declarations: [
 		ChooseComponent,
@@ -44,4 +46,5 @@ import {ChooseComponent} from './choose/choose.component';
 	],
 	exports: [ChooseListComponent],
 })
-export class ChooseModule {}
+export class ChooseModule {
+}

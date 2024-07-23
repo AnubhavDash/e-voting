@@ -16,7 +16,6 @@ import static ch.post.it.evoting.securedatamanager.setup.process.preconfigure.Tr
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
-import static java.util.function.Predicate.not;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -43,7 +42,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimarySecondaryType;
 import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescriptionInformationType.ElectionDescriptionInfo;
@@ -51,6 +49,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroup
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EligibilityType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType.ListDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
@@ -139,12 +139,10 @@ public class BallotContestFactory {
 
 	private static Contest createElectionContest(final ElectionInformationType electionInformationType,
 			final ElectionTypeAttributeIds electionTypeAttributeIds, final String electionGroupIdentification) {
-		final ListType emptyListType = electionInformationType.getList().stream()
-				.filter(ListType::isListEmpty)
-				.collect(MoreCollectors.onlyElement());
-		checkArgument(electionInformationType.getElection().getNumberOfMandates() == emptyListType.getCandidatePosition().size());
+		final EmptyListType emptyListType = electionInformationType.getEmptyList();
+		checkArgument(electionInformationType.getElection().getNumberOfMandates() == emptyListType.getEmptyPosition().size());
 
-		final boolean electionWithLists = electionInformationType.getList().stream().anyMatch(not(ListType::isListEmpty));
+		final boolean electionWithLists = !electionInformationType.getList().isEmpty();
 
 		final ElectionType electionType = electionInformationType.getElection();
 		final String contestId = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -152,31 +150,36 @@ public class BallotContestFactory {
 				ElectionDescriptionInfo::getLanguage, ElectionDescriptionInfo::getElectionDescription);
 		final boolean fullBlank = true;
 
-		final List<ElectionOption> options = createElectionContestOptions(electionInformationType, electionTypeAttributeIds, emptyListType,
+		final List<ElectionOption> options = createElectionContestOptions(electionInformationType, electionTypeAttributeIds,
 				electionWithLists);
-		final List<ElectionAttributes> attributes = createElectionContestAttributes(electionInformationType, electionTypeAttributeIds, emptyListType,
+		final List<ElectionAttributes> attributes = createElectionContestAttributes(electionInformationType, electionTypeAttributeIds,
 				electionWithLists);
 		final List<Question> questions = createElectionContestQuestions(electionInformationType, electionGroupIdentification,
-				electionTypeAttributeIds, emptyListType, electionWithLists);
+				electionTypeAttributeIds, electionWithLists);
 
 		return new Contest(contestId, defaultTitle, defaultTitle, electionType.getElectionIdentification(), Contest.ELECTIONS_TEMPLATE, fullBlank,
 				options, attributes, questions);
 	}
 
 	private static List<ElectionOption> createElectionContestOptions(final ElectionInformationType electionInformationType,
-			final ElectionTypeAttributeIds electionTypeAttributeIds, final ListType emptyListType, final boolean electionWithLists) {
+			final ElectionTypeAttributeIds electionTypeAttributeIds, final boolean electionWithLists) {
 		final ElectionType electionType = electionInformationType.getElection();
 		final List<ElectionOption> options = new ArrayList<>();
+		final EmptyListType emptyList = electionInformationType.getEmptyList();
 
 		// create an option for all lists if there is at least one non-empty list
 		if (electionWithLists) {
 			options.addAll(electionInformationType.getList().stream()
 					.map(listType -> {
-						final String semantics = getListInformation(listType.isListEmpty(), listType.getListDescription().getListDescriptionInfo(),
+						final String semantics = getListInformation(false, listType.getListDescription().getListDescriptionInfo(),
 								ListDescriptionInfo::getListDescription);
 						return createGenericOption(electionTypeAttributeIds.listAttributeIdsMap().get(listType.getListIdentification()), semantics);
 					})
 					.toList());
+
+			final String semantics = getListInformation(true, emptyList.getListDescription().getListDescriptionInfo(),
+					ListDescriptionInfo::getListDescription);
+			options.add(createGenericOption(electionTypeAttributeIds.listAttributeIdsMap().get(emptyList.getListIdentification()), semantics));
 		}
 
 		// create a candidate option as many times as there are accumulation
@@ -189,10 +192,10 @@ public class BallotContestFactory {
 		}
 
 		// create an option for all blank candidate positions
-		options.addAll(emptyListType.getCandidatePosition().stream()
-				.map(candidatePosition -> {
-					final String semantics = getBlankCandidatePositionInformation(candidatePosition.getPositionOnList());
-					return createGenericOption(candidateAttributeIdsMap.get(candidatePosition.getCandidateListIdentification()), semantics);
+		options.addAll(emptyList.getEmptyPosition().stream()
+				.map(emptyPosition -> {
+					final String semantics = getBlankCandidatePositionInformation(emptyPosition.getPositionOnList());
+					return createGenericOption(candidateAttributeIdsMap.get(emptyPosition.getEmptyPositionIdentification()), semantics);
 				})
 				.toList());
 
@@ -222,7 +225,9 @@ public class BallotContestFactory {
 	}
 
 	private static List<ElectionAttributes> createElectionContestAttributes(final ElectionInformationType electionInformationType,
-			final ElectionTypeAttributeIds electionTypeAttributeIds, final ListType emptyListType, final boolean electionWithLists) {
+			final ElectionTypeAttributeIds electionTypeAttributeIds, final boolean electionWithLists) {
+
+		final EmptyListType emptyList = electionInformationType.getEmptyList();
 
 		// create an attribute for lists
 		final List<ElectionAttributes> attributes = new ArrayList<>(
@@ -241,8 +246,8 @@ public class BallotContestFactory {
 		// create an attribute for all blank candidate positions
 		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
-		attributes.addAll(emptyListType.getCandidatePosition().stream()
-				.map(CandidatePositionType::getCandidateListIdentification)
+		attributes.addAll(emptyList.getEmptyPosition().stream()
+				.map(EmptyPositionType::getEmptyPositionIdentification)
 				.map(blankCandidateListIdentification -> {
 					final String blankAlias = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, blankCandidateListIdentification);
 					return new ElectionAttributes(candidateAttributeIdsMap.get(blankCandidateListIdentification), blankAlias,
@@ -267,6 +272,7 @@ public class BallotContestFactory {
 		final Map<String, String> listAttributeIdsMap = electionTypeAttributeIds.listAttributeIdsMap();
 		final String listsAttributeId = electionTypeAttributeIds.listsAttributeId();
 		final List<ElectionAttributes> attributes = new ArrayList<>();
+		final EmptyListType emptyList = electionInformationType.getEmptyList();
 
 		// if at least one list is not empty
 		if (electionWithLists) {
@@ -282,6 +288,8 @@ public class BallotContestFactory {
 								false);
 					})
 					.toList());
+			attributes.add(new ElectionAttributes(listAttributeIdsMap.get(emptyList.getListIdentification()),
+					String.join(ALIAS_JOIN_DELIMITER, electionIdentification, emptyList.getListIdentification()), List.of(listsAttributeId), false));
 		} else {
 			// create an attribute for all candidate's dummy lists
 			attributes.addAll(electionInformationType.getCandidate().stream()
@@ -304,7 +312,6 @@ public class BallotContestFactory {
 		// search all lists where the candidate identification appears at least once
 		if (electionWithLists) {
 			related.addAll(electionInformationType.getList().stream()
-					.filter(not(ListType::isListEmpty))
 					.filter(listType -> listType.getCandidatePosition().stream()
 							.anyMatch(candidatePositionType -> candidatePositionType.getCandidateIdentification().equals(candidateIdentification)))
 					.map(ListType::getListIdentification)
@@ -324,12 +331,13 @@ public class BallotContestFactory {
 	}
 
 	private static List<Question> createElectionContestQuestions(final ElectionInformationType electionInformationType, final String electionGroupId,
-			final ElectionTypeAttributeIds electionTypeAttributeIds, final ListType emptyListType, final boolean electionWithLists) {
+			final ElectionTypeAttributeIds electionTypeAttributeIds, final boolean electionWithLists) {
 		final List<Question> questions = new ArrayList<>();
+		final EmptyListType emptyList = electionInformationType.getEmptyList();
 
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
-		final List<String> blankAttributeIds = emptyListType.getCandidatePosition().stream()
-				.map(CandidatePositionType::getCandidateListIdentification)
+		final List<String> blankAttributeIds = emptyList.getEmptyPosition().stream()
+				.map(EmptyPositionType::getEmptyPositionIdentification)
 				.map(candidateAttributeIdsMap::get)
 				.toList();
 
@@ -367,7 +375,7 @@ public class BallotContestFactory {
 		if (electionWithLists) {
 			checkState(!electionType.isWriteInsAllowed(), "There cannot be write-ins with multiple lists.");
 			questions.add(createElectionQuestion(random.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1,
-					List.of(electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification())), List.of(),
+					List.of(electionTypeAttributeIds.listAttributeIdsMap().get(emptyList.getListIdentification())), List.of(),
 					electionTypeAttributeIds.listsAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications,
 					implicitlyDiscreetCandidateIdentifications));
 		}

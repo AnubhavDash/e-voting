@@ -17,7 +17,7 @@
 		{{ 'generatePrintFile.pageActions.instruction' | translate }}
 	</p>
 	<ng-container onReady [ngTemplateOutlet]="generatePrintFileButton"></ng-container>
-	<ng-container onError *ngIf="pageActionsComponent.hasErrorFeedback" [ngTemplateOutlet]="generatePrintFileButton"></ng-container>
+	<ng-container [ngTemplateOutlet]="generatePrintFileButton" onError></ng-container>
 	<ng-template #generatePrintFileButton>
 		<button
 				(click)="generatePrintFile()"

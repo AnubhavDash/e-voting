@@ -59,6 +59,8 @@ public class ElectionContextService {
 				.setMaxNumberOfVotingOptions(electionEventContext.maximumNumberOfVotingOptions())
 				.setMaxNumberOfSelections(electionEventContext.maximumNumberOfSelections())
 				.setMaxNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
+				.setVotesTexts(electionEventContext.votesTexts())
+				.setElectionsTexts(electionEventContext.electionsTexts())
 				.build();
 		electionContextRepository.save(electionContextEntity);
 		LOGGER.info("Saved election context entity. [electionEventId: {}]", electionEventId);
@@ -92,6 +94,7 @@ public class ElectionContextService {
 							.setNumberOfVotingCards(ballotBoxEntity.getNumberOfVotingCards())
 							.setGracePeriod(ballotBoxEntity.getGracePeriod())
 							.setPrimesMappingTable(ballotBoxEntity.getPrimesMappingTable())
+							.setDomainsOfInfluence(verificationCardSetEntity.getDomainsOfInfluence())
 							.build();
 				})
 				.toList();
@@ -99,7 +102,8 @@ public class ElectionContextService {
 		return new ElectionEventContext(electionEventId, electionContextEntity.getElectionEventAlias(),
 				electionContextEntity.getElectionEventDescription(), verificationCardSetContexts, electionContextEntity.getStartTime(),
 				electionContextEntity.getFinishTime(), electionContextEntity.getMaxNumberOfVotingOptions(),
-				electionContextEntity.getMaxNumberOfSelections(), electionContextEntity.getMaxNumberOfWriteInsPlusOne());
+				electionContextEntity.getMaxNumberOfSelections(), electionContextEntity.getMaxNumberOfWriteInsPlusOne(),
+				electionContextEntity.getVotesTexts(), electionContextEntity.getElectionsTexts());
 	}
 
 	@Transactional

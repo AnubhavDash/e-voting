@@ -2,9 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {TestBed} from '@angular/core/testing';
-import {BackendConfig, BackendError, Ballot, BallotUserData, OvApi, Voter,} from '@vp/util-types';
-import {MockProvider} from 'ng-mocks';
-import {RepresentationBuilderService} from '../representation-builder/representation-builder.service';
+import {BackendConfig, BackendError, OvApi, Voter, VoterAnswers,} from '@vp/util-types';
 import {OvBackendService} from './ov-backend.service';
 
 const mockVoter: Voter = {
@@ -16,37 +14,24 @@ class MockOvApi implements OvApi {
 	authenticateVoter = jest.fn().mockReturnValue(Promise.resolve({}));
 	sendVote = jest.fn().mockReturnValue(Promise.resolve([]));
 	confirmVote = jest.fn().mockReturnValue(Promise.resolve(''));
-	translateBallot = jest.fn();
-}
-
-class MockRepresentationBuilderService extends RepresentationBuilderService {
-	override getPrimesAndWriteIns = jest.fn().mockReturnValue(Promise.resolve());
 }
 
 describe('BackendService', () => {
 	let backendService: OvBackendService;
-	let representationBuilder: MockRepresentationBuilderService;
 	let mockOvApi: MockOvApi;
 
 	beforeEach(() => {
 		TestBed.configureTestingModule({
 			providers: [
 				OvBackendService,
-				MockProvider(
-					RepresentationBuilderService,
-					new MockRepresentationBuilderService()
-				),
 			],
 		});
 
 		backendService = TestBed.inject(OvBackendService);
-		representationBuilder = TestBed.inject(
-			RepresentationBuilderService
-		) as MockRepresentationBuilderService;
 
 		mockOvApi = new MockOvApi();
-		Object.assign(global, { OvApi: () => mockOvApi });
-		Object.assign(window, { OvApi: mockOvApi });
+		Object.assign(global, {OvApi: () => mockOvApi});
+		Object.assign(window, {OvApi: mockOvApi});
 	});
 
 	function throwError() {
@@ -77,54 +62,6 @@ describe('BackendService', () => {
 		});
 	});
 
-	describe('translateBallot', () => {
-		it('should return the translated ballot in the correct Swiss language', async () => {
-			const mockLanguage = 'mockLanguage';
-			const mockBallot = { id: 'mockBallot' };
-			const mockTranslate = (
-				ballot: Record<string, string>,
-				swissLanguage: string
-			) => {
-				ballot['translatedInto'] = swissLanguage;
-				return ballot;
-			};
-
-			mockOvApi.translateBallot.mockImplementationOnce(mockTranslate);
-			const response = await backendService.translateBallot(
-				mockBallot as Ballot,
-				mockLanguage
-			);
-
-			expect(response).toEqual({
-				...mockBallot,
-				translatedInto: `${mockLanguage}-CH`,
-			});
-		});
-
-		it('should throw a backend error if the OvApi throws an error', async () => {
-			mockOvApi.translateBallot.mockImplementationOnce(throwError);
-
-			await expect(
-				backendService.translateBallot({} as Ballot, '')
-			).rejects.toBeInstanceOf(BackendError);
-		});
-
-		it('should properly translate an immutable ballot', async () => {
-			const mockBallot = { id: 'mockImmutableBallot' };
-			Object.freeze(mockBallot);
-
-			mockOvApi.translateBallot.mockImplementationOnce(
-				(ballot: Record<string, string>) => {
-					ballot['mockTranslation'] = 'mockTranslation';
-				}
-			);
-
-			await expect(() =>
-				backendService.translateBallot(mockBallot as Ballot, '')
-			).not.toThrow();
-		});
-	});
-
 	describe('sendVote', () => {
 		it('should return the choice return codes fetched from the OvApi', async () => {
 			const mockChoiceReturnCodes = ['mockChoiceReturnCode'];
@@ -132,10 +69,7 @@ describe('BackendService', () => {
 			mockOvApi.sendVote.mockReturnValueOnce({
 				choiceReturnCodes: mockChoiceReturnCodes,
 			});
-			const sendVoteResponse = await backendService.sendVote(
-				{} as Ballot,
-				{} as BallotUserData
-			);
+			const sendVoteResponse = await backendService.sendVote({} as VoterAnswers);
 
 			expect(sendVoteResponse).toBe(mockChoiceReturnCodes);
 		});
@@ -144,21 +78,8 @@ describe('BackendService', () => {
 			mockOvApi.sendVote.mockImplementationOnce(throwError);
 
 			await expect(
-				backendService.sendVote({} as Ballot, {} as BallotUserData)
+				backendService.sendVote({} as VoterAnswers)
 			).rejects.toBeInstanceOf(BackendError);
-		});
-
-		it('should call the OvApi with the primes and write-ins returned from the representation builder', async () => {
-			const mockPrimes = ['mockPrime'];
-			const mockWriteIns = ['mockWriteIn'];
-
-			representationBuilder.getPrimesAndWriteIns.mockReturnValueOnce({
-				primes: mockPrimes,
-				writeIns: mockWriteIns,
-			});
-			await backendService.sendVote({} as Ballot, {} as BallotUserData);
-
-			expect(mockOvApi.sendVote).toHaveBeenCalledWith(mockPrimes, mockWriteIns);
 		});
 	});
 

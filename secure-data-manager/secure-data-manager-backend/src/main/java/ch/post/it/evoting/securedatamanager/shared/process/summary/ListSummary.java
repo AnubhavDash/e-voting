@@ -11,16 +11,14 @@ public class ListSummary {
 	private final String listIndentureNumber;
 	private final List<Description> listDescription;
 	private final int listOrderOfPrecedence;
-	private final boolean isEmpty;
 	private final List<CandidateSummary> candidates;
 
 	public ListSummary(final String listId, final String listIndentureNumber, final List<Description> listDescription,
-			final int listOrderOfPrecedence, final boolean isEmpty, final List<CandidateSummary> candidates) {
+			final int listOrderOfPrecedence, final List<CandidateSummary> candidates) {
 		this.listId = listId;
 		this.listIndentureNumber = listIndentureNumber;
 		this.listDescription = listDescription;
 		this.listOrderOfPrecedence = listOrderOfPrecedence;
-		this.isEmpty = isEmpty;
 		this.candidates = candidates;
 	}
 
@@ -38,10 +36,6 @@ public class ListSummary {
 
 	public int getListOrderOfPrecedence() {
 		return listOrderOfPrecedence;
-	}
-
-	public boolean isEmpty() {
-		return isEmpty;
 	}
 
 	public List<CandidateSummary> getCandidates() {

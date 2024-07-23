@@ -1,24 +1,29 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import { RandomInt } from '@vp/util-testing';
+import {RandomInt} from '@vp/util-testing';
 import {
 	AuthenticateVoterResponse,
 	BackendConfig,
 	BackendError,
-	Ballot,
-	BallotUserData,
+	ElectionTexts,
 	ErrorStatus,
+	isStandardBallot,
+	isVariantBallot,
+	Texts,
 	Voter,
+	VoterAnswers,
+	VoteTexts,
 	VotingCardState,
 } from '@vp/util-types';
-import { firstValueFrom, of } from 'rxjs';
-import { delay, map } from 'rxjs/operators';
-import { BackendService } from '../backend.service';
-import * as mockBallot from './mock-ballot.json';
+import {firstValueFrom, of} from 'rxjs';
+import {delay, map} from 'rxjs/operators';
+import {BackendService} from '../backend.service';
+import * as mockVoteTexts from './mock-vote-texts.json';
+import * as mockElectionTexts from './mock-election-texts.json';
 
 function generateId(length: number) {
-	return Array.from({ length }, () => RandomInt(10)).join('');
+	return Array.from({length}, () => RandomInt(10)).join('');
 }
 
 function throwBackendError(errorProperties: object) {
@@ -27,60 +32,12 @@ function throwBackendError(errorProperties: object) {
 	throw backendError;
 }
 
-function getMockTranslation(
-	item: unknown,
-	lang: string,
-	translateStrings = true
-): unknown {
-	if (
-		typeof item === 'number' ||
-		typeof item === 'boolean' ||
-		(typeof item === 'string' && !translateStrings) ||
-		!item
-	) {
-		return item;
-	}
-
-	if (typeof item === 'string') {
-		const stringToTranslate = item.replace(/^\*{3}(DE|FR|IT|RM|EN) /g, '');
-		return `***${lang.toUpperCase()} ${stringToTranslate}`;
-	}
-
-	if (Array.isArray(item)) {
-		return item.map((i) => getMockTranslation(i, lang));
-	}
-
-	if (item && typeof item === 'object') {
-		return Object.keys(item).reduce((translatedObject, key) => {
-			const translatableKeys = [
-				'title',
-				'description',
-				'text',
-				'questionType_text',
-				'answerType_text',
-			];
-			return {
-				...translatedObject,
-				[key]: getMockTranslation(
-					item[key as keyof typeof item],
-					lang,
-					translatableKeys.includes(key)
-				),
-			};
-		}, {});
-	}
-
-	return null;
-}
-
 class MockOvBackendService implements BackendService {
-	get ballot(): Ballot {
-		return { ...mockBallot } as Ballot;
-	}
-
-	translateBallot(ballot: Ballot, lang: string): Promise<Ballot> {
-		const translatedBallot$ = of(getMockTranslation(ballot, lang) as Ballot);
-		return firstValueFrom(translatedBallot$);
+	get texts(): Texts {
+		return {
+			voteTexts: mockVoteTexts as VoteTexts[],
+			electionTexts: mockElectionTexts as ElectionTexts[]
+		} as Texts;
 	}
 
 	async authenticateVoter(
@@ -91,7 +48,9 @@ class MockOvBackendService implements BackendService {
 		if (voter.startVotingKey.startsWith('s')) {
 			const verifyResponse$ = of({
 				votingCardState: VotingCardState.Sent,
-				ballot: this.ballot,
+				voteTexts: this.texts.voteTexts,
+				electionTexts: this.texts.electionTexts,
+				writeInAlphabet: '',
 				choiceReturnCodes: this.getChoiceReturnCodes(),
 			}).pipe(delay(500));
 
@@ -108,8 +67,9 @@ class MockOvBackendService implements BackendService {
 		}
 
 		const chooseResponse$ = of({
-			votingCardState: VotingCardState.Initial,
-			ballot: this.ballot,
+			votingCardState: VotingCardState.Initial, voteTexts: this.texts.voteTexts,
+			electionTexts: this.texts.electionTexts,
+			writeInAlphabet: '',
 		}).pipe(
 			map((ballot) => {
 				if (voter.startVotingKey.substring(2, 3) === 'r') {
@@ -132,9 +92,7 @@ class MockOvBackendService implements BackendService {
 	}
 
 	async sendVote(
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		ballot: Ballot,
-		userData: BallotUserData
+		answers: VoterAnswers
 	): Promise<string[]> {
 		const choiceReturnCodes$ = of(this.getChoiceReturnCodes()).pipe(
 			delay(3000),
@@ -168,19 +126,32 @@ class MockOvBackendService implements BackendService {
 	}
 
 	private getChoiceReturnCodes(): string[] {
-		return this.ballot.contests.reduce((choices, contest) => {
-			let numChoiceCodeForContest = 0;
-			numChoiceCodeForContest += contest.questions?.length ?? 0;
-			numChoiceCodeForContest += contest.listQuestion?.maxChoices ?? 0;
-			numChoiceCodeForContest += contest.candidatesQuestion?.maxChoices ?? 0;
+		const numChoiceCodesForVotes: number = this.texts.voteTexts?.flatMap(voteText => {
+			return voteText.ballots.flatMap(ballot => {
+				if (isStandardBallot(ballot)) {
+					return ballot.answers.length;
+				} else if (isVariantBallot(ballot)) {
+					return ballot.standardQuestions.flatMap(question => question.answers).length
+						+ (ballot.tieBreakQuestions?.flatMap(question => question.answers).length ?? 0);
+				} else {
+					return 0;
+				}
+			})
+		}).reduce((acc, curr) => acc + curr, 0) ?? 0;
 
-			for (let i = 0; i < numChoiceCodeForContest; i++) {
-				choices.push(generateId(4));
-			}
+		const numChoiceCodesForElections: number = this.texts.electionTexts?.flatMap(electionText => {
+			return electionText.electionsInformation.flatMap(electionInformation => {
+				const electionWithLists: number = electionInformation.lists ? 1 : 0;
+				return electionInformation.election.numberOfMandates + electionWithLists;
+			})
+		}).reduce((acc, curr) => acc + curr, 0) ?? 0;
 
-			return choices;
-		}, [] as string[]);
+		const choices: string[] = [];
+		for (let i = 0; i < numChoiceCodesForVotes + numChoiceCodesForElections; i++) {
+			choices.push(generateId(4));
+		}
+		return choices;
 	}
 }
 
-export { MockOvBackendService as OvBackendService };
+export {MockOvBackendService as OvBackendService};

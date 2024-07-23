@@ -11,13 +11,18 @@ function isDefined<T>(item: Nullable<T>): item is T {
 	return !!item;
 }
 
-export const getDefinedBallot = pipe(
-	select(SharedSelectors.getBallot),
+export const getDefinedVoteTexts = pipe(
+	select(SharedSelectors.getVoteTexts),
 	filter(isDefined)
 );
 
-export const getDefinedBallotUserData = pipe(
-	select(SharedSelectors.getBallotUserData),
+export const getDefinedElectionTexts = pipe(
+	select(SharedSelectors.getElectionTexts),
+	filter(isDefined)
+);
+
+export const getDefinedAnswers = pipe(
+	select(SharedSelectors.getAnswers),
 	filter(isDefined)
 );
 

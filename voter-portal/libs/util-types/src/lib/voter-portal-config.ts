@@ -47,7 +47,7 @@ export interface HeaderConfig {
 
 // Supported languages
 type ForAllLanguages<T = unknown> = {
-	[lang in 'de' | 'fr' | 'it' | 'rm' | 'en']: T;
+	[lang in 'DE' | 'FR' | 'IT' | 'RM' | 'EN']: T;
 };
 
 // Translate placeholders

@@ -57,7 +57,6 @@ export interface ListSummary {
   listIndentureNumber: string;
   listDescription: Description[];
   listOrderOfPrecedence: number;
-  isEmpty: boolean;
   candidates: CandidateSummary[];
 }
 

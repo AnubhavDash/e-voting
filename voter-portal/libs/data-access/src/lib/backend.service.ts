@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AuthenticateVoterResponse, BackendConfig, Ballot, BallotUserData, Voter,} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendConfig, Voter, VoterAnswers} from '@vp/util-types';
 
 export abstract class BackendService {
 	/**
@@ -12,11 +12,8 @@ export abstract class BackendService {
 		config: BackendConfig
 	): Promise<AuthenticateVoterResponse>;
 
-	abstract translateBallot(ballot: Ballot, lang: string): Promise<Ballot>;
-
 	abstract sendVote(
-		ballotResponse: Ballot,
-		userData: BallotUserData
+		answers: VoterAnswers,
 	): Promise<string[]>;
 
 	abstract confirmVote(confirmationKey: string): Promise<string>;

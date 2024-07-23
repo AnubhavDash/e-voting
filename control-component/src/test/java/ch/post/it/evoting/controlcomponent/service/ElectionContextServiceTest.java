@@ -60,6 +60,8 @@ class ElectionContextServiceTest {
 				.setMaxNumberOfVotingOptions(electionEventContext.maximumNumberOfVotingOptions())
 				.setMaxNumberOfSelections(electionEventContext.maximumNumberOfSelections())
 				.setMaxNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
+				.setVotesTexts(electionEventContext.votesTexts())
+				.setElectionsTexts(electionEventContext.electionsTexts())
 				.build();
 
 		final Map<VerificationCardSetContext, VerificationCardSetEntity> verificationCardSets = electionEventContext.verificationCardSetContexts()
@@ -70,6 +72,7 @@ class ElectionContextServiceTest {
 								.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
 								.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
 								.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
+								.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 								.setElectionEventEntity(electionEventEntity)
 								.build())
 				);

@@ -12,7 +12,6 @@ import static ch.post.it.evoting.securedatamanager.setup.process.preconfigure.Tr
 import static ch.post.it.evoting.securedatamanager.setup.process.preconfigure.TranslationsFactory.getInLanguage;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
-import static java.util.function.Predicate.not;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -38,7 +37,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -54,7 +52,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VotingCardSet;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestDescriptionInformationType;
@@ -64,6 +61,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroup
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralBoardType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
@@ -213,8 +211,7 @@ public class ElectionsConfigFactory {
 							final Map<String, String> candidateAttributeIdsMap = generateCandidateAttributeIdsMap(electionInformationType);
 
 							// generate an attribute id for the attribute lists if there is at least one non-empty list
-							final boolean electionWithLists = electionInformationType.getList().stream().parallel()
-									.anyMatch(not(ListType::isListEmpty));
+							final boolean electionWithLists = !electionInformationType.getList().isEmpty();
 							final String listsAttributeId = electionWithLists ? random.genRandomString(ID_LENGTH, base16Alphabet) : null;
 
 							final Map<String, String> listAttributeIdsMap = electionWithLists
@@ -227,6 +224,11 @@ public class ElectionsConfigFactory {
 									CandidateType::getCandidateIdentification,
 									ignored -> random.genRandomString(ID_LENGTH, base16Alphabet))
 							);
+
+							if (electionWithLists) {
+								listAttributeIdsMap.put(electionInformationType.getEmptyList().getListIdentification(),
+										random.genRandomString(ID_LENGTH, base16Alphabet));
+							}
 
 							return new ElectionTypeAttributeIds(candidatesAttributeId, candidateAttributeIdsMap, listsAttributeId,
 									listAttributeIdsMap);
@@ -246,7 +248,7 @@ public class ElectionsConfigFactory {
 				).collect(Collectors.toMap(candidateAlias -> candidateAlias, ignored -> random.genRandomString(ID_LENGTH, base16Alphabet)));
 
 		// generate an attribute id for all blank candidates
-		candidateAttributeIdsMap.putAll(generateBlankCandidateAttributeIdsMap(electionInformationType));
+		candidateAttributeIdsMap.putAll(generateEmptyPositionsAttributeIdsMap(electionInformationType));
 
 		// generate an attribute id for all write-in candidates if write-ins allowed
 		candidateAttributeIdsMap.putAll(generateWriteInCandidateAttributeIdsMap(electionInformationType));
@@ -254,28 +256,25 @@ public class ElectionsConfigFactory {
 		return candidateAttributeIdsMap;
 	}
 
-	private static Map<String, String> generateBlankCandidateAttributeIdsMap(final ElectionInformationType electionInformationType) {
-		final List<CandidatePositionType> emptyListCandidatePositions = electionInformationType.getList().stream()
-				.filter(ListType::isListEmpty)
-				.collect(MoreCollectors.onlyElement())
-				.getCandidatePosition();
+	private static Map<String, String> generateEmptyPositionsAttributeIdsMap(final ElectionInformationType electionInformationType) {
+		final List<EmptyPositionType> emptyPositions = electionInformationType.getEmptyList().getEmptyPosition();
 
-		final Map<String, String> candidateAttributeIdsMap = emptyListCandidatePositions.stream()
-				.map(CandidatePositionType::getCandidateListIdentification)
+		final Map<String, String> emptyPositionsAttributeIdsMap = emptyPositions.stream()
+				.map(EmptyPositionType::getEmptyPositionIdentification)
 				.distinct()
-				.map(candidateListIdentification -> {
-					final String blankCandidateAttributeId = random.genRandomString(ID_LENGTH, base16Alphabet);
-					return Map.of(candidateListIdentification, blankCandidateAttributeId);
+				.map(emptyPositionIdentification -> {
+					final String emptyPositionAttributeId = random.genRandomString(ID_LENGTH, base16Alphabet);
+					return Map.of(emptyPositionIdentification, emptyPositionAttributeId);
 				})
 				.flatMap(map -> map.entrySet().stream())
 				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
 		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
-		checkState(candidateAttributeIdsMap.size() == emptyListCandidatePositions.size(),
-				"The empty list candidate position identifications must be unique. [electionIdentification: %s]",
+		checkState(emptyPositionsAttributeIdsMap.size() == emptyPositions.size(),
+				"The empty list position identifications must be unique. [electionIdentification: %s]",
 				electionIdentification);
 
-		return candidateAttributeIdsMap;
+		return emptyPositionsAttributeIdsMap;
 	}
 
 	private static Map<String, String> generateWriteInCandidateAttributeIdsMap(final ElectionInformationType electionInformationType) {
@@ -449,6 +448,10 @@ public class ElectionsConfigFactory {
 				.count();
 		final Identifier electionEvent = new Identifier(electionEventId.get(JsonConstants.ELECTION_EVENT).get(JsonConstants.ID).asText());
 		final Identifier ballotBox = new Identifier(ballotBoxId.get(JsonConstants.BALLOT_BOX).get(JsonConstants.ID).asText());
+		final List<String> domainsOfInfluence = authorizationType.getAuthorizationObject().stream()
+				.map(AuthorizationObjectType::getDomainOfInfluence)
+				.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
+				.toList();
 
 		final VotingCardSet votingCardSet = new VotingCardSet.VotingCardSetBuilder()
 				.setId(votingCardSetId)
@@ -460,6 +463,7 @@ public class ElectionsConfigFactory {
 				.setStatus(STATUS_LOCKED)
 				.setElectionEvent(electionEvent)
 				.setBallotBox(ballotBox)
+				.setDomainsOfInfluence(domainsOfInfluence)
 				.build();
 
 		final JsonNode votingCardSetNode;

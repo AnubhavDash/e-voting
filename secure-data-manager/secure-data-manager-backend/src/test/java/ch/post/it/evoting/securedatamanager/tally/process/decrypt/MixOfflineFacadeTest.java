@@ -13,8 +13,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-import java.net.URL;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,7 +28,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -43,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -111,11 +107,8 @@ class MixOfflineFacadeTest {
 	private MixOfflineFacade mixFacade;
 
 	@BeforeAll
-	static void setUpAll() throws IOException {
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-		final URL electionContextPayloadUrl = MixOfflineFacadeTest.class.getResource(
-				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/electionEventContextPayload.json");
-		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
+	static void setUpAll() {
+		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 	}
 
 	@Nested
@@ -241,7 +234,8 @@ class MixOfflineFacadeTest {
 					.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
 					.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
 					.setGracePeriod(verificationCardSetContext.getGracePeriod())
-					.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable());
+					.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
+					.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence());
 		}
 
 		@Test

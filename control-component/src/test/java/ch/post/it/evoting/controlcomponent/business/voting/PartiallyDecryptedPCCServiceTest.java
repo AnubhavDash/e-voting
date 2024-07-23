@@ -13,6 +13,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.UncheckedIOException;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -169,6 +170,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 					.setVerificationCardSetDescription("Description " + verificationCardSetId)
+					.setDomainsOfInfluence(List.of("domain1", "domain2"))
 					.setElectionEventEntity(electionEventEntity)
 					.build();
 
