@@ -101,8 +101,9 @@
 
 <sdm-progress/>
 
+
 <sdm-scrollbar>
-	<sdm-configuration-summary [configurationSummary]="configurationSummary" *ngIf="configurationSummary"></sdm-configuration-summary>
+	<ev-summary [summary]="configurationSummary" *ngIf="configurationSummary" [headingLevel]="2"></ev-summary>
 
 		<div *ngIf="configurationSummary && workflowStatus !== WorkflowStatus.Complete" class="list-group mt-3">
 		<div class="list-group-item list-group-item-info">

@@ -33,7 +33,6 @@ export class ManageSettingsComponent implements OnInit {
 	startingSDM = false;
 	workspaceValid = true;
 	hidePassword = true;
-	sdmModes: string[] = ['SETUP', 'ONLINE', 'TALLY'];
 
 	chunkSizes = [
 		{value: '100', label: 'normalElectionEvent'},

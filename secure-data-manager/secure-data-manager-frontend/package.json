@@ -47,6 +47,7 @@
 		"@popperjs/core": "2.11.8",
 		"bootstrap": "5.3.3",
 		"bootstrap-icons": "1.11.3",
+		"e-voting-libraries-ui-kit": "file:vendor/e-voting-libraries-ui-kit",
 		"ng-mocks": "14.13.0",
 		"ngx-clipboard": "16.0.0",
 		"ngx-markdown": "18.0.0",

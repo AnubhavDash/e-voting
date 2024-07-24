@@ -6,20 +6,16 @@ import {Component, DestroyRef} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslateModule} from '@ngx-translate/core';
 import {NextButtonComponent, PageActionsComponent, PolicyComponent} from '@sdm/shared-ui-components';
-import {
-	ConfigurationSummary,
-	WorkflowStatus,
-	WorkflowStep
-} from '@sdm/shared-util-types';
+import {WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
 import {NgxMaskDirective} from 'ngx-mask';
 import {PreConfigureService} from './pre-configure.service';
 import {ProgressComponent} from '@sdm/shared-feature-progress';
 import {SummaryService, WorkflowStateService} from '@sdm/shared-ui-services';
-import {SummaryComponent} from '@sdm/shared-feature-summary';
-import {MarkdownPipe} from 'ngx-markdown';
 import {ScrollbarComponent} from "@sdm/shared-feature-scrollbar";
+import {MarkdownPipe} from 'ngx-markdown';
 import {catchError, EMPTY, switchMap} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {Summary, SummaryComponent} from "e-voting-libraries-ui-kit";
 
 @Component({
 	selector: 'sdm-preconfigure',
@@ -37,6 +33,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 		SummaryComponent,
 		TranslateModule,
 		NextButtonComponent,
+		ScrollbarComponent,
 	],
 	templateUrl: './pre-configure.component.html',
 })
@@ -45,7 +42,7 @@ export class PreConfigureComponent {
 	workflowStatus: WorkflowStatus = WorkflowStatus.Idle;
 	loadingSummary = false;
 	isContestConfirmed = false;
-	configurationSummary: ConfigurationSummary | null = null;
+	configurationSummary: Summary | null = null;
 	protected readonly WorkflowStatus = WorkflowStatus;
 
 	constructor(

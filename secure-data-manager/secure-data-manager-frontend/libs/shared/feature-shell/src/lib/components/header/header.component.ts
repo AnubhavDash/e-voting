@@ -7,10 +7,11 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {NgbDropdownModule, NgbPopover} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {environment} from '@sdm/shared-ui-config';
-import {APP_NAME, ConfigurationSummary, Locale, VotingServerHealth,} from '@sdm/shared-util-types';
+import {APP_NAME, Locale, VotingServerHealth,} from '@sdm/shared-util-types';
 import {SummaryService, VotingServerHealthService,} from '@sdm/shared-ui-services';
 import packageInfo from 'package.json';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {Summary} from "e-voting-libraries-ui-kit";
 
 const LOCALE_ID = 'sdm.language';
 
@@ -28,7 +29,7 @@ export class HeaderComponent implements OnInit {
 	currentLocale!: Locale;
 	votingServerConnected: boolean | null = null;
 	votingServerName: string = '';
-	configurationSummary: ConfigurationSummary | null = null;
+	configurationSummary: Summary | null = null;
 
 	constructor(
 		@Inject(APP_NAME) public readonly applicationName: string,
@@ -48,12 +49,12 @@ export class HeaderComponent implements OnInit {
 
 		this.summaryService
 			.getHeaderSummary()
-			.subscribe((configurationSummary: ConfigurationSummary) => {
+			.subscribe((configurationSummary: Summary) => {
 				this.configurationSummary = configurationSummary;
 			});
 	}
 
-	getTranslatedDescription(configurationSummary: ConfigurationSummary): string {
+	getTranslatedDescription(configurationSummary: Summary): string {
 		const descriptionInCurrentLang = configurationSummary.contestDescription[this.translateService.currentLang];
 		if (descriptionInCurrentLang) return descriptionInCurrentLang;
 
