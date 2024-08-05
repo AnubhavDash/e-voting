@@ -10,7 +10,6 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -106,8 +105,7 @@ public class DecryptService {
 				.filter(ballotBox -> ballotBox.status().equals(BallotBoxStatus.DECRYPTED.name()))
 				.filter(BallotBox::test)
 				.map(ballotBox -> {
-					final TallyComponentVotesPayload tallyComponentVotesPayload = tallyComponentVotesService.load(electionEventId,
-							ballotBox.ballot().id(), ballotBox.id());
+					final TallyComponentVotesPayload tallyComponentVotesPayload = tallyComponentVotesService.load(electionEventId, ballotBox.id());
 
 					final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTableByBallotBox(
 							electionEventId,

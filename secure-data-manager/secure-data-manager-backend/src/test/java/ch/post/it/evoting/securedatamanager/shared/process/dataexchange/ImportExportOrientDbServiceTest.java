@@ -24,8 +24,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
@@ -41,13 +39,9 @@ class ImportExportOrientDbServiceTest {
 	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
 	@Mock
-	private BallotRepository ballotRepository;
-	@Mock
 	private ElectionEventContextRepository electionEventContextRepository;
 	@Mock
 	private ElectionEventRepository electionEventRepository;
-	@Mock
-	private BallotTextRepository ballotTextRepository;
 	@Mock
 	private BallotBoxRepository ballotBoxRepository;
 	@Mock
@@ -59,8 +53,6 @@ class ImportExportOrientDbServiceTest {
 
 	private String votingCardSetJson;
 	private String electionEventJson;
-	private String ballotJson;
-	private String ballotTextJson;
 	private String ballotBoxJson;
 	private String electoralBoardJson;
 	private String workflowLogJson;
@@ -71,8 +63,6 @@ class ImportExportOrientDbServiceTest {
 		importExportOrientDbService = spy(new ImportExportOrientDbService(
 				electionEventRepository,
 				ballotBoxRepository,
-				ballotRepository,
-				ballotTextRepository,
 				votingCardSetRepository,
 				electoralBoardRepository,
 				electionEventContextRepository,
@@ -84,8 +74,6 @@ class ImportExportOrientDbServiceTest {
 
 		// given
 		when(electionEventRepository.find(anyString())).thenReturn(getElectionEventJson());
-		when(ballotRepository.listByElectionEvent(anyString())).thenReturn(getBallotJson());
-		when(ballotTextRepository.list(any())).thenReturn(getBallotTextJson());
 		when(ballotBoxRepository.listByElectionEvent(any())).thenReturn(getBallotBoxJson());
 		when(electoralBoardRepository.listByElectionEvent(anyString())).thenReturn(getElectoralBoardJson());
 		when(votingCardSetRepository.listByElectionEvent(anyString())).thenReturn(getVotingCardSetJson());
@@ -115,22 +103,6 @@ class ImportExportOrientDbServiceTest {
 		}
 
 		return electionEventJson;
-	}
-
-	private String getBallotJson() throws IOException {
-		if (null == ballotJson) {
-			ballotJson = readJson("ballot_result_with_representations.json");
-		}
-
-		return ballotJson;
-	}
-
-	private String getBallotTextJson() throws IOException {
-		if (null == ballotTextJson) {
-			ballotTextJson = readJson("ballotText_result.json");
-		}
-
-		return ballotTextJson;
 	}
 
 	private String getBallotBoxJson() throws IOException {

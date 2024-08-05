@@ -107,11 +107,10 @@ public class MixOfflineFacade {
 		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
-		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
 		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 
-		validateConsistency(electionEventId, ballotId, ballotBoxId);
+		validateConsistency(electionEventId, ballotBoxId);
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
@@ -120,35 +119,34 @@ public class MixOfflineFacade {
 
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 
-		final ControlComponentShufflePayload controlComponentShufflePayload = verifyMixOfflineService.verifyMixDecrypt(electionEventId, ballotId,
-				ballotBoxId, verificationCardSetContext);
+		final ControlComponentShufflePayload controlComponentShufflePayload = verifyMixOfflineService.verifyMixDecrypt(electionEventId, ballotBoxId,
+				verificationCardSetContext);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
-		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+		LOGGER.info("Mixing and decrypting. [electionEventId: {},  ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineService.mixDecOffline(electionEventId, ballotId, ballotBoxId,
-				primesMappingTable, controlComponentShufflePayload, electoralBoardMembersPasswords);
-		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
-				electionEventId, ballotId, ballotBoxId);
-
-		final TallyComponentShufflePayload tallyComponentShufflePayload = createAndPersistTallyComponentShufflePayload(electionEventId, ballotId,
-				ballotBoxId, encryptionGroup, mixDecOfflineOutput);
-		LOGGER.info("Persisted tally component shuffle payload. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
+		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId, primesMappingTable,
+				controlComponentShufflePayload, electoralBoardMembersPasswords);
+		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {},  ballotBoxId: {}]", electionEventId,
 				ballotBoxId);
 
-		final ProcessPlaintextsOutput processPlaintextsOutput = processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId,
-				tallyComponentShufflePayload, primesMappingTable);
-		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+		final TallyComponentShufflePayload tallyComponentShufflePayload = createAndPersistTallyComponentShufflePayload(electionEventId,
+				ballotBoxId, encryptionGroup, mixDecOfflineOutput);
+		LOGGER.info("Persisted tally component shuffle payload. [electionEventId: {},  ballotBoxId: {}]", electionEventId,
+				ballotBoxId);
 
-		createAndPersistTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, encryptionGroup, processPlaintextsOutput);
-		LOGGER.info("Persisted tally component votes payload. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
+		final ProcessPlaintextsOutput processPlaintextsOutput = processPlaintextsService.processPlaintexts(electionEventId, ballotBoxId,
+				tallyComponentShufflePayload, primesMappingTable);
+		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+
+		createAndPersistTallyComponentVotesPayload(electionEventId, ballotBoxId, encryptionGroup, processPlaintextsOutput);
+		LOGGER.info("Persisted tally component votes payload. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
 				ballotBoxId);
 	}
 
-	private void validateConsistency(final String electionEventId, final String ballotId, final String ballotBoxId) {
+	private void validateConsistency(final String electionEventId, final String ballotBoxId) {
 		checkState(ballotBoxService.isDownloaded(ballotBoxId),
-				"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotId: %s, ballotBoxId: %S]", electionEventId,
-				ballotId, ballotBoxId);
+				"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotBoxId: %S]", electionEventId, ballotBoxId);
 
 		validateMixIsAllowed(electionEventId, ballotBoxId, LocalDateTime::now);
 		validateBallotBoxConsistency(electionEventId);
@@ -226,8 +224,9 @@ public class MixOfflineFacade {
 		return electionEventContextPayload;
 	}
 
-	private TallyComponentShufflePayload createAndPersistTallyComponentShufflePayload(final String electionEventId, final String ballotId,
-			final String ballotBoxId, final GqGroup encryptionGroup, final MixDecOfflineOutput mixDecOfflineOutput) {
+	private TallyComponentShufflePayload createAndPersistTallyComponentShufflePayload(final String electionEventId, final String ballotBoxId,
+			final GqGroup encryptionGroup, final MixDecOfflineOutput mixDecOfflineOutput) {
+
 		final VerifiableShuffle verifiableShuffle = mixDecOfflineOutput.getVerifiableShuffle();
 		final VerifiablePlaintextDecryption verifiablePlaintextDecryption = mixDecOfflineOutput.getVerifiablePlaintextDecryption();
 
@@ -238,19 +237,20 @@ public class MixOfflineFacade {
 		final CryptoPrimitivesSignature signature = getPayloadSignature(tallyComponentShufflePayload, additionalContextData);
 		tallyComponentShufflePayload.setSignature(signature);
 
-		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, tallyComponentShufflePayload);
+		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotBoxId, tallyComponentShufflePayload);
 
 		return tallyComponentShufflePayload;
 	}
 
-	private void createAndPersistTallyComponentVotesPayload(final String electionEventId, final String ballotId,
-			final String ballotBoxId, final GqGroup encryptionGroup, final ProcessPlaintextsOutput processPlaintextsOutput) {
+	private void createAndPersistTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final GqGroup encryptionGroup,
+			final ProcessPlaintextsOutput processPlaintextsOutput) {
+
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsOutput.getSelectedEncodedVotingOptions();
 		final List<List<String>> actualSelectedVotingOptions = processPlaintextsOutput.getSelectedDecodedVotingOptions();
 		final List<List<String>> decodedWriteInVotes = processPlaintextsOutput.getSelectedDecodedWriteInVotes();
 
-		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
-				encryptionGroup, encodedSelectedVotingOptions, actualSelectedVotingOptions, decodedWriteInVotes);
+		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, encryptionGroup,
+				encodedSelectedVotingOptions, actualSelectedVotingOptions, decodedWriteInVotes);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId);
 		final CryptoPrimitivesSignature signature = getPayloadSignature(tallyComponentVotesPayload, additionalContextData);

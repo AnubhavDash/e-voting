@@ -72,8 +72,6 @@ public final class SetupComponentVoterAuthenticationDataPayload implements Signe
 				"All voter authentication data must have the same voting card set ids.");
 		checkArgument(allEqual(setupComponentVoterAuthenticationsCopyData.stream(), SetupComponentVoterAuthenticationData::ballotBoxId),
 				"All voter authentication data must have the same ballot box ids.");
-		checkArgument(allEqual(setupComponentVoterAuthenticationsCopyData.stream(), SetupComponentVoterAuthenticationData::ballotId),
-				"All voter authentication data must have the same ballot ids.");
 
 		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationsCopyData.stream()
 				.map(SetupComponentVoterAuthenticationData::verificationCardId)

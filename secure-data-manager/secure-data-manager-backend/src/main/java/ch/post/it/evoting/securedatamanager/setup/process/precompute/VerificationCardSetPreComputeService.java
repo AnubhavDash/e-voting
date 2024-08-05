@@ -99,12 +99,9 @@ public class VerificationCardSetPreComputeService {
 				"The group from the GenVerDat outputs does not correspond to the encryption group.");
 
 		final String ballotBoxesByElectionEvent = ballotBoxService.listByElectionEvent(electionEventId);
-		final String ballotId = ballotBoxService.getBallotId(precomputeContext.ballotBoxId());
-		final String ballotAlias = ballotBoxService.listAliases(ballotId).getFirst();
 
 		// Build and persist payloads to request the return code generation (choice return codes and vote cast return code) from the control components.
-		votingCardSetPrecomputationPersistenceService.persistPreComputationPayloads(precomputeContext, genVerDatOutputs, ballotId, ballotAlias,
-				ballotBoxesByElectionEvent);
+		votingCardSetPrecomputationPersistenceService.persistPreComputationPayloads(precomputeContext, genVerDatOutputs, ballotBoxesByElectionEvent);
 
 		LOGGER.info("Successfully generated voting cards. [numberGenerated: {}, electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
 				numberOfVotingCardsToGenerate, electionEventId, verificationCardSetId, votingCardSetId);

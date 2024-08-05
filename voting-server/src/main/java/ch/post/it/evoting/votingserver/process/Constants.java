@@ -12,8 +12,6 @@ public final class Constants {
 
 	public static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 
-	public static final String PARAMETER_VALUE_BALLOT_ID = "ballotId";
-
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_ID = "verificationCardId";

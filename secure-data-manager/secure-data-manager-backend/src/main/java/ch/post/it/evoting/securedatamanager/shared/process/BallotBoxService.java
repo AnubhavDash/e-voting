@@ -165,19 +165,6 @@ public class BallotBoxService {
 	}
 
 	/**
-	 * Gets the ballot id associated with this ballot box.
-	 */
-	public String getBallotId(final String ballotBoxId) {
-		validateUUID(ballotBoxId);
-
-		final JsonNode ballotBox = getBallotBox(ballotBoxId);
-		final JsonNode id = ballotBox.path(JsonConstants.BALLOT).path(JsonConstants.ID);
-		checkState(!id.isMissingNode(), "Can't find id for ballotBox. [ballotBoxId: %s]", ballotBoxId);
-
-		return id.textValue();
-	}
-
-	/**
 	 * Returns the grace period of the ballot box identified by the given ballotBoxId.
 	 *
 	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
@@ -210,36 +197,12 @@ public class BallotBoxService {
 	 *
 	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
 	 * @return the ballot box finish date.
-	 * @throws NullPointerException      if {@code ballotId} is null.
-	 * @throws FailedValidationException if {@code ballotId} is not a valid UUID.
+	 * @throws NullPointerException      if {@code ballotBoxId} is null.
+	 * @throws FailedValidationException if {@code ballotBoxId} is not a valid UUID.
 	 */
 	public LocalDateTime getDateTo(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 		return ballotBoxRepository.getDateTo(ballotBoxId);
-	}
-
-	/**
-	 * Lists the aliases of the ballot boxes which belongs to the specified ballot.
-	 *
-	 * @param ballotId the ballot identifier.
-	 * @return the aliases.
-	 * @throws DatabaseException failed to list aliases.
-	 */
-	public List<String> listAliases(final String ballotId) {
-		validateUUID(ballotId);
-		return ballotBoxRepository.listAliases(ballotId);
-	}
-
-	/**
-	 * Lists the id of the ballot boxes which belongs to the specified ballot.
-	 *
-	 * @param ballotId the ballot identifier.
-	 * @return the ballot box ids.
-	 * @throws DatabaseException if failed to list identifiers.
-	 */
-	public List<String> listBallotBoxIds(final String ballotId) {
-		validateUUID(ballotId);
-		return ballotBoxRepository.listBallotBoxIds(ballotId);
 	}
 
 	/**

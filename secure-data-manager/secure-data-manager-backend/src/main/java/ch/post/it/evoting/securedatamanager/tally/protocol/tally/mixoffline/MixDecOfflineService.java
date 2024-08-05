@@ -54,7 +54,6 @@ public class MixDecOfflineService {
 	 * Mix and decrypt the votes in the specified ballot box. Invokes the MixDecOffline algorithm.
 	 *
 	 * @param electionEventId                the identifier of the election. Must be non-null and a valid UUID.
-	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
 	 * @param primesMappingTable             the primes mapping table. Must be non-null.
 	 * @param controlComponentShufflePayload the control component shuffle payload of the last node. Must be non-null.
@@ -63,14 +62,12 @@ public class MixDecOfflineService {
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
-	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final PrimesMappingTable primesMappingTable, final ControlComponentShufflePayload controlComponentShufflePayload,
-			final List<SafePasswordHolder> electoralBoardMembersPasswords) {
+	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotBoxId, final PrimesMappingTable primesMappingTable,
+			final ControlComponentShufflePayload controlComponentShufflePayload, final List<SafePasswordHolder> electoralBoardMembersPasswords) {
+
 		validateUUID(electionEventId);
-		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
-		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
 		checkNotNull(primesMappingTable);
 		checkNotNull(controlComponentShufflePayload);
 		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
@@ -80,7 +77,7 @@ public class MixDecOfflineService {
 		checkArgument(encryptionGroup.equals(controlComponentShufflePayload.getEncryptionGroup()),
 				"The primes mapping table encryption group and the control component shuffle payload encryption group do not match.");
 
-		LOGGER.info("Mixing and decrypting. [electionEventId: {},  ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = controlComponentShufflePayload.getVerifiableDecryptions()
 				.getCiphertexts();
 
@@ -96,13 +93,12 @@ public class MixDecOfflineService {
 
 		final Instant start = Instant.now();
 
-		LOGGER.debug("Performing MixDecOffline algorithm... [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
-				ballotBoxId);
+		LOGGER.debug("Performing MixDecOffline algorithm... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm.mixDecOffline(mixDecOfflineContext, mixDecOfflineInput);
 
-		LOGGER.info("Ballot box mixed and decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, duration: {}]", electionEventId, ballotId,
-				ballotBoxId, Duration.between(start, Instant.now()));
+		LOGGER.info("Ballot box mixed and decrypted. [electionEventId: {}, ballotBoxId: {}, duration: {}]", electionEventId, ballotBoxId,
+				Duration.between(start, Instant.now()));
 
 		return mixDecOfflineOutput;
 	}

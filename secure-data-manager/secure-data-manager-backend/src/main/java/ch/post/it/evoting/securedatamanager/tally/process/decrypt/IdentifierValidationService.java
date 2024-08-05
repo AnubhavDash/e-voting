@@ -17,10 +17,12 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 @ConditionalOnProperty("role.isTally")
 public class IdentifierValidationService {
 
-	private final ElectionEventService electionEventService;
 	private final BallotBoxService ballotBoxService;
+	private final ElectionEventService electionEventService;
 
-	public IdentifierValidationService(final ElectionEventService electionEventService, final BallotBoxService ballotBoxService) {
+	public IdentifierValidationService(
+			final BallotBoxService ballotBoxService,
+			final ElectionEventService electionEventService) {
 		this.electionEventService = electionEventService;
 		this.ballotBoxService = ballotBoxService;
 	}
@@ -48,19 +50,4 @@ public class IdentifierValidationService {
 				electionEventId);
 	}
 
-	/**
-	 * Validates that the given ballot ID corresponds to the given ballot box ID.
-	 *
-	 * @param ballotId    the identifier of the ballot. Must be a valid UUID.
-	 * @param ballotBoxId the identifier of the ballot box. Must be a valid UUID.
-	 * @throws NullPointerException      if any of the IDs is null.
-	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
-	 * @throws IllegalArgumentException  if the ballot ID does not exist in the database for the given ballot box ID.
-	 */
-	public void validateBallotId(final String ballotId, final String ballotBoxId) {
-		validateUUID(ballotId);
-		validateUUID(ballotBoxId);
-		checkArgument(ballotBoxService.getBallotId(ballotBoxId).equals(ballotId),
-				"The given ballot ID does not belong to the given ballot box ID. [ballotId: %s, ballotBoxId: %s]", ballotId, ballotBoxId);
-	}
 }

@@ -102,8 +102,6 @@ public class TallyComponentFilesService {
 				.map(JsonObject.class::cast)
 				.filter(isDecrypted)
 				.map(ballotBoxJsonObject -> {
-
-					final String ballotId = ballotBoxJsonObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
 					final String ballotBoxId = ballotBoxJsonObject.getString(JsonConstants.ID);
 
 					// Ballot box default title corresponds to the authorization name.
@@ -113,7 +111,7 @@ public class TallyComponentFilesService {
 							.filter(authorizationType -> authorizationType.getAuthorizationName().equals(ballotBoxDefaultTitle))
 							.collect(MoreCollectors.onlyElement());
 
-					return new TallyComponentVotesTuple(authorization, tallyComponentVotesService.load(electionEventId, ballotId, ballotBoxId));
+					return new TallyComponentVotesTuple(authorization, tallyComponentVotesService.load(electionEventId, ballotBoxId));
 				})
 				.collect(Collectors.toMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::tallyComponentVotesPayload));
 

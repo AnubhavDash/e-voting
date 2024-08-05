@@ -9,9 +9,6 @@
 			"electionEvent": {
 				"id": "39A1DF13C014F49C41886A9A26194CD5"
 			},
-			"ballot": {
-				"id": "3CF4BD34FA9159F94A0251DE59F84072"
-			},
 			"electoralBoard": {
 				"id": "BF9240EA5EEA843910927E13A2E6EAFF"
 			}
@@ -24,9 +21,6 @@
 			"status": "DECRYPTED",
 			"electionEvent": {
 				"id": "39A1DF13C014F49C41886A9A26194CD5"
-			},
-			"ballot": {
-				"id": "AA70B01D66FF135539216734E17B4BF3"
 			},
 			"electoralBoard": {
 				"id": "BF9240EA5EEA843910927E13A2E6EAFF"
@@ -41,9 +35,6 @@
 			"electionEvent": {
 				"id": "39A1DF13C014F49C41886A9A26194CD5"
 			},
-			"ballot": {
-				"id": "606915854C9B70E06BAF83D7EE9247ED"
-			},
 			"electoralBoard": {
 				"id": "BF9240EA5EEA843910927E13A2E6EAFF"
 			}
@@ -56,9 +47,6 @@
 			"status": "DECRYPTED",
 			"electionEvent": {
 				"id": "39A1DF13C014F49C41886A9A26194CD5"
-			},
-			"ballot": {
-				"id": "4C8F6D239ACA682C7089A3997B7A8684"
 			},
 			"electoralBoard": {
 				"id": "BF9240EA5EEA843910927E13A2E6EAFF"

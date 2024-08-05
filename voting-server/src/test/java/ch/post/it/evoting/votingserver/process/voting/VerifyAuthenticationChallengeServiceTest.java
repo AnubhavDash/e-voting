@@ -163,7 +163,6 @@ class VerifyAuthenticationChallengeServiceTest {
 		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
 		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate(2);
@@ -185,8 +184,7 @@ class VerifyAuthenticationChallengeServiceTest {
 				.build();
 
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
-				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
-				baseAuthenticationChallenge);
+				verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 		return new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);

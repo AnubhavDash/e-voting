@@ -39,8 +39,6 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupEvotingConfigFile
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.EntityRepository;
@@ -59,13 +57,10 @@ public class PreConfigureRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreConfigureRepository.class);
 
-	private static final String EMPTY_SIGNATURE = "";
 	private static final String ERROR_SAVING_DUPLICATED = "Error saving entity: {}. It is duplicated.";
 
 	private final ElectionEventRepository electionEventRepository;
 	private final BallotBoxRepository ballotBoxRepository;
-	private final BallotRepository ballotRepository;
-	private final BallotTextRepository ballotTextRepository;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ElectoralBoardRepository electoralBoardRepository;
 	private final ObjectReader jsonReader;
@@ -73,10 +68,9 @@ public class PreConfigureRepository {
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
-	public PreConfigureRepository(final ElectionEventRepository electionEventRepository,
+	public PreConfigureRepository(
+			final ElectionEventRepository electionEventRepository,
 			final BallotBoxRepository ballotBoxRepository,
-			final BallotRepository ballotRepository,
-			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
 			final ObjectReader jsonReader,
@@ -85,8 +79,6 @@ public class PreConfigureRepository {
 			final PathResolver pathResolver) {
 		this.electionEventRepository = electionEventRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.ballotRepository = ballotRepository;
-		this.ballotTextRepository = ballotTextRepository;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
 		this.jsonReader = jsonReader;
@@ -148,13 +140,6 @@ public class PreConfigureRepository {
 			final JsonNode enrichedElectionEvents = enrichElectionEvents(rootNode);
 			saveElectionEvents(jsonBuilderResult, enrichedElectionEvents);
 
-			// save ballots
-			saveBallots(jsonBuilderResult, rootNode);
-
-			// save ballot texts
-			final JsonNode enrichedBallotTexts = enrichBallotTexts(rootNode);
-			saveBallotTexts(enrichedBallotTexts);
-
 			// save ballot boxes
 			saveBallotBoxes(jsonBuilderResult, rootNode);
 
@@ -164,14 +149,8 @@ public class PreConfigureRepository {
 			// save electoral boards
 			saveElectoralBoards(jsonBuilderResult, rootNode);
 
-			// because the relations ballot/ballotbox, votingcardset/ballot,
-			// electoralboard/ballotbox we needed to put them
-			// in the json
+			// because the relations electoralboard/ballotbox we needed to put them in the json
 			final JsonObject result = jsonBuilderResult.build();
-			final JsonArray arrayBallots = result.getJsonArray(JsonConstants.BALLOTS);
-			if (!arrayBallots.isEmpty()) {
-				updateBallots(arrayBallots.getValuesAs(JsonString.class));
-			}
 			final JsonArray arrayVotingCardSets = result.getJsonArray(JsonConstants.VOTING_CARD_SETS);
 			if (!arrayVotingCardSets.isEmpty()) {
 				updateVotingCardSets(arrayVotingCardSets.getValuesAs(JsonString.class));
@@ -179,10 +158,6 @@ public class PreConfigureRepository {
 			final JsonArray arrayElectoralBoards = result.getJsonArray(JsonConstants.ELECTORAL_BOARDS);
 			if (!arrayElectoralBoards.isEmpty()) {
 				updateElectoralBoards(arrayElectoralBoards.getValuesAs(JsonString.class));
-			}
-			final JsonArray arrayBallotBoxes = result.getJsonArray(JsonConstants.BALLOT_BOXES);
-			if (!arrayBallotBoxes.isEmpty()) {
-				updateBallotBoxes(arrayBallotBoxes.getValuesAs(JsonString.class));
 			}
 		}
 	}
@@ -204,36 +179,6 @@ public class PreConfigureRepository {
 	private void saveBallotBoxes(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
 		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.BALLOT_BOXES), ballotBoxRepository, BallotBoxStatus.class);
 		jsonBuilderResult.add(JsonConstants.BALLOT_BOXES, jsonArraySaved);
-	}
-
-	// save ballot boxes
-	private void saveBallotTexts(final JsonNode rootNode) {
-		saveFromTree(rootNode.path(JsonConstants.TRANSLATIONS), ballotTextRepository, Status.class);
-	}
-
-	// save ballot boxes
-	private JsonNode enrichBallotTexts(final JsonNode rootNode) throws IOException {
-		final JsonArrayBuilder jsonArrayProcessed = Json.createArrayBuilder();
-		for (final JsonNode node : rootNode.path(JsonConstants.TRANSLATIONS)) {
-			try {
-				// add id attribute to the ballot text with a concatenation
-				// between ballot id and locale
-				final String json = node.toString();
-				final JsonObject object = JsonUtils.getJsonObject(json);
-				final String id = node.path(JsonConstants.BALLOT).path(JsonConstants.ID).textValue() + node.path(JsonConstants.LOCALE).textValue();
-				final JsonObject jsonObjectWithUpdatedId = JsonUtils.jsonObjectToBuilder(object).add(JsonConstants.ID, id)
-						.add(JsonConstants.SIGNED_OBJECT, EMPTY_SIGNATURE).build();
-				jsonArrayProcessed.add(jsonObjectWithUpdatedId);
-			} catch (final ORecordDuplicatedException e) {
-				// duplicated error
-				final String entityName = ballotTextRepository.getClass().getName();
-				LOGGER.error(ERROR_SAVING_DUPLICATED, entityName, e);
-			}
-		}
-
-		final String json = Json.createObjectBuilder().add(JsonConstants.TRANSLATIONS, jsonArrayProcessed).build().toString();
-
-		return jsonReader.readTree(json);
 	}
 
 	// save election events
@@ -266,12 +211,6 @@ public class PreConfigureRepository {
 		final String json = Json.createObjectBuilder().add(JsonConstants.ELECTION_EVENTS, jsonArrayProcessed).build().toString();
 
 		return jsonReader.readTree(json);
-	}
-
-	// save ballot
-	private void saveBallots(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.BALLOTS), ballotRepository, Status.class);
-		jsonBuilderResult.add(JsonConstants.BALLOTS, jsonArraySaved);
 	}
 
 	// Save from a set of entities taking into account status
@@ -334,19 +273,9 @@ public class PreConfigureRepository {
 		return resultId;
 	}
 
-	private void updateBallots(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).toList();
-		ballotRepository.updateRelatedBallotBox(list);
-	}
-
 	private void updateVotingCardSets(final List<JsonString> ids) {
 		final List<String> list = ids.stream().map(JsonString::getString).toList();
-		votingCardSetRepository.updateRelatedBallot(list);
-	}
-
-	private void updateBallotBoxes(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).toList();
-		ballotBoxRepository.updateRelatedBallotAlias(list);
+		votingCardSetRepository.updateRelatedBallotBox(list);
 	}
 
 	private void updateElectoralBoards(final List<JsonString> ids) {

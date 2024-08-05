@@ -47,7 +47,6 @@ class TallyComponentVoteFileRepositoryTest {
 	private static TallyComponentVotesFileRepository tallyComponentVotesFileRepository;
 
 	private final GqGroup gqGroup = GroupTestData.getGroupP59();
-	private final String ballotId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8)));
@@ -77,7 +76,7 @@ class TallyComponentVoteFileRepositoryTest {
 		final List<List<String>> decodedWriteInVotes = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
 
-		tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes.getGroup(), votes,
+		tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, votes.getGroup(), votes,
 				actualSelectedVotingOptions, decodedWriteInVotes, signature);
 	}
 
@@ -85,13 +84,13 @@ class TallyComponentVoteFileRepositoryTest {
 	void persistTallyComponentVotesTest(
 			@TempDir
 			final Path tempDir) {
-		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString(), anyString())).thenReturn(tempDir);
+		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString())).thenReturn(tempDir);
 
-		assertEquals(Optional.empty(), tallyComponentVotesFileRepository.load(electionEventId, ballotId, ballotBoxId));
+		assertEquals(Optional.empty(), tallyComponentVotesFileRepository.load(electionEventId, ballotBoxId));
 
 		assertDoesNotThrow(() -> tallyComponentVotesFileRepository.save(tallyComponentVotesPayload));
 
-		final Optional<TallyComponentVotesPayload> optionalPayload = tallyComponentVotesFileRepository.load(electionEventId, ballotId, ballotBoxId);
+		final Optional<TallyComponentVotesPayload> optionalPayload = tallyComponentVotesFileRepository.load(electionEventId, ballotBoxId);
 		assertTrue(optionalPayload.isPresent());
 
 		final TallyComponentVotesPayload payload = optionalPayload.get();
@@ -99,7 +98,6 @@ class TallyComponentVoteFileRepositoryTest {
 		assertAll(
 				() -> assertEquals(electionEventId, payload.getElectionEventId()),
 				() -> assertEquals(ballotBoxId, payload.getBallotBoxId()),
-				() -> assertEquals(ballotId, payload.getBallotId()),
 				() -> assertEquals(votes.getGroup(), payload.getEncryptionGroup()),
 				() -> assertEquals(votes.size(), payload.getVotes().size()),
 				() -> assertEquals(actualSelectedVotingOptions, payload.getActualSelectedVotingOptions()),
@@ -115,19 +113,16 @@ class TallyComponentVoteFileRepositoryTest {
 	@Test
 	void loadTallyComponentVotesNullTest() {
 		assertAll(
-				() -> assertThrows(NullPointerException.class, () -> tallyComponentVotesFileRepository.load(null, ballotId, ballotBoxId)),
-				() -> assertThrows(NullPointerException.class, () -> tallyComponentVotesFileRepository.load(electionEventId, null, ballotBoxId)),
-				() -> assertThrows(NullPointerException.class, () -> tallyComponentVotesFileRepository.load(electionEventId, ballotId, null))
+				() -> assertThrows(NullPointerException.class, () -> tallyComponentVotesFileRepository.load(null, ballotBoxId)),
+				() -> assertThrows(NullPointerException.class, () -> tallyComponentVotesFileRepository.load(electionEventId, null))
 		);
 	}
 
 	@Test
 	void loadTallyComponentVotesInvalidUUIDTest() {
 		assertAll(
-				() -> assertThrows(FailedValidationException.class, () -> tallyComponentVotesFileRepository.load("123", ballotId, ballotBoxId)),
-				() -> assertThrows(FailedValidationException.class,
-						() -> tallyComponentVotesFileRepository.load(electionEventId, "123", ballotBoxId)),
-				() -> assertThrows(FailedValidationException.class, () -> tallyComponentVotesFileRepository.load(electionEventId, ballotId, "123"))
+				() -> assertThrows(FailedValidationException.class, () -> tallyComponentVotesFileRepository.load("123", ballotBoxId)),
+				() -> assertThrows(FailedValidationException.class, () -> tallyComponentVotesFileRepository.load(electionEventId, "123"))
 		);
 
 	}

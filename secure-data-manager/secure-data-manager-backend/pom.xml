@@ -167,6 +167,12 @@
 			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-xml</artifactId>
+			<type>zip</type>
+			<scope>test</scope>
+		</dependency>
 
 		<!-- org.junit.jupiter -->
 		<dependency>
@@ -268,6 +274,23 @@
 									<directory>sdmConfig</directory>
 								</resource>
 							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>unpack-testdata</id>
+						<goals>
+							<goal>unpack</goal>
+						</goals>
+						<phase>generate-resources</phase>
+						<configuration>
+							<outputDirectory>${project.build.directory}/test-classes</outputDirectory>
+							<artifact>ch.post.it.evoting.evotinglibraries:e-voting-libraries-xml:${e-voting-libraries.version}:zip</artifact>
 						</configuration>
 					</execution>
 				</executions>

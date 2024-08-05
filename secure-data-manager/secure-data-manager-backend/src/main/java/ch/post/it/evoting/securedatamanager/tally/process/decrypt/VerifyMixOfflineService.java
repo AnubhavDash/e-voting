@@ -90,20 +90,17 @@ public class VerifyMixOfflineService {
 	 * Verifies the control-component's mixing and decryption proofs.
 	 *
 	 * @param electionEventId            the identifier of the election. Must be non-null and a valid UUID.
-	 * @param ballotId                   the identifier of the ballot. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                the identifier of the ballot box. Must be non-null and a valid UUID.
 	 * @param verificationCardSetContext the verification card set context. Must be non-null.
 	 * @return the control component shuffle payload of the last node.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 */
-	public ControlComponentShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
+	public ControlComponentShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotBoxId,
 			final VerificationCardSetContext verificationCardSetContext) {
 		validateUUID(electionEventId);
-		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
-		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
 		checkNotNull(verificationCardSetContext);
 		checkArgument(verificationCardSetContext.getBallotBoxId().equals(ballotBoxId),
 				"The verification card set context does not belong to the ballot box id.");
@@ -114,8 +111,8 @@ public class VerifyMixOfflineService {
 
 		// Read mixnet payloads and verify mixnet payloads signatures.
 		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = loadControlComponentBallotBoxPayloads(electionEventId,
-				ballotId, ballotBoxId);
-		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = loadControlComponentShufflePayloads(electionEventId, ballotId,
+				ballotBoxId);
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = loadControlComponentShufflePayloads(electionEventId,
 				ballotBoxId);
 
 		// Verify mixnet payloads consistency.
@@ -126,31 +123,29 @@ public class VerifyMixOfflineService {
 				verificationCardSetContext.getVerificationCardSetId());
 
 		// After consistency checks, we know all payloads have the same votes, so we can pick one (first here).
-		final List<EncryptedVerifiableVote> confirmedEncryptedVotes = controlComponentBallotBoxPayloads.get(0).getConfirmedEncryptedVotes();
+		final List<EncryptedVerifiableVote> confirmedEncryptedVotes = controlComponentBallotBoxPayloads.getFirst().getConfirmedEncryptedVotes();
 
 		// The algorithm VerifyVotingClientProofs runs with at least one confirmed vote
 		if (!confirmedEncryptedVotes.isEmpty()) {
 			checkState(verifyVotingClientProofsService.verifyVotingClientProofs(verificationCardSetContext, setupComponentPublicKeys,
 							setupComponentTallyDataPayload, confirmedEncryptedVotes),
-					"The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId,
-					ballotId, ballotBoxId);
-			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
-					electionEventId, ballotId, ballotBoxId);
+					"The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotBoxId: %s]", electionEventId, ballotBoxId);
+
+			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		}
 
 		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(
 				electionEventId, verificationCardSetContext, setupComponentPublicKeys, controlComponentBallotBoxPayloads);
 
-		LOGGER.info("Retrieved the mixnet's initial ciphertexts. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
-				ballotBoxId);
+		LOGGER.info("Retrieved the mixnet's initial ciphertexts. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		checkState(verifyMixDecOfflineService.verifyMixDecOffline(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
 						controlComponentShufflePayloads, getMixnetInitialCiphertextsOutput),
-				"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-				electionEventId, ballotId, ballotBoxId);
+				"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotBoxId: %s]",
+				electionEventId, ballotBoxId);
 
-		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
-				electionEventId, ballotId, ballotBoxId);
+		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
+				ballotBoxId);
 
 		return Iterables.getLast(controlComponentShufflePayloads);
 	}
@@ -187,13 +182,15 @@ public class VerifyMixOfflineService {
 				"Wrong number of control component shuffle payloads.");
 
 		// Cross-checks.
-		checkState(controlComponentBallotBoxPayloads.get(0).getEncryptionGroup().equals(controlComponentShufflePayloads.get(0).getEncryptionGroup()),
+		checkState(controlComponentBallotBoxPayloads.getFirst().getEncryptionGroup()
+						.equals(controlComponentShufflePayloads.getFirst().getEncryptionGroup()),
 				"The control component ballot box and shuffle payloads must have the same group.");
-		checkState(controlComponentBallotBoxPayloads.get(0).getEncryptionGroup().equals(encryptionGroup),
+		checkState(controlComponentBallotBoxPayloads.getFirst().getEncryptionGroup().equals(encryptionGroup),
 				"The control component ballot box and shuffle payloads must have the expected group.");
-		checkState(controlComponentBallotBoxPayloads.get(0).getElectionEventId().equals(controlComponentShufflePayloads.get(0).getElectionEventId()),
+		checkState(controlComponentBallotBoxPayloads.getFirst().getElectionEventId()
+						.equals(controlComponentShufflePayloads.getFirst().getElectionEventId()),
 				"The control component ballot box and shuffle payloads must have the same election event id.");
-		checkState(controlComponentBallotBoxPayloads.get(0).getBallotBoxId().equals(controlComponentShufflePayloads.get(0).getBallotBoxId()),
+		checkState(controlComponentBallotBoxPayloads.getFirst().getBallotBoxId().equals(controlComponentShufflePayloads.getFirst().getBallotBoxId()),
 				"The control component ballot box and shuffle payloads must have the same ballot box id.");
 
 	}
@@ -254,32 +251,28 @@ public class VerifyMixOfflineService {
 		return setupComponentTallyDataPayload;
 	}
 
-	private List<ControlComponentBallotBoxPayload> loadControlComponentBallotBoxPayloads(final String electionEventId, final String ballotId,
-			final String ballotBoxId) {
+	private List<ControlComponentBallotBoxPayload> loadControlComponentBallotBoxPayloads(final String electionEventId, final String ballotBoxId) {
 		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = NODE_IDS.stream()
-				.map(nodeId -> controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
+				.map(nodeId -> controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId))
 				.toList();
 
 		controlComponentBallotBoxPayloads.forEach(payload ->
 				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
 						ChannelSecurityContextData.controlComponentBallotBox(payload.getNodeId(), electionEventId, ballotBoxId),
-						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
-								ballotId, ballotBoxId)));
+						String.format("[nodeId: %s, electionEventId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId, ballotBoxId)));
 
 		return controlComponentBallotBoxPayloads;
 	}
 
-	private List<ControlComponentShufflePayload> loadControlComponentShufflePayloads(final String electionEventId, final String ballotId,
-			final String ballotBoxId) {
+	private List<ControlComponentShufflePayload> loadControlComponentShufflePayloads(final String electionEventId, final String ballotBoxId) {
 		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = NODE_IDS.stream()
-				.map(nodeId -> controlComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
+				.map(nodeId -> controlComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId))
 				.toList();
 
 		controlComponentShufflePayloads.forEach(payload ->
 				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
 						ChannelSecurityContextData.controlComponentShuffle(payload.getNodeId(), electionEventId, ballotBoxId),
-						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
-								ballotId, ballotBoxId)));
+						String.format("[nodeId: %s, electionEventId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId, ballotBoxId)));
 
 		return controlComponentShufflePayloads;
 	}

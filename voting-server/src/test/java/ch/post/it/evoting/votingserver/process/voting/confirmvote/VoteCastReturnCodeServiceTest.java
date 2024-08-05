@@ -154,14 +154,12 @@ class VoteCastReturnCodeServiceTest {
 
 		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
-				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
-				baseAuthenticationChallenge);
+				verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -188,7 +186,7 @@ class VoteCastReturnCodeServiceTest {
 				new VoteCastReturnCodeService.ShelfElement(FIRST_CORRELATION_ID, contextIds, encryptionGroup));
 
 		when(inProgressMessageService.getAllNodesResponses(FIRST_CORRELATION_ID)).thenReturn(
-				getControlComponenthlVCCInProgressMessages(FIRST_CORRELATION_ID, controlComponenthlVCCPayload1, controlComponenthlVCCPayload2,
+				getControlComponenthlVCCInProgressMessages(controlComponenthlVCCPayload1, controlComponenthlVCCPayload2,
 						controlComponenthlVCCPayload3,
 						controlComponenthlVCCPayload4));
 	}
@@ -413,15 +411,14 @@ class VoteCastReturnCodeServiceTest {
 	}
 
 	private static List<InProgressMessage> getControlComponenthlVCCInProgressMessages(
-			final String firstCorrelationId,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload1,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload2,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload3,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload4) {
 		return List.of(
-				new InProgressMessage(firstCorrelationId, 1, serializer.serialize(controlComponenthlVCCPayload1)),
-				new InProgressMessage(firstCorrelationId, 2, serializer.serialize(controlComponenthlVCCPayload2)),
-				new InProgressMessage(firstCorrelationId, 3, serializer.serialize(controlComponenthlVCCPayload3)),
-				new InProgressMessage(firstCorrelationId, 4, serializer.serialize(controlComponenthlVCCPayload4)));
+				new InProgressMessage(VoteCastReturnCodeServiceTest.FIRST_CORRELATION_ID, 1, serializer.serialize(controlComponenthlVCCPayload1)),
+				new InProgressMessage(VoteCastReturnCodeServiceTest.FIRST_CORRELATION_ID, 2, serializer.serialize(controlComponenthlVCCPayload2)),
+				new InProgressMessage(VoteCastReturnCodeServiceTest.FIRST_CORRELATION_ID, 3, serializer.serialize(controlComponenthlVCCPayload3)),
+				new InProgressMessage(VoteCastReturnCodeServiceTest.FIRST_CORRELATION_ID, 4, serializer.serialize(controlComponenthlVCCPayload4)));
 	}
 }

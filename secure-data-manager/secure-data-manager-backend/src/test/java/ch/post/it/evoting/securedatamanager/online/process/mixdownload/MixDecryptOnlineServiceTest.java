@@ -41,7 +41,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @ExtendWith(MockitoExtension.class)
@@ -163,8 +162,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	@DisplayName("Test downloadOnlineMixnetPayloads calls")
 	class DownloadOnlineMixnetPayloads {
 
-		private final int N_NODE_IDS = 4;
-
 		private MixDecryptOnlinePayload mixDecryptOnlinePayload;
 
 		@BeforeEach
@@ -212,14 +209,11 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		void downloadOnlineMixnetPayloadsTest() {
 
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(true);
-			final String ballotId = "0fca7e83f8cf41acb2a48b67b2e37a71";
-			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
 			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.DOWNLOADED);
 
 			final WebClient webClient = mock(WebClient.class);
 			final WebClient.RequestHeadersUriSpec requestHeadersUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
 			final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
-			final Flux<MixDecryptOnlinePayload> flux = mock(Flux.class);
 			final Mono<MixDecryptOnlinePayload> mono = mock(Mono.class);
 			when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
 			when(webClient.get()).thenReturn(requestHeadersUriSpec);
@@ -229,16 +223,15 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			when(responseSpec.bodyToMono(MixDecryptOnlinePayload.class)).thenReturn(mono);
 			when(mono.block()).thenReturn(mixDecryptOnlinePayload);
 
-			when(controlComponentShufflePayloadFileRepository.savePayload(any(), any())).thenReturn(
-					Path.of("/controlComponentShufflePayloadFile"));
+			when(controlComponentShufflePayloadFileRepository.savePayload(any())).thenReturn(Path.of("/controlComponentShufflePayloadFile"));
 
 			assertNotNull(sut);
 
 			sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId);
 
 			verify(ballotBoxService).hasStatus(any(), any());
-			verify(ballotBoxService).getBallotId(any());
-			verify(controlComponentShufflePayloadFileRepository, times(N_NODE_IDS)).savePayload(any(), any());
+			final int n_NODE_IDS = 4;
+			verify(controlComponentShufflePayloadFileRepository, times(n_NODE_IDS)).savePayload(any());
 			verify(ballotBoxService).updateBallotBoxStatus(any(), any());
 		}
 	}

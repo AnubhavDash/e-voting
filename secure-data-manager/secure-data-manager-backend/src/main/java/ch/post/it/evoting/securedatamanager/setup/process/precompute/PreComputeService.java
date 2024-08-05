@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
@@ -27,23 +26,17 @@ public class PreComputeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreComputeService.class);
 
-	private final BallotRepository ballotRepository;
 	private final WorkflowStepRunner workflowStepRunner;
-	private final BallotConfigService ballotConfigService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final FixedBaseOptimizationsService fixedBaseOptimizationsService;
 	private final VerificationCardSetPreComputeService verificationCardSetPreComputeService;
 
 	public PreComputeService(
-			final BallotRepository ballotRepository,
 			final WorkflowStepRunner workflowStepRunner,
-			final BallotConfigService ballotConfigService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final FixedBaseOptimizationsService fixedBaseOptimizationsService,
 			final VerificationCardSetPreComputeService verificationCardSetPreComputeService) {
-		this.ballotRepository = ballotRepository;
 		this.workflowStepRunner = workflowStepRunner;
-		this.ballotConfigService = ballotConfigService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.fixedBaseOptimizationsService = fixedBaseOptimizationsService;
 		this.verificationCardSetPreComputeService = verificationCardSetPreComputeService;
@@ -88,17 +81,6 @@ public class PreComputeService {
 	}
 
 	private void performPreWorkflowTask(final String electionEventId) {
-		// Ballots update.
-		final List<String> ballotIds = ballotRepository.listIds(electionEventId);
-		ballotIds.forEach(ballotId -> {
-			try {
-				ballotConfigService.updateBallot(electionEventId, ballotId);
-			} catch (final ResourceNotFoundException e) {
-				final String errorMessage = String.format("Failed to update ballot. [electionEventId: %s, ballotId: %s]", electionEventId, ballotId);
-				throw new IllegalStateException(errorMessage, e);
-			}
-		});
-
 		// Limit the number of small primes and public keys saved in the cache.
 		fixedBaseOptimizationsService.prepareFixedBaseOptimizations(electionEventId);
 	}

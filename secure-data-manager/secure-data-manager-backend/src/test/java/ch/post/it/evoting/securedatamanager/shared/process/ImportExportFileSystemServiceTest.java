@@ -5,9 +5,8 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOTS;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOXES;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_BALLOT_JSON;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD;
@@ -58,10 +57,9 @@ class ImportExportFileSystemServiceTest {
 	private final List<String> verificationCardSetIds = List.of(
 			random.genRandomString(ID_LENGTH, base16Alphabet),
 			random.genRandomString(ID_LENGTH, base16Alphabet));
-	private final List<String> ballotIds = List.of(
+	private final List<String> ballotBoxIds = List.of(
 			random.genRandomString(ID_LENGTH, base16Alphabet),
 			random.genRandomString(ID_LENGTH, base16Alphabet));
-	private final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path workspace;
@@ -369,16 +367,12 @@ class ImportExportFileSystemServiceTest {
 					);
 				}).toList());
 
-		files.addAll(ballotIds.stream()
-				.flatMap(ballotId -> {
-					final String sdmBallotDirectory = electionEventDirectory + BALLOTS + "/" + ballotId + "/";
-					final String sdmBallotBoxDirectory = sdmBallotDirectory + "ballotBoxes/" + ballotBoxId + "/";
+		files.addAll(ballotBoxIds.stream()
+				.flatMap(ballotBoxId -> {
+					final String sdmBallotBoxDirectory = electionEventDirectory + BALLOT_BOXES + "/" + ballotBoxId + "/";
 					final String verifierBallotBoxDirectory = ballotBoxes + ballotBoxId + "/";
 
 					return Stream.of(
-							new FileExportInformation(sdmBallotDirectory, CONFIG_FILE_NAME_BALLOT_JSON,
-									List.of(WorkflowStep.EXPORT_TO_ONLINE_3, WorkflowStep.EXPORT_TO_TALLY_5)
-							),
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentBallotBoxPayload_0.json"), // unwanted file
 							new FileExportInformation(sdmBallotBoxDirectory, "controlComponentBallotBoxPayload_1.json",
 									verifierBallotBoxDirectory,

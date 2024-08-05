@@ -6,11 +6,9 @@ package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
 
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
-import jakarta.json.JsonArrayBuilder;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonObjectBuilder;
 import jakarta.json.JsonValue;
@@ -22,8 +20,6 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
@@ -44,8 +40,6 @@ public class ImportExportOrientDbService {
 
 	private final ElectionEventRepository electionEventRepository;
 	private final BallotBoxRepository ballotBoxRepository;
-	private final BallotRepository ballotRepository;
-	private final BallotTextRepository ballotTextRepository;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ElectoralBoardRepository electoralBoardRepository;
 	private final ElectionEventContextRepository electionEventContextRepository;
@@ -53,18 +47,15 @@ public class ImportExportOrientDbService {
 	private final WorkflowLogRepository workflowLogRepository;
 
 	@SuppressWarnings("java:S107")
-	public ImportExportOrientDbService(final ElectionEventRepository electionEventRepository,
+	public ImportExportOrientDbService(
+			final ElectionEventRepository electionEventRepository,
 			final BallotBoxRepository ballotBoxRepository,
-			final BallotRepository ballotRepository,
-			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
 			final ElectionEventContextRepository electionEventContextRepository,
 			final WorkflowLogRepository workflowLogRepository) {
 		this.electionEventRepository = electionEventRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.ballotRepository = ballotRepository;
-		this.ballotTextRepository = ballotTextRepository;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
 		this.electionEventContextRepository = electionEventContextRepository;
@@ -81,22 +72,6 @@ public class ImportExportOrientDbService {
 
 		final JsonArray electionEvents = Json.createArrayBuilder().add(JsonUtils.getJsonObject(electionEvent)).build();
 		dumpJsonBuilder.add(JsonConstants.ELECTION_EVENTS, electionEvents);
-
-		final String ballots = ballotRepository.listByElectionEvent(eeid);
-		final JsonArray ballotsArray = JsonUtils.getJsonObject(ballots).getJsonArray(JsonConstants.RESULT);
-		dumpJsonBuilder.add(JsonConstants.BALLOTS, ballotsArray);
-
-		final JsonArrayBuilder ballotBoxTextsArrayBuilder = Json.createArrayBuilder();
-		for (final JsonValue ballotValue : ballotsArray) {
-			final JsonObject ballotObject = (JsonObject) ballotValue;
-			final String id = ballotObject.getString(JsonConstants.ID);
-			final String ballotTexts = ballotTextRepository.list(Collections.singletonMap(JsonConstants.BALLOT_DOT_ID, id));
-			final JsonArray ballotTextsForBallot = JsonUtils.getJsonObject(ballotTexts).getJsonArray(JsonConstants.RESULT);
-			for (final JsonValue ballotText : ballotTextsForBallot) {
-				ballotBoxTextsArrayBuilder.add(ballotText);
-			}
-		}
-		dumpJsonBuilder.add(JsonConstants.TEXTS, ballotBoxTextsArrayBuilder.build());
 
 		final String ballotBoxes = ballotBoxRepository.listByElectionEvent(eeid);
 		dumpJsonBuilder.add(JsonConstants.BALLOT_BOXES, JsonUtils.getJsonObject(ballotBoxes).getJsonArray(JsonConstants.RESULT));
@@ -144,16 +119,6 @@ public class ImportExportOrientDbService {
 		final JsonArray electionEvents = dumpJson.getJsonArray(JsonConstants.ELECTION_EVENTS);
 		for (final JsonValue electionEvent : electionEvents) {
 			saveOrUpdate(electionEvent, electionEventRepository, Status.class);
-		}
-
-		final JsonArray ballots = dumpJson.getJsonArray(JsonConstants.BALLOTS);
-		for (final JsonValue ballot : ballots) {
-			saveOrUpdate(ballot, ballotRepository, Status.class);
-		}
-
-		final JsonArray ballotTexts = dumpJson.getJsonArray(JsonConstants.TEXTS);
-		for (final JsonValue ballotText : ballotTexts) {
-			saveOrUpdate(ballotText, ballotTextRepository, Status.class);
 		}
 
 		final JsonArray ballotBoxes = dumpJson.getJsonArray(JsonConstants.BALLOT_BOXES);

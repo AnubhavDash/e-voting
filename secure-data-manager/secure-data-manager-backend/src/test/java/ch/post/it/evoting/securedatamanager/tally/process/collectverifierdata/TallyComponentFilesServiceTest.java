@@ -80,18 +80,15 @@ class TallyComponentFilesServiceTest {
 		when(pathResolverMock.resolveConfigurationPath()).thenReturn(testFolderPath);
 		when(pathResolverMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(tempDir);
 
-		record BallotBox(String ballotId, String ballotBoxId) {
-		}
-
-		final List<BallotBox> ballotBoxes = List.of(
-				new BallotBox("3CF4BD34FA9159F94A0251DE59F84072", "045080AF50A328FAF010AE2C7BD08F02"),
-				new BallotBox("4C8F6D239ACA682C7089A3997B7A8684", "B7E6A5D66D85CD7877DC7128C1AD0302"),
-				new BallotBox("606915854C9B70E06BAF83D7EE9247ED", "8F65FE8AFC20D39D499DC28ADCAF1D6C"),
-				new BallotBox("AA70B01D66FF135539216734E17B4BF3", "3994EC8660A19856E544161C10A3BA81"));
+		final List<String> ballotBoxes = List.of(
+				"045080AF50A328FAF010AE2C7BD08F02",
+				"B7E6A5D66D85CD7877DC7128C1AD0302",
+				"8F65FE8AFC20D39D499DC28ADCAF1D6C",
+				"3994EC8660A19856E544161C10A3BA81");
 
 		ballotBoxes.forEach(
-				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox.ballotId, ballotBox.ballotBoxId)).thenReturn(
-						testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBox.ballotBoxId)));
+				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox)).thenReturn(
+						testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBox)));
 
 		when(electionEventServiceMock.findElectionEventId()).thenReturn(ELECTION_EVENT_ID);
 		evotingConfigService = new EvotingConfigService(electionEventServiceMock,

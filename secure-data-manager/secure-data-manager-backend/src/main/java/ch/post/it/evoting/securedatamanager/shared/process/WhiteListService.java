@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOTS;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOXES;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFICATION_CARD_SETS;
 
@@ -59,8 +59,8 @@ public class WhiteListService {
 	private List<Entry> getList(final String electionEventId) {
 		final String configurationDirectory = CONFIGURATION + "/";
 		final String electionEventDirectory = String.format("%s/", electionEventId);
-		final String ballotsDirectory = electionEventDirectory + BALLOTS + "/";
 		final String verificationCardSetsDirectory = electionEventDirectory + VERIFICATION_CARD_SETS + "/";
+		final String ballotBoxesDirectory = electionEventDirectory + BALLOT_BOXES + "/";
 
 		return List.of(
 				// configuration root
@@ -79,12 +79,10 @@ public class WhiteListService {
 				createEntry(electionEventDirectory + "setupComponentElectoralBoardHashesPayload\\.json",
 						WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5),
 
-				// ballots directory
-				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballot\\.json",
-						WorkflowStep.EXPORT_TO_ONLINE_3, WorkflowStep.EXPORT_TO_TALLY_5),
-				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json",
+				// ballot boxes directory
+				createEntry(ballotBoxesDirectory + "[a-zA-Z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json",
 						WorkflowStep.EXPORT_TO_TALLY_5),
-				createEntry(ballotsDirectory + "[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
+				createEntry(ballotBoxesDirectory + "[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
 						WorkflowStep.EXPORT_TO_TALLY_5),
 
 				// verification card sets directory

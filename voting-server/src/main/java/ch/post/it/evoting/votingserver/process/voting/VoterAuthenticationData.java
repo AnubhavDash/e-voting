@@ -12,15 +12,13 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 public record VoterAuthenticationData(String electionEventId, String verificationCardSetId, String votingCardSetId, String ballotBoxId,
-									  String ballotId, String verificationCardId, String votingCardId, String credentialId)
-		implements HashableList {
+									  String verificationCardId, String votingCardId, String credentialId) implements HashableList {
 
 	public VoterAuthenticationData {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(votingCardSetId);
 		validateUUID(ballotBoxId);
-		validateUUID(ballotId);
 		validateUUID(verificationCardId);
 		validateUUID(votingCardId);
 		validateUUID(credentialId);
@@ -32,7 +30,6 @@ public record VoterAuthenticationData(String electionEventId, String verificatio
 				HashableString.from(verificationCardSetId),
 				HashableString.from(votingCardSetId),
 				HashableString.from(ballotBoxId),
-				HashableString.from(ballotId),
 				HashableString.from(verificationCardId),
 				HashableString.from(votingCardId),
 				HashableString.from(credentialId));

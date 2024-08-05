@@ -38,7 +38,6 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPaylo
 class TallyComponentVotesServiceTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ballotId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static TallyComponentVotesService tallyComponentVotesService;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
@@ -64,7 +63,7 @@ class TallyComponentVotesServiceTest {
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
 
 		final TallyPathResolver pathResolverMock = Mockito.mock(TallyPathResolver.class);
-		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString(), anyString())).thenReturn(tempDir);
+		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString())).thenReturn(tempDir);
 
 		final TallyComponentVotesFileRepository tallyComponentVotesFileRepository = new TallyComponentVotesFileRepository(pathResolverMock,
 				DomainObjectMapper.getNewInstance());
@@ -74,9 +73,8 @@ class TallyComponentVotesServiceTest {
 	@Test
 	@DisplayName("load with null parameters throws a NullPointerException")
 	void verifyLoadTallyComponentVotesWithNullParametersThrows() {
-		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(null, ballotId, ballotBoxId));
-		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(electionEventId, null, ballotBoxId));
-		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(electionEventId, ballotId, null));
+		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(null, ballotBoxId));
+		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(electionEventId, null));
 	}
 
 	@Test
@@ -88,19 +86,19 @@ class TallyComponentVotesServiceTest {
 	@Test
 	@DisplayName("persist tally component votes payload")
 	void testSaveAndLoad() {
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes.getGroup(), votes,
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, votes.getGroup(), votes,
 				actualSelectedVotingOptions, decodedWriteInVotes);
 		payload.setSignature(new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8))));
 
 		final IllegalStateException ise1 = assertThrows(IllegalStateException.class,
-				() -> tallyComponentVotesService.load(electionEventId, ballotId, ballotBoxId));
+				() -> tallyComponentVotesService.load(electionEventId, ballotBoxId));
 		assertTrue(ise1.getMessage().startsWith("Requested tally component votes payload is not present."));
 
 		//persist
 		assertDoesNotThrow(() -> tallyComponentVotesService.save(payload));
 
 		//load
-		assertDoesNotThrow(() -> tallyComponentVotesService.load(payload.getElectionEventId(), payload.getBallotId(), payload.getBallotBoxId()));
+		assertDoesNotThrow(() -> tallyComponentVotesService.load(payload.getElectionEventId(), payload.getBallotBoxId()));
 
 		//try to persist again
 		final IllegalStateException ise2 = assertThrows(IllegalStateException.class, () -> tallyComponentVotesService.save(payload));

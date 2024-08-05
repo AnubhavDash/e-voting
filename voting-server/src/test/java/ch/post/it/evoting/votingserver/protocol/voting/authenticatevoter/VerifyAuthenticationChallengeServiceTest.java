@@ -95,7 +95,6 @@ class VerifyAuthenticationChallengeServiceTest {
 				verificationCardSetContext.getBallotBoxId(),
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
-				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				credentialId, baseAuthenticationChallenge);
 		when(voterAuthenticationDataService.getVoterAuthenticationData(electionEventId, credentialId))
 				.thenReturn(setupComponentVoterAuthenticationData);

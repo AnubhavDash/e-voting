@@ -3,7 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getAnswerActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getCandidateActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getEmptyPositionActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getListActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getWriteInPositionActualVotingOption;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -181,7 +185,7 @@ public class VotingCardListMapper {
 				.map(standardBallotType -> {
 					final List<AnswerType> answers = standardBallotType.getAnswer().stream()
 							.map(standardAnswerType -> {
-								final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, standardBallotType.getQuestionIdentification(),
+								final String actualVotingOption = getAnswerActualVotingOption(standardBallotType.getQuestionIdentification(),
 										standardAnswerType.getAnswerIdentification());
 								final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
 										encodedVotingOptionToChoiceCodeMap)
@@ -207,7 +211,7 @@ public class VotingCardListMapper {
 				.map(standardQuestionType -> {
 					final List<AnswerType> answers = standardQuestionType.getAnswer().stream()
 							.map(standardAnswerType -> {
-								final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, standardQuestionType.getQuestionIdentification(),
+								final String actualVotingOption = getAnswerActualVotingOption(standardQuestionType.getQuestionIdentification(),
 										standardAnswerType.getAnswerIdentification());
 								final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
 										encodedVotingOptionToChoiceCodeMap)
@@ -234,7 +238,7 @@ public class VotingCardListMapper {
 				.map(tieBreakQuestionType -> {
 					final List<AnswerType> answers = tieBreakQuestionType.getAnswer().stream()
 							.map(tiebreakAnswerType -> {
-								final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, tieBreakQuestionType.getQuestionIdentification(),
+								final String actualVotingOption = getAnswerActualVotingOption(tieBreakQuestionType.getQuestionIdentification(),
 										tiebreakAnswerType.getAnswerIdentification());
 								final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
 										encodedVotingOptionToChoiceCodeMap)
@@ -299,8 +303,7 @@ public class VotingCardListMapper {
 				.map(configurationCandidateType -> {
 					final List<String> choiceCodes = IntStream.range(0,
 									configurationElectionInformationType.getElection().getCandidateAccumulation().intValue())
-							.mapToObj(String::valueOf)
-							.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
+							.mapToObj(acc -> getCandidateActualVotingOption(electionIdentification,
 									configurationCandidateType.getCandidateIdentification(), acc))
 							.map(actualVotingOption -> {
 								final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
@@ -325,8 +328,7 @@ public class VotingCardListMapper {
 		final String electionIdentification = configurationElectionInformationType.getElection().getElectionIdentification();
 		return configurationElectionInformationType.getList().stream()
 				.map(configListType -> {
-					final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
-							configListType.getListIdentification());
+					final String actualVotingOption = getListActualVotingOption(electionIdentification, configListType.getListIdentification());
 					final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
 							encodedVotingOptionToChoiceCodeMap)
 							.orElse(null);
@@ -350,7 +352,7 @@ public class VotingCardListMapper {
 		final List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.EmptyPositionType> emptyPositions = toEmptyPositions(
 				configEmptyList.getEmptyPosition(), primesMappingTable, encodedVotingOptionToChoiceCodeMap, electionIdentification);
 
-		final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, configEmptyList.getListIdentification());
+		final String actualVotingOption = getListActualVotingOption(electionIdentification, configEmptyList.getListIdentification());
 		final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap)
 				.orElse(null);
 
@@ -381,7 +383,7 @@ public class VotingCardListMapper {
 				.sorted(Comparator.comparing(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType::getPosition))
 				.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType::getWriteInCandidateIdentification)
 				.map(writeInCandidateIdentification -> {
-					final String writeInAlias = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, writeInCandidateIdentification);
+					final String writeInAlias = getWriteInPositionActualVotingOption(electionIdentification, writeInCandidateIdentification);
 					checkState(allWriteInAliases.contains(writeInAlias),
 							"At least one write-in candidate does not have an alias. [writeInAliasNotFound: %s]", writeInAlias);
 
@@ -404,9 +406,8 @@ public class VotingCardListMapper {
 				.map(candidatePositionType ->
 				{
 					final List<String> choiceCodes = IntStream.range(0, electionType.getCandidateAccumulation().intValue())
-							.mapToObj(String::valueOf)
-							.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
-									candidatePositionType.getCandidateIdentification(), acc))
+							.mapToObj(acc ->
+									getCandidateActualVotingOption(electionIdentification, candidatePositionType.getCandidateIdentification(), acc))
 							.map(actualVotingOption -> {
 								final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
 										actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
@@ -432,7 +433,7 @@ public class VotingCardListMapper {
 		return emptyPositions.stream()
 				.map(EmptyPositionType::getEmptyPositionIdentification)
 				.map(candidateListIdentification -> {
-					final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, candidateListIdentification);
+					final String actualVotingOption = getEmptyPositionActualVotingOption(electionIdentification, candidateListIdentification);
 					final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
 							encodedVotingOptionToChoiceCodeMap)
 							.orElseThrow(() -> new IllegalStateException(String.format(

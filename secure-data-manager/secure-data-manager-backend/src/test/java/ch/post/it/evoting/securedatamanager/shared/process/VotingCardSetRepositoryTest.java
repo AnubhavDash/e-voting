@@ -50,7 +50,6 @@ class VotingCardSetRepositoryTest {
 
 	private DatabaseFixture fixture;
 	private BallotBoxRepository ballotBoxRepository;
-	private BallotRepository ballotRepository;
 	private VotingCardSetRepository repository;
 
 	@BeforeEach
@@ -59,10 +58,8 @@ class VotingCardSetRepositoryTest {
 		fixture.setUp();
 		final DatabaseManager manager = fixture.databaseManager();
 		ballotBoxRepository = mock(BallotBoxRepository.class);
-		ballotRepository = mock(BallotRepository.class);
-		repository = new VotingCardSetRepository(manager, ballotBoxRepository, ballotRepository);
+		repository = new VotingCardSetRepository(manager, ballotBoxRepository);
 		repository.ballotBoxRepository = ballotBoxRepository;
-		repository.ballotRepository = ballotRepository;
 		repository.initialize();
 		final URL resource = getClass().getResource(getClass().getSimpleName() + ".json");
 		fixture.createDocuments(repository.entityName(), resource);
@@ -85,17 +82,13 @@ class VotingCardSetRepositoryTest {
 	}
 
 	@Test
-	void testUpdateRelatedBallot() {
-		final JsonObject ballotBox = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotBoxAlias")
-				.add(JsonConstants.BALLOT, Json.createObjectBuilder().add(JsonConstants.ID, "ballotId")).build();
+	void testUpdateRelatedBallotBox() {
+		final JsonObject ballotBox = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotBoxAlias").build();
 		when(ballotBoxRepository.find(BALLOT_BOX_ID)).thenReturn(ballotBox.toString());
-		final JsonObject ballot = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotAlias").build();
-		when(ballotRepository.find("ballotId")).thenReturn(ballot.toString());
-		repository.updateRelatedBallot(singletonList(VOTING_CARD_SET_ID));
+		repository.updateRelatedBallotBox(singletonList(VOTING_CARD_SET_ID));
 		final String json = repository.find(VOTING_CARD_SET_ID);
 		final JsonObject object = JsonUtils.getJsonObject(json);
 		assertEquals("ballotBoxAlias", object.getString(JsonConstants.BALLOT_BOX_ALIAS));
-		assertEquals("ballotAlias", object.getString(JsonConstants.BALLOT_ALIAS));
 	}
 
 	@Test

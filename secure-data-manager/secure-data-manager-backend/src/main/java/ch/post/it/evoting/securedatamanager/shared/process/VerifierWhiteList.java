@@ -39,7 +39,7 @@ public final class VerifierWhiteList {
 		final String folderRegex = "[a-zA-Z0-9]{32}";
 
 		final String verificationCardSetsDirectory = join(electionEventId, Constants.VERIFICATION_CARD_SETS, folderRegex);
-		final String ballotBoxesDirectory = join(electionEventId, Constants.BALLOTS, folderRegex, Constants.BALLOT_BOXES);
+		final String ballotBoxesDirectory = join(electionEventId, Constants.BALLOT_BOXES, folderRegex);
 
 		final Path contextPath = Path.of(CONTEXT);
 
@@ -72,11 +72,13 @@ public final class VerifierWhiteList {
 		}
 		case TALLY -> {
 			return List.of(
-					createEntry(join(electionEventId, String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, electionEventSeed)), tallyPath, false),
+					createEntry(
+							join(electionEventId, String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, electionEventSeed)),
+							tallyPath, false),
 
-					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
-					createEntry(join(ballotBoxesDirectory, folderRegex, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
-					createEntry(join(ballotBoxesDirectory, folderRegex, "tallyComponent(Shuffle|Votes)Payload\\.json"), ballotBoxesPath, true)
+					createEntry(join(ballotBoxesDirectory, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
+					createEntry(join(ballotBoxesDirectory, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
+					createEntry(join(ballotBoxesDirectory, "tallyComponent(Shuffle|Votes)Payload\\.json"), ballotBoxesPath, true)
 			);
 		}
 		default -> throw new IllegalArgumentException("The verifier export type does not exist.");

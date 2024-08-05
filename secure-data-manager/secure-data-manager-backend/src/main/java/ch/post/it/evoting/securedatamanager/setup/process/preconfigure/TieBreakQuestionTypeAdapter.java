@@ -3,10 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import java.util.Comparator;
 import java.util.List;
 
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 
 /**
  * Adapter for {@link TieBreakQuestionType}.
@@ -25,8 +27,10 @@ public final class TieBreakQuestionTypeAdapter implements QuestionType {
 	}
 
 	@Override
-	public BallotQuestionType getBallotQuestion() {
-		return tieBreakQuestionType.getBallotQuestion();
+	public List<BallotQuestionInfo> getBallotQuestionInfo() {
+		return tieBreakQuestionType.getBallotQuestion().getBallotQuestionInfo().stream()
+				.sorted(Comparator.comparing(BallotQuestionInfo::getLanguage))
+				.toList();
 	}
 
 	@Override
@@ -35,9 +39,14 @@ public final class TieBreakQuestionTypeAdapter implements QuestionType {
 	}
 
 	@Override
+	public int getQuestionPosition() {
+		return tieBreakQuestionType.getQuestionPosition();
+	}
+
+	@Override
 	public List<AnswerType> getAnswer() {
 		return tieBreakQuestionType.getAnswer().stream()
-				.parallel()
+				.sorted(Comparator.comparing(TiebreakAnswerType::getAnswerPosition))
 				.<AnswerType>map(TiebreakAnswerTypeAdapter::new)
 				.toList();
 	}

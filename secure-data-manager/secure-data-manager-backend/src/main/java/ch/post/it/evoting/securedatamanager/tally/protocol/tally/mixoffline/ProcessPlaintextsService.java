@@ -41,16 +41,15 @@ public class ProcessPlaintextsService {
 	 * Invokes the ProcessPlaintexts algorithm.
 	 *
 	 * @param electionEventId              the identifier of the election. Must be non-null and a valid UUID.
-	 * @param ballotId                     the identifier of the ballot. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                  the identifier of the ballot box. Must be non-null and a valid UUID.
 	 * @param tallyComponentShufflePayload the tally component shuffle payload. Must be non-null.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 */
-	public ProcessPlaintextsOutput processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
+	public ProcessPlaintextsOutput processPlaintexts(final String electionEventId, final String ballotBoxId,
 			final TallyComponentShufflePayload tallyComponentShufflePayload, final PrimesMappingTable primesMappingTable) {
+
 		validateUUID(electionEventId);
-		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		checkNotNull(tallyComponentShufflePayload);
 		checkNotNull(primesMappingTable);

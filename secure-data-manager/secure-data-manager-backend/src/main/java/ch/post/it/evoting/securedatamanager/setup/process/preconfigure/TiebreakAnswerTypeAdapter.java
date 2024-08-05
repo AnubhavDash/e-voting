@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import java.util.Comparator;
 import java.util.List;
 
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
@@ -31,6 +32,8 @@ public final class TiebreakAnswerTypeAdapter implements AnswerType {
 
 	@Override
 	public List<AnswerInformationType> getAnswerInfo() {
-		return tiebreakAnswerType.getAnswerInfo();
+		return tiebreakAnswerType.getAnswerInfo().stream()
+				.sorted(Comparator.comparing(AnswerInformationType::getLanguage))
+				.toList();
 	}
 }

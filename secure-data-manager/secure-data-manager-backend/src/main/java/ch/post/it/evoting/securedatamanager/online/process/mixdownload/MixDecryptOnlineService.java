@@ -155,7 +155,6 @@ public class MixDecryptOnlineService {
 
 		checkNotNull(mixDecryptOnlinePayload, "Downloaded content is null. [ballotBoxId: %s]", ballotBoxId);
 
-		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
 		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = mixDecryptOnlinePayload.controlComponentBallotBoxPayloads();
 		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlinePayload.controlComponentShufflePayloads();
 
@@ -171,17 +170,15 @@ public class MixDecryptOnlineService {
 				"The controlComponentShufflePayload's election event id must correspond to the election event id of the request"));
 
 		// Save mixnet payloads.
-		controlComponentBallotBoxPayloadFileRepository.saveAll(ballotId, controlComponentBallotBoxPayloads);
-		LOGGER.info("Confirmed encrypted votes payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
-				ballotId, ballotBoxId);
+		controlComponentBallotBoxPayloadFileRepository.saveAll(controlComponentBallotBoxPayloads);
+		LOGGER.info("Confirmed encrypted votes payloads successfully stored. [electionEventId:{}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-		controlComponentShufflePayloads.forEach(payload -> controlComponentShufflePayloadFileRepository.savePayload(ballotId, payload));
-		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
-				ballotId, ballotBoxId);
+		controlComponentShufflePayloads.forEach(controlComponentShufflePayloadFileRepository::savePayload);
+		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);
-		LOGGER.info("Ballot box status updated. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, status: {}]", BallotBoxStatus.DOWNLOADED,
-				electionEventId, ballotId, ballotBoxId);
+		LOGGER.info("Ballot box status updated. [electionEventId: {}, ballotBoxId: {}, status: {}]", BallotBoxStatus.DOWNLOADED, electionEventId,
+				ballotBoxId);
 	}
 
 }

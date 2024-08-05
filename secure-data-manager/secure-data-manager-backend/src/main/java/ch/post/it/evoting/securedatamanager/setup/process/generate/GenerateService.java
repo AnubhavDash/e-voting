@@ -31,19 +31,19 @@ public class GenerateService {
 	private final WorkflowStepRunner workflowStepRunner;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
+	private final VotingCardSetBallotBoxService votingCardSetBallotBoxService;
 	private final ReturnCodesPayloadsGenerateService returnCodesPayloadsGenerateService;
 
 	public GenerateService(
 			final WorkflowStepRunner workflowStepRunner,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService,
+			final VotingCardSetBallotBoxService votingCardSetBallotBoxService,
 			final ReturnCodesPayloadsGenerateService returnCodesPayloadsGenerateService) {
 		this.workflowStepRunner = workflowStepRunner;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.votingCardSetGenerateBallotService = votingCardSetGenerateBallotService;
+		this.votingCardSetBallotBoxService = votingCardSetBallotBoxService;
 		this.returnCodesPayloadsGenerateService = returnCodesPayloadsGenerateService;
 	}
 
@@ -72,13 +72,10 @@ public class GenerateService {
 		final List<WorkflowTask> generateWorkflowTasks = downloadVotingCardSetIds.stream()
 				.map(votingCardSetId -> {
 					final Runnable generateTask = () -> {
-						// Generate the needed data: ballot
-						if (!votingCardSetGenerateBallotService.generateBallotData(electionEventId, votingCardSetId)) {
-							throw new IllegalStateException(
-									String.format("Some of the generates failed. [electionEventId: %s, votingCardSetId: %s]", electionEventId,
-											votingCardSetId));
-						}
-						// Generate the Return Codes payloads
+						// Update the related ballot boxes.
+						votingCardSetBallotBoxService.updateBallotBox(electionEventId, votingCardSetId);
+
+						// Generate the Return Codes payloads.
 						returnCodesPayloadsGenerateService.generate(electionEventId, votingCardSetId);
 					};
 					final Runnable successAction = () -> LOGGER.info(

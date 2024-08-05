@@ -3,9 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import java.util.Comparator;
 import java.util.List;
 
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
 
 /**
@@ -25,8 +27,10 @@ public final class StandardQuestionTypeAdapter implements QuestionType {
 	}
 
 	@Override
-	public BallotQuestionType getBallotQuestion() {
-		return standardQuestionType.getBallotQuestion();
+	public List<BallotQuestionType.BallotQuestionInfo> getBallotQuestionInfo() {
+		return standardQuestionType.getBallotQuestion().getBallotQuestionInfo().stream()
+				.sorted(Comparator.comparing(BallotQuestionType.BallotQuestionInfo::getLanguage))
+				.toList();
 	}
 
 	@Override
@@ -35,9 +39,14 @@ public final class StandardQuestionTypeAdapter implements QuestionType {
 	}
 
 	@Override
+	public int getQuestionPosition() {
+		return standardQuestionType.getQuestionPosition();
+	}
+
+	@Override
 	public List<AnswerType> getAnswer() {
 		return standardQuestionType.getAnswer().stream()
-				.parallel()
+				.sorted(Comparator.comparingInt(StandardAnswerType::getAnswerPosition))
 				.<AnswerType>map(StandardAnswerTypeAdapter::new)
 				.toList();
 	}

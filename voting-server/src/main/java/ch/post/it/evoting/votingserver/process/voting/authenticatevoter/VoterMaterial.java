@@ -17,8 +17,8 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
  * Holds the information needed by the voting client during authentication. The presence of fields depends on if it is (and when) a re-login.
  * <p>
  * <ul>
- *     <li>first authentication: only {@code ballot} and {@code ballotTexts} are present.</li>
- *     <li>authentication after vote has been sent, before confirmed: {@code ballot}, {@code ballotTexts} and {@code shortChoiceReturnCodes} are present.</li>
+ *     <li>first authentication: only {@code votesTexts} and/or {@code electionsTexts} are present.</li>
+ *     <li>authentication after vote has been sent, before confirmed: {@code votesTexts}, {@code electionsTexts} and {@code shortChoiceReturnCodes} are present.</li>
  *     <li>authentication after vote has been confirmed: only {@code shortVoteCastReturnCode} is present.</li>
  * </ul>
  *

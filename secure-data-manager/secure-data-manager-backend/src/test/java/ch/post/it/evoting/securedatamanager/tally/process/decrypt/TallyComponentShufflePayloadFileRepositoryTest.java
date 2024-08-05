@@ -35,7 +35,6 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 
 	private static final String FILE_NAME = "tallyComponentShufflePayload_4";
 	private static final String electionEventId = "f28493b098604663b6a6969f53f51b56";
-	private static final String ballotId = "f0642fdfe4864f4985ac07c057da54b7";
 	private static final String ballotBoxId = "672b1b49ed0341a3baa953d611b90b74";
 
 	private static TallyComponentShufflePayload expectedTallyComponentShufflePayload;
@@ -71,12 +70,11 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 	@DisplayName("read TallyComponentShufflePayload file")
 	void readMixnetPayload() {
 		// Mock payloadResolver path and write payload
-		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId)).thenReturn(tempDir);
-		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, expectedTallyComponentShufflePayload);
+		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotBoxId)).thenReturn(tempDir);
+		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotBoxId, expectedTallyComponentShufflePayload);
 
 		// Read payload and check
-		final TallyComponentShufflePayload actualMixnetPayload = tallyComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId,
-				ballotBoxId);
+		final TallyComponentShufflePayload actualMixnetPayload = tallyComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotBoxId);
 
 		assertEquals(expectedTallyComponentShufflePayload, actualMixnetPayload);
 	}
@@ -85,14 +83,13 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 	@DisplayName("save TallyComponentShufflePayload file")
 	void saveMixnetPayload() {
 		// Mock payloadResolver path
-		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId)).thenReturn(tempDir);
+		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotBoxId)).thenReturn(tempDir);
 		final Path payloadPath = tempDir.resolve(FILE_NAME + Constants.JSON);
 
 		assertFalse(Files.exists(payloadPath), "The tally component shuffle payload file should not exist at this point");
 
 		// Write payload
-		assertNotNull(tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId,
-				expectedTallyComponentShufflePayload));
+		assertNotNull(tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotBoxId, expectedTallyComponentShufflePayload));
 
 		assertTrue(Files.exists(payloadPath), "The tally component shuffle payload file should exist at this point");
 	}

@@ -3,9 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 import java.util.stream.Stream;
@@ -19,10 +18,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.VotingCardSetServiceTestSpringConfig;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.Status;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 
@@ -33,16 +32,13 @@ class VotingCardSetGenerateBallotConfigServiceTest extends VotingCardSetServiceT
 	private static final String ELECTION_EVENT_ID = "A3D790FD1AC543F9B0A05CA79A20C9E2";
 
 	@Autowired
-	private BallotBoxRepository ballotBoxRepository;
+	private BallotBoxService ballotBoxService;
 
 	@Autowired
 	private VotingCardSetRepository votingCardSetRepository;
 
 	@Autowired
-	private BallotDataGeneratorService ballotDataGeneratorService;
-
-	@Autowired
-	private VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
+	private VotingCardSetBallotBoxService votingCardSetBallotBoxService;
 
 	static Stream<Arguments> invalidParameters() {
 		return Stream.of(
@@ -54,7 +50,8 @@ class VotingCardSetGenerateBallotConfigServiceTest extends VotingCardSetServiceT
 	@ParameterizedTest
 	@MethodSource("invalidParameters")
 	void generateWithInvalidParametersThrows(final String electionEventId, final String votingCardSetId) {
-		assertThrows(FailedValidationException.class, () -> votingCardSetGenerateBallotService.generateBallotData(electionEventId, votingCardSetId));
+		assertThrows(FailedValidationException.class,
+				() -> votingCardSetBallotBoxService.updateBallotBox(electionEventId, votingCardSetId));
 	}
 
 	static Stream<Arguments> nullParameters() {
@@ -67,40 +64,21 @@ class VotingCardSetGenerateBallotConfigServiceTest extends VotingCardSetServiceT
 	@ParameterizedTest
 	@MethodSource("nullParameters")
 	void generateWithNullParametersThrows(final String electionEventId, final String votingCardSetId) {
-		assertThrows(NullPointerException.class, () -> votingCardSetGenerateBallotService.generateBallotData(electionEventId, votingCardSetId));
+		assertThrows(NullPointerException.class, () -> votingCardSetBallotBoxService.updateBallotBox(electionEventId, votingCardSetId));
 	}
 
 	@Test
 	void generateWhenBallotBoxIdIsEmptyFails() {
 		when(votingCardSetRepository.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn("");
 
-		assertFalse(votingCardSetGenerateBallotService.generateBallotData(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
-	}
-
-	@Test
-	void generateWhenBallotIdIsEmptyFails() {
-		when(votingCardSetRepository.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
-		when(ballotBoxRepository.getBallotId(BALLOT_BOX_ID)).thenReturn("");
-
-		assertFalse(votingCardSetGenerateBallotService.generateBallotData(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
-	}
-
-	@Test
-	void generateWhenUnsuccessfulBallotDataGenerationFails() {
-		when(votingCardSetRepository.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
-		when(ballotBoxRepository.getBallotId(BALLOT_BOX_ID)).thenReturn(BALLOT_ID);
-		when(ballotDataGeneratorService.generate(BALLOT_ID, ELECTION_EVENT_ID)).thenReturn(false);
-
-		assertFalse(votingCardSetGenerateBallotService.generateBallotData(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
+		assertThrows(IllegalStateException.class, () -> votingCardSetBallotBoxService.updateBallotBox(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 
 	@Test
 	void generateSuccessful() {
 		when(votingCardSetRepository.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
-		when(ballotBoxRepository.getBallotId(BALLOT_BOX_ID)).thenReturn(BALLOT_ID);
-		when(ballotDataGeneratorService.generate(BALLOT_ID, ELECTION_EVENT_ID)).thenReturn(true);
-		when(ballotBoxRepository.find(BALLOT_BOX_ID)).thenReturn(getBallotBoxWithStatus(Status.LOCKED));
+		when(ballotBoxService.hasStatus(BALLOT_BOX_ID, BallotBoxStatus.LOCKED)).thenReturn(true);
 
-		assertTrue(votingCardSetGenerateBallotService.generateBallotData(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
+		assertDoesNotThrow(() -> votingCardSetBallotBoxService.updateBallotBox(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 }

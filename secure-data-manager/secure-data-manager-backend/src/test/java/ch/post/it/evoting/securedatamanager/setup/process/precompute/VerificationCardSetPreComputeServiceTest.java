@@ -26,7 +26,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -142,7 +141,7 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 								random.genRandomString(ID_LENGTH, base16Alphabet),
 								random.genRandomString(ID_LENGTH, base16Alphabet))));
 
-		doNothing().when(votingCardSetPrecomputationPersistenceService).persistPreComputationPayloads(any(), any(), any(), any(), any());
+		doNothing().when(votingCardSetPrecomputationPersistenceService).persistPreComputationPayloads(any(), any(), any());
 
 		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
 				VERIFICATION_CARD_SET_ID);
@@ -152,18 +151,16 @@ class VerificationCardSetPreComputeServiceTest extends VotingCardSetServiceTestB
 
 	private void setUpService() throws ResourceNotFoundException {
 
-		when(ballotBoxService.getBallotId(any())).thenReturn(BALLOT_ID);
 		final String prefix = "{\"" + JsonConstants.RESULT + "\":[";
 		final String ballotBox = "{ \"id\": \"" + BALLOT_BOX_ID
 				+ "\", \"defaultTitle\": \"Ballot Box Title\", \"defaultDescription\": \"Ballot Box Description\", \"alias\": \""
 				+ BALLOT_ALIAS_LIST.getFirst()
 				+ "\", "
 				+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\"," + "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
-				+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
+				+ "\"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
 				+ "}";
 		final String suffix = "]}";
 		when(ballotBoxService.listByElectionEvent(any())).thenReturn(prefix + ballotBox + suffix);
-		when(ballotBoxService.listAliases(any())).thenReturn(BALLOT_ALIAS_LIST);
 		when(votingCardSetRepository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(10);
 	}
 

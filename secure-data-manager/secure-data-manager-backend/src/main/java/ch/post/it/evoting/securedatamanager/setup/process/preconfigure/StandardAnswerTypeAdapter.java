@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import java.util.Comparator;
 import java.util.List;
 
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
@@ -21,7 +22,7 @@ public final class StandardAnswerTypeAdapter implements AnswerType {
 
 	@Override
 	public boolean isBlankAnswer() {
-		return Boolean.TRUE.equals(standardAnswerType.isHiddenAnswer());
+		return ch.post.it.evoting.evotinglibraries.domain.electoralmodel.AnswerType.EMPTY.name().equals(standardAnswerType.getStandardAnswerType());
 	}
 
 	@Override
@@ -31,6 +32,8 @@ public final class StandardAnswerTypeAdapter implements AnswerType {
 
 	@Override
 	public List<AnswerInformationType> getAnswerInfo() {
-		return standardAnswerType.getAnswerInfo();
+		return standardAnswerType.getAnswerInfo().stream()
+				.sorted(Comparator.comparing(AnswerInformationType::getLanguage))
+				.toList();
 	}
 }

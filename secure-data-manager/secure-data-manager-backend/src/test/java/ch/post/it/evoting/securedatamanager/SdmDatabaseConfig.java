@@ -16,10 +16,9 @@ import org.springframework.web.client.RestTemplate;
 
 import ch.post.it.evoting.securedatamanager.online.process.download.EncryptedLongReturnCodeSharesDownloadService;
 import ch.post.it.evoting.securedatamanager.online.process.download.VotingCardSetDownloadService;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.VotingCardSetGenerateBallotService;
-import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.VotingCardSetBallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
@@ -55,18 +54,10 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public VotingCardSetGenerateBallotService votingCardSetGenerateBallotService(
-			final BallotBoxRepository ballotBoxRepository,
-			final VotingCardSetRepository votingCardSetRepository,
-			final BallotDataGeneratorService ballotDataGeneratorService,
-			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetGenerateBallotService(ballotBoxRepository, votingCardSetRepository, ballotDataGeneratorService,
-				configurationEntityStatusService);
-	}
-
-	@Bean
-	public BallotDataGeneratorService getBallotDataGeneratorService() {
-		return mock(BallotDataGeneratorService.class);
+	public VotingCardSetBallotBoxService votingCardSetGenerateBallotService(
+			final BallotBoxService ballotBoxService,
+			final VotingCardSetRepository votingCardSetRepository) {
+		return new VotingCardSetBallotBoxService(ballotBoxService, votingCardSetRepository);
 	}
 
 	@Bean

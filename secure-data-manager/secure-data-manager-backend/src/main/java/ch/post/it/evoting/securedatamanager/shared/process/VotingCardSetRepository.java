@@ -43,15 +43,12 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	BallotBoxRepository ballotBoxRepository;
-	BallotRepository ballotRepository;
 
 	public VotingCardSetRepository(
 			final DatabaseManager databaseManager,
-			final BallotBoxRepository ballotBoxRepository,
-			final BallotRepository ballotRepository) {
+			final BallotBoxRepository ballotBoxRepository) {
 		super(databaseManager);
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.ballotRepository = ballotRepository;
 	}
 
 	@PostConstruct
@@ -83,27 +80,23 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * Updates the related ballot for the given voting card ids
+	 * Updates the related ballot box for the given voting card ids
 	 *
-	 * @param votingCardIds for which to update the related ballot.
+	 * @param votingCardIds for which to update the related ballot box.
 	 */
-	public void updateRelatedBallot(final List<String> votingCardIds) {
+	public void updateRelatedBallotBox(final List<String> votingCardIds) {
 		try {
 			for (final String id : votingCardIds) {
 				final String ballotBoxId = getBallotBoxId(id);
 				final JsonObject ballotBoxObject = JsonUtils.getJsonObject(ballotBoxRepository.find(ballotBoxId));
 				final String ballotBoxAlias = ballotBoxObject.getString(JsonConstants.ALIAS, "");
-				final String ballotId = ballotBoxObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
-				final JsonObject ballotObject = JsonUtils.getJsonObject(ballotRepository.find(ballotId));
-				final String ballotAlias = ballotObject.getString(JsonConstants.ALIAS, "");
 
 				final ODocument set = getDocument(id);
-				set.field(JsonConstants.BALLOT_ALIAS, ballotAlias);
 				set.field(JsonConstants.BALLOT_BOX_ALIAS, ballotBoxAlias);
 				saveDocument(set);
 			}
 		} catch (final OException e) {
-			throw new DatabaseException("Failed to update related ballot.", e);
+			throw new DatabaseException("Failed to update related ballot box.", e);
 		}
 	}
 
@@ -159,7 +152,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 			ids.add(document.field("id", String.class));
 		}
 
-		return getVerificationCardSetId(ids.get(0));
+		return getVerificationCardSetId(ids.getFirst());
 	}
 
 	/**
@@ -318,7 +311,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to get voting card set alias.", e);
 		}
-		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.ALIAS, String.class);
+		return documents.isEmpty() ? "" : documents.getFirst().field(JsonConstants.ALIAS, String.class);
 	}
 
 	public List<String> getVotingCardSetDomainsOfInfluence(final String votingCardSetId) {
@@ -361,7 +354,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to get voting card set default description.", e);
 		}
-		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.DEFAULT_DESCRIPTION, String.class);
+		return documents.isEmpty() ? "" : documents.getFirst().field(JsonConstants.DEFAULT_DESCRIPTION, String.class);
 	}
 
 	/**

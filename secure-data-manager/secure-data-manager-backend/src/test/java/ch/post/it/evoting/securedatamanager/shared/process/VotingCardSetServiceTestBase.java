@@ -50,7 +50,7 @@ public abstract class VotingCardSetServiceTestBase {
 		return "{ \"id\": \"" + BALLOT_BOX_ID
 				+ "\", \"defaultTitle\": \"Ballot Box Title\", \"defaultDescription\": \"Ballot Box Description\", \"alias\": \"Ballot Box Alias\", "
 				+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\"," + "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
-				+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"},"
+				+ "\"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"},"
 				+ "\"status\": \"" + status.name() + "\"}";
 	}
 }

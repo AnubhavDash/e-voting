@@ -65,14 +65,12 @@ class VerificationCardServiceTest {
 		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
-				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
-				baseAuthenticationChallenge);
+				verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -142,7 +140,7 @@ class VerificationCardServiceTest {
 			final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 			verificationCardService.saveConfirmingState(verificationCardId);
-			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).getFirst();
 			verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> verificationCardService.incrementConfirmationAttempts(verificationCardId));
@@ -166,7 +164,7 @@ class VerificationCardServiceTest {
 			verificationCardService.incrementAuthenticationAttempts(credentialId);
 			verificationCardService.incrementAuthenticationAttempts(credentialId);
 
-			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).getFirst();
 			final VerifyAuthenticationChallengeException exception = assertThrows(
 					VerifyAuthenticationChallengeException.class,
 					() -> verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode));
@@ -183,7 +181,7 @@ class VerificationCardServiceTest {
 			final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
-			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).getFirst();
 			assertDoesNotThrow(() -> verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode));
 
 			final VerificationCardState verificationCardState = verificationCardService.getVerificationCardEntity(verificationCardId)
@@ -198,7 +196,7 @@ class VerificationCardServiceTest {
 			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 			verificationCardService.saveConfirmingState(verificationCardId);
 
-			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).getFirst();
 			assertDoesNotThrow(() -> verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode));
 
 			final VerificationCardState verificationCardState = verificationCardService.getVerificationCardEntity(verificationCardId)
@@ -211,7 +209,7 @@ class VerificationCardServiceTest {
 		void saveConfirmedStateWhenCurrentStateIsConfirmedThrows() {
 			verificationCardService.blockVotingCard(votingCardId);
 
-			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).getFirst();
 			final VerifyAuthenticationChallengeException exception = assertThrows(VerifyAuthenticationChallengeException.class,
 					() -> verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode));
 			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED, exception.getErrorStatus());
@@ -226,7 +224,7 @@ class VerificationCardServiceTest {
 		void saveConfirmedStateWhenCurrentStateIsBlockedThrows() {
 			verificationCardService.blockVotingCard(votingCardId);
 
-			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).getFirst();
 			final VerifyAuthenticationChallengeException exception = assertThrows(VerifyAuthenticationChallengeException.class,
 					() -> verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode));
 			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED, exception.getErrorStatus());
@@ -247,7 +245,7 @@ class VerificationCardServiceTest {
 				verificationCardService.incrementConfirmationAttempts(verificationCardId);
 			}
 
-			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).getFirst();
 			final VerifyAuthenticationChallengeException exception = assertThrows(VerifyAuthenticationChallengeException.class,
 					() -> verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode));
 			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED, exception.getErrorStatus());
@@ -305,7 +303,7 @@ class VerificationCardServiceTest {
 		void blockVotingCardWhenStateIsConfirmedThrows() {
 			final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
-			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).getFirst();
 			verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
@@ -358,7 +356,7 @@ class VerificationCardServiceTest {
 			doReturn(1L).when(verificationCardRepository).countAllByPartialVotingCardId(partialVotingCardId);
 			final List<VotingCardDto> votingCardDtos = assertDoesNotThrow(() -> verificationCardService.searchVotingCards(partialVotingCardId));
 			assertEquals(1, votingCardDtos.size());
-			assertEquals(votingCardId, votingCardDtos.get(0).votingCardId());
+			assertEquals(votingCardId, votingCardDtos.getFirst().votingCardId());
 		}
 	}
 }
