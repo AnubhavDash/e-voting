@@ -34,7 +34,7 @@
 		<maven.compiler.target>21</maven.compiler.target>
 		<maven.compiler.release>21</maven.compiler.release>
 
-		<maven-dependency-check.version>9.2.0</maven-dependency-check.version>
+		<maven-dependency-check.version>10.0.3</maven-dependency-check.version>
 		<maven-deploy-plugin.version>3.1.2</maven-deploy-plugin.version>
 
 		<maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
