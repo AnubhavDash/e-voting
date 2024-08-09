@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -20,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -68,7 +68,7 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		shortVoteCastReturnCode = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).getFirst();
+		shortVoteCastReturnCode = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).get(0);
 
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -129,10 +129,10 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 		final GqElement combinedShares = longVoteCastReturnCodeShares.stream().reduce(identity, GqElement::multiply);
 		final ImmutableByteArray hashedCombinedShares = hash.recursiveHash(combinedShares, HashableString.from(verificationCardId),
 				HashableString.from(electionEventId));
-		final ImmutableByteArray skVCC = keyDerivation.KDF(hashedCombinedShares, List.of(), 32);
+		final ImmutableByteArray skVCC = keyDerivation.KDF(hashedCombinedShares, ImmutableList.emptyList(), 32);
 
 		final SymmetricCiphertext encryptedLVCC = symmetric.genCiphertextSymmetric(skVCC, Conversions.stringToByteArray(shortVoteCastReturnCode),
-				List.of());
+				ImmutableList.emptyList());
 
 		return base64.base64Encode(ImmutableByteArray.concat(encryptedLVCC.ciphertext(), encryptedLVCC.nonce()));
 	}

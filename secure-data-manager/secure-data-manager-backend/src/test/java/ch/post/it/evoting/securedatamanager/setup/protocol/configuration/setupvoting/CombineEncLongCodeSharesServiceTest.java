@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
@@ -12,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -22,10 +22,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.Mockito;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -74,7 +74,7 @@ class CombineEncLongCodeSharesServiceTest {
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		electionEventId = electionEventContext.electionEventId();
-		verificationCardSetContext = electionEventContext.verificationCardSetContexts().getFirst();
+		verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
 		verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 
@@ -89,22 +89,23 @@ class CombineEncLongCodeSharesServiceTest {
 	@BeforeEach
 	void setUp() {
 		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = new ControlComponentCodeSharesPayloadGenerator(gqGroup)
+		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = new ControlComponentCodeSharesPayloadGenerator(
+				gqGroup)
 				.generate(electionEventId, verificationCardSetId, 1, verificationCardSetContext.getPrimesMappingTable().getNumberOfVotingOptions());
-		final int chunkId = controlComponentCodeSharesPayloads.getFirst().getChunkId();
-		final List<String> verificationCardIds = controlComponentCodeSharesPayloads.getFirst().getControlComponentCodeShares().stream()
+		final int chunkId = controlComponentCodeSharesPayloads.get(0).getChunkId();
+		final ImmutableList<String> verificationCardIds = controlComponentCodeSharesPayloads.get(0).getControlComponentCodeShares().stream()
 				.map(ControlComponentCodeShare::verificationCardId)
-				.toList();
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = controlComponentCodeSharesPayloads.stream()
+				.collect(toImmutableList());
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = controlComponentCodeSharesPayloads.stream()
 				.map(payload -> {
-					final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys = payload.getControlComponentCodeShares()
+					final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys = payload.getControlComponentCodeShares()
 							.stream()
 							.map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
-							.toList();
-					final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes = payload.getControlComponentCodeShares()
+							.collect(toImmutableList());
+					final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes = payload.getControlComponentCodeShares()
 							.stream()
 							.map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
-							.toList();
+							.collect(toImmutableList());
 					return new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 							.setNodeId(payload.getNodeId())
 							.setChunkId(payload.getChunkId())
@@ -113,7 +114,7 @@ class CombineEncLongCodeSharesServiceTest {
 							.setExponentiatedEncryptedPartialChoiceReturnCodes(exponentiatedEncryptedPartialChoiceReturnCodes)
 							.build();
 				})
-				.toList();
+				.collect(toImmutableList());
 		encryptedNodeLongReturnCodeSharesChunkBuilder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
@@ -208,10 +209,6 @@ class CombineEncLongCodeSharesServiceTest {
 	@Test
 	@DisplayName("encryption group of election event context payload and primes mapping table must be equal")
 	void combineEncLongCodeSharesWithDifferentEncryptionGroupThrows() {
-		final PrimesMappingTable anotherPrimesMappingTable = electionEventContextPayloadMock.getElectionEventContext()
-				.verificationCardSetContexts()
-				.getFirst().getPrimesMappingTable();
-
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> combineEncLongCodeSharesService.combineEncLongCodeShares(electionEventContextPayloadMock, primesMappingTable,
 						verificationCardSetId, encryptedNodeLongReturnCodeSharesChunk, setupSecretKey));

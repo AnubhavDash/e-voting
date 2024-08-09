@@ -110,7 +110,7 @@ public class ComponentStorageRepository {
 		return Arrays.stream(getGlobalStorageKey(sessionId, "selected_component", "").split(","))
 				.filter(s -> !s.isBlank())
 				.map(Alias::getByComponentName)
-				.collect(Collectors.toSet());
+				.collect(Collectors.toUnmodifiableSet());
 	}
 
 	public Optional<char[]> getCharArray(final Key key) {

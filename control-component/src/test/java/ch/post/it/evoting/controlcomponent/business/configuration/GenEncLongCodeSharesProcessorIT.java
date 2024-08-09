@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
@@ -21,7 +22,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 import jakarta.jms.JMSException;
@@ -50,6 +50,7 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.PCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -127,7 +128,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
-				.setDomainsOfInfluence(List.of("domain1", "domain2"))
+				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(electionEventEntity)
 				.build();
 		verificationCardSetService.save(verificationCardSetEntity);
@@ -205,7 +206,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
-				.setDomainsOfInfluence(List.of("domain1", "domain2"))
+				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(electionEventEntity)
 				.build();
 		verificationCardSetService.save(verificationCardSetEntity);
@@ -249,11 +250,11 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		assertNotEquals(responsePayload0, responsePayload1);
 
 		// In the end, two chunks must have been successfully saved, regardless of concurrency.
-		final List<PCCAllowListEntryEntity> pccAllowList = pCCAllowListEntryService.getPCCAllowList(payload0.getVerificationCardSetId());
-		final List<Integer> chunkIds = pccAllowList.stream()
+		final ImmutableList<PCCAllowListEntryEntity> pccAllowList = pCCAllowListEntryService.getPCCAllowList(payload0.getVerificationCardSetId());
+		final ImmutableList<Integer> chunkIds = pccAllowList.stream()
 				.map(PCCAllowListEntryEntity::getChunkId)
 				.distinct()
-				.toList();
+				.collect(toImmutableList());
 		assertEquals(2, chunkIds.size());
 	}
 }

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -10,7 +11,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -71,9 +72,9 @@ public class SetupComponentVerificationCardKeystoreService {
 
 		final String electionEventId = setupComponentVerificationCardKeystoresPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationCardKeystoresPayload.getVerificationCardSetId();
-		final List<VerificationCardKeystore> verificationCardKeystores = setupComponentVerificationCardKeystoresPayload.getVerificationCardKeystores();
+		final ImmutableList<VerificationCardKeystore> verificationCardKeystores = setupComponentVerificationCardKeystoresPayload.getVerificationCardKeystores();
 
-		final List<SetupComponentVerificationCardKeystoreEntity> setupComponentVerificationCardKeystoreEntities = verificationCardKeystores.stream()
+		final ImmutableList<SetupComponentVerificationCardKeystoreEntity> setupComponentVerificationCardKeystoreEntities = verificationCardKeystores.stream()
 				.map(verificationCardKeystore -> {
 					final String verificationCardId = verificationCardKeystore.verificationCardId();
 					final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
@@ -89,7 +90,7 @@ public class SetupComponentVerificationCardKeystoreService {
 
 					return new SetupComponentVerificationCardKeystoreEntity(verificationCardEntity, serializedVerificationCardKeystore);
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		setupComponentVerificationCardKeystoreRepository.saveAll(setupComponentVerificationCardKeystoreEntities);
 		LOGGER.info(

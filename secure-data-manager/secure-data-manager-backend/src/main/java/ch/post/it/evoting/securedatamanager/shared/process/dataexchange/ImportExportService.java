@@ -28,7 +28,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -40,6 +39,7 @@ import org.springframework.util.FileSystemUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -113,9 +113,9 @@ public class ImportExportService {
 					WorkflowStep.getImportStep(exchangeIndex), importStepFromManifest);
 
 			// Check if the election event matches the current election event
-			final List<String> electionEventIds = this.electionEventRepository.listIds();
+			final ImmutableList<String> electionEventIds = this.electionEventRepository.listIds();
 			if (!electionEventIds.isEmpty()) {
-				final String electionEventId = electionEventIds.getFirst();
+				final String electionEventId = electionEventIds.get(0);
 				checkState(electionEventId.equals(manifest.electionEventId()),
 						IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_MESSAGE + ". [electionEventId: %s, manifestElectionEventId: %s]",
 						electionEventId, manifest.electionEventId());

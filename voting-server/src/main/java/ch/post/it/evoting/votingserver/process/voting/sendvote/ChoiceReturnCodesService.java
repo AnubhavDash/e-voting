@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -82,7 +82,8 @@ public class ChoiceReturnCodesService {
 	}
 
 	@Transactional
-	public ResponseCompletionCompletableFuture<List<String>> retrieveShortChoiceReturnCodes(final ContextIds contextIds, final String credentialId,
+	public ResponseCompletionCompletableFuture<ImmutableList<String>> retrieveShortChoiceReturnCodes(final ContextIds contextIds,
+			final String credentialId,
 			final EncryptedVerifiableVote encryptedVerifiableVote) {
 
 		checkNotNull(contextIds);
@@ -117,23 +118,21 @@ public class ChoiceReturnCodesService {
 
 	@Transactional
 	public void onPartiallyDecryptPccResponse(final String correlationId,
-			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+			final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 
 		checkNotNull(correlationId);
-
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadsCopy = validate(
-				controlComponentPartialDecryptPayloads);
+		validate(controlComponentPartialDecryptPayloads);
 
 		final ContextShelf contextShelf = workflowShelfService.pullFromShelf(correlationId, ContextShelf.class);
 		final ContextIds contextIds = contextShelf.contextIds();
 
 		LOGGER.info("Partial decryptions received from the control-components. [contextIds: {}]", contextIds);
 
-		verifyPCCPayloads(controlComponentPartialDecryptPayloadsCopy);
+		verifyPCCPayloads(controlComponentPartialDecryptPayloads);
 
 		// Combine response payloads.
 		final CombinedControlComponentPartialDecryptPayload combinedPCCPayloads = new CombinedControlComponentPartialDecryptPayload(
-				controlComponentPartialDecryptPayloadsCopy);
+				controlComponentPartialDecryptPayloads);
 
 		final String newCorrelationId = messageHandler.generateCorrelationId();
 		workflowShelfService.pushToShelf(newCorrelationId, contextShelf);
@@ -144,11 +143,10 @@ public class ChoiceReturnCodesService {
 
 	@Transactional
 	public void onLongChoiceReturnCodesSharesResponse(final String correlationId,
-			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+			final ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 
 		checkNotNull(correlationId);
-
-		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloadsCopy = validate(controlComponentLCCSharePayloads);
+		validate(controlComponentLCCSharePayloads);
 
 		final ContextShelf contextShelf = workflowShelfService.pullFromShelf(correlationId, ContextShelf.class);
 		final String rootCorrelationId = contextShelf.rootCorrelationId();
@@ -159,13 +157,13 @@ public class ChoiceReturnCodesService {
 
 		LOGGER.info("Retrieved the long Choice Return Code shares payloads. [contextIds: {}]", contextIds);
 
-		verifySharePayloads(encryptionGroup, contextIds, controlComponentLCCSharePayloadsCopy);
+		verifySharePayloads(encryptionGroup, contextIds, controlComponentLCCSharePayloads);
 
-		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCService.extractCRC(contextIds, controlComponentLCCSharePayloadsCopy);
+		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCService.extractCRC(contextIds, controlComponentLCCSharePayloads);
 		LOGGER.info("Successfully extracted short Choice Return Codes. [contextIds: {}]", contextIds);
 
 		// Save the short Choice Return Codes for later use in case of a re-login and transition to SENT.
-		final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesOutput.getShortChoiceReturnCodes();
+		final ImmutableList<String> shortChoiceReturnCodes = shortChoiceReturnCodesOutput.shortChoiceReturnCodes();
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.SENT);
 
@@ -205,7 +203,7 @@ public class ChoiceReturnCodesService {
 		}
 	}
 
-	private void verifyPCCPayloads(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+	private void verifyPCCPayloads(final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		final boolean isGqGroupEquals = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getEncryptionGroup)
 				.distinct()
@@ -230,7 +228,7 @@ public class ChoiceReturnCodesService {
 	 * Verifies the encryption group and signatures of the received {@link ControlComponentLCCSharePayload}s.
 	 */
 	private void verifySharePayloads(final GqGroup encryptionGroup, final ContextIds contextIds,
-			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+			final ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 
 		for (final ControlComponentLCCSharePayload payload : controlComponentLCCSharePayloads) {
 			// Verify encryption group.

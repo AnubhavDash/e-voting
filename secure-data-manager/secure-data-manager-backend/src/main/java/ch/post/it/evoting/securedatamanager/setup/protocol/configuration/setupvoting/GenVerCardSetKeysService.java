@@ -7,15 +7,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -46,34 +43,31 @@ public class GenVerCardSetKeysService {
 	 * @param controlComponentPublicKeys  the control component public keys. Must be non-null.
 	 */
 	public ElGamalMultiRecipientPublicKey genVerCardSetKeys(final ElectionEventContextPayload electionEventContextPayload,
-			final List<ControlComponentPublicKeys> controlComponentPublicKeys) {
+			final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys) {
 		checkNotNull(electionEventContextPayload);
-
-		final List<ControlComponentPublicKeys> controlComponentPublicKeysCopy = checkNotNull(controlComponentPublicKeys).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		checkArgument(controlComponentPublicKeysCopy.size() == NODE_IDS.size(),
-				"Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS, controlComponentPublicKeysCopy.size());
+		checkNotNull(controlComponentPublicKeys);
+		checkArgument(controlComponentPublicKeys.size() == NODE_IDS.size(),
+				"Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS, controlComponentPublicKeys.size());
 
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
-		checkArgument(encryptionGroup.equals(controlComponentPublicKeysCopy.getFirst().ccrjChoiceReturnCodesEncryptionPublicKey().getGroup()),
+		checkArgument(encryptionGroup.equals(controlComponentPublicKeys.get(0).ccrjChoiceReturnCodesEncryptionPublicKey().getGroup()),
 				"The encryption group of the control component public keys does not match the encryption group of the election event context payload.");
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final int maximumNumberOfSelections = electionEventContext.maximumNumberOfSelections();
 
 		checkArgument(Validations.allEqual(
-				controlComponentPublicKeysCopy.stream().map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey),
+				controlComponentPublicKeys.stream().map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey),
 				GroupVectorElement::getGroup), "All ccrjChoiceReturnCodesEncryptionPublicKey elements must belong to the same group.");
 
 		checkArgument(Validations.allEqual(
-				controlComponentPublicKeysCopy.stream().map(ControlComponentPublicKeys::ccrjSchnorrProofs),
+				controlComponentPublicKeys.stream().map(ControlComponentPublicKeys::ccrjSchnorrProofs),
 				GroupVectorElement::getGroup), "All ccrjSchnorrProofs elements must belong to the same group.");
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKey = controlComponentPublicKeysCopy.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKey = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccrjSchnorrProofs = controlComponentPublicKeysCopy.stream()
+		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccrjSchnorrProofs = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
 

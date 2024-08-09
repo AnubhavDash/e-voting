@@ -15,10 +15,10 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
+import java.util.stream.Collector;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +29,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -119,8 +120,8 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 		final WebClient.RequestHeadersUriSpec requestHeadersUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
 		final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
 		final Flux<Integer> flux = mock(Flux.class);
-		final Mono<List<Integer>> mono = mock(Mono.class);
-		final List<Integer> broadcastChunkIds = List.of();
+		final Mono<ImmutableList<Integer>> mono = mock(Mono.class);
+		final ImmutableList<Integer> broadcastChunkIds = ImmutableList.emptyList();
 
 		when(webClientFactoryMock.getWebClient(anyString())).thenReturn(webClient);
 		when(webClient.get()).thenReturn(requestHeadersUriSpec);
@@ -128,7 +129,7 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 		when(requestHeadersUriSpec.accept(any())).thenReturn(requestHeadersUriSpec);
 		when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
 		when(responseSpec.bodyToFlux(Integer.class)).thenReturn(flux);
-		when(flux.collectList()).thenReturn(mono);
+		when(flux.collect(any(Collector.class))).thenReturn(mono);
 		when(mono.block()).thenReturn(broadcastChunkIds);
 	}
 }

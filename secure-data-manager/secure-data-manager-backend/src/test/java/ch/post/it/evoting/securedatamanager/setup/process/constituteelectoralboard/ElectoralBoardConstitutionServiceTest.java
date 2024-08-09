@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -23,8 +23,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -37,6 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -94,15 +93,16 @@ class ElectoralBoardConstitutionServiceTest {
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.3.json";
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_4 =
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.4.json";
-	private static final List<SafePasswordHolder> PASSWORDS = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+	private static final ImmutableList<SafePasswordHolder> PASSWORDS = ImmutableList.of(
+			new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
 			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
-	private static final List<ImmutableByteArray> HASHES = PASSWORDS.stream()
+	private static final ImmutableList<ImmutableByteArray> HASHES = PASSWORDS.stream()
 			.map(SafePasswordHolder::get)
 			.map(CharBuffer::wrap)
 			.map(StandardCharsets.UTF_8::encode)
 			.map(ByteBuffer::array)
 			.map(ImmutableByteArray::new)
-			.toList();
+			.collect(toImmutableList());
 
 	private static PathResolver pathResolver;
 	private static ElectoralBoardConstitutionService electoralBoardConstitutionService;
@@ -126,15 +126,15 @@ class ElectoralBoardConstitutionServiceTest {
 				Paths.get(Objects.requireNonNull(
 						ElectoralBoardConstitutionServiceTest.class.getClassLoader().getResource(CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_4)).toURI());
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloadList = Arrays.asList(
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloadList = ImmutableList.of(
 				objectMapper.readValue(controlComponentPublicKeysPayload1.toFile(), ControlComponentPublicKeysPayload.class),
 				objectMapper.readValue(controlComponentPublicKeysPayload2.toFile(), ControlComponentPublicKeysPayload.class),
 				objectMapper.readValue(controlComponentPublicKeysPayload3.toFile(), ControlComponentPublicKeysPayload.class),
 				objectMapper.readValue(controlComponentPublicKeysPayload4.toFile(), ControlComponentPublicKeysPayload.class));
 
-		final List<ControlComponentPublicKeys> controlComponentPublicKeysList = controlComponentPublicKeysPayloadList.stream()
+		final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeysList = controlComponentPublicKeysPayloadList.stream()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
-				.toList();
+				.collect(toImmutableList());
 
 		final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigServiceMock = mock(
 				ControlComponentPublicKeysConfigService.class);
@@ -146,8 +146,8 @@ class ElectoralBoardConstitutionServiceTest {
 		when(electionEventServiceMock.exists(ELECTION_EVENT_ID)).thenReturn(true);
 
 		final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
-		final ZqGroup zqGroup = controlComponentPublicKeysList.getFirst().ccmjSchnorrProofs().getGroup();
-		when(zeroKnowledgeProofServiceMock.genSchnorrProof(any(), any(), anyList())).thenReturn(
+		final ZqGroup zqGroup = controlComponentPublicKeysList.get(0).ccmjSchnorrProofs().getGroup();
+		when(zeroKnowledgeProofServiceMock.genSchnorrProof(any(), any(), any())).thenReturn(
 				new SchnorrProof(ZqElement.create(3, zqGroup), ZqElement.create(2, zqGroup)));
 		when(zeroKnowledgeProofServiceMock.verifySchnorrProof(any(), any(), any())).thenReturn(true);
 
@@ -160,11 +160,11 @@ class ElectoralBoardConstitutionServiceTest {
 				objectMapper, pathResolver);
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		final GqGroup encryptionGroup = controlComponentPublicKeysList.getFirst().ccmjElectionPublicKey().getGroup();
+		final GqGroup encryptionGroup = controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup();
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator(encryptionGroup);
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate(
-				controlComponentPublicKeysList.getFirst().ccrjChoiceReturnCodesEncryptionPublicKey().size(),
-				controlComponentPublicKeysList.getFirst().ccmjElectionPublicKey().size());
+				controlComponentPublicKeysList.get(0).ccrjChoiceReturnCodesEncryptionPublicKey().size(),
+				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().size());
 
 		final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService = new SetupComponentPublicKeysPayloadService(
 				setupComponentPublicKeysPayloadFileRepository);
@@ -197,7 +197,8 @@ class ElectoralBoardConstitutionServiceTest {
 		final GenVerCardSetKeysService genVerCardSetKeysService = new GenVerCardSetKeysService(genVerCardSetKeysAlgorithm);
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				genVerCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
-				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class), electionEventServiceMock, electionEventContextPayloadService);
+				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class), electionEventServiceMock,
+				electionEventContextPayloadService);
 	}
 
 	@Test

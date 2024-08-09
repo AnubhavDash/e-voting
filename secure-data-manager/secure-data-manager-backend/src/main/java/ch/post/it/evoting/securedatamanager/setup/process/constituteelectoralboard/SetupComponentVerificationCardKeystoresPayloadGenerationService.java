@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.security.SignatureException;
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -17,6 +17,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -135,10 +136,10 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	private SetupComponentVerificationCardKeystoresPayload createSetupComponentVerificationCardKeystoresPayload(final String electionEventId,
 			final String verificationCardSetId, final SetupComponentTallyDataPayload setupComponentTallyDataPayload,
 			final GenCredDatOutput genCredDatOutput) {
-		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
-		final List<VerificationCardKeystore> verificationCardKeystores = IntStream.range(0, verificationCardIds.size()).parallel()
+		final ImmutableList<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
+		final ImmutableList<VerificationCardKeystore> verificationCardKeystores = IntStream.range(0, verificationCardIds.size()).parallel()
 				.mapToObj(i -> new VerificationCardKeystore(verificationCardIds.get(i), genCredDatOutput.verificationCardKeystores().get(i)))
-				.toList();
+				.collect(toImmutableList());
 
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(
 				electionEventId, verificationCardSetId, verificationCardKeystores);

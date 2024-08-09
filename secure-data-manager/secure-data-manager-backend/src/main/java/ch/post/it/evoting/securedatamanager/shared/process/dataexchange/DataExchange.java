@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process.dataexchange;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 

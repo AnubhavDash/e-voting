@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
@@ -14,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,6 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -48,7 +49,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesChunk;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedSingleNodeLongReturnCodeSharesChunk;
@@ -63,7 +63,7 @@ class GenCMTableServiceTest {
 	private static GenCMTableService genCMTableService;
 	private static String electionEventId;
 	private static ElectionEventContextPayload electionEventContextPayload;
-	private static List<String> correctnessInformation;
+	private static ImmutableList<String> correctnessInformation;
 	private static ElGamalMultiRecipientPrivateKey setupSecretKey;
 	private static EncryptedNodeLongReturnCodeSharesChunk.Builder encryptedNodeLongReturnCodeSharesChunkBuilder;
 	private static EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk;
@@ -82,9 +82,9 @@ class GenCMTableServiceTest {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		electionEventId = electionEventContext.electionEventId();
 
-		verificationCardSetContext = electionEventContext.verificationCardSetContexts().getFirst();
+		verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
-		correctnessInformation = new PrimesMappingTableAlgorithms().getCorrectnessInformation(primesMappingTable, List.of());
+		correctnessInformation = new PrimesMappingTableAlgorithms().getCorrectnessInformation(primesMappingTable, ImmutableList.emptyList());
 
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		final int numberOfVotingOptions = verificationCardSetContext.getPrimesMappingTable().getNumberOfVotingOptions();
@@ -97,7 +97,7 @@ class GenCMTableServiceTest {
 		final GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector = GroupVector.of(encryptionGroup.getGenerator(),
 				encryptionGroup.getGenerator(),
 				encryptionGroup.getGenerator(), encryptionGroup.getGenerator());
-		final List<String> longVoteCastReturnCodesAllowList = List.of("lVCC1", "lVCC2", "lVCC3", "lVCC4");
+		final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.of("lVCC1", "lVCC2", "lVCC3", "lVCC4");
 		combineEncLongCodeSharesOutput = new CombineEncLongCodeSharesOutput.Builder()
 				.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector)
 				.setPreVoteCastReturnCodesVector(preVoteCastReturnCodesVector)
@@ -113,22 +113,22 @@ class GenCMTableServiceTest {
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final GqGroup encryptionGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 		final int numberOfVotingOptions = verificationCardSetContext.getPrimesMappingTable().getNumberOfVotingOptions();
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = new ControlComponentCodeSharesPayloadGenerator(
+		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = new ControlComponentCodeSharesPayloadGenerator(
 				encryptionGroup).generate(electionEventId, verificationCardSetId, 1, numberOfVotingOptions);
-		final int chunkId = controlComponentCodeSharesPayloads.getFirst().getChunkId();
-		final List<String> verificationCardIds = controlComponentCodeSharesPayloads.getFirst().getControlComponentCodeShares().stream()
+		final int chunkId = controlComponentCodeSharesPayloads.get(0).getChunkId();
+		final ImmutableList<String> verificationCardIds = controlComponentCodeSharesPayloads.get(0).getControlComponentCodeShares().stream()
 				.map(ControlComponentCodeShare::verificationCardId)
-				.toList();
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = controlComponentCodeSharesPayloads.stream()
+				.collect(toImmutableList());
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = controlComponentCodeSharesPayloads.stream()
 				.map(payload -> {
-					final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys = payload.getControlComponentCodeShares()
+					final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys = payload.getControlComponentCodeShares()
 							.stream()
 							.map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
-							.toList();
-					final List<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes = payload.getControlComponentCodeShares()
+							.collect(toImmutableList());
+					final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes = payload.getControlComponentCodeShares()
 							.stream()
 							.map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
-							.toList();
+							.collect(toImmutableList());
 					return new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 							.setNodeId(payload.getNodeId())
 							.setChunkId(payload.getChunkId())
@@ -137,7 +137,7 @@ class GenCMTableServiceTest {
 							.setExponentiatedEncryptedPartialChoiceReturnCodes(exponentiatedEncryptedPartialChoiceReturnCodes)
 							.build();
 				})
-				.toList();
+				.collect(toImmutableList());
 		encryptedNodeLongReturnCodeSharesChunkBuilder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
@@ -164,7 +164,8 @@ class GenCMTableServiceTest {
 	@ParameterizedTest
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
-	void genCMTableWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload, final List<String> correctnessInformation,
+	void genCMTableWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload,
+			final ImmutableList<String> correctnessInformation,
 			final ElGamalMultiRecipientPrivateKey setupSecretKey, final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
 			final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
 		assertThrows(NullPointerException.class,

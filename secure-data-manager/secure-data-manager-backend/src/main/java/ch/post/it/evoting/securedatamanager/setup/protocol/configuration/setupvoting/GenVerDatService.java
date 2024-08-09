@@ -3,13 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TOO_SMALL_CHUNK_SIZE_MESSAGE;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -17,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -48,8 +47,8 @@ public class GenVerDatService {
 	 * @param setupPublicKey                the setup public key. Must be non-null.
 	 * @param primesMappingTable            the primes mapping table. Must be non-null.
 	 */
-	public List<GenVerDatOutput> genVerDat(final VerificationCardSet precomputeContext, final int numberOfVotingCardsToGenerate, final int chunkSize,
-			final ElectionEventContextPayload electionEventContextPayload, final ElGamalMultiRecipientPublicKey setupPublicKey,
+	public ImmutableList<GenVerDatOutput> genVerDat(final VerificationCardSet precomputeContext, final int numberOfVotingCardsToGenerate,
+			final int chunkSize, final ElectionEventContextPayload electionEventContextPayload, final ElGamalMultiRecipientPublicKey setupPublicKey,
 			final PrimesMappingTable primesMappingTable) {
 		checkNotNull(precomputeContext);
 		checkArgument(numberOfVotingCardsToGenerate >= 0, "The number of voting cards to generate must be positive.");
@@ -73,7 +72,7 @@ public class GenVerDatService {
 
 		// Build full-sized chunks (i.e. with `chunkSize` elements)
 		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
-		final List<GenVerDatOutput> genVerDatOutputs = IntStream.range(0, fullChunkCount).parallel()
+		ImmutableList<GenVerDatOutput> genVerDatOutputs = IntStream.range(0, fullChunkCount).parallel()
 				.mapToObj(chunkId -> {
 
 					LOGGER.debug("Generating verification data... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
@@ -90,7 +89,7 @@ public class GenVerDatService {
 
 					return genVerDatOutput;
 				})
-				.collect(Collectors.toCollection(ArrayList::new));
+				.collect(toImmutableList());
 
 		// Build an eventual last chunk with the remaining elements.
 		final int lastChunkSize = numberOfVotingCardsToGenerate % chunkSize;
@@ -99,7 +98,7 @@ public class GenVerDatService {
 					verificationCardSetId, fullChunkCount);
 			final GenVerDatContext genVerDatContext = new GenVerDatContext(encryptionGroup, electionEventId, lastChunkSize, primesMappingTable,
 					maximumNumberOfVotingOptions);
-			genVerDatOutputs.add(genVerDatAlgorithm.genVerDat(genVerDatContext, setupPublicKey));
+			genVerDatOutputs = genVerDatOutputs.append(genVerDatAlgorithm.genVerDat(genVerDatContext, setupPublicKey));
 			LOGGER.info("Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 					electionEventId, verificationCardSetId, fullChunkCount);
 		}

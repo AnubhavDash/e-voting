@@ -14,10 +14,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateEncodingException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -28,6 +26,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
@@ -63,12 +62,12 @@ public class KeystoresDownloadService {
 		final Map<String, ImmutableByteArray> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
 				.flatMap(
 						component -> {
-							final List<Map.Entry<String, ImmutableByteArray>> element = new ArrayList<>();
-							element.add(createDownloableEntry(sessionId, component, KEYSTORE));
-							element.add(createDownloableEntry(sessionId, component, PASSWORD));
+							ImmutableList<Map.Entry<String, ImmutableByteArray>> element = ImmutableList.of(
+									createDownloableEntry(sessionId, component, KEYSTORE),
+									createDownloableEntry(sessionId, component, PASSWORD));
 
 							if (component.hasPrivateKey()) {
-								element.add(createDownloableEntry(sessionId, component, PUBLIC_KEY));
+								element = element.append(createDownloableEntry(sessionId, component, PUBLIC_KEY));
 							}
 							return element.stream();
 						})
@@ -96,7 +95,7 @@ public class KeystoresDownloadService {
 						return Map.entry(alias.get(), "-");
 					}
 				})
-				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
 		LOGGER.info("Fingerprints extracted successfully. [sessionId: {}]", sessionId);
 

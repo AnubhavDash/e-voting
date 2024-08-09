@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
@@ -62,10 +63,10 @@ public class BallotBoxService {
 	}
 
 	@Transactional
-	public void saveFromContexts(final List<VerificationCardSetContext> verificationCardSetContexts) {
+	public void saveFromContexts(final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
 		checkNotNull(verificationCardSetContexts);
 
-		final List<BallotBoxEntity> ballotBoxEntities = verificationCardSetContexts.stream()
+		final ImmutableList<BallotBoxEntity> ballotBoxEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
 					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 					final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(
@@ -81,7 +82,7 @@ public class BallotBoxService {
 							.setGracePeriod(verificationCardSetContext.getGracePeriod())
 							.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
 							.build();
-				}).toList();
+				}).collect(toImmutableList());
 
 		ballotBoxRepository.saveAll(ballotBoxEntities);
 	}

@@ -86,7 +86,7 @@ public class VotingCardSetDownloadService {
 		encryptedLongReturnCodeSharesDownloadService.downloadGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkCount)
 				.publishOn(Schedulers.boundedElastic())
 				.doOnNext(contributions -> {
-					final int chunkId = contributions.getFirst().getChunkId();
+					final int chunkId = contributions.get(0).getChunkId();
 					nodeContributionsResponsesFileRepository.writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
 					LOGGER.debug("Node contributions saved. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
 							electionEventId, votingCardSetId, verificationCardSetId, chunkId);

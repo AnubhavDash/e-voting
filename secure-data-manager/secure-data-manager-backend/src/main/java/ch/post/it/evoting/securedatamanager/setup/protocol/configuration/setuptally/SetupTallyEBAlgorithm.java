@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -14,7 +15,6 @@ import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -102,13 +103,13 @@ public class SetupTallyEBAlgorithm {
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = input.ccmElectionPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_ELpk_vector = input.ccmSchnorrProofs();
-		final List<ImmutableByteArray> PW = input.electoralBoardMembersPasswords().stream()
+		final ImmutableList<ImmutableByteArray> PW = input.electoralBoardMembersPasswords().stream()
 				.map(SafePasswordHolder::get)
 				.map(CharBuffer::wrap)
 				.map(StandardCharsets.UTF_8::encode)
 				.map(ByteBuffer::array)
 				.map(ImmutableByteArray::new)
-				.toList();
+				.collect(toImmutableList());
 		final int k = PW.size();
 
 		// Cross-checks.
@@ -121,7 +122,7 @@ public class SetupTallyEBAlgorithm {
 		// Operation.
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
 
-		final List<String> i_aux_CCM = List.of(hContext, "SetupTallyCCM");
+		final ImmutableList<String> i_aux_CCM = ImmutableList.of(hContext, "SetupTallyCCM");
 
 		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), delta_max);
 		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk_vector, pi_ELpk_vector, i_aux_CCM);
@@ -129,7 +130,7 @@ public class SetupTallyEBAlgorithm {
 
 		checkState(VerifSch, "The CCM Schnorr proofs are invalid.");
 
-		final List<String> i_aux_EB = List.of(hContext, "SetupTallyEB", integerToString(1));
+		final ImmutableList<String> i_aux_EB = ImmutableList.of(hContext, "SetupTallyEB", integerToString(1));
 
 		final List<GqElement> EB_pk_elements = new ArrayList<>();
 		final List<SchnorrProof> pi_EB_elements = new ArrayList<>();

@@ -7,15 +7,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -53,23 +50,21 @@ public class SetupTallyEBService {
 	 *                                    <li>there is a wrong number of control component public keys.</li>
 	 *                                   </ul>
 	 */
-	public SetupTallyEBOutput setupTallyEB(final ElectionEventContextPayload electionEventContextPayload, final List<SafePasswordHolder> electoralBoardMembersPasswords,
-			final List<ControlComponentPublicKeys> controlComponentPublicKeys) {
+	public SetupTallyEBOutput setupTallyEB(final ElectionEventContextPayload electionEventContextPayload,
+			final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords,
+			final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys) {
 		checkNotNull(electionEventContextPayload);
-		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
-		final List<ControlComponentPublicKeys> controlComponentPublicKeysCopy = checkNotNull(controlComponentPublicKeys).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		checkArgument(controlComponentPublicKeysCopy.size() == NODE_IDS.size(),
-				"Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS, controlComponentPublicKeysCopy.size());
+		checkNotNull(controlComponentPublicKeys);
+		checkArgument(controlComponentPublicKeys.size() == NODE_IDS.size(),
+				"Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS, controlComponentPublicKeys.size());
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeysCopy.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmSchnorrProofs = controlComponentPublicKeysCopy.stream()
+		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmSchnorrProofs = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
 

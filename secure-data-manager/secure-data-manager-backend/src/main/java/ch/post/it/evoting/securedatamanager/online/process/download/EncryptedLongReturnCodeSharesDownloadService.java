@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
@@ -10,7 +11,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Comparator;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -23,6 +23,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -61,7 +62,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	/**
 	 * Download the control components' encrypted long Choice Return codes and the encrypted long Vote Cast Return code shares.
 	 */
-	public Flux<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
+	public Flux<ImmutableList<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
 			final String verificationCardSetId, final int chunkCount) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -79,25 +80,26 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 						controlComponentCodeSharesPayloads));
 	}
 
-	private Flux<List<Integer>> splitFluxBySize(final Flux<Integer> flux, final String electionEventId, final String verificationCardSetId,
+	private Flux<ImmutableList<Integer>> splitFluxBySize(final Flux<Integer> flux, final String electionEventId, final String verificationCardSetId,
 			final AtomicLong consumedBytes, final long maxSize) {
 		return flux.bufferUntil(payload -> {
-			final long requestPayloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
-					verificationCardSetId);
-			final long responsePayloadSize = NODE_IDS.size() * requestPayloadSize;
-			final long actualConsumption = consumedBytes.addAndGet(responsePayloadSize);
-			if (actualConsumption > maxSize) {
-				LOGGER.debug("size limit reached, cutting the flux after this element [actualConsumption: {}, limit: {}]", actualConsumption,
-						maxSize);
-				consumedBytes.set(0);
-				return true;
-			}
-			return false;
-		}, false);
+					final long requestPayloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
+							verificationCardSetId);
+					final long responsePayloadSize = NODE_IDS.size() * requestPayloadSize;
+					final long actualConsumption = consumedBytes.addAndGet(responsePayloadSize);
+					if (actualConsumption > maxSize) {
+						LOGGER.debug("size limit reached, cutting the flux after this element [actualConsumption: {}, limit: {}]", actualConsumption,
+								maxSize);
+						consumedBytes.set(0);
+						return true;
+					}
+					return false;
+				}, false)
+				.map(ImmutableList::from);
 	}
 
-	private Flux<List<ControlComponentCodeSharesPayload>> downloadControlComponentCodeSharesPayloads(final String electionEventId,
-			final String verificationCardSetId, final List<Integer> chunkIds) {
+	private Flux<ImmutableList<ControlComponentCodeSharesPayload>> downloadControlComponentCodeSharesPayloads(final String electionEventId,
+			final String verificationCardSetId, final ImmutableList<Integer> chunkIds) {
 		return webClientFactory.getWebClient(
 						String.format("%s [electionEventId: %s, verificationCardSetId: %s]",
 								DOWNLOAD_UNSUCCESSFUL_MESSAGE, electionEventId, verificationCardSetId))
@@ -109,22 +111,21 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 				.accept(MediaType.APPLICATION_NDJSON)
 				.body(Flux.fromIterable(chunkIds), Integer.class)
 				.retrieve()
-				.bodyToFlux(new ParameterizedTypeReference<Box<List<ControlComponentCodeSharesPayload>>>() {
+				.bodyToFlux(new ParameterizedTypeReference<Box<ImmutableList<ControlComponentCodeSharesPayload>>>() {
 				})
 				.map(Box::boxed);
 	}
 
-	private static List<ControlComponentCodeSharesPayload> checkPayloadsConsistency(final String electionEventId,
-			final String verificationCardSetId, final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads) {
-		final List<ControlComponentCodeSharesPayload> result = controlComponentCodeSharesPayloads.stream()
+	private static ImmutableList<ControlComponentCodeSharesPayload> checkPayloadsConsistency(final String electionEventId,
+			final String verificationCardSetId, final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads) {
+		final ImmutableList<ControlComponentCodeSharesPayload> result = controlComponentCodeSharesPayloads.stream()
 				.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
-				.toList();
+				.collect(toImmutableList());
 
 		checkState(controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getChunkId).distinct().count() == 1,
 				"All node contributions must have the same chunkId");
 
-		checkState(NODE_IDS.equals(result.stream()
-						.parallel()
+		checkState(NODE_IDS.equals(result.stream().parallel()
 						.map(controlComponentCodeSharesPayload -> {
 
 							checkState(controlComponentCodeSharesPayload.getElectionEventId().equals(electionEventId),
@@ -135,7 +136,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 
 							return controlComponentCodeSharesPayload.getNodeId();
 						})
-						.collect(Collectors.toSet())),
+						.collect(Collectors.toUnmodifiableSet())),
 				"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
 		return result;
 	}

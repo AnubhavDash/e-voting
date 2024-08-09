@@ -71,7 +71,7 @@ class ProcessPlaintextsServiceTest {
 
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayloadGenerator(encryptionGroup).generate()
-				.getFirst();
+				.get(0);
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = controlComponentShufflePayload.getVerifiableDecryptions()
 				.getDecryptionProofs();

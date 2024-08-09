@@ -69,7 +69,7 @@ class GenVerDatServiceTest {
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts()
-				.getFirst();
+				.get(0);
 		primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		verificationCardSet = new VerificationCardSet(electionEventId, verificationCardSetContext.getBallotBoxId(),
 				random.genRandomString(ID_LENGTH, base16Alphabet), verificationCardSetContext.getVerificationCardSetId());

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory.createArgon2;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
@@ -12,7 +13,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -23,6 +23,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -77,7 +78,7 @@ class GenCredDatServiceTest {
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts()
-				.getFirst();
+				.get(0);
 
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(encryptionGroup).generate()
@@ -86,9 +87,9 @@ class GenCredDatServiceTest {
 		choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		final List<String> verificationCardIds = IntStream.range(0, verificationCardSetContext.getNumberOfVotingCards())
+		final ImmutableList<String> verificationCardIds = IntStream.range(0, verificationCardSetContext.getNumberOfVotingCards())
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.toList();
+				.collect(toImmutableList());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = IntStream.range(0, verificationCardIds.size())
 				.mapToObj(i -> elGamalGenerator.genRandomPublicKey(3))
 				.collect(GroupVector.toGroupVector());
@@ -100,13 +101,13 @@ class GenCredDatServiceTest {
 		verificationCardSecretKeyPayload = new VerificationCardSecretKeyPayload(encryptionGroup,
 				electionEventId, verificationCardSetId, verificationCardIds.stream()
 				.map(verificationCardId -> new VerificationCardSecretKey(verificationCardId, elGamalGenerator.genRandomPrivateKey(1)))
-				.toList());
+				.collect(toImmutableList()));
 
 		primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 
-		final List<VoterInitialCodes> voterInitialCodes = verificationCardIds.stream()
+		final ImmutableList<VoterInitialCodes> voterInitialCodes = verificationCardIds.stream()
 				.map(ignored -> generateVoterInitialCodes())
-				.toList();
+				.collect(toImmutableList());
 		voterInitialCodesPayload = new VoterInitialCodesPayload(electionEventId, verificationCardSetId, voterInitialCodes);
 	}
 
@@ -154,7 +155,7 @@ class GenCredDatServiceTest {
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String startVotingKey = ElectionSetupUtils.genStartVotingKey();
 		final String extendedAuthenticationFactor = String.join("", random.genUniqueDecimalStrings(4, 2));
-		final String ballotCastingKey = random.genUniqueDecimalStrings(BCK_LENGTH, 1).getFirst();
+		final String ballotCastingKey = random.genUniqueDecimalStrings(BCK_LENGTH, 1).get(0);
 		return new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, startVotingKey, extendedAuthenticationFactor,
 				ballotCastingKey);
 	}

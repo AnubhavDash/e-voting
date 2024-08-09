@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -11,7 +12,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -22,6 +22,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
@@ -110,25 +111,25 @@ public class VoterInitialCodesPayloadFileRepository {
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws UncheckedIOException      if the deserialization of the voter initial codes payloads fails.
 	 */
-	public List<VoterInitialCodesPayload> findAllByElectionEventId(final String electionEventId) {
+	public ImmutableList<VoterInitialCodesPayload> findAllByElectionEventId(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<Path> votingCarSetIdPaths;
+		final ImmutableList<Path> votingCarSetIdPaths;
 		final Path printingPath = pathResolver.resolveVotingCardSetsPath(electionEventId);
 		try (final Stream<Path> paths = Files.walk(printingPath, 1)) {
 			votingCarSetIdPaths = paths
 					.filter(path -> !printingPath.equals(path))
 					.filter(Files::isDirectory)
-					.toList();
+					.collect(toImmutableList());
 		} catch (final IOException e) {
 			LOGGER.info("Unable to find voter initial codes payload. [electionEventId: {}, path: {}]", electionEventId, printingPath);
-			return List.of();
+			return ImmutableList.emptyList();
 		}
 
 		return votingCarSetIdPaths.stream().parallel()
 				.map(votingCarSetIdPath -> votingCarSetIdPath.resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD))
 				.map(payloadPath -> deserializeVoterInitialCodesPayload(electionEventId, payloadPath))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private VoterInitialCodesPayload deserializeVoterInitialCodesPayload(final String electionEventId, final Path payloadPath) {

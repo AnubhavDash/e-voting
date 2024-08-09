@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generateprintfile;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD;
 
@@ -11,7 +12,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -82,7 +83,7 @@ public class BallotBoxesReportService {
 						}
 					})
 					.map(payload -> Map.entry(payload.getBallotBoxDefaultTitle(), payload.getVerificationCardSetId()))
-					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+					.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to read setup component tally data payloads. [electionEventId: %s]", electionEventId), e);
@@ -104,7 +105,7 @@ public class BallotBoxesReportService {
 		LOGGER.debug("Calculated voter counts by authorization. [electionEventId: {}]", electionEventId);
 
 		// Create the ballot boxes report.
-		final List<BallotBoxInformation> ballotBoxesInformation = countsByAuthorization.entrySet().stream()
+		final ImmutableList<BallotBoxInformation> ballotBoxesInformation = countsByAuthorization.entrySet().stream()
 				.map(entry -> {
 					final AuthorizationType authorizationType = entry.getKey();
 					final String authorizationName = authorizationType.getAuthorizationName();
@@ -116,7 +117,7 @@ public class BallotBoxesReportService {
 					return new BallotBoxInformation(authorizationName, verificationCardSetId, authorizationType.isAuthorizationTest(), countICH,
 							countACH, countForeigner);
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		final BallotBoxesReport ballotBoxesReport = new BallotBoxesReport(electionEventId, ballotBoxesInformation);
 		LOGGER.debug("Created ballot boxes report. [electionEventId: {}]", electionEventId);

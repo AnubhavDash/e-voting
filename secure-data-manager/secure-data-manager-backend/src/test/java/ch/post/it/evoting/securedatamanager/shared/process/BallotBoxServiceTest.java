@@ -12,12 +12,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -60,12 +59,12 @@ class BallotBoxServiceTest {
 				.thenReturn("");
 
 		// when
-		final List<String> ballotBoxes = ballotBoxService.getBallotBoxesId("12e590cc85ad49af96b15ca761dfe49d");
+		final ImmutableList<String> ballotBoxes = ballotBoxService.getBallotBoxesId("12e590cc85ad49af96b15ca761dfe49d");
 
 		// then
 		assertNotNull(ballotBoxes);
 		assertEquals(1, ballotBoxes.size());
-		assertEquals("96e",ballotBoxes.getFirst());
+		assertEquals("96e", ballotBoxes.get(0));
 	}
 
 	@Test

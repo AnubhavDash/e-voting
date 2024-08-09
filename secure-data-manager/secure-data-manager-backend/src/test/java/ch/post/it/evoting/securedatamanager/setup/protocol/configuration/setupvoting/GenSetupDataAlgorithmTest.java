@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -10,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -38,7 +39,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.PrimesMap
 @DisplayName("GenSetupDataAlgorithm")
 class GenSetupDataAlgorithmTest {
 
-	private static List<PrimesMappingTableEntrySubset> primesMappingTableEntrySubsets;
+	private static ImmutableList<PrimesMappingTableEntrySubset> primesMappingTableEntrySubsets;
 	private final Random random = RandomFactory.createRandom();
 	private final GenSetupDataAlgorithm genSetupDataAlgorithm = new GenSetupDataAlgorithm(random,
 			new PrimesMappingTableAlgorithms(), new GetElectionEventEncryptionParametersAlgorithm(ElGamalFactory.createElGamal()));
@@ -52,16 +53,16 @@ class GenSetupDataAlgorithmTest {
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
 		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-7-0.xsd", Configuration.class);
 
-		final List<String> domainsOfInfluence = Stream.concat(
+		final ImmutableList<String> domainsOfInfluence = Stream.concat(
 						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
-				.toList();
+				.collect(toImmutableList());
 		primesMappingTableEntrySubsets = PrimesMappingTableEntrySubsetBuilder.create(configuration, domainsOfInfluence);
 	}
 
 	@BeforeEach
 	void setUp() {
-		final Map<String, List<PrimesMappingTableEntrySubset>> optionsInformationMap = Map.of(
+		final Map<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationMap = Map.of(
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				primesMappingTableEntrySubsets
 		);

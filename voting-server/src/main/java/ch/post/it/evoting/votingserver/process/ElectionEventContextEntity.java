@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -21,6 +20,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.converters.ElectionsTextsConverter;
 import ch.post.it.evoting.domain.converters.VotesTextsConverter;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
@@ -47,10 +47,10 @@ public class ElectionEventContextEntity {
 	private String electionEventDescription;
 
 	@Convert(converter = VotesTextsConverter.class)
-	private List<VoteTexts> votesTexts;
+	private ImmutableList<VoteTexts> votesTexts;
 
 	@Convert(converter = ElectionsTextsConverter.class)
-	private List<ElectionTexts> electionsTexts;
+	private ImmutableList<ElectionTexts> electionsTexts;
 
 	@Version
 	private Integer changeControlId;
@@ -59,13 +59,11 @@ public class ElectionEventContextEntity {
 	}
 
 	public ElectionEventContextEntity(final ElectionEventEntity electionEventEntity, final LocalDateTime startTime, final LocalDateTime finishTime,
-			final String electionEventAlias, final String electionEventDescription, final List<VoteTexts> votesTexts,
-			final List<ElectionTexts> electionsTexts) {
+			final String electionEventAlias, final String electionEventDescription, final ImmutableList<VoteTexts> votesTexts,
+			final ImmutableList<ElectionTexts> electionsTexts) {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.startTime = checkNotNull(startTime);
 		this.finishTime = checkNotNull(finishTime);
-		this.votesTexts = votesTexts;
-		this.electionsTexts = electionsTexts;
 		checkArgument(startTime.isBefore(finishTime) || startTime.equals(finishTime), "The start time must not be after the finish time.");
 
 		this.electionEventAlias = validateXsToken(electionEventAlias);
@@ -102,12 +100,12 @@ public class ElectionEventContextEntity {
 		return electionEventDescription;
 	}
 
-	public List<VoteTexts> getVotesTexts() {
-		return List.copyOf(votesTexts);
+	public ImmutableList<VoteTexts> getVotesTexts() {
+		return votesTexts;
 	}
 
-	public List<ElectionTexts> getElectionsTexts() {
-		return List.copyOf(electionsTexts);
+	public ImmutableList<ElectionTexts> getElectionsTexts() {
+		return electionsTexts;
 	}
 
 }

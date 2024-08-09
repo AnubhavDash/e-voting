@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -15,8 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -31,6 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -76,9 +76,9 @@ class SetupComponentPublicKeysPayloadServiceTest {
 	}
 
 	private static SetupComponentPublicKeysPayload validSetupComponentPublicKeysPayload() {
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
-
-		NODE_IDS.forEach((nodeId) -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId)));
+		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = NODE_IDS.stream()
+				.map(SetupComponentPublicKeysPayloadServiceTest::generateCombinedControlComponentPublicKeys)
+				.collect(toImmutableList());
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationUtils.getPublicKey();
 		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = SerializationUtils.getSchnorrProofs(2);

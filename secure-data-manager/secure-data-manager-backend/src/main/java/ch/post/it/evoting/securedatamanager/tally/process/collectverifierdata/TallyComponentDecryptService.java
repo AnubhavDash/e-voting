@@ -63,7 +63,7 @@ public class TallyComponentDecryptService {
 		final Map<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap = authorizationToTallyComponentVotesPayloadMap
 				.entrySet()
 				.stream().parallel()
-				.collect(Collectors.toMap(entry -> entry.getKey().getAuthorizationName(), Map.Entry::getValue));
+				.collect(Collectors.toUnmodifiableMap(entry -> entry.getKey().getAuthorizationName(), Map.Entry::getValue));
 
 		final Results results = ResultDeliveryMapper.toResults(configuration, authorizationNameToTallyComponentVotesPayloadMap);
 

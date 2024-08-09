@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -127,10 +127,10 @@ public class VoteCastReturnCodeService {
 	}
 
 	@Transactional
-	public void onControlComponenthlVCCPayload(final String correlationId, final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+	public void onControlComponenthlVCCPayload(final String correlationId,
+			final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
 		checkNotNull(correlationId);
-
-		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloadsCopy = validate(controlComponenthlVCCPayloads);
+		validate(controlComponenthlVCCPayloads);
 
 		final ShelfElement shelfElement = workflowShelfService.pullFromShelf(correlationId, ShelfElement.class);
 		final ContextIds contextIds = shelfElement.contextIds();
@@ -146,18 +146,17 @@ public class VoteCastReturnCodeService {
 		workflowShelfService.pushToShelf(newCorrelationId, shelfElement);
 
 		final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload = new ControlComponenthlVCCRequestPayload(
-				controlComponenthlVCCPayloadsCopy);
+				controlComponenthlVCCPayloads);
 
 		messageHandler.sendMessage(controlComponenthlVCCRequestPayload, newCorrelationId);
 	}
 
 	@Transactional
 	public void onControlComponentlVCCSharePayloadResponse(final String correlationId,
-			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
+			final ImmutableList<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 
 		checkNotNull(correlationId);
-
-		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadsCopy = validate(controlComponentlVCCSharePayloads);
+		validate(controlComponentlVCCSharePayloads);
 
 		final ShelfElement shelfElement = workflowShelfService.pullFromShelf(correlationId, ShelfElement.class);
 		final String rootCorrelationId = shelfElement.rootCorrelationId();
@@ -169,11 +168,11 @@ public class VoteCastReturnCodeService {
 		// Vote Cast Return Code computation response correctly received.
 		LOGGER.info("Successfully retrieved the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
-		verifyPayload(encryptionGroup, contextIds, controlComponentlVCCSharePayloadsCopy);
+		verifyPayload(encryptionGroup, contextIds, controlComponentlVCCSharePayloads);
 
 		LOGGER.info("Successfully verified the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
-		if (!controlComponentlVCCSharePayloadsCopy.stream().allMatch(ControlComponentlVCCSharePayload::isVerified)) {
+		if (!controlComponentlVCCSharePayloads.stream().allMatch(ControlComponentlVCCSharePayload::isVerified)) {
 			final int confirmationAttempt = verificationCardService.incrementConfirmationAttempts(verificationCardId);
 			final int remainingAttempts = MAX_CONFIRMATION_ATTEMPTS - confirmationAttempt;
 
@@ -183,7 +182,7 @@ public class VoteCastReturnCodeService {
 
 			responseCompletionService.notifyException(rootCorrelationId, exception);
 		} else {
-			final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCService.extractVCC(contextIds, controlComponentlVCCSharePayloadsCopy);
+			final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCService.extractVCC(contextIds, controlComponentlVCCSharePayloads);
 			LOGGER.info("Short Vote Cast Return Code successfully retrieved. [contextIds: {}]", contextIds);
 
 			// Save the short Vote Cast Return Code for later use in case of a re-login and transition to CONFIRMED.
@@ -251,9 +250,9 @@ public class VoteCastReturnCodeService {
 	}
 
 	private void verifyPayload(final GqGroup encryptionGroup, final ContextIds contextIds,
-			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
+			final ImmutableList<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 
-		for (final ControlComponentlVCCSharePayload payload : controlComponentlVCCSharePayloads) {
+		controlComponentlVCCSharePayloads.forEach(payload -> {
 			// Verify encryption group.
 			checkArgument(payload.getEncryptionGroup().equals(encryptionGroup),
 					"The group of the Control Component lVCC Share payload must be equal to the encryption group.");
@@ -292,7 +291,7 @@ public class VoteCastReturnCodeService {
 				throw new InvalidPayloadSignatureException(ControlComponentlVCCSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}
-		}
+		});
 	}
 
 	@VisibleForTesting

@@ -7,7 +7,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.List;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
@@ -16,10 +15,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 
 @Converter
-public class ElectionsTextsConverter implements AttributeConverter<List<ElectionTexts>, byte[]> {
+public class ElectionsTextsConverter implements AttributeConverter<ImmutableList<ElectionTexts>, byte[]> {
 
 	private final ObjectMapper objectMapper;
 
@@ -28,7 +28,7 @@ public class ElectionsTextsConverter implements AttributeConverter<List<Election
 	}
 
 	@Override
-	public byte[] convertToDatabaseColumn(final List<ElectionTexts> electionsTexts) {
+	public byte[] convertToDatabaseColumn(final ImmutableList<ElectionTexts> electionsTexts) {
 		checkNotNull(electionsTexts);
 
 		try {
@@ -39,7 +39,7 @@ public class ElectionsTextsConverter implements AttributeConverter<List<Election
 	}
 
 	@Override
-	public List<ElectionTexts> convertToEntityAttribute(final byte[] electionsTexts) {
+	public ImmutableList<ElectionTexts> convertToEntityAttribute(final byte[] electionsTexts) {
 		checkNotNull(electionsTexts);
 
 		try {

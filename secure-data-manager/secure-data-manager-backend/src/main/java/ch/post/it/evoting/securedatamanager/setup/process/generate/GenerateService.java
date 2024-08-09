@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.GENERATE;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
@@ -59,7 +60,8 @@ public class GenerateService {
 		LOGGER.info("Generating the voting card set. [electionEventId: {}]", electionEventId);
 
 		// Retrieve all voting card sets not yet generated.
-		final List<String> downloadVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.VCS_DOWNLOADED);
+		final ImmutableList<String> downloadVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
+				Status.VCS_DOWNLOADED);
 
 		// If there are no voting card sets to generated, do nothing.
 		if (!downloadVotingCardSetIds.isEmpty()) {
@@ -69,7 +71,7 @@ public class GenerateService {
 		}
 
 		// Prepare generate tasks.
-		final List<WorkflowTask> generateWorkflowTasks = downloadVotingCardSetIds.stream()
+		final ImmutableList<WorkflowTask> generateWorkflowTasks = downloadVotingCardSetIds.stream()
 				.map(votingCardSetId -> {
 					final Runnable generateTask = () -> {
 						// Update the related ballot boxes.
@@ -86,10 +88,10 @@ public class GenerateService {
 
 					return new WorkflowTask(generateTask, successAction, failureAction);
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		final Runnable completeAction = () -> {
-			final List<String> generatedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
+			final ImmutableList<String> generatedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
 					Status.GENERATED);
 			checkState(votingCardSetRepository.findAllVotingCardSetIds(electionEventId).size() == generatedVotingCardSetIds.size(),
 					"The voting card sets are not all generated. [electionEventId: %s, votingCardSetIds: %s]", electionEventId,

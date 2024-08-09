@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -40,8 +41,9 @@ class GenCredDatInputTest {
 	private final int size = srand.nextInt(bound) + 1;
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
-	private final List<String> startVotingKeys = List.copyOf(
-			Stream.generate(ElectionSetupUtils::genStartVotingKey).limit(size).toList());
+	private final ImmutableList<String> startVotingKeys = Stream.generate(ElectionSetupUtils::genStartVotingKey)
+			.limit(size)
+			.collect(toImmutableList());
 
 	@Test
 	@DisplayName("happyPath")
@@ -55,7 +57,7 @@ class GenCredDatInputTest {
 		assertTrue(input.verificationCardSecretKeys().stream()
 						.allMatch(elt1 -> verificationCardSecretKeys.stream().anyMatch(elt2 -> elt2.equals(elt1))),
 				"Input verificationCardSecretKeys does not contains all elements");
-		assertTrue(input.startVotingKeys().containsAll(startVotingKeys), "Input startVotingKeys does not contains all elements");
+		assertTrue(input.startVotingKeys().containsAll(startVotingKeys.elements()), "Input startVotingKeys does not contains all elements");
 	}
 
 	@Nested
@@ -124,7 +126,7 @@ class GenCredDatInputTest {
 		@DisplayName("verificationCardSecretKeys and startVotingKeys argument empty")
 		void emptyVerificationCardSecretKeysAndStartVotingKeysTest() {
 			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = GroupVector.of();
-			final List<String> startVotingKeys = List.of();
+			final ImmutableList<String> startVotingKeys = ImmutableList.emptyList();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
@@ -153,7 +155,7 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("startVotingKeys argument empty")
 		void invalidStartVotingKeysTest() {
-			final List<String> startVotingKeys = List.of();
+			final ImmutableList<String> startVotingKeys = ImmutableList.emptyList();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
@@ -167,8 +169,10 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("startVotingKeys has element with item =/ length")
 		void elementsDifferentLengthStartVotingKeysTest() {
-			final List<String> startVotingKeysElementDifferentLength = List.copyOf(
-					Stream.generate(() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet)).limit(size).toList());
+			final ImmutableList<String> startVotingKeysElementDifferentLength = Stream.generate(
+							() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet))
+					.limit(size)
+					.collect(toImmutableList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeysElementDifferentLength));

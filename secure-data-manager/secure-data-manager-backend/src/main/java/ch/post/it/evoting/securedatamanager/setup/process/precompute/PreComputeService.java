@@ -3,16 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_COMPUTE;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
@@ -65,9 +65,9 @@ public class PreComputeService {
 
 		// Voting card sets pre-computation.
 		// Retrieve all voting card sets not yet pre-computed.
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
+		final ImmutableList<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
 
-		final List<WorkflowTask> workflowTasks = votingCardSetIds.stream()
+		final ImmutableList<WorkflowTask> workflowTasks = votingCardSetIds.stream()
 				.map(votingCardSetId ->
 						new WorkflowTask(
 								() -> performPreCompute(electionEventId, votingCardSetId),
@@ -75,7 +75,7 @@ public class PreComputeService {
 								throwable -> LOGGER.error("Pre-compute of voting card set failed. [votingCardSetId: {}]", votingCardSetId, throwable)
 						)
 				)
-				.toList();
+				.collect(toImmutableList());
 
 		workflowStepRunner.run(PRE_COMPUTE, preWorkflowTask, workflowTasks);
 	}

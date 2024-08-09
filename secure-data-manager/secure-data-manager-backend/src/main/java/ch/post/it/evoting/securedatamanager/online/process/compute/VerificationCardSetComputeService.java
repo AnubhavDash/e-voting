@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.compute;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
@@ -18,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
@@ -73,7 +74,7 @@ public class VerificationCardSetComputeService {
 		checkState(chunkCount > 0, "No chunk found for computation. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 				verificationCardSetId);
 
-		final List<Integer> queuedChunkIds = getQueuedComputeChunkIds(electionEventId, verificationCardSetId);
+		final ImmutableList<Integer> queuedChunkIds = getQueuedComputeChunkIds(electionEventId, verificationCardSetId);
 		if (!queuedChunkIds.isEmpty()) {
 			final String queuedChunkIdsString = queuedChunkIds.stream().map(Object::toString).collect(Collectors.joining(","));
 			LOGGER.warn(
@@ -93,7 +94,7 @@ public class VerificationCardSetComputeService {
 								.publishOn(Schedulers.boundedElastic())
 								.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId,
 										chunkId))
-								.collectList()
+								.collect(toImmutableList())
 				)
 				.doOnNext(
 						list -> {
@@ -111,8 +112,8 @@ public class VerificationCardSetComputeService {
 				.blockLast();
 	}
 
-	private List<Integer> getQueuedComputeChunkIds(final String electionEventId, final String verificationCardSetId) {
-		final List<Integer> queuedComputeChunkIds = webClientFactory.getWebClient(
+	private ImmutableList<Integer> getQueuedComputeChunkIds(final String electionEventId, final String verificationCardSetId) {
+		final ImmutableList<Integer> queuedComputeChunkIds = webClientFactory.getWebClient(
 						String.format("Request for queued compute chunk ids unsuccessful. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 								verificationCardSetId))
 				.get()
@@ -122,7 +123,7 @@ public class VerificationCardSetComputeService {
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
 				.bodyToFlux(Integer.class)
-				.collectList()
+				.collect(toImmutableList())
 				.block();
 
 		checkState(Objects.nonNull(queuedComputeChunkIds),
@@ -131,7 +132,7 @@ public class VerificationCardSetComputeService {
 		return queuedComputeChunkIds;
 	}
 
-	private Flux<List<Integer>> splitFluxBySize(final Flux<Integer> flux,
+	private Flux<ImmutableList<Integer>> splitFluxBySize(final Flux<Integer> flux,
 			final String electionEventId, final String verificationCardSetId, final AtomicLong consumedBytes, final long maxSize) {
 		return flux.bufferUntil(payload -> {
 			final long payloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
@@ -144,7 +145,7 @@ public class VerificationCardSetComputeService {
 				return true;
 			}
 			return false;
-		}, false);
+		}, false).map(ImmutableList::from);
 	}
 
 }

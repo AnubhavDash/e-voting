@@ -14,7 +14,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -40,7 +40,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String EXISTING_ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
-	private static final List<ImmutableByteArray> ELECTORAL_BOARD_HASHES = List.of(
+	private static final ImmutableList<ImmutableByteArray> ELECTORAL_BOARD_HASHES = ImmutableList.of(
 			new ImmutableByteArray("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8)),
 			new ImmutableByteArray("Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8)));
 

@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.tally.process.validateelectoralboar
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
-import java.util.List;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -75,7 +75,7 @@ public class ValidateElectoralBoardController {
 	}
 
 	@GetMapping()
-	public List<BoardMember> getElectoralBoardMembers() {
+	public ImmutableList<BoardMember> getElectoralBoardMembers() {
 		final ElectoralBoard electoralBoard = electoralBoardService.getElectoralBoard();
 		return electoralBoard.members();
 	}

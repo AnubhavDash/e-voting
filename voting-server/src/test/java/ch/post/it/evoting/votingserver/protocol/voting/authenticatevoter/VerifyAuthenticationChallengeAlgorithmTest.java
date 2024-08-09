@@ -21,8 +21,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigInteger;
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -51,7 +50,7 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 @DisplayName("VerifyAuthenticationChallenge with")
 class VerifyAuthenticationChallengeAlgorithmTest {
 
-	private static final List<AuthenticationStep> VALID_AUTHENTICATION_STEPS = Arrays.asList(AuthenticationStep.values());
+	private static final ImmutableList<AuthenticationStep> VALID_AUTHENTICATION_STEPS = ImmutableList.of(AuthenticationStep.values());
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -98,7 +97,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 		when(verificationCardService.getAuthenticationAttempts(context.credentialId())).thenReturn(4);
 		when(verificationCardService.getLastTimeStep(context.credentialId())).thenReturn(getTimeStep() - 1);
 		when(verificationCardService.getSuccessfulAuthenticationChallenges(context.credentialId())).thenReturn(
-				List.of(random.genRandomString(40, base64Alphabet)));
+				ImmutableList.of(random.genRandomString(40, base64Alphabet)));
 		final VerifyAuthenticationChallengeInput verifyingInput = getAuthenticationChallenge(context.electionEventId(), context.credentialId(),
 				input.authenticationStep(), input.baseAuthenticationChallenge());
 		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, verifyingInput));
@@ -111,7 +110,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 		when(verificationCardService.getAuthenticationAttempts(context.credentialId())).thenReturn(4);
 		when(verificationCardService.getLastTimeStep(context.credentialId())).thenReturn(getTimeStep() - 1);
 		when(verificationCardService.getSuccessfulAuthenticationChallenges(context.credentialId())).thenReturn(
-				List.of(random.genRandomString(40, base64Alphabet)));
+				ImmutableList.of(random.genRandomString(40, base64Alphabet)));
 		final VerifyAuthenticationChallengeOutput output = assertDoesNotThrow(() -> algorithm.verifyAuthenticationChallenge(context, input));
 		assertNotEquals(VerifyAuthenticationChallengeOutput.success(), output);
 
@@ -124,7 +123,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 		when(verificationCardService.getAuthenticationAttempts(context.credentialId())).thenReturn(4);
 		when(verificationCardService.getLastTimeStep(context.credentialId())).thenReturn(getTimeStep() - 1);
 		when(verificationCardService.getSuccessfulAuthenticationChallenges(context.credentialId())).thenReturn(
-				List.of(input.derivedAuthenticationChallenge()));
+				ImmutableList.of(input.derivedAuthenticationChallenge()));
 		final String errorMessage = String.format(
 				"The derivedAuthenticationChallenge %s for the credentialId %s was already used and is no longer allowed to authenticate.",
 				input.derivedAuthenticationChallenge(), context.credentialId());
@@ -141,7 +140,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 		when(verificationCardService.getAuthenticationAttempts(context.credentialId())).thenReturn(5);
 		when(verificationCardService.getLastTimeStep(context.credentialId())).thenReturn(getTimeStep() - 1);
 		when(verificationCardService.getSuccessfulAuthenticationChallenges(context.credentialId())).thenReturn(
-				List.of(random.genRandomString(40, base64Alphabet)));
+				ImmutableList.of(random.genRandomString(40, base64Alphabet)));
 		final String errorMessage = String.format(
 				"The credentialId %s already used the maximum number of authentication attempts and is no longer allowed to authenticate.",
 				context.credentialId());

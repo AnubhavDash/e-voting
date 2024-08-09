@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -82,11 +82,11 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	public ControlComponentlVCCSharePayload onRequest(final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload) {
 		checkNotNull(controlComponenthlVCCRequestPayload);
 
-		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads();
+		final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads();
 
 		verifyPayloadsConsistency(controlComponenthlVCCPayloads);
 
-		final ContextIds contextIds = controlComponenthlVCCPayloads.getFirst().getConfirmationKey().contextIds();
+		final ContextIds contextIds = controlComponenthlVCCPayloads.get(0).getConfirmationKey().contextIds();
 
 		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
@@ -108,7 +108,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		for (final ControlComponenthlVCCPayload controlComponenthlVCCPayload : controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads()) {
 
 			final CryptoPrimitivesSignature signature = controlComponenthlVCCPayload.getSignature();
-			final ContextIds contextIds = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().getFirst().getConfirmationKey()
+			final ContextIds contextIds = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().get(0).getConfirmationKey()
 					.contextIds();
 			final int payloadNodeId = controlComponenthlVCCPayload.getNodeId();
 
@@ -134,16 +134,16 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		return true;
 	}
 
-	private void verifyPayloadsConsistency(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloadsCopy = validate(controlComponenthlVCCPayloads);
+	private void verifyPayloadsConsistency(final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+		validate(controlComponenthlVCCPayloads);
 
-		final ConfirmationKey confirmationKey = controlComponenthlVCCPayloadsCopy.getFirst().getConfirmationKey();
+		final ConfirmationKey confirmationKey = controlComponenthlVCCPayloads.get(0).getConfirmationKey();
 		final ContextIds contextIds = confirmationKey.contextIds();
 
-		checkArgument(allEqual(controlComponenthlVCCPayloadsCopy.stream(), ControlComponenthlVCCPayload::getConfirmationKey),
+		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), ControlComponenthlVCCPayload::getConfirmationKey),
 				"The Long Vote Cast Return Codes Share hash payloads do not contain all the same confirmation key.[contextIds: %s]", contextIds);
 
-		checkArgument(allEqual(controlComponenthlVCCPayloadsCopy.stream(), payload -> payload.getConfirmationKey().contextIds()),
+		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), payload -> payload.getConfirmationKey().contextIds()),
 				"The Control Component hlVCC Payloads do not contain all the same context ids. [contextIds: %s]", contextIds);
 
 		// Verify that the confirmation key exists in the internal view.
@@ -152,8 +152,8 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(
-			final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloads.getFirst();
+			final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloads.get(0);
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 

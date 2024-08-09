@@ -3,17 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -60,13 +59,13 @@ public class GenCredDatService {
 
 		final String electionEventId = setupComponentTallyDataPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentTallyDataPayload.getVerificationCardSetId();
-		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
+		final ImmutableList<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 		final GqGroup encryptionGroup = setupComponentTallyDataPayload.getEncryptionGroup();
 
-		final List<String> startVotingKeys = voterInitialCodesPayload.voterInitialCodes()
+		final ImmutableList<String> startVotingKeys = voterInitialCodesPayload.voterInitialCodes()
 				.stream()
 				.map(VoterInitialCodes::startVotingKey)
-				.toList();
+				.collect(toImmutableList());
 
 		final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = verificationCardSecretKeyPayload.verificationCardSecretKeys()
 				.stream()

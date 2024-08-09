@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +22,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.EncryptedVerifiableVoteRepository;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -110,17 +111,18 @@ public class EncryptedVerifiableVoteService {
 	}
 
 	@Transactional
-	public List<EncryptedVerifiableVote> getConfirmedVotes(final String verificationCardSetId) {
+	public ImmutableList<EncryptedVerifiableVote> getConfirmedVotes(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		final List<EncryptedVerifiableVoteEntity> confirmedVoteEntities = encryptedVerifiableVoteRepository.findAllConfirmedByVerificationCardSetId(
-				verificationCardSetId);
+		final ImmutableList<EncryptedVerifiableVoteEntity> confirmedVoteEntities = ImmutableList.from(
+				encryptedVerifiableVoteRepository.findAllConfirmedByVerificationCardSetId(
+						verificationCardSetId));
 
 		if (confirmedVoteEntities.isEmpty()) {
-			return List.of();
+			return ImmutableList.emptyList();
 		}
 
-		final VerificationCardSetEntity verificationCardSetEntity = confirmedVoteEntities.getFirst().getVerificationCardEntity()
+		final VerificationCardSetEntity verificationCardSetEntity = confirmedVoteEntities.get(0).getVerificationCardEntity()
 				.getVerificationCardSetEntity();
 		final String electionEventId = verificationCardSetEntity.getElectionEventEntity().getElectionEventId();
 
@@ -128,7 +130,7 @@ public class EncryptedVerifiableVoteService {
 
 		return confirmedVoteEntities.stream()
 				.map(encryptedVerifiableVoteEntity -> deserializeEncryptedVerifiableVote(encryptedVerifiableVoteEntity, encryptionGroup))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private EncryptedVerifiableVote deserializeEncryptedVerifiableVote(final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity,

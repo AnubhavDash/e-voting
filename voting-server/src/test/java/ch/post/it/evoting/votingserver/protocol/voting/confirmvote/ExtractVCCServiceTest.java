@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
@@ -15,8 +16,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -27,6 +26,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -55,7 +55,7 @@ class ExtractVCCServiceTest {
 
 	private static ExtractVCCService extractVCCService;
 	private static ContextIds contextIds;
-	private static List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads;
+	private static ImmutableList<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -87,7 +87,7 @@ class ExtractVCCServiceTest {
 
 					return controlComponentlVCCSharePayload;
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		doNothing().when(identifierValidationService).validateContextIds(contextIds);
 		when(electionEventService.getEncryptionGroup(contextIds.electionEventId())).thenReturn(encryptionGroup);
@@ -97,17 +97,13 @@ class ExtractVCCServiceTest {
 		when(returnCodesMappingTableSupplier.get(contextIds.verificationCardSetId())).thenReturn(returnCodesMappingTable);
 
 		when(extractVCCAlgorithm.extractVCC(any(), any()))
-				.thenReturn(new ExtractVCCOutput(random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).getFirst()));
+				.thenReturn(new ExtractVCCOutput(random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).get(0)));
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadsWithNull = new ArrayList<>(controlComponentlVCCSharePayloads);
-		controlComponentlVCCSharePayloadsWithNull.add(null);
-
 		return Stream.of(
 				Arguments.of(null, controlComponentlVCCSharePayloads),
-				Arguments.of(contextIds, null),
-				Arguments.of(contextIds, controlComponentlVCCSharePayloadsWithNull)
+				Arguments.of(contextIds, null)
 		);
 	}
 
@@ -115,7 +111,7 @@ class ExtractVCCServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void extractVCCWithNullParametersThrows(final ContextIds contextIds,
-			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
+			final ImmutableList<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 		assertThrows(NullPointerException.class,
 				() -> extractVCCService.extractVCC(contextIds, controlComponentlVCCSharePayloads));
 	}

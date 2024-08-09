@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -10,9 +12,6 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -22,6 +21,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -98,13 +98,13 @@ public class MixDecOfflineAlgorithm {
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = input.partiallyDecryptedVotes();
-		final List<ImmutableByteArray> PW = input.electoralBoardMembersPasswords().stream()
+		final ImmutableList<ImmutableByteArray> PW = input.electoralBoardMembersPasswords().stream()
 				.map(SafePasswordHolder::get)
 				.map(CharBuffer::wrap)
 				.map(StandardCharsets.UTF_8::encode)
 				.map(ByteBuffer::array)
 				.map(ImmutableByteArray::new)
-				.toList();
+				.collect(toImmutableList());
 
 		// Cross-checks.
 		checkArgument(c_dec_4.getElementSize() == delta,
@@ -120,19 +120,25 @@ public class MixDecOfflineAlgorithm {
 		checkArgument(!ballotBoxService.isDecrypted(bb), "The ballot box has already been decrypted. [ballotBoxId: %s]", bb);
 
 		// Operation.
-		final List<ZqElement> EB_sk_elements = new ArrayList<>();
-		for (int i = 0; i < delta; i++) {
-			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
-					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
-							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
-			EB_sk_elements.add(EB_sk_i);
-			// EB_pk is computed during the generation of the key pair (EB_pk, EB_sk).
-		}
-		final ElGamalMultiRecipientPrivateKey EB_sk = new ElGamalMultiRecipientPrivateKey(GroupVector.from(EB_sk_elements));
+		final GroupVector<ZqElement, ZqGroup> EB_sk_elements = IntStream.range(0, delta).parallel()
+				.mapToObj(i -> {
+							final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
+									Streams.concat(Stream.of(
+															HashableString.from("ElectoralBoardSecretKey"),
+															HashableString.from(ee),
+															HashableBigInteger.from(BigInteger.valueOf(i))),
+													PW.stream())
+											.collect(HashableList.toHashableList()));
+							// EB_pk is computed during the generation of the key pair (EB_pk, EB_sk).
+							return EB_sk_i;
+						}
+				)
+				.collect(toGroupVector());
+		final ElGamalMultiRecipientPrivateKey EB_sk = new ElGamalMultiRecipientPrivateKey(EB_sk_elements);
 		final ElGamalMultiRecipientKeyPair EB_pk_EB_sk = ElGamalMultiRecipientKeyPair.from(EB_sk, p_q_g.getGenerator());
 		final ElGamalMultiRecipientPublicKey EB_pk = EB_pk_EB_sk.getPublicKey();
 
-		final List<String> i_aux = List.of(ee, bb, "MixDecOffline");
+		final ImmutableList<String> i_aux = ImmutableList.of(ee, bb, "MixDecOffline");
 		final VerifiableShuffle c_mix_5_pi_mix_5 = mixnet.genVerifiableShuffle(c_dec_4, EB_pk);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_5 = c_mix_5_pi_mix_5.shuffledCiphertexts();
 		final VerifiableDecryptions c_dec_5_pi_dec_5 = zeroKnowledgeProof.genVerifiableDecryptions(c_mix_5, EB_pk_EB_sk, i_aux);
@@ -144,7 +150,7 @@ public class MixDecOfflineAlgorithm {
 					final ElGamalMultiRecipientCiphertext c_dec_5_i = c_dec_5.get(i);
 					return new ElGamalMultiRecipientMessage(c_dec_5_i.getPhis());
 				})
-				.collect(GroupVector.toGroupVector());
+				.collect(toGroupVector());
 
 		// Corresponds to L_bb,Tally = L_bb,Tally ∪ bb.
 		ballotBoxService.setDecrypted(bb);

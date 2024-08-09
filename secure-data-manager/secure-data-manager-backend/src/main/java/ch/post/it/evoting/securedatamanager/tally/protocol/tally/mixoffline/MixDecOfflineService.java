@@ -9,15 +9,13 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -63,14 +61,15 @@ public class MixDecOfflineService {
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
 	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotBoxId, final PrimesMappingTable primesMappingTable,
-			final ControlComponentShufflePayload controlComponentShufflePayload, final List<SafePasswordHolder> electoralBoardMembersPasswords) {
+			final ControlComponentShufflePayload controlComponentShufflePayload,
+			final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 		checkNotNull(primesMappingTable);
 		checkNotNull(controlComponentShufflePayload);
-		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
+		checkNotNull(electoralBoardMembersPasswords);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();

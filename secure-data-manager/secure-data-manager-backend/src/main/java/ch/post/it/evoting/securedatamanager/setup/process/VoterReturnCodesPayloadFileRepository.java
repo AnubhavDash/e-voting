@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -10,7 +11,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -21,6 +21,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -106,25 +107,25 @@ public class VoterReturnCodesPayloadFileRepository {
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws UncheckedIOException      if the deserialization of the voter return codes payloads fails.
 	 */
-	public List<VoterReturnCodesPayload> findAllByElectionEventId(final String electionEventId) {
+	public ImmutableList<VoterReturnCodesPayload> findAllByElectionEventId(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<Path> votingCarSetIdPaths;
+		final ImmutableList<Path> votingCarSetIdPaths;
 		final Path printingPath = payloadResolver.resolveVotingCardSetsPath(electionEventId);
 		try (final Stream<Path> paths = Files.walk(printingPath, 1)) {
 			votingCarSetIdPaths = paths
 					.filter(path -> !printingPath.equals(path))
 					.filter(Files::isDirectory)
-					.toList();
+					.collect(toImmutableList());
 		} catch (final IOException e) {
 			LOGGER.warn("Unable to find voter return codes payload. [electionEventId: {}, path: {}]", electionEventId, printingPath);
-			return List.of();
+			return ImmutableList.emptyList();
 		}
 
 		return votingCarSetIdPaths.stream().parallel()
 				.map(votingCarSetIdPath -> votingCarSetIdPath.resolve(Constants.CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD))
 				.map(payloadPath -> deserializeVoterReturnCodesPayload(electionEventId, payloadPath))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private VoterReturnCodesPayload deserializeVoterReturnCodesPayload(final String electionEventId, final Path payloadPath) {

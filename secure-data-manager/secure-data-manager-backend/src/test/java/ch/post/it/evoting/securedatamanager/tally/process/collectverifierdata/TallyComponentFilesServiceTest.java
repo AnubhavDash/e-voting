@@ -16,7 +16,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
-import java.util.List;
 import java.util.Objects;
 
 import javax.xml.datatype.XMLGregorianCalendar;
@@ -30,6 +29,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -62,7 +62,6 @@ class TallyComponentFilesServiceTest {
 
 	private static Path testFolderPath;
 	private static EvotingConfigService evotingConfigService;
-	private static TallyComponentDecryptService tallyComponentDecryptService;
 	private static TallyComponentEch0222Service tallyComponentEch0222Service;
 	private static TallyComponentFilesService tallyComponentFilesService;
 
@@ -80,7 +79,7 @@ class TallyComponentFilesServiceTest {
 		when(pathResolverMock.resolveConfigurationPath()).thenReturn(testFolderPath);
 		when(pathResolverMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(tempDir);
 
-		final List<String> ballotBoxes = List.of(
+		final ImmutableList<String> ballotBoxes = ImmutableList.of(
 				"045080AF50A328FAF010AE2C7BD08F02",
 				"B7E6A5D66D85CD7877DC7128C1AD0302",
 				"8F65FE8AFC20D39D499DC28ADCAF1D6C",
@@ -94,10 +93,7 @@ class TallyComponentFilesServiceTest {
 		evotingConfigService = new EvotingConfigService(electionEventServiceMock,
 				new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, signatureKeystoreMock));
 
-		tallyComponentDecryptService = new TallyComponentDecryptService(evotingConfigService);
-
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
-				tallyComponentDecryptService,
 				evotingConfigService,
 				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock, objectMapper, SEED),
 				XML_NORMALIZER);
@@ -107,6 +103,7 @@ class TallyComponentFilesServiceTest {
 
 		when(ballotBoxRepositoryMock.listByElectionEvent(ELECTION_EVENT_ID)).thenReturn(Files.readString(testFolderPath.resolve("ballotBoxes.json")));
 
+		final TallyComponentDecryptService tallyComponentDecryptService = new TallyComponentDecryptService(evotingConfigService);
 		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentDecryptService, tallyComponentEch0222Service, evotingConfigService,
 				ballotBoxRepositoryMock, tallyComponentVotesService);
 	}
@@ -120,7 +117,6 @@ class TallyComponentFilesServiceTest {
 
 	private boolean sameEch0222() {
 		final ch.ech.xmlns.ech_0222._1.Delivery eCH0222XML = new TallyComponentEch0222Service(
-				tallyComponentDecryptService,
 				evotingConfigService,
 				new TallyComponentEch0222FileRepository(pathResolverMock, signatureKeystoreMock, objectMapper, SEED),
 				XML_NORMALIZER)

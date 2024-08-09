@@ -12,8 +12,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,6 +23,7 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -134,7 +133,7 @@ class IdentifierValidationServiceTest {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
-				.setDomainsOfInfluence(List.of("domain1", "domain2"))
+				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(electionEventEntity)
 				.build();
 		when(verificationCardSetService.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
@@ -155,7 +154,7 @@ class IdentifierValidationServiceTest {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 				.setVerificationCardSetDescription("Description " + verificationCardSetId)
-				.setDomainsOfInfluence(List.of("domain1", "domain2"))
+				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(electionEventEntity)
 				.build();
 		return new VerificationCardEntity(verificationCardId, verificationCardSetEntity,

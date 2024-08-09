@@ -18,7 +18,6 @@ import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.UUID;
 
 import jakarta.jms.JMSException;
@@ -40,6 +39,7 @@ import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDec
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
@@ -105,7 +105,7 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 
 		// Send to node 3.
 		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_3,
-				controlComponentVotesHashPayloads, Arrays.asList(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
+				controlComponentVotesHashPayloads, ImmutableList.of(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
 				mixDecryptOnlineResponsePayload2.controlComponentShufflePayload()));
 		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
 

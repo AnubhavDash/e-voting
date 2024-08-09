@@ -5,10 +5,9 @@ package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -98,7 +97,7 @@ public class AuthenticateVoterService {
 			case SENT -> {
 				final VotesElectionsTexts verificationCardSetTexts = electionEventContextService.getVerificationCardSetTexts(
 						electionEventId, verificationCardSetId);
-				final List<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
+				final ImmutableList<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
 				final VoterMaterial voterMaterial = new VoterMaterial(verificationCardSetTexts.votesTexts(),
 						verificationCardSetTexts.electionsTexts(), shortChoiceReturnCodes);
 

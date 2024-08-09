@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -66,7 +67,7 @@ class ElectionContextServiceTest {
 
 		final Map<VerificationCardSetContext, VerificationCardSetEntity> verificationCardSets = electionEventContext.verificationCardSetContexts()
 				.stream()
-				.collect(Collectors.toMap(
+				.collect(Collectors.toUnmodifiableMap(
 						Function.identity(),
 						verificationCardSetContext -> new VerificationCardSetEntity.Builder()
 								.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
@@ -78,7 +79,9 @@ class ElectionContextServiceTest {
 				);
 		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
 		doNothing().when(verificationCardSetService).saveFromContext(any());
-		when(verificationCardSetService.findAllByElectionEventId(electionEventId)).thenReturn(verificationCardSets.values().stream().toList());
+		when(verificationCardSetService.findAllByElectionEventId(electionEventId)).thenReturn(verificationCardSets.values()
+				.stream()
+				.collect(toImmutableList()));
 
 		final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 		doNothing().when(ballotBoxService).saveFromContexts(any());

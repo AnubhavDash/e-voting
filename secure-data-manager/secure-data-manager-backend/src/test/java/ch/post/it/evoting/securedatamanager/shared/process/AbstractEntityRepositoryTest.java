@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import jakarta.json.JsonArray;
@@ -37,6 +36,7 @@ import com.orientechnologies.orient.core.metadata.schema.OSchema;
 import com.orientechnologies.orient.core.metadata.schema.OType;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
@@ -251,7 +251,7 @@ class AbstractEntityRepositoryTest {
 		criteria.put("id", "1");
 		criteria.put("age", 1);
 		criteria.put("electionEvent.alias", null);
-		final List<ODocument> documents = repository.listDocuments(criteria);
+		final ImmutableList<ODocument> documents = repository.listDocuments(criteria);
 		assertEquals(1, documents.size());
 		assertODocumentCorrect(documents.get(0));
 	}
@@ -328,7 +328,7 @@ class AbstractEntityRepositoryTest {
 		final Map<String, Object> parameters = new HashMap<>();
 		parameters.put("id", "1");
 		parameters.put("age", 1);
-		final List<ODocument> documents = repository.selectDocuments(sql, parameters, -1);
+		final ImmutableList<ODocument> documents = repository.selectDocuments(sql, parameters, -1);
 		assertEquals(1, documents.size());
 		final ODocument document = documents.get(0);
 		assertEquals("name1", document.field("name", String.class));
@@ -340,7 +340,7 @@ class AbstractEntityRepositoryTest {
 	void testSelectDocumentsLimit() {
 		final String sql = "select name, electionEvent.name as eventName, electionEvent.alias from " + ENTITY_NAME + " order by name";
 		final Map<String, Object> parameters = emptyMap();
-		final List<ODocument> documents = repository.selectDocuments(sql, parameters, 1);
+		final ImmutableList<ODocument> documents = repository.selectDocuments(sql, parameters, 1);
 		assertEquals(1, documents.size());
 		final ODocument document = documents.get(0);
 		assertEquals("name1", document.field("name", String.class));

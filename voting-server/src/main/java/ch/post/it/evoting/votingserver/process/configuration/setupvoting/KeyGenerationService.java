@@ -7,16 +7,14 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -69,10 +67,10 @@ public class KeyGenerationService {
 	 * @return the list of control component public keys.
 	 * @throws NullPointerException if {@code correlationId} is null.
 	 */
-	public List<ControlComponentPublicKeysPayload> waitForResponse(final String correlationId) {
+	public ImmutableList<ControlComponentPublicKeysPayload> waitForResponse(final String correlationId) {
 		checkNotNull(correlationId);
 
-		final ResponseCompletionCompletableFuture<List<ControlComponentPublicKeysPayload>> completableFuture = responseCompletionService.registerForResponseCompletion(
+		final ResponseCompletionCompletableFuture<ImmutableList<ControlComponentPublicKeysPayload>> completableFuture = responseCompletionService.registerForResponseCompletion(
 				correlationId, new TypeReference<>() {});
 
 		return completableFuture.get();
@@ -87,18 +85,15 @@ public class KeyGenerationService {
 	 * @throws IllegalArgumentException if the size of the list of control component public keys is not the size of
 	 *                                  {@link ControlComponentConstants#NODE_IDS}.
 	 */
-	public void onResponse(final String correlationId, final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads) {
+	public void onResponse(final String correlationId, final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentPublicKeysPayloads);
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloadsCopy = controlComponentPublicKeysPayloads.stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		checkArgument(controlComponentPublicKeysPayloadsCopy.size() == NODE_IDS.size());
+		checkArgument(controlComponentPublicKeysPayloads.size() == NODE_IDS.size());
 
-		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloadsCopy);
+		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloads);
 
-		final String electionEventId = controlComponentPublicKeysPayloadsCopy.getFirst().getElectionEventId();
+		final String electionEventId = controlComponentPublicKeysPayloads.get(0).getElectionEventId();
 		LOGGER.info("Successfully uploaded election event context and requested CC keys. [electionEventId: {}, correlationId: {}]",
 				electionEventId, correlationId);
 	}

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.repository;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 

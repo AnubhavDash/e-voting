@@ -10,10 +10,10 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATIO
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 
 import java.nio.file.Path;
-import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
 public final class VerifierWhiteList {
@@ -31,7 +31,7 @@ public final class VerifierWhiteList {
 	 * @return the list of entries needed to be exported for the Verifier.
 	 */
 	@SuppressWarnings("java:S1192") // Suppress duplication warning for patterns.
-	public static List<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId,
+	public static ImmutableList<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId,
 			final String electionEventSeed) {
 		validateUUID(electionEventId);
 		validateSeed(electionEventSeed);
@@ -51,7 +51,7 @@ public final class VerifierWhiteList {
 
 		switch (verifierExportType) {
 		case CONTEXT -> {
-			return List.of(
+			return ImmutableList.of(
 					createEntry(join(electionEventId, "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"), contextPath, false),
 					createEntry(join(electionEventId, "electionEventContextPayload\\.json"), contextPath, false),
 					createEntry(join(electionEventId, "setupComponentPublicKeysPayload\\.json"), contextPath, false),
@@ -63,7 +63,7 @@ public final class VerifierWhiteList {
 			);
 		}
 		case SETUP -> {
-			return List.of(
+			return ImmutableList.of(
 					createEntry(join(verificationCardSetsDirectory, "controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
 							verificationCardSetsPath.apply(setupPath), true),
 					createEntry(join(verificationCardSetsDirectory, "setupComponentVerificationDataPayload\\.[0-9]+\\.json"),
@@ -71,7 +71,7 @@ public final class VerifierWhiteList {
 			);
 		}
 		case TALLY -> {
-			return List.of(
+			return ImmutableList.of(
 					createEntry(
 							join(electionEventId, String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, electionEventSeed)),
 							tallyPath, false),

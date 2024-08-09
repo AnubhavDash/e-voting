@@ -6,13 +6,12 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -40,13 +39,12 @@ public class GenCMTableService {
 	 * @param encryptedNodeLongReturnCodeSharesChunk the encrypted node long return code shares chunk. Must be non-null.
 	 * @param combineEncLongCodeSharesOutput         the output of the algorithm {@link CombineEncLongCodeSharesAlgorithm}. Must be non-null.
 	 */
-	public GenCMTableOutput genCMTable(final ElectionEventContextPayload electionEventContextPayload, final List<String> correctnessInformation,
-			final ElGamalMultiRecipientPrivateKey setupSecretKey, final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
+	public GenCMTableOutput genCMTable(final ElectionEventContextPayload electionEventContextPayload,
+			final ImmutableList<String> correctnessInformation, final ElGamalMultiRecipientPrivateKey setupSecretKey,
+			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
 			final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
 		checkNotNull(electionEventContextPayload);
-		final List<String> correctnessInformationCopy = checkNotNull(correctnessInformation).stream()
-				.map(CorrectnessInformationValidation::validate)
-				.toList();
+		checkNotNull(correctnessInformation).forEach(CorrectnessInformationValidation::validate);
 		checkNotNull(encryptedNodeLongReturnCodeSharesChunk);
 		checkNotNull(combineEncLongCodeSharesOutput);
 
@@ -66,7 +64,7 @@ public class GenCMTableService {
 				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardIds(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds())
-				.setCorrectnessInformation(correctnessInformationCopy)
+				.setCorrectnessInformation(correctnessInformation)
 				.setMaximumNumberOfVotingOptions(maximumNumberOfVotingOptions)
 				.build();
 		final GenCMTableInput genCMTableInput = new GenCMTableInput(

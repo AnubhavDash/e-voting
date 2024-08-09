@@ -3,10 +3,9 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +17,7 @@ import ch.post.it.evoting.controlcomponent.domain.LVCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardSetRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
@@ -57,13 +57,6 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	public int numberOfVotingCardSets(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return verificationCardSetRepository.countAllByElectionEventEntity_ElectionEventId(electionEventId);
-	}
-
-	@Transactional
 	public VerificationCardSetEntity getVerificationCardSet(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
@@ -77,8 +70,8 @@ public class VerificationCardSetService {
 		checkNotNull(electionEventContext);
 
 		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventContext.electionEventId());
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		final ImmutableList<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> new VerificationCardSetEntity.Builder()
 						.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
 						.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
@@ -86,7 +79,7 @@ public class VerificationCardSetService {
 						.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 						.setElectionEventEntity(electionEventEntity)
 						.build())
-				.toList();
+				.collect(toImmutableList());
 
 		verificationCardSetRepository.saveAll(verificationCardSetEntities);
 	}
@@ -113,12 +106,12 @@ public class VerificationCardSetService {
 	 * @param longVoteCastReturnCodesAllowList the long vote cast return codes allow list. Must be non-null.
 	 */
 	@Transactional
-	public void setLongVoteCastReturnCodesAllowList(final String verificationCardSetId, final List<String> longVoteCastReturnCodesAllowList) {
+	public void setLongVoteCastReturnCodesAllowList(final String verificationCardSetId, final ImmutableList<String> longVoteCastReturnCodesAllowList) {
 		LOGGER.info("Updating verification card set with long vote cast return codes allow list... [verificationCardSetId: {}]",
 				verificationCardSetId);
 
 		validateUUID(verificationCardSetId);
-		final List<String> longVoteCastReturnCodesAllowListImmutableCopy = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
+		checkNotNull(longVoteCastReturnCodesAllowList);
 
 		final VerificationCardSetEntity verificationCardSetEntity =
 				verificationCardSetRepository.findByVerificationCardSetId(verificationCardSetId)
@@ -126,9 +119,9 @@ public class VerificationCardSetService {
 								String.format("Could not find any matching verification card set [verificationCardSetId: %s]",
 										verificationCardSetId)));
 
-		final List<LVCCAllowListEntryEntity> longVoteCastReturnCodeEntities = longVoteCastReturnCodesAllowListImmutableCopy.stream().parallel()
+		final ImmutableList<LVCCAllowListEntryEntity> longVoteCastReturnCodeEntities = longVoteCastReturnCodesAllowList.stream().parallel()
 				.map(castCode -> new LVCCAllowListEntryEntity(verificationCardSetEntity, castCode))
-				.toList();
+				.collect(toImmutableList());
 		lvccAllowListEntryService.saveAll(longVoteCastReturnCodeEntities);
 
 		LOGGER.info("Successfully updated verification card set with long vote cast return codes allow list. [verificationCardSetId: {}]",
@@ -136,19 +129,19 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	public List<String> getLongVoteCastReturnCodesAllowList(final String verificationCardSetId) {
+	public ImmutableList<String> getLongVoteCastReturnCodesAllowList(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
 		return lvccAllowListEntryService.getLongVoteCastReturnCodeEntities(verificationCardSetId).stream()
 				.map(LVCCAllowListEntryEntity::getLongVoteCastReturnCode)
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	@Transactional
-	public List<VerificationCardSetEntity> findAllByElectionEventId(final String electionEventId) {
+	public ImmutableList<VerificationCardSetEntity> findAllByElectionEventId(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return verificationCardSetRepository.findAllByElectionEventId(electionEventId);
+		return ImmutableList.from(verificationCardSetRepository.findAllByElectionEventId(electionEventId));
 	}
 
 }

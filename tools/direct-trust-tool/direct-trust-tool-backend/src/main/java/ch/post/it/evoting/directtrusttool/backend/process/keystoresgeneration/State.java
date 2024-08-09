@@ -41,7 +41,7 @@ public enum State {
 	ZURICH("Zürich");
 
 	private static final Map<String, State> STATE_MAP = Stream.of(State.values())
-			.collect(Collectors.toMap(state -> state.label, state -> state));
+			.collect(Collectors.toUnmodifiableMap(state -> state.label, state -> state));
 
 	private final String label;
 

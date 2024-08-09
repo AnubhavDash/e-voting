@@ -13,12 +13,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
@@ -55,12 +55,11 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 	 * Saves the control component ballot box payload to the filesystem for the given election event, ballot box, control component combination.
 	 *
 	 * @param controlComponentBallotBoxPayloads the payloads to save.
-	 * @return the path of the saved file.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if any of the inputs is not valid.
 	 * @see PathResolver to get the resolved file Path.
 	 */
-	public List<Path> saveAll(final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads) {
+	public void saveAll(final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads) {
 		checkNotNull(controlComponentBallotBoxPayloads);
 
 		final int numberOfPayloads = controlComponentBallotBoxPayloads.size();
@@ -75,8 +74,8 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 		checkArgument(allEqual(controlComponentBallotBoxPayloads.stream(), ControlComponentBallotBoxPayload::getBallotBoxId),
 				"All payloads must have the same ballot box id.");
 
-		return controlComponentBallotBoxPayloads.stream()
-				.map(controlComponentBallotBoxPayload -> {
+		controlComponentBallotBoxPayloads.stream().parallel()
+				.forEach(controlComponentBallotBoxPayload -> {
 					final String electionEventId = controlComponentBallotBoxPayload.getElectionEventId();
 					final String ballotBoxId = controlComponentBallotBoxPayload.getBallotBoxId();
 					final int nodeId = controlComponentBallotBoxPayload.getNodeId();
@@ -87,12 +86,10 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 					try {
 						final Path filePath = Files.createFile(payloadPath);
 						objectMapper.writeValue(filePath.toFile(), controlComponentBallotBoxPayload);
-						return filePath;
 					} catch (final IOException e) {
 						throw new UncheckedIOException("Failed to write payload to file system.", e);
 					}
-				})
-				.toList();
+				});
 	}
 
 	private Path payloadPath(final String electionEventId, final String ballotBoxId, final int nodeId) {

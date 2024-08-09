@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -14,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
@@ -41,7 +40,7 @@ public class MixDownloadController {
 	@PostMapping()
 	public void mixAndDownload(
 			@RequestBody
-			final List<String> ballotBoxIds) {
+			final ImmutableList<String> ballotBoxIds) {
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		LOGGER.debug("Starting mix & download. [electionEventId: {}]", electionEventId);
@@ -55,7 +54,7 @@ public class MixDownloadController {
 	 * Returns the list of all ballot boxes.
 	 */
 	@GetMapping(value = "ballot-boxes", produces = "application/json")
-	public List<BallotBox> getBallotBoxes() {
+	public ImmutableList<BallotBox> getBallotBoxes() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		return ballotBoxService.getBallotBoxes(electionEventId);

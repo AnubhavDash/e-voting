@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -18,6 +17,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -125,9 +125,9 @@ public class ControlComponentlVCCSharePayload implements SignedControlComponentP
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
+	public ImmutableList<Hashable> toHashableForm() {
 		if (isVerified) {
-			return List.of(
+			return ImmutableList.of(
 					HashableString.from(electionEventId),
 					HashableString.from(verificationCardSetId),
 					HashableString.from(verificationCardId),
@@ -137,7 +137,7 @@ public class ControlComponentlVCCSharePayload implements SignedControlComponentP
 					confirmationKey,
 					HashableString.from(Boolean.toString(isVerified)));
 		} else {
-			return List.of(
+			return ImmutableList.of(
 					HashableString.from(electionEventId),
 					HashableString.from(verificationCardSetId),
 					HashableString.from(verificationCardId),

@@ -22,7 +22,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList
 import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.setup.process.VoterReturnCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
@@ -34,7 +33,6 @@ public class EvotingPrintService {
 
 	private final PathResolver pathResolver;
 	private final EvotingConfigService evotingConfigService;
-	private final ElectionEventService electionEventService;
 	private final EvotingPrintFileRepository evotingPrintFileRepository;
 	private final VoterReturnCodesPayloadService voterReturnCodesPayloadService;
 	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
@@ -43,14 +41,12 @@ public class EvotingPrintService {
 	public EvotingPrintService(
 			final PathResolver pathResolver,
 			final EvotingConfigService evotingConfigService,
-			final ElectionEventService electionEventService,
 			final EvotingPrintFileRepository evotingPrintFileRepository,
 			final VoterReturnCodesPayloadService voterReturnCodesPayloadService,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.pathResolver = pathResolver;
 		this.evotingConfigService = evotingConfigService;
-		this.electionEventService = electionEventService;
 		this.evotingPrintFileRepository = evotingPrintFileRepository;
 		this.voterReturnCodesPayloadService = voterReturnCodesPayloadService;
 		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;

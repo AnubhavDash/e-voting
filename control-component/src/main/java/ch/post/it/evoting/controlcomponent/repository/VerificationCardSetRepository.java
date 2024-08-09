@@ -22,9 +22,6 @@ public interface VerificationCardSetRepository extends CrudRepository<Verificati
 
 	boolean existsByVerificationCardSetId(final String verificationCardSetId);
 
-	@SuppressWarnings("java:S100")
-	int countAllByElectionEventEntity_ElectionEventId(final String electionEventId);
-
 	@Query("select e from VerificationCardSetEntity e where e.electionEventEntity.electionEventId = ?1")
 	List<VerificationCardSetEntity> findAllByElectionEventId(final String electionEventId);
 }

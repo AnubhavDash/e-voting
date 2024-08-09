@@ -8,13 +8,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DE
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
@@ -73,10 +72,10 @@ public class ExtractCRCAlgorithm {
 		final GqGroup p_q_g = context.encryptionGroup();
 		final String ee = context.electionEventId();
 		final String vc_id = context.verificationCardId();
-		final List<String> tau_hat = context.blankCorrectnessInformation();
+		final ImmutableList<String> tau_hat = context.blankCorrectnessInformation();
 
 		// Input.
-		final List<GroupVector<GqElement, GqGroup>> lCC_j_id_vector = input.longChoiceReturnCodeShares();
+		final ImmutableList<GroupVector<GqElement, GqGroup>> lCC_j_id_vector = input.longChoiceReturnCodeShares();
 		final ReturnCodesMappingTable CMtable = input.returnCodesMappingTable();
 
 		// Cross-check.
@@ -85,8 +84,7 @@ public class ExtractCRCAlgorithm {
 				"The blank correctness information and long Choice Return Code shares must have the same size psi.");
 
 		// Operation.
-		final List<String> CC_id = new ArrayList<>();
-
+		ImmutableList<String> CC_id = ImmutableList.emptyList();
 		for (int i = 0; i < psi; i++) {
 			final int final_i = i;
 			final GqElement identity = p_q_g.getIdentity();
@@ -119,12 +117,13 @@ public class ExtractCRCAlgorithm {
 				final ImmutableByteArray ctCC_id_i_nonce = ImmutableByteArray.copyOfRange(ctCC_id_i_combined, split, length);
 
 				final int l_KD = KEY_DERIVATION_BYTES_LENGTH;
-				final ImmutableByteArray skcc_id_i = keyDerivation.KDF(lCC_id_i, List.of(), l_KD);
+				final ImmutableByteArray skcc_id_i = keyDerivation.KDF(lCC_id_i, ImmutableList.emptyList(), l_KD);
 
-				final ImmutableByteArray CC_id_i_bytes = symmetric.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce, List.of());
+				final ImmutableByteArray CC_id_i_bytes = symmetric.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce,
+						ImmutableList.emptyList());
 
 				final String CC_id_i = byteArrayToString(CC_id_i_bytes);
-				CC_id.add(CC_id_i);
+				CC_id = CC_id.append(CC_id_i);
 			}
 		}
 

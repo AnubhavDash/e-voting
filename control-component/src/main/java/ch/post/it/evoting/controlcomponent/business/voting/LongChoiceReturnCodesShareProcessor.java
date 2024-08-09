@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -67,7 +67,7 @@ public class LongChoiceReturnCodesShareProcessor {
 	}
 
 	public boolean verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
-		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().getFirst()
+		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().get(0)
 				.getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String verificationCardId = contextIds.verificationCardId();
 
@@ -118,8 +118,8 @@ public class LongChoiceReturnCodesShareProcessor {
 
 	public ControlComponentLCCSharePayload generateControlComponentLCCSharePayload(
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
-		final ContextIds contextIds = controlComponentPartialDecryptPayloads.getFirst().getPartiallyDecryptedEncryptedPCC().contextIds();
+		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 
 		// Validate election event state.
 		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
@@ -135,7 +135,7 @@ public class LongChoiceReturnCodesShareProcessor {
 		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
 
 		// Create and sign response payload.
-		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.getFirst().getEncryptionGroup();
+		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
 		final ControlComponentLCCSharePayload controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
 
 		controlComponentLCCSharePayload.setSignature(getPayloadSignature(controlComponentLCCSharePayload));

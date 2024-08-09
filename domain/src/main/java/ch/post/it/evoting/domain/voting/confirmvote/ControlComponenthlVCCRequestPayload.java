@@ -3,20 +3,22 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 
 import java.util.Comparator;
-import java.util.List;
 
-public record ControlComponenthlVCCRequestPayload(List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-	public ControlComponenthlVCCRequestPayload(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
-		this.controlComponenthlVCCPayloads = validate(controlComponenthlVCCPayloads);
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
+public record ControlComponenthlVCCRequestPayload(ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+
+	public ControlComponenthlVCCRequestPayload{
+		validate(controlComponenthlVCCPayloads);
 	}
 
-	public List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads() {
+	public ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads() {
 		return controlComponenthlVCCPayloads.stream()
 				.sorted(Comparator.comparingInt(ControlComponenthlVCCPayload::getNodeId))
-				.toList();
+				.collect(toImmutableList());
 	}
 }

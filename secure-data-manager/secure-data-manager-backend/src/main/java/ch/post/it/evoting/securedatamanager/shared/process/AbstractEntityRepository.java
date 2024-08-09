@@ -9,7 +9,6 @@ import static java.util.Collections.singletonMap;
 import static java.util.Objects.requireNonNull;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.StringJoiner;
@@ -28,6 +27,7 @@ import com.orientechnologies.orient.core.metadata.schema.OType;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 import com.orientechnologies.orient.core.sql.query.OSQLSynchQuery;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
@@ -122,7 +122,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 
 	@Override
 	public String list(final Map<String, Object> criteria) {
-		final List<ODocument> documents;
+		final ImmutableList<ODocument> documents;
 		try {
 			documents = listDocuments(criteria);
 		} catch (final OException e) {
@@ -211,14 +211,14 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	protected ODocument findDocument(final Map<String, Object> criteria) {
 		final Map<String, Object> parameters = new HashMap<>();
 		final String sql = buildSelectSQL(criteria, parameters);
-		final List<ODocument> documents = selectDocuments(sql, parameters, 1);
+		final ImmutableList<ODocument> documents = selectDocuments(sql, parameters, 1);
 		return documents.isEmpty() ? null : documents.get(0);
 	}
 
 	protected ODocument findDocument(final ODatabaseDocument oDatabaseDocument, final Map<String, Object> criteria) {
 		final Map<String, Object> parameters = new HashMap<>();
 		final String sql = buildSelectSQL(criteria, parameters);
-		final List<ODocument> documents = selectDocuments(oDatabaseDocument, sql, parameters, 1);
+		final ImmutableList<ODocument> documents = selectDocuments(oDatabaseDocument, sql, parameters, 1);
 		return documents.isEmpty() ? null : documents.get(0);
 	}
 
@@ -255,7 +255,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	 * @return the documents
 	 * @throws OException failed to list the documents
 	 */
-	protected List<ODocument> listDocuments(final Map<String, Object> criteria) {
+	protected ImmutableList<ODocument> listDocuments(final Map<String, Object> criteria) {
 		final Map<String, Object> parameters = new HashMap<>();
 		final String sql = buildSelectSQL(criteria, parameters);
 		return selectDocuments(sql, parameters, -1);
@@ -319,19 +319,19 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	 * @return the documents
 	 * @throws OException failed to select the documents.
 	 */
-	protected List<ODocument> selectDocuments(final String sql, final Map<String, Object> parameters, final int limit) {
-		final List<ODocument> documents;
+	protected ImmutableList<ODocument> selectDocuments(final String sql, final Map<String, Object> parameters, final int limit) {
+		final ImmutableList<ODocument> documents;
 		try (final ODatabaseDocument database = openDatabase()) {
 			final OSQLSynchQuery<ODocument> query = new OSQLSynchQuery<>(sql, limit);
-			documents = database.query(query, parameters);
+			documents = ImmutableList.from(database.query(query, parameters));
 		}
 		return documents;
 	}
 
-	protected List<ODocument> selectDocuments(final ODatabaseDocument database, final String sql, final Map<String, Object> parameters,
+	protected ImmutableList<ODocument> selectDocuments(final ODatabaseDocument database, final String sql, final Map<String, Object> parameters,
 			final int limit) {
 		final OSQLSynchQuery<ODocument> query = new OSQLSynchQuery<>(sql, limit);
-		return database.query(query, parameters);
+		return ImmutableList.from(database.query(query, parameters));
 	}
 
 	private String buildConditions(final Map<String, Object> criteria, final Map<String, Object> parameters) {

@@ -19,7 +19,6 @@ import java.math.BigInteger;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -29,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -180,7 +180,7 @@ class VerifyAuthenticationChallengeServiceTest {
 				.setBallotBoxStartTime(ballotBoxStartTime)
 				.setBallotBoxFinishTime(ballotBoxFinishTime)
 				.setTestBallotBox(true)
-				.setDomainsOfInfluence(List.of("domain1", "domain2"))
+				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.build();
 
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,

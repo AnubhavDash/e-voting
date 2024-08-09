@@ -3,18 +3,19 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -103,7 +104,7 @@ public class CreateLVCCShareAlgorithm {
 
 		final ImmutableByteArray PRK = integerToByteArray(k_j_prime.getValue());
 
-		final List<String> info_CK = List.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
+		final ImmutableList<String> info_CK = ImmutableList.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
 
 		final ZqElement kc_j_id = keyDerivation.KDFToZq(PRK, info_CK, q);
 
@@ -111,8 +112,8 @@ public class CreateLVCCShareAlgorithm {
 
 		final GqElement lVCC_id_j = hCK_id.exponentiate(kc_j_id);
 
-		final List<String> i_aux = List.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(j));
-		final HashableList i_aux_hashable = HashableList.from(i_aux.stream().map(HashableString::from).toList());
+		final ImmutableList<String> i_aux = ImmutableList.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(j));
+		final HashableList i_aux_hashable = i_aux.stream().map(HashableString::from).collect(toHashableList());
 
 		final String hlVCC_id_j = base64.base64Encode(hash.recursiveHash(i_aux_hashable, lVCC_id_j));
 

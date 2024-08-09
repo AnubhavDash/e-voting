@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
@@ -15,8 +16,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -27,6 +26,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -58,7 +58,7 @@ class ExtractCRCServiceTest {
 
 	private static ExtractCRCService extractCRCService;
 	private static ContextIds contextIds;
-	private static List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads;
+	private static ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -92,11 +92,11 @@ class ExtractCRCServiceTest {
 
 					return controlComponentLCCSharePayload;
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		doNothing().when(identifierValidationService).validateContextIds(contextIds);
 
-		final GqGroup encryptionGroup = controlComponentLCCSharePayloads.getFirst().getEncryptionGroup();
+		final GqGroup encryptionGroup = controlComponentLCCSharePayloads.get(0).getEncryptionGroup();
 		when(electionEventService.getEncryptionGroup(contextIds.electionEventId())).thenReturn(encryptionGroup);
 
 		when(verificationCardService.getPrimesMappingTable(contextIds.verificationCardId())).thenReturn(primesMappingTable);
@@ -110,13 +110,9 @@ class ExtractCRCServiceTest {
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloadsWithNull = new ArrayList<>(controlComponentLCCSharePayloads);
-		controlComponentLCCSharePayloadsWithNull.add(null);
-
 		return Stream.of(
 				Arguments.of(null, controlComponentLCCSharePayloads),
-				Arguments.of(contextIds, null),
-				Arguments.of(contextIds, controlComponentLCCSharePayloadsWithNull)
+				Arguments.of(contextIds, null)
 		);
 	}
 
@@ -124,7 +120,7 @@ class ExtractCRCServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void extractCRCWithNullParametersThrows(final ContextIds contextIds,
-			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+			final ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 		assertThrows(NullPointerException.class,
 				() -> extractCRCService.extractCRC(contextIds, controlComponentLCCSharePayloads));
 	}

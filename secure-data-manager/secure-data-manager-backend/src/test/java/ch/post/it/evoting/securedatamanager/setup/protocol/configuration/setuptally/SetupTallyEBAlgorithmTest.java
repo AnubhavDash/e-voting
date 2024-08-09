@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -24,6 +23,7 @@ import org.junit.jupiter.api.TestInstance;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -71,7 +71,7 @@ class SetupTallyEBAlgorithmTest {
 	private static GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
 	private static ZeroKnowledgeProof zeroKnowledgeProof;
 	private static Random random;
-	private List<SafePasswordHolder> passwords;
+	private ImmutableList<SafePasswordHolder> passwords;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -118,7 +118,7 @@ class SetupTallyEBAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		passwords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+		passwords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
 				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 	}
 
@@ -203,7 +203,7 @@ class SetupTallyEBAlgorithmTest {
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = elGamalMultiRecipientKeyPair.getPrivateKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = elGamalMultiRecipientKeyPair.getPublicKey();
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
-		final List<String> i_aux = List.of(hContext, SETUP_TALLY_CCM, integerToString(nodeId));
+		final ImmutableList<String> i_aux = ImmutableList.of(hContext, SETUP_TALLY_CCM, integerToString(nodeId));
 
 		return IntStream.range(0, deltaMax).mapToObj(i -> {
 			final ZqElement EL_sk_j_i = EL_sk_j.get(i);
@@ -262,7 +262,7 @@ class SetupTallyEBAlgorithmTest {
 		@Test
 		@DisplayName("less than 2 electoral board members throws an IllegalArgumentException.")
 		void nonValidNumberOfElectoralBoardMembersThrowsAnIllegalArgument() {
-			final List<SafePasswordHolder> nonValidK = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()));
+			final ImmutableList<SafePasswordHolder> nonValidK = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()));
 
 			assertThrows(IllegalArgumentException.class, () -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, nonValidK));
 		}

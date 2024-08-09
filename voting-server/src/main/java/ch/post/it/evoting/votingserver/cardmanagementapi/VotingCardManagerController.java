@@ -6,8 +6,6 @@ package ch.post.it.evoting.votingserver.cardmanagementapi;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.votingserver.process.Constants;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VotingCardDto;
@@ -39,7 +38,7 @@ public class VotingCardManagerController {
 	 */
 	@GetMapping("voting-cards/{partialVotingCardId}")
 	@ResponseStatus(HttpStatus.OK)
-	public List<VotingCardDto> searchVotingCards(
+	public ImmutableList<VotingCardDto> searchVotingCards(
 			@PathVariable(Constants.PARTIAL_VOTING_CARD_ID)
 			final String partialVotingCardId) {
 
@@ -73,7 +72,7 @@ public class VotingCardManagerController {
 	 */
 	@GetMapping(value = "used-voting-cards/election-event/{electionEventId}", produces = "application/json")
 	@ResponseStatus(HttpStatus.OK)
-	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
+	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId) {
 

@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.REQUEST_CC_KEYS;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -18,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
@@ -72,7 +73,7 @@ public class RequestCcKeysService {
 	void performRequestCCKeys(final String electionEventId) {
 		// Upload the Election Event Context
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
 						String.format(UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE + "[electionEventId: %s]",
 								electionEventId))
 				.post()
@@ -82,7 +83,7 @@ public class RequestCcKeysService {
 				.body(Mono.just(electionEventContextPayload), ElectionEventContextPayload.class)
 				.retrieve()
 				.bodyToFlux(ControlComponentPublicKeysPayload.class)
-				.collectList()
+				.collect(toImmutableList())
 				.block();
 
 		checkState(controlComponentPublicKeysPayloads != null,
@@ -100,7 +101,7 @@ public class RequestCcKeysService {
 		final Set<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.map(ControlComponentPublicKeys::nodeId)
-				.collect(Collectors.toSet());
+				.collect(Collectors.toUnmodifiableSet());
 
 		checkState(payloadNodeIds.equals(ControlComponentConstants.NODE_IDS),
 				"The control component public keys payloads node ids do not match the expected node ids. [received: %s, expected: %s, electionEventId: %s]",

@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -19,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -61,7 +61,7 @@ public class GetMixnetInitialCiphertextsService {
 	 */
 	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertexts(final GqGroup encryptionGroup, final String electionEventId,
 			final BallotBoxEntity ballotBoxEntity, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final List<EncryptedVerifiableVote> confirmedVotes) {
+			final ImmutableList<EncryptedVerifiableVote> confirmedVotes) {
 		validateUUID(electionEventId);
 		checkNotNull(ballotBoxEntity);
 		checkNotNull(electionPublicKey);
@@ -73,7 +73,7 @@ public class GetMixnetInitialCiphertextsService {
 		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(ballotBoxEntity.getPrimesMappingTable());
 
 		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotesMap = confirmedVotes.stream()
-				.collect(Collectors.toMap(
+				.collect(Collectors.toUnmodifiableMap(
 						encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote)
 				);

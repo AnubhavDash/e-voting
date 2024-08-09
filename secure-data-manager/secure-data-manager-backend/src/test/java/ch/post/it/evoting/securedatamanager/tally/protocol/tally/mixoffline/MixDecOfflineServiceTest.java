@@ -12,8 +12,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -24,6 +22,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -52,7 +51,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	private static String ballotBoxId;
 	private static PrimesMappingTable primesMappingTable;
 	private static ControlComponentShufflePayload controlComponentShufflePayload;
-	private static List<SafePasswordHolder> electoralBoardPasswords;
+	private static ImmutableList<SafePasswordHolder> electoralBoardPasswords;
 	private MixDecOfflineService mixDecOfflineService;
 
 	@BeforeAll
@@ -60,7 +59,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(1);
-		electoralBoardPasswords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+		electoralBoardPasswords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
 				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 
 		final int N = 2;
@@ -83,19 +82,16 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		mixDecOfflineService = new MixDecOfflineService(mixDecOfflineAlgorithm, identifierValidationService, primesMappingTableAlgorithms);
 
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
-		when(ballotBoxService.getBallotBoxesId(electionEventId)).thenReturn(List.of(ballotBoxId));
+		when(ballotBoxService.getBallotBoxesId(electionEventId)).thenReturn(ImmutableList.of(ballotBoxId));
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final List<SafePasswordHolder> electoralBoardPasswordsWithNull = new ArrayList<>(electoralBoardPasswords);
-		electoralBoardPasswordsWithNull.add(null);
 		return Stream.of(
 				Arguments.of(null, ballotBoxId, primesMappingTable, controlComponentShufflePayload, electoralBoardPasswords),
 				Arguments.of(electionEventId, null, primesMappingTable, controlComponentShufflePayload, electoralBoardPasswords),
 				Arguments.of(electionEventId, ballotBoxId, null, controlComponentShufflePayload, electoralBoardPasswords),
 				Arguments.of(electionEventId, ballotBoxId, primesMappingTable, null, electoralBoardPasswords),
-				Arguments.of(electionEventId, ballotBoxId, primesMappingTable, controlComponentShufflePayload, null),
-				Arguments.of(electionEventId, ballotBoxId, primesMappingTable, controlComponentShufflePayload, electoralBoardPasswordsWithNull)
+				Arguments.of(electionEventId, ballotBoxId, primesMappingTable, controlComponentShufflePayload, null)
 		);
 	}
 
@@ -103,7 +99,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void mixDecOfflineWithNullParametersThrows(final String electionEventId, final String ballotBoxId, final PrimesMappingTable primesMappingTable,
-			final ControlComponentShufflePayload controlComponentShufflePayload, final List<SafePasswordHolder> electoralBoardPasswords) {
+			final ControlComponentShufflePayload controlComponentShufflePayload, final ImmutableList<SafePasswordHolder> electoralBoardPasswords) {
 		assertThrows(NullPointerException.class,
 				() -> mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId, primesMappingTable, controlComponentShufflePayload,
 						electoralBoardPasswords));
@@ -128,7 +124,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("wrong number of electoral board members passwords throws IllegalArgumentException")
 	void mixDecOfflineWithWrongNumberOfElectoralBoardMembersPasswordsThrows() {
-		final List<SafePasswordHolder> tooFewElectoralBoardMembersPasswords = List.of(
+		final ImmutableList<SafePasswordHolder> tooFewElectoralBoardMembersPasswords = ImmutableList.of(
 				new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()));
 
 		assertThrows(IllegalArgumentException.class,

@@ -19,7 +19,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -30,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -175,7 +175,7 @@ class VoteCastReturnCodeServiceTest {
 
 		when(messageHandler.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onControlComponenthlVCCPayload(FIRST_CORRELATION_ID,
-					List.of(controlComponenthlVCCPayload1,
+					ImmutableList.of(controlComponenthlVCCPayload1,
 							controlComponenthlVCCPayload2,
 							controlComponenthlVCCPayload3,
 							controlComponenthlVCCPayload4));
@@ -232,7 +232,7 @@ class VoteCastReturnCodeServiceTest {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, List.of(
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, ImmutableList.of(
 					controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
 					controlComponentlVCCSharePayload3,
@@ -246,7 +246,7 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
-		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
+		final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
@@ -286,7 +286,7 @@ class VoteCastReturnCodeServiceTest {
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, List.of(controlComponentlVCCSharePayload1,
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, ImmutableList.of(controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
 					controlComponentlVCCSharePayload3,
 					controlComponentlVCCSharePayload4));
@@ -299,7 +299,7 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
-		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
+		final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
 		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
@@ -348,7 +348,7 @@ class VoteCastReturnCodeServiceTest {
 		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, List.of(
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, ImmutableList.of(
 					controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
 					controlComponentlVCCSharePayload3,
@@ -363,7 +363,7 @@ class VoteCastReturnCodeServiceTest {
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
-		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
+		final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
 		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
@@ -396,13 +396,13 @@ class VoteCastReturnCodeServiceTest {
 		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "1234567890", confKey, unsuccessfulConfirmationAttemptCount, signature);
 	}
 
-	private static List<InProgressMessage> getControlComponentlVCCShareInProgressMessages(
+	private static ImmutableList<InProgressMessage> getControlComponentlVCCShareInProgressMessages(
 			final String firstCorrelationId,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload2,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload3,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4) {
-		return List.of(
+		return ImmutableList.of(
 				new InProgressMessage(firstCorrelationId, 1, serializer.serialize(controlComponentlVCCSharePayload1)),
 				new InProgressMessage(firstCorrelationId, 2, serializer.serialize(controlComponentlVCCSharePayload2)),
 				new InProgressMessage(firstCorrelationId, 3, serializer.serialize(controlComponentlVCCSharePayload3)),
@@ -410,12 +410,12 @@ class VoteCastReturnCodeServiceTest {
 
 	}
 
-	private static List<InProgressMessage> getControlComponenthlVCCInProgressMessages(
+	private static ImmutableList<InProgressMessage> getControlComponenthlVCCInProgressMessages(
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload1,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload2,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload3,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload4) {
-		return List.of(
+		return ImmutableList.of(
 				new InProgressMessage(VoteCastReturnCodeServiceTest.FIRST_CORRELATION_ID, 1, serializer.serialize(controlComponenthlVCCPayload1)),
 				new InProgressMessage(VoteCastReturnCodeServiceTest.FIRST_CORRELATION_ID, 2, serializer.serialize(controlComponenthlVCCPayload2)),
 				new InProgressMessage(VoteCastReturnCodeServiceTest.FIRST_CORRELATION_ID, 3, serializer.serialize(controlComponenthlVCCPayload3)),

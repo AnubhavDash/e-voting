@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.domain.LongVoteCastReturnCodesAllowList;
 import ch.post.it.evoting.controlcomponent.service.LVCCAllowListEntryService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -46,12 +47,13 @@ public class VerifyLVCCHashService {
 	 * @param controlComponenthlVCCPayloads the control component hlVCC payloads. Must be non-null.
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	public boolean verifyLVCCHash(final GqGroup encryptionGroup, final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+	public boolean verifyLVCCHash(final GqGroup encryptionGroup, final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
 		checkNotNull(encryptionGroup);
-		final Map<Boolean, List<ControlComponenthlVCCPayload>> controlComponenthlVCCPayloadsMap = validate(controlComponenthlVCCPayloads).stream()
-				.collect(Collectors.partitioningBy(payload -> payload.getNodeId() == nodeId));
+		validate(controlComponenthlVCCPayloads);
+		final Map<Boolean, ImmutableList<ControlComponenthlVCCPayload>> controlComponenthlVCCPayloadsMap = controlComponenthlVCCPayloads.stream()
+				.collect(Collectors.partitioningBy(payload -> payload.getNodeId() == nodeId, toImmutableList()));
 
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloadsMap.get(true).getFirst();
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloadsMap.get(true).get(0);
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -62,10 +64,10 @@ public class VerifyLVCCHashService {
 
 		final String hashedLongVoteCastReturnCode = controlComponenthlVCCPayload.getHashLongVoteCastCodeShare();
 
-		final List<String> otherCCRsHashedLongVoteCastReturnCodes = controlComponenthlVCCPayloadsMap.get(false).stream()
+		final ImmutableList<String> otherCCRsHashedLongVoteCastReturnCodes = controlComponenthlVCCPayloadsMap.get(false).stream()
 				.sorted(Comparator.comparingInt(ControlComponenthlVCCPayload::getNodeId))
 				.map(ControlComponenthlVCCPayload::getHashLongVoteCastCodeShare)
-				.toList();
+				.collect(toImmutableList());
 
 		LOGGER.debug("This node's hashed LVCC [nodeId: {}, hashedLongVoteCastReturnCode: {}].", nodeId, hashedLongVoteCastReturnCode);
 		LOGGER.debug("Other nodes's hashed LVCC [otherCCRsHashedLongVoteCastReturnCodes: {}]", otherCCRsHashedLongVoteCastReturnCodes);

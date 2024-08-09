@@ -6,13 +6,13 @@ package ch.post.it.evoting.domain.voting.sendvote;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -70,8 +70,10 @@ public class ControlComponentLCCSharePayload implements SignedControlComponentPa
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, longChoiceReturnCodesShare);
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				encryptionGroup,
+				longChoiceReturnCodesShare);
 	}
 
 	@Override

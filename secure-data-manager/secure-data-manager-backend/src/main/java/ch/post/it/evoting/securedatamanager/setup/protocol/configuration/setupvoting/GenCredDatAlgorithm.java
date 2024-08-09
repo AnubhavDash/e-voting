@@ -4,13 +4,13 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.concat;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -18,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
@@ -80,14 +81,14 @@ public class GenCredDatAlgorithm {
 		final GqGroup p_q_g = context.encryptionGroup();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
-		final List<String> vc = context.getVerificationCardIds();
+		final ImmutableList<String> vc = context.getVerificationCardIds();
 		final PrimesMappingTable pTable = context.primesMappingTable();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.choiceReturnCodesEncryptionPublicKey();
 
 		// Input.
 		final GroupVector<ZqElement, ZqGroup> k = input.verificationCardSecretKeys();
-		final List<String> SVK = input.startVotingKeys();
+		final ImmutableList<String> SVK = input.startVotingKeys();
 
 		// Cross-check.
 		final int N_E = vc.size();
@@ -96,9 +97,9 @@ public class GenCredDatAlgorithm {
 				N_E);
 
 		// Operation.
-		final List<String> i_aux = List.of("GetKey", getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
+		final ImmutableList<String> i_aux = ImmutableList.of("GetKey", getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
 
-		final List<String> VCks = IntStream.range(0, N_E)
+		final ImmutableList<String> VCks = IntStream.range(0, N_E)
 				.parallel()
 				.boxed()
 				.map(id -> {
@@ -116,7 +117,7 @@ public class GenCredDatAlgorithm {
 
 					return base64.base64Encode(concat(VCks_id_ciphertext, VCks_id_nonce, VCks_id_salt));
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		return new GenCredDatOutput(VCks);
 	}

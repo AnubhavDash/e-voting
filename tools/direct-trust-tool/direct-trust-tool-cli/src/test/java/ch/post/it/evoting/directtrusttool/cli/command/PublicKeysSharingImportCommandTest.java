@@ -53,7 +53,7 @@ class PublicKeysSharingImportCommandTest {
 		// given
 		final Map<String, String> expectedMap = Arrays.stream(Alias.values())
 				.map(Alias::name)
-				.collect(Collectors.toMap(a -> a, a -> "content of public key for " + a));
+				.collect(Collectors.toUnmodifiableMap(a -> a, a -> "content of public key for " + a));
 		final String expectedSessionId = "00000000000000000000000000000000";
 		final Path expectedPath = Path.of("test");
 
@@ -74,7 +74,7 @@ class PublicKeysSharingImportCommandTest {
 		// given
 		final Map<String, String> expectedMap = Arrays.stream(Alias.values())
 				.map(Alias::name)
-				.collect(Collectors.toMap(a -> a, a -> "content of public key for " + a));
+				.collect(Collectors.toUnmodifiableMap(a -> a, a -> "content of public key for " + a));
 		final String expectedSessionId = "11111111111111111111111111111111";
 		final Path expectedPath = Path.of("test");
 

@@ -15,7 +15,6 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -31,6 +30,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -148,7 +148,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	private static SetupComponentLVCCAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-						Collections.singletonList(Base64.getEncoder().encodeToString(new byte[] { 1 })));
+						ImmutableList.of(Base64.getEncoder().encodeToString(new byte[] { 1 })));
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 

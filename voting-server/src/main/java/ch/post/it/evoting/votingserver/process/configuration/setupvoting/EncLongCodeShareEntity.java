@@ -23,7 +23,7 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 @Entity
 @Table(name = "ENC_LONG_CODE_SHARE")
 @SuppressWarnings("java:S1068")
-class EncLongCodeShareEntity {
+public class EncLongCodeShareEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO, generator = "ENC_LONG_CODE_SHARE_GENERATOR")

@@ -14,8 +14,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,6 +25,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -46,8 +45,8 @@ class SetupTallyEBServiceTest {
 
 	private static SetupTallyEBService setupTallyEBService;
 	private static ElectionEventContextPayload electionEventContextPayload;
-	private static List<SafePasswordHolder> electoralBoardMembersPasswords;
-	private static List<ControlComponentPublicKeys> controlComponentPublicKeys;
+	private static ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords;
+	private static ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -63,7 +62,7 @@ class SetupTallyEBServiceTest {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		electoralBoardMembersPasswords = List.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+		electoralBoardMembersPasswords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
 				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
@@ -75,26 +74,20 @@ class SetupTallyEBServiceTest {
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final List<SafePasswordHolder> electoralBoardMembersPasswordsWithNull = new ArrayList<>(electoralBoardMembersPasswords);
-		electoralBoardMembersPasswordsWithNull.add(null);
-
-		final List<ControlComponentPublicKeys> controlComponentPublicKeysWithNull = new ArrayList<>(controlComponentPublicKeys);
-		controlComponentPublicKeysWithNull.add(null);
 
 		return Stream.of(
 				Arguments.of(null, electoralBoardMembersPasswords, controlComponentPublicKeys),
 				Arguments.of(electionEventContextPayload, null, controlComponentPublicKeys),
-				Arguments.of(electionEventContextPayload, electoralBoardMembersPasswordsWithNull, controlComponentPublicKeys),
-				Arguments.of(electionEventContextPayload, electoralBoardMembersPasswords, null),
-				Arguments.of(electionEventContextPayload, electoralBoardMembersPasswords, controlComponentPublicKeysWithNull)
+				Arguments.of(electionEventContextPayload, electoralBoardMembersPasswords, null)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
-	void setupTallyEBWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload, final List<SafePasswordHolder> electoralBoardMembersPasswords,
-			final List<ControlComponentPublicKeys> controlComponentPublicKeys) {
+	void setupTallyEBWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload,
+			final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords,
+			final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys) {
 		assertThrows(NullPointerException.class,
 				() -> setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords, controlComponentPublicKeys));
 	}
@@ -102,20 +95,22 @@ class SetupTallyEBServiceTest {
 	@Test
 	@DisplayName("wrong number of electoral board members passwords throws IllegalArgumentException")
 	void setupTallyEBWithWrongNumberOfElectoralBoardMembersPasswordsThrows() {
-		final List<SafePasswordHolder> tooFewElectoralBoardMembersPasswords = List.of(
+		final ImmutableList<SafePasswordHolder> tooFewElectoralBoardMembersPasswords = ImmutableList.of(
 				new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()));
 
 		assertThrows(IllegalArgumentException.class,
-				() -> setupTallyEBService.setupTallyEB(electionEventContextPayload, tooFewElectoralBoardMembersPasswords, controlComponentPublicKeys));
+				() -> setupTallyEBService.setupTallyEB(electionEventContextPayload, tooFewElectoralBoardMembersPasswords,
+						controlComponentPublicKeys));
 	}
 
 	@Test
 	@DisplayName("wrong number of control component public keys throws IllegalArgumentException")
 	void setupTallyEBWithWrongNumberOfControlComponentPublicKeysThrows() {
-		final List<ControlComponentPublicKeys> tooFewControlComponentPublicKeys = List.of();
+		final ImmutableList<ControlComponentPublicKeys> tooFewControlComponentPublicKeys = ImmutableList.emptyList();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords, tooFewControlComponentPublicKeys));
+				() -> setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords,
+						tooFewControlComponentPublicKeys));
 
 		final String expected = String.format("Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS,
 				tooFewControlComponentPublicKeys.size());
@@ -125,7 +120,8 @@ class SetupTallyEBServiceTest {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void setupTallyEBWithValidParametersDoesNotThrow() {
-		assertDoesNotThrow(() -> setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords, controlComponentPublicKeys));
+		assertDoesNotThrow(
+				() -> setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords, controlComponentPublicKeys));
 	}
 
 }

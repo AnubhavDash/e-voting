@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -12,7 +13,6 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -28,6 +28,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -75,7 +76,7 @@ public class ElectionsConfigFactory {
 		LOGGER.debug("Creating the elections_config...");
 		checkNotNull(configuration);
 
-		final List<AuthorizationType> authorizationTypes = configuration.getAuthorizations().getAuthorization();
+		final ImmutableList<AuthorizationType> authorizationTypes = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
 
 		final ObjectNode electionEventId = generateIdObjectFor(JsonConstants.ELECTION_EVENT);
 		final ObjectNode electoralBoardId = generateIdObjectFor(JsonConstants.ELECTORAL_BOARD);
@@ -94,9 +95,9 @@ public class ElectionsConfigFactory {
 		return electionsConfig;
 	}
 
-	private static Map<String, AuthorizationTypeIds> generateAuthorizationTypeIds(final List<AuthorizationType> authorizationTypes) {
+	private static Map<String, AuthorizationTypeIds> generateAuthorizationTypeIds(final ImmutableList<AuthorizationType> authorizationTypes) {
 		return authorizationTypes.stream()
-				.collect(Collectors.toMap(
+				.collect(Collectors.toUnmodifiableMap(
 						AuthorizationType::getAuthorizationIdentification,
 						authorizationType -> {
 							final ObjectNode ballotBoxId = generateIdObjectFor(JsonConstants.BALLOT_BOX);
@@ -114,7 +115,8 @@ public class ElectionsConfigFactory {
 
 	private static ArrayNode createElectionEvents(final Configuration configuration, final ObjectNode electionEventId) {
 		final ContestType contestType = configuration.getContest();
-		final String contestDescription = getInLanguage(LanguageType.DE, contestType.getContestDescription().getContestDescriptionInfo(),
+		final String contestDescription = getInLanguage(LanguageType.DE,
+				ImmutableList.from(contestType.getContestDescription().getContestDescriptionInfo()),
 				ContestDescriptionInformationType.ContestDescriptionInfo::getLanguage,
 				ContestDescriptionInformationType.ContestDescriptionInfo::getContestDescription);
 		final int gracePeriod = configuration.getAuthorizations().getAuthorization().getFirst().getAuthorizationGracePeriod();
@@ -131,7 +133,7 @@ public class ElectionsConfigFactory {
 
 		final JsonNode electionEventsNode;
 		try {
-			electionEventsNode = objectMapper.readTree(objectMapper.writeValueAsBytes(List.of(electionEvent)));
+			electionEventsNode = objectMapper.readTree(objectMapper.writeValueAsBytes(ImmutableList.of(electionEvent)));
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Cannot serialize the ElectionEvent object to a JsonNode.", e);
 		}
@@ -149,7 +151,7 @@ public class ElectionsConfigFactory {
 	 * @param <T>             the description info class.
 	 * @return the description in the desired language.
 	 */
-	private static <T> String getInLanguage(final LanguageType languageType, final List<T> descriptionInfo,
+	private static <T> String getInLanguage(final LanguageType languageType, final ImmutableList<T> descriptionInfo,
 			final Function<T, LanguageType> getLanguage, final Function<T, String> getDescription) {
 		checkNotNull(languageType);
 		checkNotNull(descriptionInfo);
@@ -168,7 +170,7 @@ public class ElectionsConfigFactory {
 						.setAll(electionEventId));
 	}
 
-	private static ArrayNode createBallotBoxes(final List<AuthorizationType> authorizationTypes, final ObjectNode electionEventId,
+	private static ArrayNode createBallotBoxes(final ImmutableList<AuthorizationType> authorizationTypes, final ObjectNode electionEventId,
 			final Map<String, AuthorizationTypeIds> authorizationTypeIdsMap, final ObjectNode electoralBoardId) {
 		return authorizationTypes.stream()
 				.map(authorizationType -> {
@@ -235,10 +237,10 @@ public class ElectionsConfigFactory {
 				.count();
 		final Identifier electionEvent = new Identifier(electionEventId.get(JsonConstants.ELECTION_EVENT).get(JsonConstants.ID).asText());
 		final Identifier ballotBox = new Identifier(ballotBoxId.get(JsonConstants.BALLOT_BOX).get(JsonConstants.ID).asText());
-		final List<String> domainsOfInfluence = authorizationType.getAuthorizationObject().stream()
+		final ImmutableList<String> domainsOfInfluence = authorizationType.getAuthorizationObject().stream()
 				.map(AuthorizationObjectType::getDomainOfInfluence)
 				.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
-				.toList();
+				.collect(toImmutableList());
 
 		final VotingCardSet votingCardSet = new VotingCardSet.VotingCardSetBuilder()
 				.setId(votingCardSetId)
@@ -266,7 +268,7 @@ public class ElectionsConfigFactory {
 	private static ArrayNode createElectoralBoards(final Configuration configuration, final ObjectNode electionEventId,
 			final ObjectNode electoralBoardId) {
 		final ElectoralBoardType electoralBoardType = configuration.getContest().getElectoralBoard();
-		final List<String> boardMembers = electoralBoardType.getElectoralBoardMembers().getElectoralBoardMemberName();
+		final ImmutableList<String> boardMembers = ImmutableList.from(electoralBoardType.getElectoralBoardMembers().getElectoralBoardMemberName());
 		final Identifier electionEvent = new Identifier(electionEventId.get(JsonConstants.ELECTION_EVENT).get(JsonConstants.ID).asText());
 
 		final ElectoralBoard electoralBoard = new ElectoralBoard.ElectoralBoardBuilder()
@@ -281,7 +283,7 @@ public class ElectionsConfigFactory {
 
 		final JsonNode electoralBoardNode;
 		try {
-			electoralBoardNode = objectMapper.readTree(objectMapper.writeValueAsBytes(List.of(electoralBoard)));
+			electoralBoardNode = objectMapper.readTree(objectMapper.writeValueAsBytes(ImmutableList.of(electoralBoard)));
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Cannot serialize the ElectoralBoard object to a JsonNode.", e);
 		}
@@ -306,14 +308,4 @@ public class ElectionsConfigFactory {
 	record AuthorizationTypeIds(ObjectNode ballotBoxId, String votingCardSetId) {
 	}
 
-	record VoteTypeAttributeIds(String attributeQuestionId, Map<String, String> attributeAnswerId) {
-	}
-
-	/**
-	 * @param listsAttributeId    null if there are no non-empty lists in the election.
-	 * @param listAttributeIdsMap null if there are no non-empty lists in the election.
-	 */
-	record ElectionTypeAttributeIds(String candidatesAttributeId, Map<String, String> candidateAttributeIdsMap, String listsAttributeId,
-									Map<String, String> listAttributeIdsMap) {
-	}
 }

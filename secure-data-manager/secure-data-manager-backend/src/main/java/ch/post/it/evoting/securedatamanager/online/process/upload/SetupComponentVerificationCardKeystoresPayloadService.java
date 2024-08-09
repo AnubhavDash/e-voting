@@ -6,13 +6,12 @@ package ch.post.it.evoting.securedatamanager.online.process.upload;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationCardKeystoresPayloadFileRepository;
@@ -64,11 +63,10 @@ public class SetupComponentVerificationCardKeystoresPayloadService {
 	 * @param setupComponentVerificationCardKeystoresPayloads the list of setup component verification card keystores payloads. Must be non-null.
 	 * @throws NullPointerException if the input is null.
 	 */
-	public void upload(final List<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads) {
-		final List<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloadsCopy =
-				List.copyOf(checkNotNull(setupComponentVerificationCardKeystoresPayloads));
+	public void upload(final ImmutableList<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads) {
+		checkNotNull(setupComponentVerificationCardKeystoresPayloads);
 
-		setupComponentVerificationCardKeystoresPayloadsCopy.forEach(setupComponentVerificationCardKeystoresPayload -> {
+		setupComponentVerificationCardKeystoresPayloads.forEach(setupComponentVerificationCardKeystoresPayload -> {
 			final String electionEventId = setupComponentVerificationCardKeystoresPayload.getElectionEventId();
 			final String verificationCardSetId = setupComponentVerificationCardKeystoresPayload.getVerificationCardSetId();
 

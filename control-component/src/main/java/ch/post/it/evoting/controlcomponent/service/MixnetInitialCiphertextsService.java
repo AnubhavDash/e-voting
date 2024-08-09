@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.domain.MixnetInitialCiphertextsEntity;
 import ch.post.it.evoting.controlcomponent.repository.MixnetInitialCiphertextsRepository;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -98,7 +98,7 @@ public class MixnetInitialCiphertextsService {
 		LOGGER.debug("Mixnet initial ciphertexts entity deserialized. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		return new GetMixnetInitialCiphertextsOutput(mixnetInitialCiphertextsEntity.getEncryptedConfirmedVotesHash(),
-				GroupVector.from(Arrays.asList(mixnetInitialCiphertexts)));
+				GroupVector.from(ImmutableList.of(mixnetInitialCiphertexts)));
 	}
 
 }

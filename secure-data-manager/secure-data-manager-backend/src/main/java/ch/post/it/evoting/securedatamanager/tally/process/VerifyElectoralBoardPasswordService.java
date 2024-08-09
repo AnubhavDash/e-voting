@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +16,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -90,7 +90,7 @@ public class VerifyElectoralBoardPasswordService {
 		}
 		LOGGER.info("Validated signature of electoral board hashes payload. [electionEventId: {}]", electionEventId);
 
-		final List<ImmutableByteArray> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
+		final ImmutableList<ImmutableByteArray> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 		checkArgument(electoralBoardMemberIdx < electoralBoardMembersHashes.size());
 		final ImmutableByteArray electoralBoardMemberArgonHash = electoralBoardMembersHashes.get(electoralBoardMemberIdx);
 

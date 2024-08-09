@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
@@ -36,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @Component
 public class MessageHandler {
@@ -163,7 +165,7 @@ public class MessageHandler {
 
 		final U payload = configuration.responseDeserializer().apply(messageBody);
 		final int nodeId = configuration.nodeIdExtractor().apply(payload);
-		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
+		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
 		final boolean aggregateResults = configuration.aggregateResponseResults();
 
 		if (aggregateResults) {
@@ -179,7 +181,7 @@ public class MessageHandler {
 		} else {
 			LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
 			inProgressMessageService.removeInProgressMessage(correlationId, nodeId);
-			responseHandler.accept(correlationId, List.of(payload));
+			responseHandler.accept(correlationId, ImmutableList.of(payload));
 		}
 	}
 
@@ -189,18 +191,18 @@ public class MessageHandler {
 
 		@SuppressWarnings("unchecked")
 		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
-		final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
+		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
 
-		final List<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
+		final ImmutableList<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
 
 		checkState(allNodesResponses.stream().allMatch(InProgressMessage::isDetectedForAggregation),
 				"Not all nodes have completed their aggregation");
 
-		final List<U> payloads = allNodesResponses.stream()
+		final ImmutableList<U> payloads = allNodesResponses.stream()
 				.map(InProgressMessage::getResponsePayload)
 				.map(configuration.responseDeserializer)
 				.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
-				.toList();
+				.collect(toImmutableList());
 
 		checkState(payloads.size() == NODE_IDS.size(),
 				"The number of payloads does not correspond to the number of control component nodes");
@@ -231,7 +233,7 @@ public class MessageHandler {
 			Function<T, String> contextIdExtractor,
 			Class<U> responseMessageType,
 			Function<U, Integer> nodeIdExtractor,
-			Function<ImmutableByteArray, U> responseDeserializer, BiConsumer<String, List<U>> ResponseHandler,
+			Function<ImmutableByteArray, U> responseDeserializer, BiConsumer<String, ImmutableList<U>> ResponseHandler,
 			boolean aggregateResponseResults) {
 	}
 }

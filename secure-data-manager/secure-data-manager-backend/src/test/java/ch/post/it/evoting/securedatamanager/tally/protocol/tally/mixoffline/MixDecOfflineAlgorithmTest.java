@@ -10,7 +10,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -52,7 +52,7 @@ class MixDecOfflineAlgorithmTest {
 	private String ballotBoxId;
 	private int numberOfAllowedWriteInsPlusOne;
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
-	private List<SafePasswordHolder> electoralBoardMembersPasswords;
+	private ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords;
 	private MixDecOfflineContext mixDecOfflineContext;
 	private MixDecOfflineInput mixDecOfflineInput;
 
@@ -80,7 +80,7 @@ class MixDecOfflineAlgorithmTest {
 		final int n = RANDOM.nextInt(4) + 2;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
-		electoralBoardMembersPasswords = List.of(new SafePasswordHolder("Password_ElectoralBoard1_1".toCharArray()),
+		electoralBoardMembersPasswords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1_1".toCharArray()),
 				new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray()));
 		mixDecOfflineInput = new MixDecOfflineInput(partiallyDecryptedVotes, electoralBoardMembersPasswords);
 	}

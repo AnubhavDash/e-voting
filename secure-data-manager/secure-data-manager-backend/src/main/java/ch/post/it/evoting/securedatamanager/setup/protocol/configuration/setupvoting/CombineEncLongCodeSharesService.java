@@ -3,21 +3,22 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -81,17 +82,19 @@ public class CombineEncLongCodeSharesService {
 		final int maximumNumberOfVotingOptions = electionEventContext.maximumNumberOfVotingOptions();
 
 		// Prepare the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.
-		final List<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = encryptedNodeLongReturnCodeSharesChunk.getNodeReturnCodesValues();
-		final List<List<ElGamalMultiRecipientCiphertext>> partialChoiceReturnCodesColumns = nodeReturnCodesValues.stream()
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = encryptedNodeLongReturnCodeSharesChunk.getNodeReturnCodesValues();
+		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> partialChoiceReturnCodesColumns = nodeReturnCodesValues.stream()
 				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedPartialChoiceReturnCodes)
-				.toList();
+				.map(GroupVector::from)
+				.collect(toGroupVector());
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> partialChoiceReturnCodesMatrix = GroupMatrix.fromColumns(
 				partialChoiceReturnCodesColumns);
 
 		// Prepare the Matrix of exponentiated, encrypted, hashed Confirmation Keys.
-		final List<List<ElGamalMultiRecipientCiphertext>> confirmationKeysColumns = nodeReturnCodesValues.stream()
+		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> confirmationKeysColumns = nodeReturnCodesValues.stream()
 				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedConfirmationKeys)
-				.toList();
+				.map(GroupVector::from)
+				.collect(toGroupVector());
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKeysMatrix = GroupMatrix.fromColumns(confirmationKeysColumns);
 
 		final CombineEncLongCodeSharesContext combineEncLongCodeSharesContext = new CombineEncLongCodeSharesContext.Builder()

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -14,7 +15,6 @@ import static org.mockito.Mockito.when;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -25,6 +25,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -68,19 +69,19 @@ class GenSetupDataServiceTest {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		seed = "NE_20231124_TT05";
 
-		final List<String> votingCardSetIds = IntStream.range(0, 4)
+		final ImmutableList<String> votingCardSetIds = IntStream.range(0, 4)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.toList();
+				.collect(toImmutableList());
 		when(votingCardSetRepository.findAllVotingCardSetIds(electionEventId)).thenReturn(votingCardSetIds);
 
 		votingCardSetIds.forEach(votingCardSetId -> when(votingCardSetRepository.getVerificationCardSetId(votingCardSetId))
 				.thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet)));
 		when(votingCardSetRepository.getBallotBoxId(anyString())).thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet));
 
-		final List<String> domainsOfInfluence = Stream.concat(
+		final ImmutableList<String> domainsOfInfluence = Stream.concat(
 						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
-				.toList();
+				.collect(toImmutableList());
 		votingCardSetIds.forEach(votingCardSetId ->
 				when(votingCardSetRepository.getVotingCardSetDomainsOfInfluence(votingCardSetId)).thenReturn(domainsOfInfluence));
 	}

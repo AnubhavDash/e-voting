@@ -3,13 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.online;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.online.process.compute.ComputeService;
 import ch.post.it.evoting.securedatamanager.online.process.download.DownloadService;
@@ -66,8 +65,8 @@ public class OnlineWorkflowResumeService {
 
 		// If the mix_download step is in progress, resume for the ballot boxes in progress.
 		if (workflowService.isStepInProgress(WorkflowStep.MIX_DOWNLOAD)) {
-			final List<String> ballotBoxIds = ballotBoxService.getBallotBoxesIdByStatus(electionEventId,
-					List.of(BallotBoxStatus.MIXING, BallotBoxStatus.MIXED, BallotBoxStatus.MIXING_ERROR));
+			final ImmutableList<String> ballotBoxIds = ballotBoxService.getBallotBoxesIdByStatus(electionEventId,
+					ImmutableList.of(BallotBoxStatus.MIXING, BallotBoxStatus.MIXED, BallotBoxStatus.MIXING_ERROR));
 			LOGGER.info("Resume the mix download step. [electionEventId: {}, ballotBoxIds: {}]", electionEventId, String.join(", ", ballotBoxIds));
 			mixDownloadService.mixAndDownload(electionEventId, ballotBoxIds);
 			return;

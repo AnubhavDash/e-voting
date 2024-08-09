@@ -9,11 +9,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.stream.Stream;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -34,13 +32,13 @@ public class MixDecOnlineInput {
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
 	private final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey;
 	private final String encryptedConfirmedVotesHash;
-	private final List<String> encryptedConfirmedVotesHashes;
+	private final ImmutableList<String> encryptedConfirmedVotesHashes;
 
 	private MixDecOnlineInput(
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
 			final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey,
 			final String encryptedConfirmedVotesHash,
-			final List<String> encryptedConfirmedVotesHashes) {
+			final ImmutableList<String> encryptedConfirmedVotesHashes) {
 		this.partiallyDecryptedVotes = partiallyDecryptedVotes;
 		this.ccmjElectionSecretKey = ccmjElectionSecretKey;
 		this.encryptedConfirmedVotesHash = encryptedConfirmedVotesHash;
@@ -63,7 +61,7 @@ public class MixDecOnlineInput {
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
 		private ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey;
 		private String encryptedConfirmedVotesHash;
-		private List<String> encryptedConfirmedVotesHashes;
+		private ImmutableList<String> encryptedConfirmedVotesHashes;
 
 		public Builder setPartiallyDecryptedVotes(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes) {
 			this.partiallyDecryptedVotes = partiallyDecryptedVotes;
@@ -80,7 +78,7 @@ public class MixDecOnlineInput {
 			return this;
 		}
 
-		public Builder setEncryptedConfirmedVotesHashes(final List<String> encryptedConfirmedVotesHashes) {
+		public Builder setEncryptedConfirmedVotesHashes(final ImmutableList<String> encryptedConfirmedVotesHashes) {
 			this.encryptedConfirmedVotesHashes = encryptedConfirmedVotesHashes;
 			return this;
 		}
@@ -101,12 +99,10 @@ public class MixDecOnlineInput {
 			checkNotNull(partiallyDecryptedVotes);
 			checkNotNull(ccmjElectionSecretKey);
 			checkNotNull(encryptedConfirmedVotesHash);
-			final List<String> encryptedConfirmedVotesHashesCopy = checkNotNull(encryptedConfirmedVotesHashes).stream()
-					.map(Preconditions::checkNotNull)
-					.toList();
+			checkNotNull(encryptedConfirmedVotesHashes);
 
 			// Size checks.
-			checkArgument(encryptedConfirmedVotesHashesCopy.size() == NODE_IDS.size(), "The must be exactly %s encrypted confirmed votes hashes.",
+			checkArgument(encryptedConfirmedVotesHashes.size() == NODE_IDS.size(), "The must be exactly %s encrypted confirmed votes hashes.",
 					NODE_IDS.size());
 
 			// Cross group checks.
@@ -114,7 +110,7 @@ public class MixDecOnlineInput {
 					"The partially decrypted votes must have the same group order as the CCM_j election secret key.");
 
 			// Require.
-			checkArgument(Stream.concat(Stream.of(encryptedConfirmedVotesHash), encryptedConfirmedVotesHashesCopy.stream())
+			checkArgument(Stream.concat(Stream.of(encryptedConfirmedVotesHash), encryptedConfirmedVotesHashes.stream())
 							.map(hvc -> {
 								checkArgument(hvc.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
 										"The hash of the encrypted, confirmed votes must be of size %s.", BASE64_ENCODED_HASH_OUTPUT_LENGTH);
@@ -124,7 +120,7 @@ public class MixDecOnlineInput {
 					"The view of the initial ciphertexts must be the same for all CCs before mixing begins.");
 
 			return new MixDecOnlineInput(partiallyDecryptedVotes, ccmjElectionSecretKey,
-					encryptedConfirmedVotesHash, encryptedConfirmedVotesHashesCopy);
+					encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
 		}
 	}
 }

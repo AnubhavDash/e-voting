@@ -7,7 +7,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.List;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
@@ -16,17 +15,19 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+
 @Converter
-public class ListConverter implements AttributeConverter<List<String>, byte[]> {
+public class ImmutableListConverter implements AttributeConverter<ImmutableList<String>, byte[]> {
 
 	private final ObjectMapper objectMapper;
 
-	public ListConverter(final ObjectMapper objectMapper) {
+	public ImmutableListConverter(final ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
 	}
 
 	@Override
-	public byte[] convertToDatabaseColumn(final List<String> list) {
+	public byte[] convertToDatabaseColumn(final ImmutableList<String> list) {
 		checkNotNull(list);
 		try {
 			return objectMapper.writeValueAsBytes(list);
@@ -36,7 +37,7 @@ public class ListConverter implements AttributeConverter<List<String>, byte[]> {
 	}
 
 	@Override
-	public List<String> convertToEntityAttribute(final byte[] bytes) {
+	public ImmutableList<String> convertToEntityAttribute(final byte[] bytes) {
 		checkNotNull(bytes);
 		try {
 			return objectMapper.readValue(bytes, new TypeReference<>() {

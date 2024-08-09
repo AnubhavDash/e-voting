@@ -5,7 +5,6 @@ package ch.post.it.evoting.directtrusttool.backend.process.session;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Set;
 
@@ -15,8 +14,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.directtrusttool.backend.RouteConstants;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;

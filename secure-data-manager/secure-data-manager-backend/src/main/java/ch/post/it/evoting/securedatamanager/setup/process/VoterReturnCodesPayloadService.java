@@ -7,7 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -17,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -84,15 +84,15 @@ public class VoterReturnCodesPayloadService {
 	public Map<String, VoterReturnCodes> loadVoterReturnCodesMap(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<VoterReturnCodesPayload> voterReturnCodesPayloads = voterReturnCodesPayloadFileRepository.findAllByElectionEventId(
+		final ImmutableList<VoterReturnCodesPayload> voterReturnCodesPayloads = voterReturnCodesPayloadFileRepository.findAllByElectionEventId(
 				electionEventId);
 		checkState(!voterReturnCodesPayloads.isEmpty(), "Requested voter return codes payload is not present. [electionEventId: %s]",
 				electionEventId);
 
 		final Map<String, VoterReturnCodes> voterReturnCodesMap = voterReturnCodesPayloads.stream()
 				.map(VoterReturnCodesPayload::voterReturnCodes)
-				.flatMap(List::stream)
-				.collect(Collectors.toMap(VoterReturnCodes::verificationCardId, Function.identity()));
+				.flatMap(ImmutableList::stream)
+				.collect(Collectors.toUnmodifiableMap(VoterReturnCodes::verificationCardId, Function.identity()));
 
 		LOGGER.info("Loaded all voter return codes payloads. [electionEventId: {}]", electionEventId);
 

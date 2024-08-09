@@ -4,11 +4,8 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -69,17 +66,6 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		genVerDatAlgorithm = new GenVerDatAlgorithm(ElGamalFactory.createElGamal(), HashFactory.createHash(), random, base64,
 				new PrimesMappingTableAlgorithms());
-	}
-
-	@Test
-	@DisplayName("correctly orders allow list")
-	void orderAllowList() {
-		final List<String> allowList = asList("fm9i32f", "9sdfjl==", "as2sdf", "77sdfk");
-
-		genVerDatAlgorithm.order(allowList);
-
-		final List<String> expectedOrder = asList("77sdfk", "9sdfjl==", "as2sdf", "fm9i32f");
-		assertEquals(expectedOrder, allowList);
 	}
 
 	@Test

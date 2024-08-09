@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,7 +14,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -101,13 +102,13 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 
 			final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(PSI, 1);
 
-			final List<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
+			final ImmutableList<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
 			doReturn(ImmutableByteArray.of((byte) 0x4)).when(hash).recursiveHash(any());
-			final List<String> allowList = partialChoiceReturnCodes.stream()
+			final ImmutableList<String> allowList = partialChoiceReturnCodes.stream()
 					.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
 					.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(verificationCardId), HashableString.from(electionEventId)))
 					.map(base64::base64Encode)
-					.toList();
+					.collect(toImmutableList());
 
 			boolean otherAllDistinct;
 			GroupVector<GqElement, GqGroup> otherPartialChoiceReturnCodes;

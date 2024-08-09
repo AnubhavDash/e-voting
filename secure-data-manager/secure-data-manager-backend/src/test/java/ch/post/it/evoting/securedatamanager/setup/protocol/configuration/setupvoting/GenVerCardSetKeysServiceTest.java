@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
@@ -15,8 +16,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -28,6 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -46,7 +46,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
 class GenVerCardSetKeysServiceTest {
 
 	private static GenVerCardSetKeysService genVerCardSetKeysService;
-	private static List<ControlComponentPublicKeys> controlComponentPublicKeys;
+	private static ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys;
 	private static ElectionEventContextPayload electionEventContextPayload;
 
 	@BeforeAll
@@ -68,13 +68,9 @@ class GenVerCardSetKeysServiceTest {
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final List<ControlComponentPublicKeys> controlComponentPublicKeysWithNull = new ArrayList<>(controlComponentPublicKeys);
-		controlComponentPublicKeysWithNull.add(null);
-
 		return Stream.of(
 				Arguments.of(null, controlComponentPublicKeys),
-				Arguments.of(electionEventContextPayload, null),
-				Arguments.of(electionEventContextPayload, controlComponentPublicKeysWithNull)
+				Arguments.of(electionEventContextPayload, null)
 		);
 	}
 
@@ -82,7 +78,7 @@ class GenVerCardSetKeysServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void genVerCardSetKeysWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload,
-			final List<ControlComponentPublicKeys> controlComponentPublicKeys) {
+			final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys) {
 		assertThrows(NullPointerException.class,
 				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, controlComponentPublicKeys));
 	}
@@ -90,7 +86,7 @@ class GenVerCardSetKeysServiceTest {
 	@Test
 	@DisplayName("wrong number of control component public keys throws IllegalArgumentException")
 	void genVerCardSetKeysWithWrongNumberOfControlComponentPublicKeysThrows() {
-		final List<ControlComponentPublicKeys> tooFewControlComponentPublicKeys = List.of();
+		final ImmutableList<ControlComponentPublicKeys> tooFewControlComponentPublicKeys = ImmutableList.emptyList();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, tooFewControlComponentPublicKeys));
@@ -122,10 +118,14 @@ class GenVerCardSetKeysServiceTest {
 		final ElGamalMultiRecipientPublicKey anotherElGamalMultiRecipientPublicKey = mock(ElGamalMultiRecipientPublicKey.class);
 		when(anotherControlComponentPublicKeys.ccrjChoiceReturnCodesEncryptionPublicKey()).thenReturn(anotherElGamalMultiRecipientPublicKey);
 		when(anotherElGamalMultiRecipientPublicKey.getGroup()).thenReturn(
-				GroupTestData.getDifferentGqGroup(controlComponentPublicKeys.getFirst().ccrjChoiceReturnCodesEncryptionPublicKey().getGroup()));
+				GroupTestData.getDifferentGqGroup(controlComponentPublicKeys.get(0).ccrjChoiceReturnCodesEncryptionPublicKey().getGroup()));
 
-		final List<ControlComponentPublicKeys> controlComponentPublicKeysWithDifferentGroups = new ArrayList<>(controlComponentPublicKeys);
-		controlComponentPublicKeysWithDifferentGroups.set(1, anotherControlComponentPublicKeys);
+		final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeysWithDifferentGroups = Stream.concat(
+				controlComponentPublicKeys.stream().limit(1),
+				Stream.concat(
+						Stream.of(anotherControlComponentPublicKeys),
+						controlComponentPublicKeys.stream().skip(2))
+		).collect(toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, controlComponentPublicKeysWithDifferentGroups));
@@ -138,16 +138,20 @@ class GenVerCardSetKeysServiceTest {
 	@DisplayName("all ccrjSchnorrProofs elements must belong to the same group throws IllegalArgumentException")
 	void genVerCardSetKeysWithDifferentGroupsSchnorrProofsThrows() {
 		final ControlComponentPublicKeys anotherControlComponentPublicKeys = mock(ControlComponentPublicKeys.class);
-		final ElGamalMultiRecipientPublicKey originalElGamalMultiRecipientPublicKey = controlComponentPublicKeys.getFirst()
+		final ElGamalMultiRecipientPublicKey originalElGamalMultiRecipientPublicKey = controlComponentPublicKeys.get(0)
 				.ccrjChoiceReturnCodesEncryptionPublicKey();
 		when(anotherControlComponentPublicKeys.ccrjChoiceReturnCodesEncryptionPublicKey()).thenReturn(originalElGamalMultiRecipientPublicKey);
 		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = mock(GroupVector.class);
 		when(anotherControlComponentPublicKeys.ccrjSchnorrProofs()).thenReturn(schnorrProofs);
 		when(schnorrProofs.getGroup()).thenReturn(
-				GroupTestData.getDifferentZqGroup(controlComponentPublicKeys.getFirst().ccmjSchnorrProofs().getGroup()));
+				GroupTestData.getDifferentZqGroup(controlComponentPublicKeys.get(0).ccmjSchnorrProofs().getGroup()));
 
-		final List<ControlComponentPublicKeys> controlComponentPublicKeysWithDifferentGroups = new ArrayList<>(controlComponentPublicKeys);
-		controlComponentPublicKeysWithDifferentGroups.set(1, anotherControlComponentPublicKeys);
+		final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeysWithDifferentGroups = Stream.concat(
+				controlComponentPublicKeys.stream().limit(1),
+				Stream.concat(
+						Stream.of(anotherControlComponentPublicKeys),
+						controlComponentPublicKeys.stream().skip(2))
+		).collect(toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, controlComponentPublicKeysWithDifferentGroups));

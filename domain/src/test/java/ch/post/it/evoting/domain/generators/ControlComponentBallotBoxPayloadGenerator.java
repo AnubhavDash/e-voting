@@ -3,14 +3,15 @@
  */
 package ch.post.it.evoting.domain.generators;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
-import java.util.List;
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -45,7 +46,7 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		this.zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	}
 
-	public List<ControlComponentBallotBoxPayload> generate() {
+	public ImmutableList<ControlComponentBallotBoxPayload> generate() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final int psi = 5;
@@ -54,12 +55,12 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		return generate(electionEventId, ballotBoxId, psi, delta);
 	}
 
-	public List<ControlComponentBallotBoxPayload> generate(final String electionEventId, final String ballotBoxId, final int numberOfSelections,
+	public ImmutableList<ControlComponentBallotBoxPayload> generate(final String electionEventId, final String ballotBoxId, final int numberOfSelections,
 			final int numberOfWriteInsPlusOne) {
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final int numberOfConfirmedVotes = 10;
-		final List<EncryptedVerifiableVote> encryptedVerifiableVote = IntStream.range(0, numberOfConfirmedVotes)
+		final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVote = IntStream.range(0, numberOfConfirmedVotes)
 				.mapToObj(i -> {
 					final ContextIds contextIds = new ContextIds(
 							electionEventId,
@@ -68,15 +69,15 @@ public class ControlComponentBallotBoxPayloadGenerator {
 					);
 					return generateEncryptedVerifiableVote(contextIds, numberOfSelections, numberOfWriteInsPlusOne);
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		return NODE_IDS.stream()
 				.map(nodeId -> generateControlComponentBallotBoxPayload(electionEventId, ballotBoxId, nodeId, encryptedVerifiableVote))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private ControlComponentBallotBoxPayload generateControlComponentBallotBoxPayload(final String electionEventId,
-			final String ballotBoxId, final int nodeId, final List<EncryptedVerifiableVote> encryptedVerifiableVote) {
+			final String ballotBoxId, final int nodeId, final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVote) {
 
 		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(encryptionGroup,
 				electionEventId, ballotBoxId, nodeId, encryptedVerifiableVote);

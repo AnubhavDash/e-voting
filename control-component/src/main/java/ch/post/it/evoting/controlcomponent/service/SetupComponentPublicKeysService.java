@@ -8,8 +8,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -22,6 +20,7 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.SetupComponentPublicKeysEntity;
 import ch.post.it.evoting.controlcomponent.repository.SetupComponentPublicKeysRepository;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -87,14 +86,14 @@ public class SetupComponentPublicKeysService {
 	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getCcmElectionPublicKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<ControlComponentPublicKeys> controlComponentPublicKeys = getCombinedControlComponentPublicKeys(electionEventId);
+		final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys = getCombinedControlComponentPublicKeys(electionEventId);
 		return controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 	}
 
 	@Transactional
-	public List<ControlComponentPublicKeys> getCombinedControlComponentPublicKeys(final String electionEventId) {
+	public ImmutableList<ControlComponentPublicKeys> getCombinedControlComponentPublicKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
@@ -109,7 +108,7 @@ public class SetupComponentPublicKeysService {
 			throw new UncheckedIOException(
 					String.format("Failed to deserialize combined control component public keys. [electionEventId: %s]", electionEventId), e);
 		}
-		return Arrays.asList(controlComponentsPublicKeys);
+		return ImmutableList.of(controlComponentsPublicKeys);
 	}
 
 	@Transactional

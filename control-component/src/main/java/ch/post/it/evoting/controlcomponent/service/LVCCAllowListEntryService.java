@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.LVCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.repository.LVCCAllowListEntryRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @Service
 public class LVCCAllowListEntryService {
@@ -43,7 +44,7 @@ public class LVCCAllowListEntryService {
 	}
 
 	@Transactional
-	public void saveAll(final List<LVCCAllowListEntryEntity> castReturnCodeEntities) {
+	public void saveAll(final ImmutableList<LVCCAllowListEntryEntity> castReturnCodeEntities) {
 		checkNotNull(castReturnCodeEntities);
 		checkArgument(!castReturnCodeEntities.isEmpty());
 
@@ -63,14 +64,14 @@ public class LVCCAllowListEntryService {
 		}
 
 		LOGGER.info("Long vote cast return codes successfully saved. [verificationCardSetId: {}]",
-				castReturnCodeEntities.getFirst().getVerificationCardSetEntity().getVerificationCardSetId());
+				castReturnCodeEntities.get(0).getVerificationCardSetEntity().getVerificationCardSetId());
 	}
 
 	@Transactional
-	public List<LVCCAllowListEntryEntity> getLongVoteCastReturnCodeEntities(final String verificationCardSetId) {
+	public ImmutableList<LVCCAllowListEntryEntity> getLongVoteCastReturnCodeEntities(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		return castReturnCodeRepository.findAllByVerificationCardSetId(verificationCardSetId);
+		return ImmutableList.from(castReturnCodeRepository.findAllByVerificationCardSetId(verificationCardSetId));
 	}
 
 	@Transactional

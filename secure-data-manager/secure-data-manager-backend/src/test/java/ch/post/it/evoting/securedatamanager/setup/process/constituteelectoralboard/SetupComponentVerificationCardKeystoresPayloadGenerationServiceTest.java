@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -17,7 +18,6 @@ import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -39,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
-import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
@@ -160,18 +160,20 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 	@DisplayName("executing generate")
 	class GenerateExecutionTest {
 
-		private final List<String> votingCardSetIds = List.of(votingCardSetId);
+		private final ImmutableList<String> votingCardSetIds = ImmutableList.of(votingCardSetId);
 
 		@BeforeEach
 		void setup() throws SignatureException {
 
-			final List<String> verificationCardIds = Stream.generate(
+			final ImmutableList<String> verificationCardIds = Stream.generate(
 							() -> random.genRandomString(ID_LENGTH, base16Alphabet))
 					.limit(SIZE)
-					.toList();
+					.collect(toImmutableList());
 
-			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
-					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
+			final ImmutableList<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
+					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE))
+							.limit(SIZE)
+							.collect(toImmutableList());
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
@@ -180,7 +182,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
 
 			final GenCredDatOutput genCredDatOutput =
-					new GenCredDatOutput(Stream.generate(() -> random.genRandomString(SIZE, base16Alphabet)).limit(SIZE).toList());
+					new GenCredDatOutput(Stream.generate(() -> random.genRandomString(SIZE, base16Alphabet)).limit(SIZE).collect(toImmutableList()));
 
 			// Services mocks:
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
@@ -193,7 +195,9 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final VoterInitialCodesPayload voterInitialCodesPayload = mock(VoterInitialCodesPayload.class);
 			final VoterInitialCodes voterInitialCodes = mock(VoterInitialCodes.class);
 			when(voterInitialCodes.startVotingKey()).thenReturn(ElectionSetupUtils.genStartVotingKey());
-			when(voterInitialCodesPayload.voterInitialCodes()).thenReturn(verificationCardIds.stream().map(id -> voterInitialCodes).toList());
+			when(voterInitialCodesPayload.voterInitialCodes()).thenReturn(verificationCardIds.stream()
+					.map(id -> voterInitialCodes)
+					.collect(toImmutableList()));
 
 			when(genCredDatService.genCredDat(any(), any(), any(), any(), any(), any())).thenReturn(genCredDatOutput);
 
@@ -224,7 +228,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		@Test
 		@DisplayName("with an empty voting card set found returns an empty list of SetupComponentVerificationCardKeystoresPayload.")
 		void givenAnEmptylistOfVotingCardSetIdsThenNodata() throws SignatureException {
-			when(votingCardSetRepository.findAllVotingCardSetIds(anyString())).thenReturn(List.of());
+			when(votingCardSetRepository.findAllVotingCardSetIds(anyString())).thenReturn(ImmutableList.emptyList());
 
 			assertDoesNotThrow(() -> sut.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, electoralBoardPublicKey));
 

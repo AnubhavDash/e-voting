@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
@@ -11,7 +12,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.Objects;
 import java.util.SortedMap;
 
@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.google.common.collect.ImmutableSortedMap;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -109,13 +110,13 @@ public final class SetupComponentCMTablePayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
+	public ImmutableList<Hashable> toHashableForm() {
 
-		final List<HashableList> hashableReturnCodesMappingTable = returnCodesMappingTable.entrySet().stream()
+		final ImmutableList<HashableList> hashableReturnCodesMappingTable = returnCodesMappingTable.entrySet().stream()
 				.map(entry -> HashableList.of(HashableString.from(entry.getKey()), HashableString.from(entry.getValue())))
-				.toList();
+				.collect(toImmutableList());
 
-		return List.of(
+		return ImmutableList.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableBigInteger.from(BigInteger.valueOf(chunkId)),

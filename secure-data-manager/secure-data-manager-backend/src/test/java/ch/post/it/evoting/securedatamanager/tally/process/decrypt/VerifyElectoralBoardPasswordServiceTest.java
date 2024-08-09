@@ -11,7 +11,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.security.SignatureException;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -19,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
@@ -34,8 +34,9 @@ class VerifyElectoralBoardPasswordServiceTest {
 	private static final String ELECTION_EVENT_ID = "0b149cfdaad04b04b990c3b1d4ca7639";
 	private static final SafePasswordHolder ELECTORAL_BOARD_1_PASSWORD = new SafePasswordHolder("Password_ElectoralBoard1_2".toCharArray());
 	private static final SafePasswordHolder ELECTORAL_BOARD_2_PASSWORD = new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray());
-	private static final List<SafePasswordHolder> ELECTORAL_BOARD_PASSWORDS = List.of(ELECTORAL_BOARD_1_PASSWORD, ELECTORAL_BOARD_2_PASSWORD);
-	private static final List<String> ELECTORAL_BOARD_HASHES = List.of(
+	private static final ImmutableList<SafePasswordHolder> ELECTORAL_BOARD_PASSWORDS = ImmutableList.of(ELECTORAL_BOARD_1_PASSWORD,
+			ELECTORAL_BOARD_2_PASSWORD);
+	private static final ImmutableList<String> ELECTORAL_BOARD_HASHES = ImmutableList.of(
 			"Q+Lo83LsPZejxGFv4rDvOBLe72gvMcJw6yT7/HkG8PU0ZWZXWWRzYzZUS1gvZndRODlrdWckRGczd1g1ZEUzZ2Q1UGY3cXV0VlNockpCMHdjeTQxM0RJL3J2OG4zWUJHTQ==",
 			"4LAw7fKOvybxsxRqN8WcFtUCN4FcUgvwSUmmeZUHOQtuaDBkYVRQd1dTOWJMVjRyYU5DbVEkcGZnUmJ6MWR2RU1XdE50YnRTbHl1Zjk3RUwyeWpncHRpaThPZ2hJTkgrTQ==");
 	private static final CryptoPrimitivesSignature ELECTORAL_BOARD_HASHES_SIGNATURE = new CryptoPrimitivesSignature(
@@ -73,7 +74,7 @@ class VerifyElectoralBoardPasswordServiceTest {
 	void verifyElectoralBoardMembersPasswordsInvalidPassword() {
 		final SafePasswordHolder notEB1Password = new SafePasswordHolder("Not_EB1_password".toCharArray());
 		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(ELECTORAL_BOARD_HASHES_PAYLOAD);
-		when(boardPasswordHashService.verifyPassword(notEB1Password, ELECTORAL_BOARD_HASHES_PAYLOAD.getElectoralBoardHashes().getFirst()))
+		when(boardPasswordHashService.verifyPassword(notEB1Password, ELECTORAL_BOARD_HASHES_PAYLOAD.getElectoralBoardHashes().get(0)))
 				.thenReturn(false);
 		assertFalse(verifyElectoralBoardPasswordService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 0, notEB1Password));
 	}

@@ -16,7 +16,6 @@ import static org.mockito.Mockito.when;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
@@ -167,9 +167,9 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		@BeforeEach
 		void createData() {
 			final int numberOfSelections = l + 1;
-			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = new ControlComponentBallotBoxPayloadGenerator(
+			final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = new ControlComponentBallotBoxPayloadGenerator(
 					gqGroup).generate(electionEventId, ballotBoxId, numberOfSelections, l);
-			final List<ControlComponentShufflePayload> controlComponentShufflePayloads = new ControlComponentShufflePayloadGenerator(
+			final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = new ControlComponentShufflePayloadGenerator(
 					gqGroup).generate(electionEventId, ballotBoxId, N, l);
 
 			mixDecryptOnlinePayload = new MixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloads,

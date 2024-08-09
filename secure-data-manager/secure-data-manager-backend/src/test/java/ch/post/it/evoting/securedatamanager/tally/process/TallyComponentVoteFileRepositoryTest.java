@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -16,7 +17,6 @@ import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -52,7 +53,7 @@ class TallyComponentVoteFileRepositoryTest {
 	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8)));
 
 	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private List<List<String>> actualSelectedVotingOptions;
+	private ImmutableList<ImmutableList<String>> actualSelectedVotingOptions;
 
 	private TallyComponentVotesPayload tallyComponentVotesPayload;
 
@@ -71,10 +72,16 @@ class TallyComponentVoteFileRepositoryTest {
 
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
 		actualSelectedVotingOptions = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
+						.map(v -> "124124aa-154153")
+						.collect(toImmutableList()))
+				.collect(toImmutableList());
 
-		final List<List<String>> decodedWriteInVotes = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
+		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
+						.map(v -> "James Bond")
+						.collect(toImmutableList()))
+				.collect(toImmutableList());
 
 		tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, votes.getGroup(), votes,
 				actualSelectedVotingOptions, decodedWriteInVotes, signature);

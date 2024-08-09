@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,8 +12,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.Collections;
-import java.util.List;
 
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
@@ -26,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -85,7 +83,7 @@ class VotingCardSetRepositoryTest {
 	void testUpdateRelatedBallotBox() {
 		final JsonObject ballotBox = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotBoxAlias").build();
 		when(ballotBoxRepository.find(BALLOT_BOX_ID)).thenReturn(ballotBox.toString());
-		repository.updateRelatedBallotBox(singletonList(VOTING_CARD_SET_ID));
+		repository.updateRelatedBallotBox(ImmutableList.of(VOTING_CARD_SET_ID));
 		final String json = repository.find(VOTING_CARD_SET_ID);
 		final JsonObject object = JsonUtils.getJsonObject(json);
 		assertEquals("ballotBoxAlias", object.getString(JsonConstants.BALLOT_BOX_ALIAS));
@@ -147,8 +145,8 @@ class VotingCardSetRepositoryTest {
 
 	@Test
 	void testFindAllVotingCardSetIds() {
-		final List<String> votingCardSetIds = repository.findAllVotingCardSetIds(ELECTION_EVENT_ID);
-		assertEquals(Collections.singletonList(VOTING_CARD_SET_ID), votingCardSetIds);
+		final ImmutableList<String> votingCardSetIds = repository.findAllVotingCardSetIds(ELECTION_EVENT_ID);
+		assertEquals(ImmutableList.of(VOTING_CARD_SET_ID), votingCardSetIds);
 	}
 
 	@Test

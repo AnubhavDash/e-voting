@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -63,17 +64,17 @@ public class DecryptPCCService {
 	 * @throws IllegalArgumentException if the group of the primes mapping table is not equal to the encryption group.
 	 */
 	public GroupVector<GqElement, GqGroup> decryptPCC(final GqGroup encryptionGroup, final PrimesMappingTable primesMappingTable,
-			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+			final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		checkNotNull(encryptionGroup);
 		checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
 				"The group of the primes mapping table must be equal to the encryption group.");
+		validate(controlComponentPartialDecryptPayloads);
 
-		final Map<Boolean, List<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap = validate(
-				controlComponentPartialDecryptPayloads).stream()
-				.collect(Collectors.partitioningBy(payload -> payload.getPartiallyDecryptedEncryptedPCC().nodeId() == nodeId));
+		final Map<Boolean, ImmutableList<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap = controlComponentPartialDecryptPayloads.stream()
+				.collect(Collectors.partitioningBy(payload -> payload.getPartiallyDecryptedEncryptedPCC().nodeId() == nodeId, toImmutableList()));
 
 		final ContextIds contextIds = controlComponentPartialDecryptPayloadsMap.get(true)
-				.getFirst()
+				.get(0)
 				.getPartiallyDecryptedEncryptedPCC()
 				.contextIds();
 
@@ -95,7 +96,7 @@ public class DecryptPCCService {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeysService.getChoiceReturnCodesEncryptionPublicKey(
 				electionEventId);
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = setupComponentPublicKeysService.getCombinedControlComponentPublicKeys(
+		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = setupComponentPublicKeysService.getCombinedControlComponentPublicKeys(
 				electionEventId);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrjEncryptionPublicKeys = combinedControlComponentPublicKeys.stream()
 				.filter(ccpk -> ccpk.nodeId() != nodeId)
@@ -116,16 +117,17 @@ public class DecryptPCCService {
 	}
 
 	private DecryptPCCInput buildDecryptPCCInput(
-			final Map<Boolean, List<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap,
+			final Map<Boolean, ImmutableList<ControlComponentPartialDecryptPayload>> controlComponentPartialDecryptPayloadsMap,
 			final ContextIds contextIds) {
-		final GroupVector<GqElement, GqGroup> exponentiatedGammas = controlComponentPartialDecryptPayloadsMap.get(true).getFirst()
+		final GroupVector<GqElement, GqGroup> exponentiatedGammas = controlComponentPartialDecryptPayloadsMap.get(true).get(0)
 				.getPartiallyDecryptedEncryptedPCC()
 				.exponentiatedGammas();
 
-		final List<PartiallyDecryptedEncryptedPCC> otherPartiallyDecryptedEncryptedPCC = controlComponentPartialDecryptPayloadsMap.get(false).stream()
+		final ImmutableList<PartiallyDecryptedEncryptedPCC> otherPartiallyDecryptedEncryptedPCC = controlComponentPartialDecryptPayloadsMap.get(false)
+				.stream()
 				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
 				.sorted(Comparator.comparingInt(PartiallyDecryptedEncryptedPCC::nodeId))
-				.toList();
+				.collect(toImmutableList());
 
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammas = otherPartiallyDecryptedEncryptedPCC.stream()
 				.map(PartiallyDecryptedEncryptedPCC::exponentiatedGammas)

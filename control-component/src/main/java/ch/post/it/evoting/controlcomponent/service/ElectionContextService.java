@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -19,6 +19,7 @@ import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
@@ -78,9 +79,9 @@ public class ElectionContextService {
 		validateUUID(electionEventId);
 
 		final ElectionContextEntity electionContextEntity = getElectionContextEntity(electionEventId);
-		final List<VerificationCardSetContext> verificationCardSetContexts = verificationCardSetService.findAllByElectionEventId(electionEventId)
-				.stream()
-				.parallel()
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = verificationCardSetService.findAllByElectionEventId(
+						electionEventId)
+				.stream().parallel()
 				.map(verificationCardSetEntity -> {
 					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
 					return new VerificationCardSetContext.Builder()
@@ -97,7 +98,7 @@ public class ElectionContextService {
 							.setDomainsOfInfluence(verificationCardSetEntity.getDomainsOfInfluence())
 							.build();
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		return new ElectionEventContext(electionEventId, electionContextEntity.getElectionEventAlias(),
 				electionContextEntity.getElectionEventDescription(), verificationCardSetContexts, electionContextEntity.getStartTime(),

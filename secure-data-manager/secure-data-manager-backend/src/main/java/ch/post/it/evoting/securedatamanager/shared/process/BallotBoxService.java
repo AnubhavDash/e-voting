@@ -3,15 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import jakarta.json.Json;
@@ -27,8 +26,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -266,7 +265,7 @@ public class BallotBoxService {
 		return ballotBoxRepository.list(attributeValueMap);
 	}
 
-	public List<BallotBox> getBallotBoxes(final String electionEventId) {
+	public ImmutableList<BallotBox> getBallotBoxes(final String electionEventId) {
 		final Map<String, Object> criteria = new HashMap<>();
 		criteria.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 
@@ -275,7 +274,7 @@ public class BallotBoxService {
 		try {
 			final JsonNode resultNode = objectMapper.readTree(ballotBoxDocuments);
 			final JsonNode result = resultNode.path("result");
-			return Arrays.asList(objectMapper.treeToValue(result, BallotBox[].class));
+			return ImmutableList.of(objectMapper.treeToValue(result, BallotBox[].class));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -287,12 +286,14 @@ public class BallotBoxService {
 	 * @param electionEventId the election event id for which to retrieve the ballot boxes. Must be a valid UUID.
 	 * @return all ballot boxes as a JSON string.
 	 */
-	public List<String> getBallotBoxesId(final String electionEventId) {
+	public ImmutableList<String> getBallotBoxesId(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final JsonArray ballotBoxResultList = JsonUtils.getJsonObject(getBallotBoxesAsString(electionEventId)).getJsonArray(JsonConstants.RESULT);
 
-		return ballotBoxResultList.stream().map(jsonValue -> jsonValue.asJsonObject().getString(JsonConstants.ID)).toList();
+		return ballotBoxResultList.stream()
+				.map(jsonValue -> jsonValue.asJsonObject().getString(JsonConstants.ID))
+				.collect(toImmutableList());
 	}
 
 	/**
@@ -302,19 +303,20 @@ public class BallotBoxService {
 	 * @param ballotBoxStatuses the statuses of the ballot boxes to retrieve.
 	 * @return the ballot box ids.
 	 */
-	public List<String> getBallotBoxesIdByStatus(final String electionEventId, final List<BallotBoxStatus> ballotBoxStatuses) {
+	public ImmutableList<String> getBallotBoxesIdByStatus(final String electionEventId, final ImmutableList<BallotBoxStatus> ballotBoxStatuses) {
 		validateUUID(electionEventId);
-		final List<String> ballotBoxStatusesNames = checkNotNull(ballotBoxStatuses).stream()
-				.map(Preconditions::checkNotNull)
-				.map(BallotBoxStatus::name)
-				.toList();
+		checkNotNull(ballotBoxStatuses);
 
-		final List<BallotBox> ballotBoxes = getBallotBoxes(electionEventId);
+		final ImmutableList<String> ballotBoxStatusesNames = ballotBoxStatuses.stream()
+				.map(BallotBoxStatus::name)
+				.collect(toImmutableList());
+
+		final ImmutableList<BallotBox> ballotBoxes = getBallotBoxes(electionEventId);
 
 		return ballotBoxes.stream()
 				.filter(ballotBox -> ballotBoxStatusesNames.contains(ballotBox.status()))
 				.map(BallotBox::id)
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	/**

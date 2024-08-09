@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -32,6 +32,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -86,7 +87,7 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 			throw new TimeoutException("Timed out waiting for request to be sent. ");
 		}
 
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = NODE_IDS.stream()
+		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = NODE_IDS.stream()
 				.map(nodeId -> {
 					try {
 						return objectMapper.readValue((new ClassPathResource(
@@ -96,7 +97,7 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 					} catch (final IOException e) {
 						throw new UncheckedIOException(e);
 					}
-				}).toList();
+				}).collect(toImmutableList());
 
 		broadcastIntegrationTestService.respondWith(nodeId -> controlComponentCodeSharesPayloads.get(nodeId - 1));
 
@@ -128,7 +129,7 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 			}
 		}
 
-		final List<ControlComponentCodeSharesPayload> downloadedControlComponentCodeSharesPayloads = webTestClient
+		final ImmutableList<ControlComponentCodeSharesPayload> downloadedControlComponentCodeSharesPayloads = webTestClient
 				.post()
 				.uri(uriBuilder -> uriBuilder
 						.path("/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download")
@@ -138,7 +139,7 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 				.accept(MediaType.APPLICATION_NDJSON)
 				.exchange()
 				.expectStatus().isOk()
-				.returnResult(new ParameterizedTypeReference<Box<List<ControlComponentCodeSharesPayload>>>() {
+				.returnResult(new ParameterizedTypeReference<Box<ImmutableList<ControlComponentCodeSharesPayload>>>() {
 				})
 				.getResponseBody()
 				.next()

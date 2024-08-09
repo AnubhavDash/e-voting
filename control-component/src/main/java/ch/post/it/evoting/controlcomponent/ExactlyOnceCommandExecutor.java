@@ -7,7 +7,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.Function;
@@ -23,6 +22,7 @@ import ch.post.it.evoting.controlcomponent.commandmessaging.CommandEntity;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 /**
  * Class for processing requests exactly once.
@@ -71,18 +71,18 @@ public class ExactlyOnceCommandExecutor {
 				.correlationId(correlationId)
 				.nodeId(nodeId)
 				.build();
-		final List<CommandEntity> identicalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandId);
+		final ImmutableList<CommandEntity> identicalCommandEntity = commandService.findSemanticallyIdenticalCommand(commandId);
 		checkState(identicalCommandEntity.size() <= 1,
 				"There was a problem with exactly once processing, multiple semantically identical commands exist.");
 
 		final ImmutableByteArray result;
 		if (identicalCommandEntity.size() == 1) {
-			final ImmutableByteArray requestPayload = identicalCommandEntity.getFirst().getRequestPayload();
+			final ImmutableByteArray requestPayload = identicalCommandEntity.get(0).getRequestPayload();
 			// Check if the identical command request payload is the same as the new request payload.
 			if (Objects.equals(requestContent, requestPayload)) {
 				LOGGER.warn("Request already processed, returning previously calculated payload. [correlationId: {}, contextId: {}, context: {}]",
 						correlationId, contextId, context);
-				return identicalCommandEntity.getFirst().getResponsePayload();
+				return identicalCommandEntity.get(0).getResponsePayload();
 			} else {
 				final String errorMessage = String.format(
 						"Similar request previously treated but for different request payload. [correlationId: %s, contextId: %s, context: %s, nodeId: %s]",

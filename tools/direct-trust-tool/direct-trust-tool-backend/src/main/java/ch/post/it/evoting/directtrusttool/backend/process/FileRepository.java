@@ -65,13 +65,6 @@ public class FileRepository {
 		}
 	}
 
-	public boolean isPresent(final Path fileName) {
-		checkNotNull(fileName);
-		final Path path = outputDirectory.resolve(fileName);
-
-		return Files.exists(path);
-	}
-
 	public void removeDirectory(final Path directory) {
 		final Path path = outputDirectory.resolve(directory);
 		if (Files.exists(path)) {

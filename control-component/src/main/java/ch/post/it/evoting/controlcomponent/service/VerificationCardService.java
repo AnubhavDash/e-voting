@@ -3,14 +3,12 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -27,6 +25,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardRepository;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
@@ -60,22 +59,21 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public void saveAll(final List<VerificationCard> verificationCards) {
+	public void saveAll(final ImmutableList<VerificationCard> verificationCards) {
 		checkNotNull(verificationCards);
-		checkArgument(verificationCards.stream().allMatch(Objects::nonNull));
 
-		final List<VerificationCardEntity> verificationCardEntities = verificationCards.stream()
+		final ImmutableList<VerificationCardEntity> verificationCardEntities = verificationCards.stream()
 				.map(this::verificationCardToEntity)
-				.toList();
+				.collect(toImmutableList());
 
 		verificationCardRepository.saveAll(verificationCardEntities);
 	}
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
-	public boolean existsNone(final List<String> verificationCardIds) {
+	public boolean existsNone(final ImmutableList<String> verificationCardIds) {
 		final Set<String> ids = checkNotNull(verificationCardIds).stream()
 				.map(Validations::validateUUID)
-				.collect(Collectors.toSet());
+				.collect(Collectors.toUnmodifiableSet());
 
 		return !verificationCardRepository.existsByVerificationCardIdIn(ids);
 	}

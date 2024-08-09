@@ -7,10 +7,9 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.function.Function;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -135,11 +134,11 @@ public class PartialDecryptPCCInput {
 					"CCRj Choice Return Codes encryption secret key and public key must have the same size.");
 
 			// Cross group checks.
-			final List<GqGroup> gqGroups = Arrays.asList(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
+			final ImmutableList<GqGroup> gqGroups = ImmutableList.of(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
 					encryptedPartialChoiceReturnCodes.getGroup(), ccrjChoiceReturnCodesEncryptionPublicKey.getGroup());
 			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input encryption groups must be the same.");
 
-			checkArgument(gqGroups.getFirst().hasSameOrderAs(ccrjChoiceReturnCodesEncryptionSecretKey.getGroup()),
+			checkArgument(gqGroups.get(0).hasSameOrderAs(ccrjChoiceReturnCodesEncryptionSecretKey.getGroup()),
 					"The secret key must have the same group order than the other inputs.");
 
 			// Keypair validation.

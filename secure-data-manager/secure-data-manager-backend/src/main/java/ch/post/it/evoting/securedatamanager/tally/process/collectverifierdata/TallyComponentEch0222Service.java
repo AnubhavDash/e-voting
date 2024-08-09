@@ -24,17 +24,14 @@ public class TallyComponentEch0222Service {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222Service.class);
 
-	private final TallyComponentDecryptService tallyComponentDecryptService;
 	private final EvotingConfigService evotingConfigService;
 	private final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository;
 	private final XmlNormalizer xmlNormalizer;
 
 	public TallyComponentEch0222Service(
-			final TallyComponentDecryptService tallyComponentDecryptService,
 			final EvotingConfigService evotingConfigService,
 			final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository,
 			final XmlNormalizer xmlNormalizer) {
-		this.tallyComponentDecryptService = tallyComponentDecryptService;
 		this.evotingConfigService = evotingConfigService;
 		this.tallyComponentEch0222FileRepository = tallyComponentEch0222FileRepository;
 		this.xmlNormalizer = xmlNormalizer;

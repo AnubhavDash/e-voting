@@ -73,7 +73,7 @@ class PrivateKeyXmlSignatureCommandLineIT {
 
 	@Test
 	@DisplayName("verify with valid configuration-anonymized signature logs success")
-	void verifyValidConfigurationAnonymizedSignatureLogsSuccess() throws URISyntaxException {
+	void verifyValidConfigurationAnonymizedSignatureLogsSuccess() {
 		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.VERIFY.name(), configurationAnonymized.toString());
 		assertTrue(logAppender.list.stream()
 				.map(ILoggingEvent::getMessage)

@@ -3,9 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
-import java.util.Comparator;
-import java.util.List;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
+import java.util.Comparator;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
@@ -27,10 +29,10 @@ public final class StandardQuestionTypeAdapter implements QuestionType {
 	}
 
 	@Override
-	public List<BallotQuestionType.BallotQuestionInfo> getBallotQuestionInfo() {
+	public ImmutableList<BallotQuestionType.BallotQuestionInfo> getBallotQuestionInfo() {
 		return standardQuestionType.getBallotQuestion().getBallotQuestionInfo().stream()
 				.sorted(Comparator.comparing(BallotQuestionType.BallotQuestionInfo::getLanguage))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	@Override
@@ -44,10 +46,10 @@ public final class StandardQuestionTypeAdapter implements QuestionType {
 	}
 
 	@Override
-	public List<AnswerType> getAnswer() {
+	public ImmutableList<AnswerType> getAnswer() {
 		return standardQuestionType.getAnswer().stream()
 				.sorted(Comparator.comparingInt(StandardAnswerType::getAnswerPosition))
 				.<AnswerType>map(StandardAnswerTypeAdapter::new)
-				.toList();
+				.collect(toImmutableList());
 	}
 }

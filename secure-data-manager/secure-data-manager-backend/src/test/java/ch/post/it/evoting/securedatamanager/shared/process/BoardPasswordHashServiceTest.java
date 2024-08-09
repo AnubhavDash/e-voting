@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,14 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
-
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -27,7 +26,7 @@ class BoardPasswordHashServiceTest {
 
 	private final SafePasswordHolder BOARD_PASSWORD_1 = new SafePasswordHolder("Password_LongBoardPassword1".toCharArray());
 	private final SafePasswordHolder BOARD_PASSWORD_2 = new SafePasswordHolder("Password_LongBoardPassword2".toCharArray());
-	private final List<SafePasswordHolder> BOARD_PASSWORDS = List.of(BOARD_PASSWORD_1, BOARD_PASSWORD_2);
+	private final ImmutableList<SafePasswordHolder> BOARD_PASSWORDS = ImmutableList.of(BOARD_PASSWORD_1, BOARD_PASSWORD_2);
 
 	private static BoardPasswordHashService boardPasswordHashService;
 
@@ -40,10 +39,12 @@ class BoardPasswordHashServiceTest {
 
 	@Test
 	void cyclicTest() {
-		final List<SafePasswordHolder> passwordsForHashing = BOARD_PASSWORDS.stream().map(SafePasswordHolder::copy).toList();
-		final List<ImmutableByteArray> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(passwordsForHashing));
+		final ImmutableList<SafePasswordHolder> passwordsForHashing = BOARD_PASSWORDS.stream()
+				.map(SafePasswordHolder::copy)
+				.collect(toImmutableList());
+		final ImmutableList<ImmutableByteArray> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(passwordsForHashing));
 		assertAll(
-				() -> assertTrue(boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.getFirst())),
+				() -> assertTrue(boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.get(0))),
 				() -> assertTrue(boardPasswordHashService.verifyPassword(BOARD_PASSWORD_2, hashes.get(1)))
 		);
 	}
@@ -52,7 +53,7 @@ class BoardPasswordHashServiceTest {
 	class HashPasswords {
 		@Test
 		void hashPasswordsHappyPath() {
-			final List<ImmutableByteArray> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(BOARD_PASSWORDS));
+			final ImmutableList<ImmutableByteArray> hashes = assertDoesNotThrow(() -> boardPasswordHashService.hashPasswords(BOARD_PASSWORDS));
 			assertEquals(2, hashes.size());
 		}
 
@@ -67,11 +68,12 @@ class BoardPasswordHashServiceTest {
 
 		@Test
 		void verifyPasswordHappyPath() {
-			final List<SafePasswordHolder> passwordsForHashing = BOARD_PASSWORDS.stream().map(SafePasswordHolder::copy).toList();
-			final List<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(passwordsForHashing);
+			final ImmutableList<SafePasswordHolder> passwordsForHashing = BOARD_PASSWORDS.stream().map(SafePasswordHolder::copy)
+					.collect(toImmutableList());
+			final ImmutableList<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(passwordsForHashing);
 			assertAll(
 					() -> assertTrue(
-							boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.getFirst())),
+							boardPasswordHashService.verifyPassword(BOARD_PASSWORD_1, hashes.get(0))),
 					() -> assertTrue(
 							boardPasswordHashService.verifyPassword(BOARD_PASSWORD_2, hashes.get(1)))
 			);
@@ -84,9 +86,9 @@ class BoardPasswordHashServiceTest {
 
 		@Test
 		void verifyPasswordInvalidBoardMemberHashThrows() {
-			final List<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(BOARD_PASSWORDS);
+			final ImmutableList<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(BOARD_PASSWORDS);
 			final SafePasswordHolder invalidPassword = new SafePasswordHolder("invalid".toCharArray());
-			final ImmutableByteArray passwordHash = hashes.getFirst();
+			final ImmutableByteArray passwordHash = hashes.get(0);
 			assertFalse(boardPasswordHashService.verifyPassword(invalidPassword, passwordHash));
 		}
 	}

@@ -5,6 +5,7 @@ package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
@@ -27,7 +28,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.security.SignatureException;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -70,6 +71,7 @@ import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -340,18 +342,20 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 	 */
 	private VoteData prepareVote(final int numberOfVoters) {
 		// GenKeysCCR
-		final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(psi_sup))
+		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(psi_sup))
 				.limit(NODE_IDS.size())
-				.toList();
+				.collect(toImmutableList());
 
 		// GenVerDat
 		final String question1 = "question1";
 		final String question2 = "question2";
 		final String election1 = "election1";
-		final List<String> correctnessInformation = List.of(question1, question1, question1, question2, question2, question2,
+		final ImmutableList<String> correctnessInformation = ImmutableList.of(question1, question1, question1, question2, question2, question2,
 				election1, election1, election1, election1);
-		final List<String> actualVotingOptions = List.of("Q1_YES", "Q1_NO", "Q1_EMPTY", "Q2_YES", "Q2_NO", "Q2_EMPTY", "A", "B", "C", "D");
-		final List<String> semanticInformation = List.of("NON_BLANK|Q1|YES", "NON_BLANK|Q1|NO", "BLANK|Q1|EMPTY", "NON_BLANK|Q2|YES",
+		final ImmutableList<String> actualVotingOptions = ImmutableList.of("Q1_YES", "Q1_NO", "Q1_EMPTY", "Q2_YES", "Q2_NO", "Q2_EMPTY", "A", "B",
+				"C", "D");
+		final ImmutableList<String> semanticInformation = ImmutableList.of("NON_BLANK|Q1|YES", "NON_BLANK|Q1|NO", "BLANK|Q1|EMPTY",
+				"NON_BLANK|Q2|YES",
 				"NON_BLANK|Q2|NO", "BLANK|Q2|EMPTY", "NON_BLANK|A", "NON_BLANK|B", "NON_BLANK|C", "BLANK|D");
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getSmallPrimeGroupMembers(gqGroup, correctnessInformation.size());
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(actualVotingOptions, encodedVotingOptions,
@@ -368,16 +372,17 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		// Save election event context.
 		electionContextService.save(electionEventContext);
 
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		final VerificationData verificationData = genPcc(random, numberOfVoters, encodedVotingOptions, primesMappingTable, electionEventId);
 
 		// Save pcc allow list, which is normally done in the GenEncLongCodeSharesProcessor
-		final List<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = verificationData.pccAllowList.stream()
+		final ImmutableList<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = verificationData.pccAllowList.stream()
 				.map(partialChoiceCode -> new PCCAllowListEntryEntity(verificationCardSetService.getVerificationCardSet(verificationCardSetId),
-						partialChoiceCode, 0)).toList();
+						partialChoiceCode, 0))
+				.collect(toImmutableList());
 		pccAllowListEntryService.saveAll(partialChoiceReturnCodeAllowList);
 
-		final String verificationCardId = verificationData.verificationCardIds().getFirst();
+		final String verificationCardId = verificationData.verificationCardIds().get(0);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final ElGamalMultiRecipientPrivateKey verificationCardSecretKey = new ElGamalMultiRecipientPrivateKey(
 				GroupVector.of(verificationData.verificationCardSecretKeys().getFirst()));
@@ -410,12 +415,11 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		// CreateVote
 		final PrimesMappingTable primesMappingTable = voteData.primesMappingTable;
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = voteData.encodedVotingOptions;
-		final List<PrimeGqElement> selectedEncodedVotingOptionsList = new ArrayList<>();
-		for (final int i : selections) {
-			selectedEncodedVotingOptionsList.add(encodedVotingOptions.get(i));
-		}
+		final ImmutableList<PrimeGqElement> selectedEncodedVotingOptionsList = Arrays.stream(selections)
+				.mapToObj(encodedVotingOptions::get)
+				.collect(toImmutableList());
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionsList);
-		final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = voteData.ccrEncryptionKeyPairs;
+		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = voteData.ccrEncryptionKeyPairs;
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrEncryptionPublicKeys = ccrEncryptionKeyPairs.stream()
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
@@ -434,10 +438,10 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		encryptedVerifiableVoteService.save(vote);
 
 		// PartialDecryptPCC
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = genControlComponentPartialDecryptPayloads(
+		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = genControlComponentPartialDecryptPayloads(
 				contextIds, primesMappingTable, electionPublicKey, ccrEncryptionKeyPairs, vote);
 
-		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC1 = controlComponentPartialDecryptPayloads.getFirst()
+		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC1 = controlComponentPartialDecryptPayloads.get(0)
 				.getPartiallyDecryptedEncryptedPCC();
 		partiallyDecryptedPCCService.save(partiallyDecryptedEncryptedPCC1);
 
@@ -448,7 +452,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		final String electionEventId = contextIds.electionEventId();
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, zqGroupGenerator.genRandomZqElementMember(),
-				ccrEncryptionKeyPairs.getFirst());
+				ccrEncryptionKeyPairs.get(0));
 		ccrjReturnCodesKeysService.save(ccrjReturnCodesKeys);
 
 		return new ImmutableByteArray(objectMapper.writeValueAsBytes(combinedControlComponentPartialDecryptPayload));
@@ -475,10 +479,10 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 
 		final int n = p_tilde.size();
 
-		final List<String> tau = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable, List.of());
+		final ImmutableList<String> tau = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable, ImmutableList.emptyList());
 
 		// Algorithm.
-		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
+		final ImmutableList<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
 					final String vc_id = random.genRandomString(ID_LENGTH, base16Alphabet);
 					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
@@ -499,20 +503,24 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 						pCC_id_elements.add(pCC_id_k);
 					}
 
-					return new VerificationData(List.of(vc_id), GroupVector.from(pCC_id_elements), L_pCC_id, GroupVector.of(k_id));
+					return new VerificationData(ImmutableList.of(vc_id), GroupVector.from(pCC_id_elements), ImmutableList.from(L_pCC_id),
+							GroupVector.of(k_id));
 				})
-				.toList();
+				.collect(toImmutableList());
 
-		final List<String> vc_ids = verificationData.stream().flatMap(veDa -> veDa.verificationCardIds.stream()).toList();
+		final ImmutableList<String> vc_ids = verificationData.stream()
+				.flatMap(veDa -> veDa.verificationCardIds.stream())
+				.collect(toImmutableList());
 		final GroupVector<GqElement, GqGroup> pCC_elements = verificationData.stream().flatMap(veDa -> veDa.partialChoiceReturnCodes.stream())
 				.collect(GroupVector.toGroupVector());
-		final List<String> L_pCC = verificationData.stream().flatMap(v -> v.pccAllowList.stream()).toList();
-		final ArrayList<String> L_pCC_sorted = new ArrayList<>(L_pCC);
-		Collections.sort(L_pCC_sorted);
+		final ImmutableList<String> L_pCC = verificationData.stream()
+				.flatMap(v -> v.pccAllowList.stream())
+				.sorted()
+				.collect(toImmutableList());
 		final GroupVector<ZqElement, ZqGroup> k = verificationData.stream().flatMap(veDa -> veDa.verificationCardSecretKeys.stream())
 				.collect(GroupVector.toGroupVector());
 
-		return new VerificationData(vc_ids, pCC_elements, L_pCC_sorted, k);
+		return new VerificationData(vc_ids, pCC_elements, L_pCC, k);
 	}
 
 	/**
@@ -527,7 +535,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 	 */
 	private EncryptedVerifiableVote createVote(final ContextIds contextIds,
 			final GroupVector<PrimeGqElement, GqGroup> selectedVotingOptions, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs, final ZqElement verificationCardSetSecretKey,
+			final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs, final ZqElement verificationCardSetSecretKey,
 			final PrimesMappingTable primesMappingTable) {
 		final ZeroKnowledgeProof zkp = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
@@ -549,25 +557,25 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		final ElGamalMultiRecipientCiphertext e2 = elGamal.getCiphertext(new ElGamalMultiRecipientMessage(pccId), rPrime,
 				ccrEncryptionPublicKey);
 
-		final ElGamalMultiRecipientCiphertext e1Tilde = ElGamalMultiRecipientCiphertext.create(e1.getGamma(), List.of(e1.getPhis().getFirst()))
+		final ElGamalMultiRecipientCiphertext e1Tilde = ElGamalMultiRecipientCiphertext.create(e1.getGamma(), GroupVector.of(e1.getPhis().getFirst()))
 				.getCiphertextExponentiation(verificationCardSetSecretKey);
 		final GqElement e2TildePhi = e2.getPhis().stream().reduce(gqGroup.getIdentity(), GqElement::multiply);
-		final ElGamalMultiRecipientCiphertext e2Tilde = ElGamalMultiRecipientCiphertext.create(e2.getGamma(), List.of(e2TildePhi));
+		final ElGamalMultiRecipientCiphertext e2Tilde = ElGamalMultiRecipientCiphertext.create(e2.getGamma(), GroupVector.of(e2TildePhi));
 
 		final GqElement publicKId = gqGroup.getGenerator().exponentiate(verificationCardSetSecretKey);
 
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
-		final List<String> sigma = pTable.stream()
+		final ImmutableList<String> sigma = pTable.stream()
 				.map(PrimesMappingTableEntry::semanticInformation)
-				.toList();
-		final List<String> v_tilde = pTable.stream()
+				.collect(toImmutableList());
+		final ImmutableList<String> v_tilde = pTable.stream()
 				.map(PrimesMappingTableEntry::actualVotingOption)
-				.toList();
+				.collect(toImmutableList());
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde = pTable.stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
-		final List<String> iAux = Streams.concat(
+		final ImmutableList<String> iAux = Streams.concat(
 				Stream.of("CreateVote"),
 				Stream.of(electionEventId),
 				Stream.of(verificationCardId),
@@ -579,19 +587,19 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 				v_tilde.stream(),
 				Stream.of("SemanticInformation"),
 				sigma.stream()
-		).toList();
+		).collect(toImmutableList());
 
 		final ExponentiationProof piExp = zkp.genExponentiationProof(
-				GroupVector.from(List.of(gqGroup.getGenerator(), e1.getGamma(), e1.getPhis().getFirst())),
+				GroupVector.from(ImmutableList.of(gqGroup.getGenerator(), e1.getGamma(), e1.getPhis().getFirst())),
 				verificationCardSetSecretKey,
-				GroupVector.from(List.of(publicKId, e1Tilde.getGamma(), e1Tilde.getPhis().getFirst())),
+				GroupVector.from(ImmutableList.of(publicKId, e1Tilde.getGamma(), e1Tilde.getPhis().getFirst())),
 				iAux);
 
 		final GqElement pkCCRTilde = ccrEncryptionPublicKey.stream().limit(selectedVotingOptions.size())
 				.reduce(gqGroup.getIdentity(), GqElement::multiply);
 
 		final PlaintextEqualityProof piEqEnc = zkp.genPlaintextEqualityProof(e1Tilde, e2Tilde, electionPublicKey.get(0), pkCCRTilde,
-				GroupVector.from(List.of(r.multiply(verificationCardSetSecretKey), rPrime)), iAux);
+				GroupVector.from(ImmutableList.of(r.multiply(verificationCardSetSecretKey), rPrime)), iAux);
 
 		return new EncryptedVerifiableVote(new ContextIds(electionEventId, verificationCardSetId, verificationCardId), e1, e1Tilde, e2, piExp,
 				piEqEnc);
@@ -610,9 +618,9 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 	 * @param vote                                    an {@link EncryptedVerifiableVote}
 	 * @return the list of {@link ControlComponentPartialDecryptPayload}s
 	 */
-	private List<ControlComponentPartialDecryptPayload> genControlComponentPartialDecryptPayloads(final ContextIds contextIds,
+	private ImmutableList<ControlComponentPartialDecryptPayload> genControlComponentPartialDecryptPayloads(final ContextIds contextIds,
 			final PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final List<ElGamalMultiRecipientKeyPair> ccrjChoiceReturnCodesEncryptionKeyPairs, final EncryptedVerifiableVote vote) {
+			final ImmutableList<ElGamalMultiRecipientKeyPair> ccrjChoiceReturnCodesEncryptionKeyPairs, final EncryptedVerifiableVote vote) {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -676,19 +684,19 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 						throw new RuntimeException(e);
 					}
 				})
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	record VoteData(ContextIds contextIds,
 					PrimesMappingTable primesMappingTable,
 					GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
-					List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs,
+					ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs,
 					VerificationData verificationData) {
 
 	}
 
-	record VerificationData(List<String> verificationCardIds, GroupVector<GqElement, GqGroup> partialChoiceReturnCodes,
-							List<String> pccAllowList,
+	record VerificationData(ImmutableList<String> verificationCardIds, GroupVector<GqElement, GqGroup> partialChoiceReturnCodes,
+							ImmutableList<String> pccAllowList,
 							GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys) {
 
 	}

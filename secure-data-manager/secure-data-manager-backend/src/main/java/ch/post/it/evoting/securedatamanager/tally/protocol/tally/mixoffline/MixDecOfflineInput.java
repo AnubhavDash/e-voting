@@ -5,8 +5,7 @@ package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -22,7 +21,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
  * </ul>
  */
 public record MixDecOfflineInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
-								 List<SafePasswordHolder> electoralBoardMembersPasswords) {
+								 ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
 
 	public MixDecOfflineInput {
 		checkNotNull(partiallyDecryptedVotes);

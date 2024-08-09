@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -10,13 +11,13 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -78,7 +79,7 @@ public class ElectionEventContextService {
 		LOGGER.info("Election event context successfully saved. [electionEventId: {}]", electionEventId);
 
 		// Save verification card sets.
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
 	}
 
@@ -90,14 +91,14 @@ public class ElectionEventContextService {
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
 
-		final List<String> domainsOfInfluence = verificationCardSetEntity.getDomainsOfInfluence();
+		final ImmutableList<String> domainsOfInfluence = verificationCardSetEntity.getDomainsOfInfluence();
 
-		final List<VoteTexts> votesTexts = electionEventContextEntity.getVotesTexts().stream()
+		final ImmutableList<VoteTexts> votesTexts = electionEventContextEntity.getVotesTexts().stream()
 				.filter(voteTexts -> domainsOfInfluence.contains(voteTexts.domainOfInfluence()))
-				.toList();
-		final List<ElectionTexts> electionsTexts = electionEventContextEntity.getElectionsTexts().stream()
+				.collect(toImmutableList());
+		final ImmutableList<ElectionTexts> electionsTexts = electionEventContextEntity.getElectionsTexts().stream()
 				.filter(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence()))
-				.toList();
+				.collect(toImmutableList());
 
 		return new VotesElectionsTexts(votesTexts, electionsTexts);
 	}
@@ -105,7 +106,7 @@ public class ElectionEventContextService {
 	/**
 	 * Encapsulates the {@link VoteTexts} and {@link ElectionTexts} lists.
 	 */
-	public record VotesElectionsTexts(List<VoteTexts> votesTexts, List<ElectionTexts> electionsTexts) {}
+	public record VotesElectionsTexts(ImmutableList<VoteTexts> votesTexts, ImmutableList<ElectionTexts> electionsTexts) {}
 
 	/**
 	 * Gets the election event context entity.
@@ -136,8 +137,8 @@ public class ElectionEventContextService {
 	 * Retrieves all election events.
 	 */
 	@Transactional
-	public List<ElectionEventDTO> retrieveAll() {
-		return electionEventContextRepository.findAllElectionEvents();
+	public ImmutableList<ElectionEventDTO> retrieveAll() {
+		return ImmutableList.from(electionEventContextRepository.findAllElectionEvents());
 	}
 
 	/**

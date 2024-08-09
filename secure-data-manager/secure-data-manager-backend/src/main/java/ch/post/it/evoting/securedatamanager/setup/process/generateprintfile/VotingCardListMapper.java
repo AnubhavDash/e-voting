@@ -108,7 +108,7 @@ public class VotingCardListMapper {
 					final VoterReturnCodes voterReturnCodes = voterReturnCodesMap.get(voterInitialCodes.verificationCardId());
 					final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap = voterReturnCodes.choiceReturnCodesToEncodedVotingOptions()
 							.stream()
-							.collect(Collectors.toMap(ChoiceReturnCodeToEncodedVotingOptionEntry::encodedVotingOption,
+							.collect(Collectors.toUnmodifiableMap(ChoiceReturnCodeToEncodedVotingOptionEntry::encodedVotingOption,
 									ChoiceReturnCodeToEncodedVotingOptionEntry::choiceReturnCode));
 					final PrimesMappingTable primesMappingTable = primesMappingTableMap.get(voterInitialCodesByVcs.verificationCardSetId());
 
@@ -373,7 +373,7 @@ public class VotingCardListMapper {
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 				.map(PrimesMappingTableEntry::actualVotingOption)
 				.filter(actualVotingOption -> actualVotingOption.startsWith(electionIdentification))
-				.collect(Collectors.toSet());
+				.collect(Collectors.toUnmodifiableSet());
 		checkState(allWriteInAliases.size() == configurationElectionInformationType.getWriteInCandidate().size(),
 				"The number of write-in aliases must be equal to the number of write-in candidates for the election. [electionIdentification: %s]",
 				electionIdentification);

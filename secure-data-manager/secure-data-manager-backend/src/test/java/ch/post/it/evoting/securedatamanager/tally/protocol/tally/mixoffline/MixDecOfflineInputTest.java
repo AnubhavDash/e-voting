@@ -6,11 +6,11 @@ package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -24,7 +24,7 @@ class MixDecOfflineInputTest {
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
 
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
-	private List<SafePasswordHolder> electoralBoardMembersPasswords;
+	private ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords;
 
 	@BeforeEach
 	void setupEach() {
@@ -32,7 +32,7 @@ class MixDecOfflineInputTest {
 		final int numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
-		electoralBoardMembersPasswords = List.of(new SafePasswordHolder("Password_ElectoralBoard1_2".toCharArray()),
+		electoralBoardMembersPasswords = ImmutableList.of(new SafePasswordHolder("Password_ElectoralBoard1_2".toCharArray()),
 				new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray()));
 	}
 
@@ -44,7 +44,8 @@ class MixDecOfflineInputTest {
 
 	@Test
 	void constructWithInvalidPasswordsThrows() {
-		final List<SafePasswordHolder> invalidElectoralBoardMembersPasswords = List.of(new SafePasswordHolder("invalid".toCharArray()),
+		final ImmutableList<SafePasswordHolder> invalidElectoralBoardMembersPasswords = ImmutableList.of(
+				new SafePasswordHolder("invalid".toCharArray()),
 				new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray()));
 		assertThrows(IllegalArgumentException.class, () -> new MixDecOfflineInput(partiallyDecryptedVotes, invalidElectoralBoardMembersPasswords));
 	}

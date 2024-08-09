@@ -10,11 +10,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.SortedMap;
 
 import com.google.common.collect.ImmutableSortedMap;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 /**
  * Regroups the outputs produced by the GenCMTable algorithm.
@@ -26,8 +26,8 @@ import com.google.common.collect.ImmutableSortedMap;
  * </ul>
  */
 @SuppressWarnings("java:S115")
-public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable, List<List<String>> shortChoiceReturnCodes,
-							   List<String> shortVoteCastReturnCodes) {
+public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable, ImmutableList<ImmutableList<String>> shortChoiceReturnCodes,
+							   ImmutableList<String> shortVoteCastReturnCodes) {
 
 	private static final int l_HB64 = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 
@@ -48,15 +48,11 @@ public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable
 	 */
 	public GenCMTableOutput {
 		returnCodesMappingTable = ImmutableSortedMap.copyOf(checkNotNull(returnCodesMappingTable));
-		shortChoiceReturnCodes = checkNotNull(shortChoiceReturnCodes).stream()
-				.map(List::copyOf)
-				.toList();
-		shortVoteCastReturnCodes = List.copyOf(checkNotNull(shortVoteCastReturnCodes));
 
 		// Not empty lists check
 		checkArgument(!returnCodesMappingTable.isEmpty(), "Return Codes Mapping table must not be empty.");
 		checkArgument(!shortChoiceReturnCodes.isEmpty(), "Short Choice Return Codes must not be empty.");
-		checkArgument(shortChoiceReturnCodes.stream().map(List::size).allMatch(size -> size > 0),
+		checkArgument(shortChoiceReturnCodes.stream().map(ImmutableList::size).allMatch(size -> size > 0),
 				"Short Choice Return Codes must not contain empty lists.");
 		checkArgument(!shortVoteCastReturnCodes.isEmpty(), "Vote Cast Return Codes must not be empty.");
 
@@ -71,7 +67,7 @@ public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable
 						GenCMTableAlgorithm.ENCODED_CHOICE_RETURN_CODE_LENGTH, GenCMTableAlgorithm.ENCODED_CAST_RETURN_CODE_LENGTH));
 		checkArgument(
 				shortChoiceReturnCodes.stream().flatMap(
-						Collection::stream).allMatch(cc -> cc.length() == SHORT_CHOICE_RETURN_CODE_LENGTH),
+						ImmutableList::stream).allMatch(cc -> cc.length() == SHORT_CHOICE_RETURN_CODE_LENGTH),
 				String.format("Short Choice Return Codes values must have a length of %s.", SHORT_CHOICE_RETURN_CODE_LENGTH));
 		checkArgument(shortVoteCastReturnCodes.stream().allMatch(vcc -> vcc.length() == SHORT_VOTE_CAST_RETURN_CODE_LENGTH),
 				String.format("Short Vote Cast Return Codes values must have a length of %s.", SHORT_VOTE_CAST_RETURN_CODE_LENGTH));
@@ -89,16 +85,6 @@ public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable
 	@Override
 	public SortedMap<String, String> returnCodesMappingTable() {
 		return returnCodesMappingTable;
-	}
-
-	@Override
-	public List<List<String>> shortChoiceReturnCodes() {
-		return shortChoiceReturnCodes.stream().map(List::copyOf).toList();
-	}
-
-	@Override
-	public List<String> shortVoteCastReturnCodes() {
-		return List.copyOf(shortVoteCastReturnCodes);
 	}
 
 }

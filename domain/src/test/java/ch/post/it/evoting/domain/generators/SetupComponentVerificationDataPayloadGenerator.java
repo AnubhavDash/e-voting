@@ -3,14 +3,15 @@
  */
 package ch.post.it.evoting.domain.generators;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -56,15 +57,15 @@ public class SetupComponentVerificationDataPayloadGenerator {
 			final int totalNumberOfVotingOptions) {
 		final int numberOfVotingCards = 2;
 
-		final List<SetupComponentVerificationData> setupComponentVerificationData = Stream.generate(
+		final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData = Stream.generate(
 						() -> generateSetupComponentVerificationData(totalNumberOfVotingOptions))
 				.limit(numberOfVotingCards)
-				.toList();
+				.collect(toImmutableList());
 
-		final List<String> partialChoiceReturnCodesAllowList = Stream.generate(
+		final ImmutableList<String> partialChoiceReturnCodesAllowList = Stream.generate(
 						() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 				.limit((long) totalNumberOfVotingOptions * numberOfVotingCards)
-				.toList();
+				.collect(toImmutableList());
 
 		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(electionEventId,
 				verificationCardSetId, partialChoiceReturnCodesAllowList, 1, encryptionGroup, setupComponentVerificationData);

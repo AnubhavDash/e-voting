@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
@@ -11,7 +12,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -22,6 +22,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -97,8 +98,8 @@ public class GenCMTableAlgorithm {
 
 		// Context.
 		final String ee = context.getElectionEventId();
-		final List<String> vc = context.getVerificationCardIds();
-		final List<String> tau = context.getCorrectnessInformation();
+		final ImmutableList<String> vc = context.getVerificationCardIds();
+		final ImmutableList<String> tau = context.getCorrectnessInformation();
 		final int n_max = context.getMaximumNumberOfVotingOptions();
 
 		// Input.
@@ -122,12 +123,12 @@ public class GenCMTableAlgorithm {
 		// Operation.
 		final Map<String, String> CMtable = new ConcurrentHashMap<>();
 
-		record ReturnCodes(List<String> CC_id, String VCC) {
+		record ReturnCodes(ImmutableList<String> CC_id, String VCC) {
 		}
 
-		final List<ReturnCodes> returnCodes = IntStream.range(0, N_E).parallel()
+		final ImmutableList<ReturnCodes> returnCodes = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
-					final List<String> CC_id = random.genUniqueDecimalStrings(L_CC, n);
+					final ImmutableList<String> CC_id = random.genUniqueDecimalStrings(L_CC, n);
 					final ElGamalMultiRecipientMessage pC_id = elGamal.getMessage(c_pC.get(id), sk_setup);
 
 					final String vc_id = vc.get(id);
@@ -136,10 +137,10 @@ public class GenCMTableAlgorithm {
 						final ImmutableByteArray lCC_id_k = hash.recursiveHash(pC_id.get(k), HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(tau.get(k)));
 
-						final ImmutableByteArray skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTES_LENGTH);
+						final ImmutableByteArray skcc_id_k = keyDerivation.KDF(lCC_id_k, ImmutableList.emptyList(), KEY_DERIVATION_BYTES_LENGTH);
 
 						final SymmetricCiphertext ctCC_id_k = symmetric.genCiphertextSymmetric(skcc_id_k, Conversions.stringToByteArray(CC_id.get(k)),
-								List.of());
+								ImmutableList.emptyList());
 
 						final String lCC_id_k_HB64 = base64.base64Encode(hash.recursiveHash(lCC_id_k));
 						final String ctCC_id_k_B64 = base64.base64Encode(ImmutableByteArray.concat(ctCC_id_k.ciphertext(), ctCC_id_k.nonce()));
@@ -152,9 +153,10 @@ public class GenCMTableAlgorithm {
 
 					final String VCC_id = random.genUniqueDecimalStrings(L_VCC, 1).get(0);
 
-					final ImmutableByteArray skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
+					final ImmutableByteArray skvcc_id = keyDerivation.KDF(lVCC_id, ImmutableList.emptyList(), KEY_DERIVATION_BYTES_LENGTH);
 
-					final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id), List.of());
+					final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id),
+							ImmutableList.emptyList());
 
 					final String lVCC_id_HB64 = base64.base64Encode(hash.recursiveHash(lVCC_id));
 					final String ctVCC_id_B64 = base64.base64Encode(ImmutableByteArray.concat(ctVCC_id.ciphertext(), ctVCC_id.nonce()));
@@ -162,10 +164,10 @@ public class GenCMTableAlgorithm {
 
 					return new ReturnCodes(CC_id, VCC_id);
 				})
-				.toList();
+				.collect(toImmutableList());
 
-		final List<List<String>> CC = returnCodes.stream().map(ReturnCodes::CC_id).toList();
-		final List<String> VCC = returnCodes.stream().map(ReturnCodes::VCC).toList();
+		final ImmutableList<ImmutableList<String>> CC = returnCodes.stream().map(ReturnCodes::CC_id).collect(toImmutableList());
+		final ImmutableList<String> VCC = returnCodes.stream().map(ReturnCodes::VCC).collect(toImmutableList());
 
 		// Order(CMtable, 1). The TreeMap reorders the entries by their key to ensure that the original order of insertion is completely lost.
 		final SortedMap<String, String> ordered_CMtable = new TreeMap<>(CMtable);

@@ -3,10 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
@@ -47,9 +47,9 @@ public class DownloadService {
 
 		LOGGER.debug("Downloading voting card sets... [electionEventId: {}]", electionEventId);
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTED);
+		final ImmutableList<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTED);
 
-		final List<WorkflowTask> workflowTasks = votingCardSetIds.stream()
+		final ImmutableList<WorkflowTask> workflowTasks = votingCardSetIds.stream()
 				.map(votingCardSetId ->
 						new WorkflowTask(
 								() -> votingCardSetDownloadService.download(votingCardSetId, electionEventId),
@@ -59,7 +59,7 @@ public class DownloadService {
 										electionEventId, votingCardSetId, throwable)
 						)
 				)
-				.toList();
+				.collect(toImmutableList());
 
 		if (sequential) {
 			workflowStepRunner.runSequential(DOWNLOAD, workflowTasks);

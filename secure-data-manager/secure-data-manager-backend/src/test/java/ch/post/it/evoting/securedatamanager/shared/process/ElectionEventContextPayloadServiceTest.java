@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -31,6 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -265,7 +265,7 @@ class ElectionEventContextPayloadServiceTest {
 			final Map<String, PrimesMappingTable> allPrimesMappingTables = electionEventContextPayloadService.loadAllPrimesMappingTables(
 					electionEventId);
 
-			final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
+			final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts();
 			assertEquals(verificationCardSetContexts.size(), allPrimesMappingTables.size());
 			assertTrue(verificationCardSetContexts.stream()
@@ -273,7 +273,7 @@ class ElectionEventContextPayloadServiceTest {
 					.allMatch(allPrimesMappingTables::containsKey));
 			assertEquals(verificationCardSetContexts.stream()
 							.map(VerificationCardSetContext::getPrimesMappingTable)
-							.collect(Collectors.toSet()),
+							.collect(Collectors.toUnmodifiableSet()),
 					new HashSet<>(allPrimesMappingTables.values()));
 		}
 
@@ -304,7 +304,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableExistingElectionEvent() {
 			final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.getFirst();
+					.get(0);
 			final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(
 					electionEventId, verificationCardSetContext.getVerificationCardSetId());
 
@@ -316,7 +316,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableInvalidElectionEventId() {
 			final String verificationCardSetId = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.getFirst()
+					.get(0)
 					.getVerificationCardSetId();
 			assertThrows(FailedValidationException.class,
 					() -> electionEventContextPayloadService.loadPrimesMappingTable(INVALID_ID, verificationCardSetId));
@@ -329,7 +329,7 @@ class ElectionEventContextPayloadServiceTest {
 		void loadPrimesMappingTableMissingPayload() {
 			final String verificationCardSetId = electionEventContextPayload.getElectionEventContext()
 					.verificationCardSetContexts()
-					.getFirst()
+					.get(0)
 					.getVerificationCardSetId();
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventContextPayloadService.loadPrimesMappingTable(NOT_EXISTING_ELECTION_EVENT_PAYLOAD, verificationCardSetId));

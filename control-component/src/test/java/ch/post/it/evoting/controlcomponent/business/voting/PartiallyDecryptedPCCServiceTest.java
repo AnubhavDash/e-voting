@@ -13,7 +13,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.UncheckedIOException;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +36,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.PartiallyDecryptedPCCRepository;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -170,7 +170,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setVerificationCardSetAlias("alias-" + verificationCardSetId)
 					.setVerificationCardSetDescription("Description " + verificationCardSetId)
-					.setDomainsOfInfluence(List.of("domain1", "domain2"))
+					.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 					.setElectionEventEntity(electionEventEntity)
 					.build();
 

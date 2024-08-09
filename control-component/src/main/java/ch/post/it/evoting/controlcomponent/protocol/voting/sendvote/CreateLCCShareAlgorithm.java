@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
@@ -16,6 +15,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
@@ -81,7 +81,7 @@ public class CreateLCCShareAlgorithm {
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
 		final String vc_id = context.verificationCardId();
-		final List<String> tau_hat = context.blankCorrectnessInformation();
+		final ImmutableList<String> tau_hat = context.blankCorrectnessInformation();
 		final int psi = tau_hat.size();
 
 		// Input.
@@ -104,7 +104,7 @@ public class CreateLCCShareAlgorithm {
 		// Operation.
 		final ImmutableByteArray PRK = integerToByteArray(k_j_prime.getValue());
 
-		final List<String> info = List.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
+		final ImmutableList<String> info = ImmutableList.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
 
 		final ZqElement k_j_id = keyDerivation.KDFToZq(PRK, info, q);
 

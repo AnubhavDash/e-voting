@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
@@ -12,7 +13,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Optional;
 
 import jakarta.json.Json;
@@ -33,6 +33,7 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupEvotingConfigFileRepository;
@@ -153,11 +154,11 @@ public class PreConfigureRepository {
 			final JsonObject result = jsonBuilderResult.build();
 			final JsonArray arrayVotingCardSets = result.getJsonArray(JsonConstants.VOTING_CARD_SETS);
 			if (!arrayVotingCardSets.isEmpty()) {
-				updateVotingCardSets(arrayVotingCardSets.getValuesAs(JsonString.class));
+				updateVotingCardSets(ImmutableList.from(arrayVotingCardSets.getValuesAs(JsonString.class)));
 			}
 			final JsonArray arrayElectoralBoards = result.getJsonArray(JsonConstants.ELECTORAL_BOARDS);
 			if (!arrayElectoralBoards.isEmpty()) {
-				updateElectoralBoards(arrayElectoralBoards.getValuesAs(JsonString.class));
+				updateElectoralBoards(ImmutableList.from(arrayElectoralBoards.getValuesAs(JsonString.class)));
 			}
 		}
 	}
@@ -273,13 +274,13 @@ public class PreConfigureRepository {
 		return resultId;
 	}
 
-	private void updateVotingCardSets(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).toList();
+	private void updateVotingCardSets(final ImmutableList<JsonString> ids) {
+		final ImmutableList<String> list = ids.stream().map(JsonString::getString).collect(toImmutableList());
 		votingCardSetRepository.updateRelatedBallotBox(list);
 	}
 
-	private void updateElectoralBoards(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).toList();
+	private void updateElectoralBoards(final ImmutableList<JsonString> ids) {
+		final ImmutableList<String> list = ids.stream().map(JsonString::getString).collect(toImmutableList());
 		electoralBoardRepository.updateRelatedBallotBox(list);
 	}
 

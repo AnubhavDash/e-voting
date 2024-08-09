@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DECRYPT;
@@ -10,7 +11,6 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.stream.IntStream;
@@ -20,8 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
@@ -71,35 +70,36 @@ public class DecryptService {
 		this.verifyElectoralBoardPasswordService = verifyElectoralBoardPasswordService;
 	}
 
-	public void decrypt(final String electionEventId, final List<String> ballotBoxIds, final List<SafePasswordHolder> electoralBoardPasswords) {
+	public void decrypt(final String electionEventId, final ImmutableList<String> ballotBoxIds,
+			final ImmutableList<SafePasswordHolder> electoralBoardPasswords) {
 		validateUUID(electionEventId);
-		final List<String> ballotBoxIdsCopy = checkNotNull(ballotBoxIds).stream().map(Validations::validateUUID).toList();
-		checkNotNull(electoralBoardPasswords).forEach(Preconditions::checkNotNull);
+		checkNotNull(ballotBoxIds).forEach(Validations::validateUUID);
+		checkNotNull(electoralBoardPasswords);
 		checkArgument(electoralBoardPasswords.size() >= 2, "There must be at least two passwords.");
 
 		// Create a safe copy of the passwords for validations.
-		final List<SafePasswordHolder> electoralBoardPasswordsCopyForValidation = electoralBoardPasswords.stream()
+		final ImmutableList<SafePasswordHolder> electoralBoardPasswordsCopyForValidation = electoralBoardPasswords.stream()
 				.map(SafePasswordHolder::copy)
-				.toList();
+				.collect(toImmutableList());
 
 		// Create a safe copy of the passwords for decryption.
-		final List<SafePasswordHolder> electoralBoardPasswordsCopyForDecryption = electoralBoardPasswords.stream()
+		final ImmutableList<SafePasswordHolder> electoralBoardPasswordsCopyForDecryption = electoralBoardPasswords.stream()
 				.map(SafePasswordHolder::copy)
-				.toList();
+				.collect(toImmutableList());
 
 		// Wipe the passwords after usage.
 		electoralBoardPasswords.forEach(SafePasswordHolder::clear);
 
 		validatePasswords(electionEventId, electoralBoardPasswordsCopyForValidation)
-				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIdsCopy, electoralBoardPasswordsCopyForDecryption));
+				.thenRun(() -> performDecrypt(electionEventId, ballotBoxIds, electoralBoardPasswordsCopyForDecryption));
 	}
 
-	public List<BallotBox> getBallotBoxes(final String electionEventId) {
+	public ImmutableList<BallotBox> getBallotBoxes(final String electionEventId) {
 		validateUUID(electionEventId);
 		return ballotBoxService.getBallotBoxes(electionEventId);
 	}
 
-	public List<BallotBoxTestVote> getBallotBoxTestVotes(final String electionEventId) {
+	public ImmutableList<BallotBoxTestVote> getBallotBoxTestVotes(final String electionEventId) {
 		validateUUID(electionEventId);
 		return getBallotBoxes(electionEventId).stream()
 				.filter(ballotBox -> ballotBox.status().equals(BallotBoxStatus.DECRYPTED.name()))
@@ -111,23 +111,23 @@ public class DecryptService {
 							electionEventId,
 							ballotBox.id());
 
-					final List<List<String>> testVotes = tallyComponentVotesPayload.getActualSelectedVotingOptions().stream()
+					final ImmutableList<ImmutableList<String>> testVotes = tallyComponentVotesPayload.getActualSelectedVotingOptions().stream()
 							.map(actualVotingOptionsByVoter -> actualVotingOptionsByVoter.stream()
 									.map(primesMappingTable::getPrimesMappingTableEntry)
 									.map(PrimesMappingTableEntry::semanticInformation)
-									.toList())
-							.toList();
+									.collect(toImmutableList()))
+							.collect(toImmutableList());
 
 					return new BallotBoxTestVote(ballotBox.id(), ballotBox.defaultTitle(), tallyComponentVotesPayload.getDecodedWriteInVotes(),
 							testVotes);
-				}).toList();
+				}).collect(toImmutableList());
 	}
 
 	/**
 	 * Validates the electoral board passwords and returns a future that completes normally when all passwords have been validated or exceptionally if
 	 * any validation failed.
 	 */
-	private CompletableFuture<Void> validatePasswords(final String electionEventId, final List<SafePasswordHolder> electoralBoardPasswords) {
+	private CompletableFuture<Void> validatePasswords(final String electionEventId, final ImmutableList<SafePasswordHolder> electoralBoardPasswords) {
 		workflowService.notifyInProgress(DECRYPT);
 		LOGGER.debug("Validating electoral board passwords... [electionEventId: {}]", electionEventId);
 
@@ -170,16 +170,16 @@ public class DecryptService {
 	/**
 	 * Decrypts the ballot boxes asynchronously.
 	 */
-	private void performDecrypt(final String electionEventId, final List<String> ballotBoxIdsCopy,
-			final List<SafePasswordHolder> electoralBoardPasswords) {
+	private void performDecrypt(final String electionEventId, final ImmutableList<String> ballotBoxIds,
+			final ImmutableList<SafePasswordHolder> electoralBoardPasswords) {
 		LOGGER.debug("Decrypting ballot boxes... [electionEventId: {}]", electionEventId);
 
-		final List<CompletableFuture<Void>> futures = ballotBoxIdsCopy.stream()
+		final ImmutableList<CompletableFuture<Void>> futures = ballotBoxIds.stream()
 				.map(ballotBoxId -> {
 					final Runnable decryptTask = () -> {
-						final List<SafePasswordHolder> electoralBoardPasswordsCopyForBallotBoxDecryption = electoralBoardPasswords.stream()
+						final ImmutableList<SafePasswordHolder> electoralBoardPasswordsCopyForBallotBoxDecryption = electoralBoardPasswords.stream()
 								.map(SafePasswordHolder::copy)
-								.toList();
+								.collect(toImmutableList());
 						workflowService.notifyInProgress(DECRYPT_BALLOT_BOX, ballotBoxId);
 						mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswordsCopyForBallotBoxDecryption);
 					};
@@ -197,7 +197,7 @@ public class DecryptService {
 								}
 							});
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		CompletableFuture.allOf(futures.toArray(new CompletableFuture[] {}))
 				.whenComplete((unused, throwable) -> {

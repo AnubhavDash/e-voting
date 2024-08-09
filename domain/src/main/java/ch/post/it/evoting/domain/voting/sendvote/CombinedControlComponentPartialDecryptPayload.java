@@ -7,9 +7,10 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentPayloadListValidation.validate;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.List;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-public record CombinedControlComponentPartialDecryptPayload(List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+public record CombinedControlComponentPartialDecryptPayload(
+		ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 
 	public CombinedControlComponentPartialDecryptPayload {
 		validate(controlComponentPartialDecryptPayloads);

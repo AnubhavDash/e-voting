@@ -12,8 +12,6 @@ import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -23,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
@@ -53,7 +52,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("returns all payloads")
 		void allPayloads() {
-			final List<ControlComponentPublicKeysPayload> publicKeys = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
+			final ImmutableList<ControlComponentPublicKeysPayload> publicKeys = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
 					ELECTION_EVENT_ID);
 
 			assertEquals(publicKeys.size(), NODE_IDS.size());
@@ -62,10 +61,10 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for non existing election event returns empty list")
 		void nonExistingElectionEvent() {
-			final List<ControlComponentPublicKeysPayload> payloads = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
+			final ImmutableList<ControlComponentPublicKeysPayload> payloads = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
 					WRONG_ELECTION_EVENT_ID);
 
-			assertEquals(Collections.emptyList(), payloads);
+			assertEquals(ImmutableList.emptyList(), payloads);
 		}
 
 		@Test

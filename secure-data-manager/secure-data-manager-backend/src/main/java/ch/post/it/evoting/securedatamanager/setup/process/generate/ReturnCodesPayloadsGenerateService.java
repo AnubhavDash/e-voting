@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.security.SignatureException;
@@ -21,6 +22,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -155,7 +157,7 @@ public class ReturnCodesPayloadsGenerateService {
 				returnCodesMappingTableChunk = new TreeMap<>();
 			}
 		}
-		return new SetupComponentCMTablePayloadChunks(payloadChunks);
+		return new SetupComponentCMTablePayloadChunks(ImmutableList.from(payloadChunks));
 	}
 
 	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
@@ -170,14 +172,14 @@ public class ReturnCodesPayloadsGenerateService {
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
-		final List<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
-		final List<List<String>> shortChoiceReturnCodesList = returnCodesGenerationOutput.getShortChoiceReturnCodes();
-		final List<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
+		final ImmutableList<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
+		final ImmutableList<ImmutableList<String>> shortChoiceReturnCodesList = returnCodesGenerationOutput.getShortChoiceReturnCodes();
+		final ImmutableList<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
 
-		final List<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size())
+		final ImmutableList<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size())
 				.parallel()
 				.mapToObj(i -> {
-					final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesList.get(i);
+					final ImmutableList<String> shortChoiceReturnCodes = shortChoiceReturnCodesList.get(i);
 
 					final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions =
 							IntStream.range(0, encodedVotingOptions.size())
@@ -188,7 +190,7 @@ public class ReturnCodesPayloadsGenerateService {
 									.collect(GroupVector.toGroupVector());
 
 					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions);
-				}).toList();
+				}).collect(toImmutableList());
 
 		return new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, voterReturnCodes);
 	}
@@ -198,7 +200,7 @@ public class ReturnCodesPayloadsGenerateService {
 
 		final String electionEventId = returnCodesGenerationOutput.getElectionEventId();
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
-		final List<String> longVoteCastReturnCodesAllowList = returnCodesGenerationOutput.getLongVoteCastReturnCodesAllowList();
+		final ImmutableList<String> longVoteCastReturnCodesAllowList = returnCodesGenerationOutput.getLongVoteCastReturnCodesAllowList();
 
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, longVoteCastReturnCodesAllowList);

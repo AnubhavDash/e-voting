@@ -7,8 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
@@ -43,7 +42,7 @@ public class KeyGenerationController {
 	}
 
 	@PostMapping("keygeneration/electionevent/{electionEventId}")
-	public List<ControlComponentPublicKeysPayload> getKeyGenerations(
+	public ImmutableList<ControlComponentPublicKeysPayload> getKeyGenerations(
 			@PathVariable
 			final String electionEventId,
 			@RequestBody
@@ -63,7 +62,7 @@ public class KeyGenerationController {
 		final String correlationId = keyGenerationService.onRequest(electionEventContextPayload);
 		LOGGER.info("Requested control components Key Generation. [contextId: {}, correlationId: {}]", electionEventId, correlationId);
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = keyGenerationService.waitForResponse(correlationId);
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = keyGenerationService.waitForResponse(correlationId);
 		LOGGER.info("Successfully saved and uploaded the election event context. [electionEventId: {}]", electionEventId);
 
 		return controlComponentPublicKeysPayloads;

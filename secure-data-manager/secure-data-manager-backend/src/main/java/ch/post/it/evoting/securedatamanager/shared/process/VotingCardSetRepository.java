@@ -3,14 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Collections.singletonMap;
 
 import java.io.UncheckedIOException;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.StreamSupport;
 
@@ -27,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.VotingCardSet;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -84,7 +84,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 *
 	 * @param votingCardIds for which to update the related ballot box.
 	 */
-	public void updateRelatedBallotBox(final List<String> votingCardIds) {
+	public void updateRelatedBallotBox(final ImmutableList<String> votingCardIds) {
 		try {
 			for (final String id : votingCardIds) {
 				final String ballotBoxId = getBallotBoxId(id);
@@ -130,39 +130,13 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * The verification card set identifier which belongs to the specified ballot box.
-	 *
-	 * @param ballotBoxId the ballot box identifier.
-	 * @return the verification card set identifier.
-	 * @throws DatabaseException failed to find the identifier.
-	 */
-	public String getVerificationCardSetIdByBallotBox(final String ballotBoxId) {
-		validateUUID(ballotBoxId);
-
-		final String sql = "select id from " + entityName() + " where ballotBox.id = :ballotBoxId";
-		final Map<String, Object> parameters = singletonMap("ballotBoxId", ballotBoxId);
-		final List<ODocument> documents;
-		try {
-			documents = selectDocuments(sql, parameters, -1);
-		} catch (final OException e) {
-			throw new DatabaseException("Failed to list ids.", e);
-		}
-		final List<String> ids = new ArrayList<>(documents.size());
-		for (final ODocument document : documents) {
-			ids.add(document.field("id", String.class));
-		}
-
-		return getVerificationCardSetId(ids.getFirst());
-	}
-
-	/**
 	 * Finds all voting card set ids related to the given election event id.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return a list of all voting card set ids related to the given election event id.
 	 * @throws FailedValidationException if {@code electionEventId} is null or not a valid UUID.
 	 */
-	public List<String> findAllVotingCardSetIds(final String electionEventId) {
+	public ImmutableList<String> findAllVotingCardSetIds(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final String json = listByElectionEvent(electionEventId);
@@ -172,7 +146,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 				.map(JsonObject.class::cast)
 				.map(votingCardSet -> votingCardSet.getJsonString(JsonConstants.ID))
 				.map(JsonString::getString)
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	/**
@@ -184,7 +158,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 * @throws NullPointerException      if either parameter is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	public List<String> findAllVotingCardSetIdsByStatus(final String electionEventId, final Status status) {
+	public ImmutableList<String> findAllVotingCardSetIdsByStatus(final String electionEventId, final Status status) {
 		validateUUID(electionEventId);
 		checkNotNull(status);
 
@@ -196,7 +170,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 				.filter(votingCardSet -> status.toString().equals(votingCardSet.getJsonString(JsonConstants.STATUS).getString()))
 				.map(votingCardSet -> votingCardSet.getJsonString(JsonConstants.ID))
 				.map(JsonString::getString)
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	/**
@@ -305,32 +279,32 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 
 		final String sql = "select alias from " + entityName() + " where id = :id";
 		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
-		final List<ODocument> documents;
+		final ImmutableList<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, 1);
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to get voting card set alias.", e);
 		}
-		return documents.isEmpty() ? "" : documents.getFirst().field(JsonConstants.ALIAS, String.class);
+		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.ALIAS, String.class);
 	}
 
-	public List<String> getVotingCardSetDomainsOfInfluence(final String votingCardSetId) {
+	public ImmutableList<String> getVotingCardSetDomainsOfInfluence(final String votingCardSetId) {
 		validateUUID(votingCardSetId);
 
 		final String sql = "select domainsOfInfluence from " + entityName() + " where id = :id";
 		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
-		final List<ODocument> documents;
+		final ImmutableList<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, 1);
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to get voting card set domainsOfInfluence.", e);
 		}
 
-		final String json = documents.getFirst().toJSON();
+		final String json = documents.get(0).toJSON();
 		try {
 			return StreamSupport.stream(objectMapper.readTree(json).get("domainsOfInfluence").spliterator(), false)
 					.map(JsonNode::textValue)
-					.toList();
+					.collect(toImmutableList());
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -348,13 +322,13 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 
 		final String sql = "select defaultDescription from " + entityName() + " where id = :id";
 		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
-		final List<ODocument> documents;
+		final ImmutableList<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, 1);
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to get voting card set default description.", e);
 		}
-		return documents.isEmpty() ? "" : documents.getFirst().field(JsonConstants.DEFAULT_DESCRIPTION, String.class);
+		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.DEFAULT_DESCRIPTION, String.class);
 	}
 
 	/**

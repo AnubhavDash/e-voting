@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
@@ -14,8 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,6 +26,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -55,7 +55,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	private static String electionEventId;
 	private static VerificationCardSetContext verificationCardSetContext;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
-	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
+	private static ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
 	private static int psi;
 	private static int delta;
 	private static ControlComponentBallotBoxPayloadGenerator controlComponentBallotBoxPayloadGenerator;
@@ -72,7 +72,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		verificationCardSetContext = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().getFirst();
+		verificationCardSetContext = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0);
 
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		psi = primesMappingTableAlgorithms.getPsi(verificationCardSetContext.getPrimesMappingTable());
@@ -87,15 +87,11 @@ class GetMixnetInitialCiphertextsServiceTest {
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloadsWithNull = new ArrayList<>(controlComponentBallotBoxPayloads);
-		controlComponentBallotBoxPayloadsWithNull.add(null);
-
 		return Stream.of(
 				Arguments.of(null, verificationCardSetContext, setupComponentPublicKeys, controlComponentBallotBoxPayloads),
 				Arguments.of(electionEventId, null, setupComponentPublicKeys, controlComponentBallotBoxPayloads),
 				Arguments.of(electionEventId, verificationCardSetContext, null, controlComponentBallotBoxPayloads),
-				Arguments.of(electionEventId, verificationCardSetContext, setupComponentPublicKeys, null),
-				Arguments.of(electionEventId, verificationCardSetContext, setupComponentPublicKeys, controlComponentBallotBoxPayloadsWithNull)
+				Arguments.of(electionEventId, verificationCardSetContext, setupComponentPublicKeys, null)
 		);
 	}
 
@@ -104,7 +100,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@DisplayName("null parameters throws NullPointerException")
 	void getMixnetInitialCiphertextsWithNullParametersThrows(final String electionEventId,
 			final VerificationCardSetContext verificationCardSetContext, final SetupComponentPublicKeys setupComponentPublicKeys,
-			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads) {
+			final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads) {
 		assertThrows(NullPointerException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,
 						setupComponentPublicKeys, controlComponentBallotBoxPayloads));
@@ -121,7 +117,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("wrong number of control component ballot box payloads throws IllegalStateException")
 	void getMixnetInitialCiphertextsWithWrongNumberOfControlComponentBallotBoxPayloadsThrows() {
-		final List<ControlComponentBallotBoxPayload> tooFewControlComponentBallotBoxPayloads = List.of();
+		final ImmutableList<ControlComponentBallotBoxPayload> tooFewControlComponentBallotBoxPayloads = ImmutableList.emptyList();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,
@@ -134,7 +130,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("wrong node ids in control component ballot box payloads throws IllegalStateException")
 	void getMixnetInitialCiphertextsWithWrongNodeIdsInControlComponentBallotBoxPayloadsThrows() {
-		final List<ControlComponentBallotBoxPayload> wrongNodeIdsControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
+		final ImmutableList<ControlComponentBallotBoxPayload> wrongNodeIdsControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
 				.map(controlComponentBallotBoxPayload ->
 						new ControlComponentBallotBoxPayload(
 								controlComponentBallotBoxPayload.getEncryptionGroup(),
@@ -144,7 +140,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 										NODE_IDS.first() :
 										controlComponentBallotBoxPayload.getNodeId(),
 								controlComponentBallotBoxPayload.getConfirmedEncryptedVotes()))
-				.toList();
+				.collect(toImmutableList());
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,
@@ -157,7 +153,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("different group payloads throws IllegalArgumentException")
 	void getMixnetInitialCiphertextsWithDifferentGroupPayloadsThrows() {
-		final List<ControlComponentBallotBoxPayload> differentGroupControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
+		final ImmutableList<ControlComponentBallotBoxPayload> differentGroupControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
 				.map(controlComponentBallotBoxPayload ->
 						new ControlComponentBallotBoxPayload(
 								controlComponentBallotBoxPayload.getNodeId() == NODE_IDS.last() ?
@@ -167,7 +163,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 								controlComponentBallotBoxPayload.getBallotBoxId(),
 								controlComponentBallotBoxPayload.getNodeId(),
 								controlComponentBallotBoxPayload.getConfirmedEncryptedVotes()))
-				.toList();
+				.collect(toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,
@@ -180,16 +176,16 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("different election event id payloads throws IllegalArgumentException")
 	void getMixnetInitialCiphertextsWithDifferentElectionEventIdPayloadsThrows() {
-		final ControlComponentBallotBoxPayload otherElectionEventIdPayload = controlComponentBallotBoxPayloadGenerator.generate(
-						random.genRandomString(ID_LENGTH, base16Alphabet), verificationCardSetContext.getBallotBoxId(), psi, delta)
-				.getLast();
+		final ImmutableList<ControlComponentBallotBoxPayload> ballotBoxPayloads = controlComponentBallotBoxPayloadGenerator.generate(
+				random.genRandomString(ID_LENGTH, base16Alphabet), verificationCardSetContext.getBallotBoxId(), psi, delta);
+		final ControlComponentBallotBoxPayload otherElectionEventIdPayload = ballotBoxPayloads.get(ballotBoxPayloads.size() - 1);
 
-		final List<ControlComponentBallotBoxPayload> differentElectionEventIdControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
+		final ImmutableList<ControlComponentBallotBoxPayload> differentElectionEventIdControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
 				.map(controlComponentBallotBoxPayload ->
 						controlComponentBallotBoxPayload.getNodeId() == NODE_IDS.last() ?
 								otherElectionEventIdPayload :
 								controlComponentBallotBoxPayload
-				).toList();
+				).collect(toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,
@@ -202,7 +198,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("different ballot box id payloads throws IllegalArgumentException")
 	void getMixnetInitialCiphertextsWithDifferentBallotBoxIdPayloadsThrows() {
-		final List<ControlComponentBallotBoxPayload> differentBallotBoxIdControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
+		final ImmutableList<ControlComponentBallotBoxPayload> differentBallotBoxIdControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
 				.map(controlComponentBallotBoxPayload ->
 						new ControlComponentBallotBoxPayload(
 								controlComponentBallotBoxPayload.getEncryptionGroup(),
@@ -212,7 +208,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 										controlComponentBallotBoxPayload.getBallotBoxId(),
 								controlComponentBallotBoxPayload.getNodeId(),
 								controlComponentBallotBoxPayload.getConfirmedEncryptedVotes()))
-				.toList();
+				.collect(toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,

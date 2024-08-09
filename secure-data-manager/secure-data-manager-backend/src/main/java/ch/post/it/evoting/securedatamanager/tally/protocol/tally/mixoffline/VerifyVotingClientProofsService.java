@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -15,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -54,7 +54,7 @@ public class VerifyVotingClientProofsService {
 	 */
 	public boolean verifyVotingClientProofs(final VerificationCardSetContext verificationCardSetContext,
 			final SetupComponentPublicKeys setupComponentPublicKeys, final SetupComponentTallyDataPayload setupComponentTallyDataPayload,
-			final List<EncryptedVerifiableVote> confirmedEncryptedVotes) {
+			final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes) {
 		checkNotNull(verificationCardSetContext);
 		checkNotNull(setupComponentPublicKeys);
 		checkNotNull(setupComponentTallyDataPayload);
@@ -63,13 +63,13 @@ public class VerifyVotingClientProofsService {
 		final String electionEventId = setupComponentTallyDataPayload.getElectionEventId();
 		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
+		final ImmutableList<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayload.getVerificationCardPublicKeys();
 
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 
 		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size()).boxed()
-				.collect(Collectors.toMap(verificationCardIds::get, verificationCardPublicKeys::get));
+				.collect(Collectors.toUnmodifiableMap(verificationCardIds::get, verificationCardPublicKeys::get));
 
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.precompute;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
@@ -22,10 +23,11 @@ import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.Security;
 import java.security.SignatureException;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +40,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -163,7 +166,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		verificationCardSetId = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts()
-				.getFirst()
+				.get(0)
 				.getVerificationCardSetId();
 	}
 
@@ -202,7 +205,7 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 		void persistPrecomputationPayloads() {
 			final VerificationCardSet precomputeContext = new VerificationCardSet(electionEventId, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
 					verificationCardSetId);
-			final List<GenVerDatOutput> genVerDatOutputs = List.of(getGenVerDatOutput(
+			final ImmutableList<GenVerDatOutput> genVerDatOutputs = ImmutableList.of(getGenVerDatOutput(
 							random.genRandomString(ID_LENGTH, base16Alphabet),
 							random.genRandomString(ID_LENGTH, base16Alphabet),
 							random.genRandomString(ID_LENGTH, base16Alphabet)),
@@ -260,12 +263,12 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 			final ExtendedAuthenticationKeysType extendedAuthenticationKeysTypeBirthYear = new ExtendedAuthenticationKeysType();
 			extendedAuthenticationKeysTypeBirthYear.setExtendedAuthenticationKey(List.of(extendedAuthenticationKeyTypeBirthYear));
 
-			final List<ExtendedAuthenticationKeysType> extendedAuthenticationKeysTypes = List.of(
+			final ImmutableList<ExtendedAuthenticationKeysType> extendedAuthenticationKeysTypes = ImmutableList.of(
 					extendedAuthenticationKeysTypeBirthDate,
 					extendedAuthenticationKeysTypeBirthYear
 			);
 
-			final List<VoterType> voterTypeList = new java.util.ArrayList<>(IntStream.range(0, 12).mapToObj(i -> {
+			final List<VoterType> voterTypeList = new ArrayList<>(IntStream.range(0, 12).mapToObj(i -> {
 				final VoterType voterType = new VoterType();
 				voterType.setExtendedAuthenticationKeys(extendedAuthenticationKeysTypes.get(i % 2));
 				voterType.setVoterIdentification(String.valueOf(1000000 + i));
@@ -289,15 +292,16 @@ class VotingCardSetPreComputationPersistenceServiceTest extends VotingCardSetSer
 
 		private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2,
 				final String verificationCardId3) {
-			final List<String> verificationCardIds = List.of(verificationCardId1, verificationCardId2, verificationCardId3);
-			final List<String> startVotingKeys = List.of(
+			final ImmutableList<String> verificationCardIds = ImmutableList.of(verificationCardId1, verificationCardId2, verificationCardId3);
+			final ImmutableList<String> startVotingKeys = ImmutableList.of(
 					ElectionSetupUtils.genStartVotingKey(),
 					ElectionSetupUtils.genStartVotingKey(),
 					ElectionSetupUtils.genStartVotingKey());
-			final List<String> ballotCastingKeys = random.genUniqueDecimalStrings(9, 3);
+			final ImmutableList<String> ballotCastingKeys = random.genUniqueDecimalStrings(9, 3);
 			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, RandomFactory.createRandom());
-			final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);
-			final List<String> allowList = List.of("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=", "+oICJQGqd+n1qyxRmfgfZZkw4+HpR7wxMXlzeXu5yXY=",
+			final ImmutableList<ElGamalMultiRecipientKeyPair> keyPairs = Stream.generate(() -> keyPair).limit(3).collect(toImmutableList());
+			final ImmutableList<String> allowList = ImmutableList.of("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=",
+					"+oICJQGqd+n1qyxRmfgfZZkw4+HpR7wxMXlzeXu5yXY=",
 					"/G9WM/QYtDypeTX145qZBSvu3d6n9xE6nqFzh1hCq80=", "/HJU7k/zhGihPP6izDvl3Xtax0Uhh9vNwH8JbCg9gWU=",
 					"/TJeRo+zUgxTYDkRuTAzUQ43OYS92ze/aCHfst8vmiA=", "/dzRBCJL3nmsjMtRmjlVRm0IS+bUSJEV3gJGOziZvtw=",
 					"/gjPZIPxnPFpZh/UrfK3mLs6RyMNq5WL9jVYCaRnW/M=", "/jLd+Zs5hJw7HXe3r8qCSVW/UTA1cSYr2krm+Bua1dU=",

@@ -15,9 +15,7 @@ import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.Base64;
-import java.util.List;
 import java.util.UUID;
 
 import jakarta.jms.JMSException;
@@ -39,6 +37,7 @@ import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
@@ -56,7 +55,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 
 	private static final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 5 });
 	private static final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 17 });
-	private static final List<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = Arrays.asList(lVCC1, lVCC2);
+	private static final ImmutableList<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = ImmutableList.of(lVCC1, lVCC2);
 
 	private static ElectionEventContext electionEventContext;
 	private static SetupComponentLVCCAllowListPayload signedSetupComponentLVCCAllowListPayload;
@@ -91,7 +90,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 		electionContextService.save(electionEventContext);
 
 		// Request payload.
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		signedSetupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
 		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(),
@@ -122,7 +121,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 
 		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onRequest(any());
 
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().getFirst().getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		assertEquals(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST, verificationCardSetService.getLongVoteCastReturnCodesAllowList(verificationCardSetId));
 
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =

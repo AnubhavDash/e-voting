@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.mockito.ArgumentMatchers.any;
@@ -10,7 +11,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -29,6 +29,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -107,10 +108,10 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 	private SetupComponentPublicKeysPayload createSetupComponentPublicKeysPayload() {
 		final int keySize = 3;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = NODE_IDS.stream()
+		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = NODE_IDS.stream()
 				.map(nodeId -> new ControlComponentPublicKeys(nodeId, elGamalGenerator.genRandomPublicKey(keySize), getSchnorrProofs(),
 						elGamalGenerator.genRandomPublicKey(keySize), getSchnorrProofs()))
-				.toList();
+				.collect(toImmutableList());
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)

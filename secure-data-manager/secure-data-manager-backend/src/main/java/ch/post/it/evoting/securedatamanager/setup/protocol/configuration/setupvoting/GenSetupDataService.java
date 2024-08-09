@@ -6,13 +6,13 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.PrimesMappingTableEntrySubsetBuilder;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
@@ -45,15 +45,16 @@ public class GenSetupDataService {
 		validateUUID(electionEventId);
 		validateSeed(seed);
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final ImmutableList<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
 		final Configuration configuration = evotingConfigService.load();
 
-		final Map<String, List<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = votingCardSetIds.stream()
+		final Map<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = votingCardSetIds.stream()
 				.parallel()
-				.collect(Collectors.toMap(
+				.collect(Collectors.toUnmodifiableMap(
 						votingCardSetRepository::getVerificationCardSetId,
 						votingCardSetId -> {
-							final List<String> domainsOfInfluence = votingCardSetRepository.getVotingCardSetDomainsOfInfluence(votingCardSetId);
+							final ImmutableList<String> domainsOfInfluence = votingCardSetRepository.getVotingCardSetDomainsOfInfluence(
+									votingCardSetId);
 							return PrimesMappingTableEntrySubsetBuilder.create(configuration, domainsOfInfluence);
 						}));
 

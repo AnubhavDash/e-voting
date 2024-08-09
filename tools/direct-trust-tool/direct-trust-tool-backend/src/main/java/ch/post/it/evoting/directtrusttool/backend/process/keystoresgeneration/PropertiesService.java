@@ -43,7 +43,7 @@ public class PropertiesService {
 		} else {
 			this.availableComponents = availableComponents.stream()
 					.map(Alias::getByComponentName)
-					.collect(Collectors.toSet());
+					.collect(Collectors.toUnmodifiableSet());
 		}
 
 		this.availableStates = State.getLabels();

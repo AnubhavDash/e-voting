@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 
 import org.slf4j.Logger;
@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
@@ -43,14 +44,14 @@ public class BoardPasswordHashService {
 	 * @throws NullPointerException     if the passwords are null.
 	 * @throws IllegalArgumentException if any password is invalid.
 	 */
-	public List<ImmutableByteArray> hashPasswords(final List<SafePasswordHolder> boardMembersPasswords) {
+	public ImmutableList<ImmutableByteArray> hashPasswords(final ImmutableList<SafePasswordHolder> boardMembersPasswords) {
 		checkNotNull(boardMembersPasswords).forEach(pwd -> PasswordValidation.validate(pwd.get(), "board member"));
 
 		// Get the hashes of the passwords
-		final List<ImmutableByteArray> hashes = boardMembersPasswords.stream().parallel()
+		final ImmutableList<ImmutableByteArray> hashes = boardMembersPasswords.stream().parallel()
 				.map(SafePasswordHolder::get)
 				.map(this::hashPassword)
-				.toList();
+				.collect(toImmutableList());
 
 		// Will wipe the passwords after usage
 		boardMembersPasswords.stream().parallel().forEach(SafePasswordHolder::clear);

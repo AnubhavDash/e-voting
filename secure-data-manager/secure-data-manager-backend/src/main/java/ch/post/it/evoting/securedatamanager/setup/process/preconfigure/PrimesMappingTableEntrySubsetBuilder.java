@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getAnswerActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getCandidateActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getEmptyPositionActualVotingOption;
@@ -20,12 +21,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInform
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getWriteInPositionSemanticInformation;
 
 import java.util.Comparator;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
@@ -49,7 +50,8 @@ public class PrimesMappingTableEntrySubsetBuilder {
 		// static usage only.
 	}
 
-	public static List<PrimesMappingTableEntrySubset> create(final Configuration configuration, final List<String> domainsOfInfluence) {
+	public static ImmutableList<PrimesMappingTableEntrySubset> create(final Configuration configuration,
+			final ImmutableList<String> domainsOfInfluence) {
 		record VoteElectionGroup(Object voteOrElectionGroup, int position) {}
 
 		// First sort the votes and election groups together by their positions.
@@ -72,7 +74,7 @@ public class PrimesMappingTableEntrySubsetBuilder {
 						return createElectionGroupEntries((ElectionGroupBallotType) voteElectionGroup.voteOrElectionGroup());
 					}
 				})
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private static Stream<PrimesMappingTableEntrySubset> createVoteEntries(final VoteType voteType) {
@@ -116,7 +118,7 @@ public class PrimesMappingTableEntrySubsetBuilder {
 	private static Stream<PrimesMappingTableEntrySubset> createStandardBallotEntries(final StandardBallotType standardBallotType) {
 		final StandardBallotTypeAdapter standardBallot = new StandardBallotTypeAdapter(standardBallotType);
 		final String questionIdentifier = standardBallot.getQuestionIdentification();
-		final List<BallotQuestionInfo> ballotQuestionInfo = standardBallot.getBallotQuestionInfo();
+		final ImmutableList<BallotQuestionInfo> ballotQuestionInfo = standardBallot.getBallotQuestionInfo();
 
 		return standardBallot.getAnswer().stream()
 				.map(answer -> {
@@ -139,7 +141,7 @@ public class PrimesMappingTableEntrySubsetBuilder {
 				.sorted(Comparator.comparingInt(QuestionType::getQuestionPosition))
 				.flatMap(question -> {
 					final String questionIdentifier = question.getQuestionIdentification();
-					final List<BallotQuestionInfo> ballotQuestionInfo = question.getBallotQuestionInfo();
+					final ImmutableList<BallotQuestionInfo> ballotQuestionInfo = question.getBallotQuestionInfo();
 
 					return question.getAnswer().stream()
 							.map(answer -> {
@@ -197,9 +199,9 @@ public class PrimesMappingTableEntrySubsetBuilder {
 				.map(list -> {
 					final String actualVotingOption = getListActualVotingOption(electionIdentifier, list.getListIdentification());
 
-					final List<ListDescriptionInfo> listDescriptionInfo = list.getListDescription().getListDescriptionInfo().stream()
+					final ImmutableList<ListDescriptionInfo> listDescriptionInfo = list.getListDescription().getListDescriptionInfo().stream()
 							.sorted(Comparator.comparing(ListDescriptionInfo::getLanguage))
-							.toList();
+							.collect(toImmutableList());
 					final String semanticInformation = getListSemanticInformation(false, listDescriptionInfo,
 							ListDescriptionInfo::getListDescription);
 
@@ -216,9 +218,9 @@ public class PrimesMappingTableEntrySubsetBuilder {
 
 		final String actualVotingOption = getListActualVotingOption(electionIdentifier, emptyList.getListIdentification());
 
-		final List<ListDescriptionInfo> listDescriptionInfo = emptyList.getListDescription().getListDescriptionInfo().stream()
+		final ImmutableList<ListDescriptionInfo> listDescriptionInfo = emptyList.getListDescription().getListDescriptionInfo().stream()
 				.sorted(Comparator.comparing(ListDescriptionInfo::getLanguage))
-				.toList();
+				.collect(toImmutableList());
 		final String semanticInformation = getListSemanticInformation(true, listDescriptionInfo, ListDescriptionInfo::getListDescription);
 
 		final String correctnessInformation = getListCorrectnessInformation(electionIdentifier);

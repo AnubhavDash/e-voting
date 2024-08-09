@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -20,6 +20,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
@@ -46,7 +47,7 @@ class VerifyVotingClientProofsServiceTest {
 	private static VerifyVotingClientProofsService verifyVotingClientProofsService;
 	private static VerificationCardSetContext verificationCardSetContext;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
-	private static List<EncryptedVerifiableVote> confirmedEncryptedVotes;
+	private static ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes;
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
 
 	@BeforeAll
@@ -62,7 +63,7 @@ class VerifyVotingClientProofsServiceTest {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		verificationCardSetContext = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().getFirst();
+		verificationCardSetContext = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0);
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 
@@ -71,17 +72,17 @@ class VerifyVotingClientProofsServiceTest {
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(encryptionGroup).generate(psi, delta).getSetupComponentPublicKeys();
 		confirmedEncryptedVotes = new ControlComponentBallotBoxPayloadGenerator(encryptionGroup).generate(electionEventId, ballotBoxId, psi, delta)
-				.getFirst()
+				.get(0)
 				.getConfirmedEncryptedVotes();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = IntStream.range(0,
 						verificationCardSetContext.getNumberOfVotingCards())
 				.mapToObj(i -> elGamalGenerator.genRandomPublicKey(3))
 				.collect(GroupVector.toGroupVector());
-		final List<String> verificationCardIds = confirmedEncryptedVotes.stream()
+		final ImmutableList<String> verificationCardIds = confirmedEncryptedVotes.stream()
 				.map(EncryptedVerifiableVote::contextIds)
 				.map(ContextIds::verificationCardId)
-				.toList();
+				.collect(toImmutableList());
 		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, "ballot box default title",
 				encryptionGroup, verificationCardIds, verificationCardPublicKeys);
 
@@ -102,7 +103,7 @@ class VerifyVotingClientProofsServiceTest {
 	@DisplayName("null parameters throws NullPointerException")
 	void verifyVotingClientProofsWithNullParametersThrows(final VerificationCardSetContext verificationCardSetContext,
 			final SetupComponentPublicKeys setupComponentPublicKeys, final SetupComponentTallyDataPayload setupComponentTallyDataPayload,
-			final List<EncryptedVerifiableVote> confirmedEncryptedVotes) {
+			final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes) {
 		assertThrows(NullPointerException.class,
 				() -> verifyVotingClientProofsService.verifyVotingClientProofs(verificationCardSetContext, setupComponentPublicKeys,
 						setupComponentTallyDataPayload, confirmedEncryptedVotes));

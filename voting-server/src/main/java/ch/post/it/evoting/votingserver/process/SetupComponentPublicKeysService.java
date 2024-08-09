@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,9 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -120,7 +119,7 @@ public class SetupComponentPublicKeysService {
 	public void waitForResponse(final String correlationId) {
 		checkNotNull(correlationId);
 
-		final ResponseCompletionCompletableFuture<List<SetupComponentPublicKeysResponsePayload>> completableFuture = responseCompletionService.registerForResponseCompletion(
+		final ResponseCompletionCompletableFuture<ImmutableList<SetupComponentPublicKeysResponsePayload>> completableFuture = responseCompletionService.registerForResponseCompletion(
 				correlationId, new TypeReference<>() {});
 
 		completableFuture.get();
@@ -135,18 +134,15 @@ public class SetupComponentPublicKeysService {
 	 * @throws IllegalArgumentException if the size of the list of setup component public keys is not the size of
 	 *                                  {@link ControlComponentConstants#NODE_IDS}.
 	 */
-	public void onResponse(final String correlationId, final List<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloads) {
+	public void onResponse(final String correlationId, final ImmutableList<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(setupComponentPublicKeysResponsePayloads);
 
-		final List<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloadsCopy = setupComponentPublicKeysResponsePayloads.stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		checkArgument(setupComponentPublicKeysResponsePayloadsCopy.size() == NODE_IDS.size());
+		checkArgument(setupComponentPublicKeysResponsePayloads.size() == NODE_IDS.size());
 
-		responseCompletionService.notifyResponseCompleted(correlationId, setupComponentPublicKeysResponsePayloadsCopy);
+		responseCompletionService.notifyResponseCompleted(correlationId, setupComponentPublicKeysResponsePayloads);
 
-		final String electionEventId = setupComponentPublicKeysResponsePayloadsCopy.getFirst().electionEventId();
+		final String electionEventId = setupComponentPublicKeysResponsePayloads.get(0).electionEventId();
 		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
 	}
 

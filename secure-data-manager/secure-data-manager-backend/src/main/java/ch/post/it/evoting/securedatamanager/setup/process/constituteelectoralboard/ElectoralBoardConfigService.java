@@ -3,11 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import jakarta.json.JsonObject;
 
@@ -16,10 +15,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
-import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
@@ -59,26 +57,26 @@ public class ElectoralBoardConfigService {
 	 * @return true if constitution and update operations were successful, false otherwise.
 	 */
 	public boolean constitute(final String electionEventId, final String electoralBoardId,
-			final List<SafePasswordHolder> electoralBoardMembersPasswords) {
+			final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(electoralBoardId);
-		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
+		checkNotNull(electoralBoardMembersPasswords);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
 		LOGGER.debug("Constituting electoral board... [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 
 		// Create a safe copy of the passwords for hashing
-		final List<SafePasswordHolder> electoralBoardMembersPasswordsCopyForHashing = electoralBoardMembersPasswords.stream()
+		final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswordsCopyForHashing = electoralBoardMembersPasswords.stream()
 				.map(SafePasswordHolder::copy)
-				.toList();
-		final List<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(electoralBoardMembersPasswordsCopyForHashing);
+				.collect(toImmutableList());
+		final ImmutableList<ImmutableByteArray> hashes = boardPasswordHashService.hashPasswords(electoralBoardMembersPasswordsCopyForHashing);
 
 		LOGGER.debug("Hashed electoral board members passwords. [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 
 		// Create a safe copy of the passwords for constitution
-		final List<SafePasswordHolder> electoralBoardMembersPasswordsCopyForConstitution = electoralBoardMembersPasswords.stream()
+		final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswordsCopyForConstitution = electoralBoardMembersPasswords.stream()
 				.map(SafePasswordHolder::copy)
-				.toList();
+				.collect(toImmutableList());
 		electoralBoardConstitutionService.constitute(electionEventId, electoralBoardMembersPasswordsCopyForConstitution, hashes);
 
 		// Wipe the passwords after usage

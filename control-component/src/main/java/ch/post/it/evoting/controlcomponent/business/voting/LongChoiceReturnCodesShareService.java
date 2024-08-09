@@ -4,8 +4,7 @@
 package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static com.google.common.base.Preconditions.checkArgument;
-
-import java.util.List;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +19,7 @@ import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -68,8 +68,9 @@ public class LongChoiceReturnCodesShareService {
 	 * @param controlComponentPartialDecryptPayloads the partially decrypted encrypted node contributions.
 	 * @return the Long Choice Return Codes share.
 	 */
-	LongChoiceReturnCodesShare computeLCCShares(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
-		final ContextIds contextIds = controlComponentPartialDecryptPayloads.getFirst().getPartiallyDecryptedEncryptedPCC().contextIds();
+	LongChoiceReturnCodesShare computeLCCShares(final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+		checkNotNull(controlComponentPartialDecryptPayloads);
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 
 		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
@@ -78,7 +79,7 @@ public class LongChoiceReturnCodesShareService {
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		checkArgument(controlComponentPartialDecryptPayloads.getFirst().getEncryptionGroup().equals(encryptionGroup),
+		checkArgument(controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup().equals(encryptionGroup),
 				"The control component partial decrypt payloads do not have the expected encryption group.");
 
 		LOGGER.debug("Starting decryption of the partially decrypted encrypted Choice Return Codes. [contextIds: {}]", contextIds);

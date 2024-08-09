@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,7 +13,6 @@ import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +23,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -41,9 +42,9 @@ class TallyComponentVotesServiceTest {
 	private static final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static TallyComponentVotesService tallyComponentVotesService;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private static List<List<String>> actualSelectedVotingOptions;
+	private static ImmutableList<ImmutableList<String>> actualSelectedVotingOptions;
 
-	private static List<List<String>> decodedWriteInVotes;
+	private static ImmutableList<ImmutableList<String>> decodedWriteInVotes;
 
 	@BeforeAll
 	static void setUp(
@@ -58,9 +59,15 @@ class TallyComponentVotesServiceTest {
 
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
 		actualSelectedVotingOptions = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
+						.map(v -> "124124aa-154153")
+						.collect(toImmutableList()))
+				.collect(toImmutableList());
 		decodedWriteInVotes = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
+						.map(v -> "James Bond")
+						.collect(toImmutableList()))
+				.collect(toImmutableList());
 
 		final TallyPathResolver pathResolverMock = Mockito.mock(TallyPathResolver.class);
 		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString())).thenReturn(tempDir);

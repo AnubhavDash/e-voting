@@ -3,23 +3,21 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.Arrays;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.google.common.base.Preconditions;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -53,14 +51,14 @@ public class EncryptedLongReturnCodeSharesService {
 	}
 
 	@Transactional
-	public List<ControlComponentCodeSharesPayload> getEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
+	public ImmutableList<ControlComponentCodeSharesPayload> getEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
 			final int chunkId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkId >= 0);
 
-		final List<EncLongCodeShareEntity> encLongCodeShareEntities = encLongCodeShareRepository.findByElectionEventIdAndVerificationCardSetIdAndChunkId(
-				electionEventId, verificationCardSetId, chunkId);
+		final ImmutableList<EncLongCodeShareEntity> encLongCodeShareEntities = ImmutableList.from(
+				encLongCodeShareRepository.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId));
 
 		final int numberOfEncLongCodeShares = encLongCodeShareEntities.size();
 		final int numberOfControlComponents = NODE_IDS.size();
@@ -76,7 +74,7 @@ public class EncryptedLongReturnCodeSharesService {
 					final ImmutableByteArray bytes = encLongCodeShareEntity.getEncLongCodeShare();
 					return serializer.deserialize(bytes, ControlComponentCodeSharesPayload.class);
 				})
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	@Transactional
@@ -136,11 +134,11 @@ public class EncryptedLongReturnCodeSharesService {
 	}
 
 	@Transactional
-	public void onResponse(final String correlationId, final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads) {
+	public void onResponse(final String correlationId, final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentCodeSharesPayloads);
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = controlComponentCodeSharesPayloads.stream()
-				.map(Preconditions::checkNotNull).collect(MoreCollectors.onlyElement());
+				.collect(MoreCollectors.onlyElement());
 
 		saveControlComponentCodeSharesPayload(controlComponentCodeSharesPayload);
 
@@ -168,6 +166,6 @@ public class EncryptedLongReturnCodeSharesService {
 		final String verificationCardSetId = controlComponentCodeSharesPayload.getVerificationCardSetId();
 		final int chunkId = controlComponentCodeSharesPayload.getChunkId();
 
-		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId, String.valueOf(chunkId)));
+		return String.join("-", ImmutableList.of(electionEventId, verificationCardSetId, String.valueOf(chunkId)));
 	}
 }

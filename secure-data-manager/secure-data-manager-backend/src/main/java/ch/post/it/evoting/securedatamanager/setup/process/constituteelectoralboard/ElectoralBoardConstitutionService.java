@@ -7,16 +7,13 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -72,23 +69,20 @@ public class ElectoralBoardConstitutionService {
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws IllegalStateException     if any hash is empty.
 	 */
-	public void constitute(final String electionEventId, final List<SafePasswordHolder> electoralBoardMembersPasswords,
-			final List<ImmutableByteArray> electoralBoardMembersHashes) {
+	public void constitute(final String electionEventId, final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords,
+			final ImmutableList<ImmutableByteArray> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
 		checkArgument(electionEventService.exists(electionEventId));
 
-		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
+		checkNotNull(electoralBoardMembersPasswords);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
-		checkNotNull(electoralBoardMembersHashes).forEach(hash -> {
-			checkNotNull(hash);
-			checkArgument(!hash.isEmpty());
-		});
+		checkNotNull(electoralBoardMembersHashes).forEach(hash -> checkArgument(!hash.isEmpty()));
 
 		checkArgument(electoralBoardMembersPasswords.size() == electoralBoardMembersHashes.size());
 
 		LOGGER.debug("Loading control component public keys... [electionEventId: {}]", electionEventId);
-		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.loadOrderByNodeId(
+		final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.loadOrderByNodeId(
 				electionEventId);
 		LOGGER.debug("Loaded control component public keys. [electionEventId: {}]", electionEventId);
 
@@ -96,12 +90,13 @@ public class ElectoralBoardConstitutionService {
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		LOGGER.debug("Loaded election event context payload. [electionEventId: {}]", electionEventId);
 
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload,
-				controlComponentPublicKeys);
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysService.genVerCardSetKeys(
+				electionEventContextPayload, controlComponentPublicKeys);
 
 		LOGGER.info("GenVerCardSetKeys algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
-		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords, controlComponentPublicKeys);
+		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords,
+				controlComponentPublicKeys);
 
 		LOGGER.info("Setup Tally EB algorithm successfully performed. [electionEventId: {}]", electionEventId);
 

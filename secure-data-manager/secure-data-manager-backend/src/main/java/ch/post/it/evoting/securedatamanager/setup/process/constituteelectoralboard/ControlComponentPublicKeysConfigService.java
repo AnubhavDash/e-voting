@@ -3,19 +3,20 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 import java.util.Comparator;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -58,21 +59,21 @@ public class ControlComponentPublicKeysConfigService {
 	 *                                       <li>If any signature is invalid.</li>
 	 *                                   </ul>
 	 */
-	public List<ControlComponentPublicKeys> loadOrderByNodeId(final String electionEventId) {
+	public ImmutableList<ControlComponentPublicKeys> loadOrderByNodeId(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads =
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads =
 				controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(electionEventId);
 
 		LOGGER.debug("Retrieved all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
 
 		// Ensure we received all payloads corresponds to the node ids.
-		final List<Integer> payloadsNodeIds = controlComponentPublicKeysPayloads.stream().parallel()
+		final ImmutableList<Integer> payloadsNodeIds = controlComponentPublicKeysPayloads.stream().parallel()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.map(ControlComponentPublicKeys::nodeId)
-				.toList();
+				.collect(toImmutableList());
 
-		checkState(NODE_IDS.size() == payloadsNodeIds.size() && NODE_IDS.containsAll(payloadsNodeIds),
+		checkState(NODE_IDS.size() == payloadsNodeIds.size() && payloadsNodeIds.containsAll(NODE_IDS),
 				"Wrong number of control component public keys payloads. [required node ids: %s, found: %s]", NODE_IDS,
 				payloadsNodeIds);
 
@@ -85,7 +86,7 @@ public class ControlComponentPublicKeysConfigService {
 		return controlComponentPublicKeysPayloads.stream().parallel()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::nodeId))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private void validateSignature(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, final String electionEventId) {

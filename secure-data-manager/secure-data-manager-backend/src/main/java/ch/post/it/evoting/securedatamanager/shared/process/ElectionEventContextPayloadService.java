@@ -276,7 +276,7 @@ public class ElectionEventContextPayloadService {
 					.verificationCardSetContexts()
 					.stream()
 					.parallel()
-					.collect(Collectors.toMap(
+					.collect(Collectors.toUnmodifiableMap(
 							keyMapper,
 							VerificationCardSetContext::getPrimesMappingTable
 					));

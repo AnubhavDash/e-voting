@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.BALLOT_BOX_CANNOT_BE_MIXED_MESSAGE;
@@ -12,8 +13,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -24,10 +23,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.base.Preconditions;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -101,10 +100,11 @@ public class MixOfflineFacade {
 	 * @param ballotBoxId                    the id of the ballot box to mix. Must be non-null and a valid UUID.
 	 * @param electoralBoardMembersPasswords the list of electoral board members' password. Not null
 	 */
-	public void mixOffline(final String electionEventId, final String ballotBoxId, final List<SafePasswordHolder> electoralBoardMembersPasswords) {
+	public void mixOffline(final String electionEventId, final String ballotBoxId,
+			final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
+		checkNotNull(electoralBoardMembersPasswords);
 		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
 		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
@@ -174,12 +174,12 @@ public class MixOfflineFacade {
 	void validateBallotBoxConsistency(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<String> ballotBoxIdsFromContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
+		final ImmutableList<String> ballotBoxIdsFromContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
 				.verificationCardSetContexts().stream()
 				.map(VerificationCardSetContext::getBallotBoxId)
-				.toList();
+				.collect(toImmutableList());
 
-		final List<String> ballotBoxIdsFromDb = ballotBoxService.getBallotBoxesId(electionEventId);
+		final ImmutableList<String> ballotBoxIdsFromDb = ballotBoxService.getBallotBoxesId(electionEventId);
 
 		final boolean isCountEquals = ballotBoxIdsFromDb.size() == ballotBoxIdsFromContext.size();
 		checkState(isCountEquals,
@@ -191,8 +191,8 @@ public class MixOfflineFacade {
 		checkState(hasNoDuplicates(ballotBoxIdsFromContext), "There are duplicate values. [electionEventId: %s, contextContent: %s]", electionEventId,
 				ballotBoxIdsFromContext);
 
-		final Set<String> uniqueBallotBoxIdsFromContext = new HashSet<>(ballotBoxIdsFromContext);
-		final Set<String> uniqueBallotBoxIdsFromDb = new HashSet<>(ballotBoxIdsFromDb);
+		final Set<String> uniqueBallotBoxIdsFromContext = ballotBoxIdsFromContext.toSet();
+		final Set<String> uniqueBallotBoxIdsFromDb = ballotBoxIdsFromDb.toSet();
 		final boolean isIdsStrictlyEqual = uniqueBallotBoxIdsFromContext.equals(uniqueBallotBoxIdsFromDb);
 		checkState(isIdsStrictlyEqual,
 				"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",
@@ -246,8 +246,8 @@ public class MixOfflineFacade {
 			final ProcessPlaintextsOutput processPlaintextsOutput) {
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsOutput.getSelectedEncodedVotingOptions();
-		final List<List<String>> actualSelectedVotingOptions = processPlaintextsOutput.getSelectedDecodedVotingOptions();
-		final List<List<String>> decodedWriteInVotes = processPlaintextsOutput.getSelectedDecodedWriteInVotes();
+		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = processPlaintextsOutput.getSelectedDecodedVotingOptions();
+		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = processPlaintextsOutput.getSelectedDecodedWriteInVotes();
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, encryptionGroup,
 				encodedSelectedVotingOptions, actualSelectedVotingOptions, decodedWriteInVotes);

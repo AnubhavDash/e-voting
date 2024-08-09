@@ -10,8 +10,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
@@ -34,11 +33,11 @@ public class GenEncLongCodeSharesContext {
 	private final int nodeId;
 	private final String electionEventId;
 	private final String verificationCardSetId;
-	private final List<String> verificationCardIds;
+	private final ImmutableList<String> verificationCardIds;
 	private final int numberOfVotingOptions;
 
 	private GenEncLongCodeSharesContext(final GqGroup encryptionGroup, final int nodeId, final String electionEventId,
-			final String verificationCardSetId, final List<String> verificationCardIds, final int numberOfVotingOptions) {
+			final String verificationCardSetId, final ImmutableList<String> verificationCardIds, final int numberOfVotingOptions) {
 		this.encryptionGroup = encryptionGroup;
 		this.nodeId = nodeId;
 		this.electionEventId = electionEventId;
@@ -63,8 +62,8 @@ public class GenEncLongCodeSharesContext {
 		return verificationCardSetId;
 	}
 
-	public List<String> getVerificationCardIds() {
-		return List.copyOf(verificationCardIds);
+	public ImmutableList<String> getVerificationCardIds() {
+		return verificationCardIds;
 	}
 
 	public int getNumberOfVotingOptions() {
@@ -80,7 +79,7 @@ public class GenEncLongCodeSharesContext {
 		private int nodeId;
 		private String electionEventId;
 		private String verificationCardSetId;
-		private List<String> verificationCardIds;
+		private ImmutableList<String> verificationCardIds;
 		private int numberOfVotingOptions;
 
 		public Builder setEncryptionGroup(final GqGroup encryptionGroup) {
@@ -103,7 +102,7 @@ public class GenEncLongCodeSharesContext {
 			return this;
 		}
 
-		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
+		public Builder setVerificationCardIds(final ImmutableList<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
@@ -129,12 +128,9 @@ public class GenEncLongCodeSharesContext {
 			checkNotNull(encryptionGroup);
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
+			checkNotNull(verificationCardIds).forEach(Validations::validateUUID);
 
-			final List<String> verificationCardIdsCopy = checkNotNull(verificationCardIds).stream()
-					.map(Validations::validateUUID)
-					.toList();
-
-			checkArgument(hasNoDuplicates(verificationCardIdsCopy), "The list of verification card ids contains duplicated values.");
+			checkArgument(hasNoDuplicates(verificationCardIds), "The list of verification card ids contains duplicated values.");
 
 			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			checkArgument(numberOfVotingOptions > 0, "The number of voting options must be strictly positive.");
@@ -142,7 +138,7 @@ public class GenEncLongCodeSharesContext {
 					"The number of voting options must be smaller or equal to the maximum supported number of voting options. [n: %s, n_sup: %s]",
 					numberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
-			return new GenEncLongCodeSharesContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId, verificationCardIdsCopy,
+			return new GenEncLongCodeSharesContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId, verificationCardIds,
 					numberOfVotingOptions);
 		}
 	}

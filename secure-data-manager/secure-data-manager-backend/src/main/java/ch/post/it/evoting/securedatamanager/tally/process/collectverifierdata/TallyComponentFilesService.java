@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -87,7 +88,7 @@ public class TallyComponentFilesService {
 	private Map<AuthorizationType, TallyComponentVotesPayload> getAuthorizationToTallyComponentVotesPayloadMap(final String electionEventId) {
 
 		final Configuration configuration = evotingConfigService.load();
-		final List<AuthorizationType> allAuthorizations = configuration.getAuthorizations().getAuthorization();
+		final ImmutableList<AuthorizationType> allAuthorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
 
 		final JsonArray ballotBoxesJsonArray = JsonUtils.getJsonObject(ballotBoxRepository.listByElectionEvent(electionEventId))
 				.getJsonArray(JsonConstants.RESULT);
@@ -113,12 +114,12 @@ public class TallyComponentFilesService {
 
 					return new TallyComponentVotesTuple(authorization, tallyComponentVotesService.load(electionEventId, ballotBoxId));
 				})
-				.collect(Collectors.toMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::tallyComponentVotesPayload));
+				.collect(Collectors.toUnmodifiableMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::tallyComponentVotesPayload));
 
 		// Ensure that the authorization names are unique since this is the field we use for matching.
-		checkState(hasNoDuplicates(authorizationToTallyComponentVotesPayloadMap.keySet().stream().parallel()
+		checkState(hasNoDuplicates(authorizationToTallyComponentVotesPayloadMap.keySet().stream()
 				.map(AuthorizationType::getAuthorizationName)
-				.toList()), "There cannot be duplicated authorization names. [electionEventId: %s]", electionEventId);
+				.collect(toImmutableList())), "There cannot be duplicated authorization names. [electionEventId: %s]", electionEventId);
 
 		return authorizationToTallyComponentVotesPayloadMap;
 	}

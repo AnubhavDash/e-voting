@@ -18,7 +18,6 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.time.Instant;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,6 +34,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -236,7 +236,8 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 	private AuthenticateVoterResponsePayload authenticateVoterResponsePayload() {
 		final VoteTexts voteTexts = ElectionEventContextPayloadGenerator.generateVoteTexts();
-		final VoterMaterial voterMaterial = new VoterMaterial(List.of(voteTexts), List.of(), List.of("1111", "2222", "3333", "4444"), "55555555");
+		final VoterMaterial voterMaterial = new VoterMaterial(ImmutableList.of(voteTexts), ImmutableList.emptyList(),
+				ImmutableList.of("1111", "2222", "3333", "4444"), "55555555");
 
 		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId,
 				random.genRandomString(ID_LENGTH, base16Alphabet),

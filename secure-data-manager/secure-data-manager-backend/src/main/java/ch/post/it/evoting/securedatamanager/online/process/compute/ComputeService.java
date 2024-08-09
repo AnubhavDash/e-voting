@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.compute;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.GET_STATUS_UNSUCCESSFUL_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.COMPUTE;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -23,6 +23,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
@@ -73,15 +74,17 @@ public class ComputeService {
 
 		LOGGER.info("Computing the voting card sets. [electionEventId: {}]", electionEventId);
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
-		final List<String> precomputedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
-		final List<String> computingVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTING);
+		final ImmutableList<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final ImmutableList<String> precomputedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
+				Status.PRECOMPUTED);
+		final ImmutableList<String> computingVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
+				Status.COMPUTING);
 
 		// Notify the workflow that the computation is in progress.
 		workflowService.notifyInProgress(COMPUTE);
 
 		// Run the computations asynchronously.
-		final List<CompletableFuture<Void>> computationFutures = votingCardSetIds.stream()
+		final ImmutableList<CompletableFuture<Void>> computationFutures = votingCardSetIds.stream()
 				// Prepare the pre-computation tasks.
 				.map(votingCardSetId -> {
 					final Runnable computationTask = () -> {
@@ -106,11 +109,11 @@ public class ComputeService {
 								return null;
 							});
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		CompletableFuture.allOf(computationFutures.toArray(new CompletableFuture[] {}))
 				.thenRun(() -> {
-					final List<String> computedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
+					final ImmutableList<String> computedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId,
 							Status.COMPUTED);
 					if (computedVotingCardSetIds.size() == votingCardSetIds.size()) {
 						workflowService.notifyComplete(COMPUTE);

@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -50,6 +49,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -82,8 +82,8 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 	private static final String DOWNLOAD_URL = BASE_URL + "/download";
 
 	private static ObjectMapper domainMapper;
-	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
-	private static List<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
+	private static ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
+	private static ImmutableList<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
 
 	@Autowired
 	private WebTestClient webTestClient;
@@ -232,7 +232,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 				});
 	}
 
-	private IntConsumer listenAndWriteToQueues(final List<ControlComponentShufflePayload> mixnetShufflePayloads) {
+	private IntConsumer listenAndWriteToQueues(final ImmutableList<ControlComponentShufflePayload> mixnetShufflePayloads) {
 
 		return nodeId -> {
 

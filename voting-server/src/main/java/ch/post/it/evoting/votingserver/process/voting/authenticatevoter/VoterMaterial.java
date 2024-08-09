@@ -6,10 +6,9 @@ package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
@@ -28,7 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
  * @param shortVoteCastReturnCode the short Vote Cast Return Code. Non-null after vote has been cast.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record VoterMaterial(List<VoteTexts> votesTexts, List<ElectionTexts> electionsTexts, List<String> shortChoiceReturnCodes,
+public record VoterMaterial(ImmutableList<VoteTexts> votesTexts, ImmutableList<ElectionTexts> electionsTexts, ImmutableList<String> shortChoiceReturnCodes,
 							String shortVoteCastReturnCode) {
 
 	/**
@@ -37,7 +36,6 @@ public record VoterMaterial(List<VoteTexts> votesTexts, List<ElectionTexts> elec
 	public VoterMaterial {
 		if (shortChoiceReturnCodes != null) {
 			checkArgument(!shortChoiceReturnCodes.isEmpty(), "The list of short Choice Return Codes can not be empty.");
-			shortChoiceReturnCodes = List.copyOf(shortChoiceReturnCodes);
 		}
 		checkArgument(!votesTexts.isEmpty() || !electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
@@ -47,7 +45,7 @@ public record VoterMaterial(List<VoteTexts> votesTexts, List<ElectionTexts> elec
 	 *
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	public VoterMaterial(final List<VoteTexts> votesTexts, final List<ElectionTexts> electionsTexts) {
+	public VoterMaterial(final ImmutableList<VoteTexts> votesTexts, final ImmutableList<ElectionTexts> electionsTexts) {
 		this(checkNotNull(votesTexts), checkNotNull(electionsTexts), null, null);
 	}
 
@@ -56,7 +54,7 @@ public record VoterMaterial(List<VoteTexts> votesTexts, List<ElectionTexts> elec
 	 *
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	public VoterMaterial(final List<VoteTexts> votesTexts, final List<ElectionTexts> electionsTexts, final List<String> shortChoiceReturnCodes) {
+	public VoterMaterial(final ImmutableList<VoteTexts> votesTexts, final ImmutableList<ElectionTexts> electionsTexts, final ImmutableList<String> shortChoiceReturnCodes) {
 		this(checkNotNull(votesTexts), checkNotNull(electionsTexts), checkNotNull(shortChoiceReturnCodes), null);
 	}
 
@@ -66,7 +64,7 @@ public record VoterMaterial(List<VoteTexts> votesTexts, List<ElectionTexts> elec
 	 * @throws NullPointerException if {@code shortVoteCastReturnCode} is null.
 	 */
 	public VoterMaterial(final String shortVoteCastReturnCode) {
-		this(List.of(), List.of(), null, checkNotNull(shortVoteCastReturnCode));
+		this(ImmutableList.emptyList(), ImmutableList.emptyList(), null, checkNotNull(shortVoteCastReturnCode));
 	}
 
 }

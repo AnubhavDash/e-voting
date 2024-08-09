@@ -3,14 +3,15 @@
  */
 package ch.post.it.evoting.domain.generators;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
-import java.util.List;
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -43,7 +44,7 @@ public class ControlComponentCodeSharesPayloadGenerator {
 		this.zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	}
 
-	public List<ControlComponentCodeSharesPayload> generate() {
+	public ImmutableList<ControlComponentCodeSharesPayload> generate() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final int chunkId = 2;
@@ -52,19 +53,19 @@ public class ControlComponentCodeSharesPayloadGenerator {
 		return generate(electionEventId, verificationCardSetId, chunkId, numberOfControlComponentCodeShares);
 	}
 
-	public List<ControlComponentCodeSharesPayload> generate(final String electionEventId, final String verificationCardSetId, final int chunkId,
+	public ImmutableList<ControlComponentCodeSharesPayload> generate(final String electionEventId, final String verificationCardSetId, final int chunkId,
 			final int numberOfControlComponentCodeShares) {
-		final List<ControlComponentCodeShare> controlComponentCodeShares = IntStream.range(0, numberOfControlComponentCodeShares)
+		final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = IntStream.range(0, numberOfControlComponentCodeShares)
 				.mapToObj(i -> generateControlComponentCodeShare())
-				.toList();
+				.collect(toImmutableList());
 
 		return NODE_IDS.stream()
 				.map(nodeId -> generate(electionEventId, verificationCardSetId, nodeId, chunkId, controlComponentCodeShares))
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private ControlComponentCodeSharesPayload generate(final String electionEventId, final String verificationCardSetId, final int nodeId,
-			final int chunkId, final List<ControlComponentCodeShare> controlComponentCodeShares) {
+			final int chunkId, final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares) {
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
 				verificationCardSetId, chunkId, encryptionGroup, controlComponentCodeShares, nodeId);
 

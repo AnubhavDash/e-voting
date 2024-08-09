@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,6 +31,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -95,7 +97,9 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		chunkId = 0;
 		chunkCount = 5;
-		final List<String> partialChoiceReturnCodes = Stream.generate(() -> RANDOM.genRandomString(4, base64Alphabet)).limit(5).toList();
+		final ImmutableList<String> partialChoiceReturnCodes = Stream.generate(() -> RANDOM.genRandomString(4, base64Alphabet))
+				.limit(5)
+				.collect(toImmutableList());
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
@@ -105,7 +109,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		final SetupComponentVerificationData setupComponentVerificationData = new SetupComponentVerificationData(verificationCardId,
 				verificationCardPublicKey, encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey);
 		setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(electionEventId, verificationCardSetId,
-				partialChoiceReturnCodes, chunkId, gqGroup, List.of(setupComponentVerificationData));
+				partialChoiceReturnCodes, chunkId, gqGroup, ImmutableList.of(setupComponentVerificationData));
 	}
 
 	@DisplayName("onRequest with null arguments throws a NullPointerException")
@@ -148,8 +152,8 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@DisplayName("getEncLongCodeShares when the number of GenEncLongCodeShares is not a multiple of the number of control components throws an IllegalStateException")
 	@Test
 	void getEncLongCodeSharesWithBadNumberOfGenEncLongCodeSharesThrows() {
-		final List<EncLongCodeShareEntity> encLongCodeShareEntities = List.of(Mockito.mock(EncLongCodeShareEntity.class));
-		doReturn(encLongCodeShareEntities).when(encLongCodeShareRepository)
+		doReturn(List.of(Mockito.mock(EncLongCodeShareEntity.class)))
+				.when(encLongCodeShareRepository)
 				.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeShares(electionEventId, verificationCardSetId, chunkId));
@@ -161,11 +165,12 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@Test
 	void getEncLongCodeSharesWithValidInputReturnsControlComponentCodeSharesPayloads() throws IOException {
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
-		final List<EncLongCodeShareEntity> encLongCodeShareEntities = IntStream.rangeClosed(1, 4)
+		final ImmutableList<EncLongCodeShareEntity> encLongCodeShareEntities = IntStream.rangeClosed(1, 4)
 				.mapToObj(nodeId -> {
-					final List<ControlComponentCodeShare> controlComponentCodeShares = Stream.generate(() -> createControlComponentCodeShare(gqGroup))
+					final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = Stream.generate(
+									() -> createControlComponentCodeShare(gqGroup))
 							.limit(5)
-							.toList();
+							.collect(toImmutableList());
 					final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(
 							ImmutableByteArray.of((byte) 0b0101010));
 					final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
@@ -179,11 +184,11 @@ class EncryptedLongReturnCodeSharesServiceTest {
 						throw new RuntimeException(e);
 					}
 				})
-				.toList();
-		doReturn(encLongCodeShareEntities).when(encLongCodeShareRepository)
+				.collect(toImmutableList());
+		doReturn(encLongCodeShareEntities.elements()).when(encLongCodeShareRepository)
 				.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId);
 
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = assertDoesNotThrow(
+		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = assertDoesNotThrow(
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeShares(electionEventId, verificationCardSetId, chunkId));
 		assertEquals(encLongCodeShareEntities.size(), controlComponentCodeSharesPayloads.size());
 		for (int i = 0; i < controlComponentCodeSharesPayloads.size(); i++) {

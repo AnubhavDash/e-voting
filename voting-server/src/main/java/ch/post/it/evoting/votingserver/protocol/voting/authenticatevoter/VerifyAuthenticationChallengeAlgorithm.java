@@ -11,13 +11,13 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.time.Instant;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -110,7 +110,7 @@ public class VerifyAuthenticationChallengeAlgorithm {
 						HashableBigInteger.from(nonce)),
 				128);
 
-		for (final long T_i : List.of(T_1, T_0, T_2)) {
+		for (final long T_i : ImmutableList.of(T_1, T_0, T_2)) {
 			final ImmutableByteArray k = concat(stringToByteArray(hAuth_id), stringToByteArray("Auth"), integerToByteArray(BigInteger.valueOf(T_i)));
 			final ImmutableByteArray bhhAuth_id_i_prime = argon2.getArgon2id(k, salt_id);
 			final String hhAuth_id_i_prime = base64.base64Encode(bhhAuth_id_i_prime);

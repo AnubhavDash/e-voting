@@ -8,7 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
 import java.util.Objects;
 
 import org.slf4j.Logger;
@@ -16,9 +15,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -47,18 +46,13 @@ public class GetVoterAuthenticationDataService {
 	 * @param extendedAuthenticationFactors the extended authentication factors. Must be non-null.
 	 */
 	public GetVoterAuthenticationDataOutput getVoterAuthenticationData(final ElectionEventContextPayload electionEventContextPayload,
-			final String verificationCardSetId, final Configuration configuration, final List<String> startVotingKeys,
-			final List<String> extendedAuthenticationFactors) {
+			final String verificationCardSetId, final Configuration configuration, final ImmutableList<String> startVotingKeys,
+			final ImmutableList<String> extendedAuthenticationFactors) {
 		checkNotNull(electionEventContextPayload);
 		validateUUID(verificationCardSetId);
 		checkNotNull(configuration);
-
-		final List<String> startVotingKeysCopy = checkNotNull(startVotingKeys).stream().parallel()
-				.map(StartVotingKeyValidation::validate)
-				.toList();
-		final List<String> extendedAuthenticationFactorsCopy = checkNotNull(extendedAuthenticationFactors).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
+		checkNotNull(startVotingKeys).stream().parallel().forEach(StartVotingKeyValidation::validate);
+		checkNotNull(extendedAuthenticationFactors);
 
 		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
@@ -69,8 +63,8 @@ public class GetVoterAuthenticationDataService {
 		final int extendedAuthenticationFactor = getExtendedAuthenticationFactorLength(configuration);
 		final GetVoterAuthenticationDataContext voterAuthenticationDataContext = new GetVoterAuthenticationDataContext(electionEventId,
 				numberOfEligibleVoters, extendedAuthenticationFactor);
-		final GetVoterAuthenticationDataInput voterAuthenticationDataInput = new GetVoterAuthenticationDataInput(startVotingKeysCopy,
-				extendedAuthenticationFactorsCopy);
+		final GetVoterAuthenticationDataInput voterAuthenticationDataInput = new GetVoterAuthenticationDataInput(startVotingKeys,
+				extendedAuthenticationFactors);
 
 		LOGGER.debug("Performing GetVoterAuthenticationData algorithm... [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, verificationCardSetId);
@@ -80,10 +74,10 @@ public class GetVoterAuthenticationDataService {
 
 	private int getExtendedAuthenticationFactorLength(final Configuration configuration) {
 
-		final List<String> keyNames = configuration.getContest().getExtendedAuthenticationKeys().getKeyName();
+		final ImmutableList<String> keyNames = ImmutableList.from(configuration.getContest().getExtendedAuthenticationKeys().getKeyName());
 		checkState(keyNames.size() == 1, "There must be a single extended authentication key name. [size: %s]", keyNames.size());
 
-		final String extendedAuthenticationFactorName = keyNames.getFirst();
+		final String extendedAuthenticationFactorName = keyNames.get(0);
 		final ExtendedAuthenticationFactor extendedAuthenticationFactor = EXTENDED_AUTHENTICATION_FACTORS.get(extendedAuthenticationFactorName);
 
 		checkState(Objects.nonNull(extendedAuthenticationFactor), "Unsupported extended authentication factor. [name: %s]",

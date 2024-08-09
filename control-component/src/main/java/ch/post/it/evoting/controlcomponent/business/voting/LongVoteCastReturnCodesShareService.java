@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.business.voting;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -13,7 +14,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -34,9 +34,9 @@ import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
@@ -122,17 +122,18 @@ public class LongVoteCastReturnCodesShareService {
 		final String verificationCardSetId = confirmationKey.contextIds().verificationCardSetId();
 		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
 
-		final List<LongVoteCastReturnCodesShareEntity> longVoteCastReturnCodesShares = longVoteCastReturnCodesShareRepository.findByVerificationCardIdAndConfirmationKey(
-				verificationCardId, confirmationKey.element().getValue().toString());
+		final ImmutableList<LongVoteCastReturnCodesShareEntity> longVoteCastReturnCodesShares = ImmutableList.from(
+				longVoteCastReturnCodesShareRepository.findByVerificationCardIdAndConfirmationKey(
+						verificationCardId, confirmationKey.element().getValue().toString()));
 
 		if (longVoteCastReturnCodesShares.isEmpty()) {
 			throw new IllegalStateException(
 					String.format("Long Vote Cast Return Codes Share not found. [verificationCardId: %s]", verificationCardId));
 		}
 
-		Validations.allEqual(longVoteCastReturnCodesShares.stream(), LongVoteCastReturnCodesShareEntity::getLongVoteCastReturnCodeShare);
+		allEqual(longVoteCastReturnCodesShares.stream(), LongVoteCastReturnCodesShareEntity::getLongVoteCastReturnCodeShare);
 
-		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = longVoteCastReturnCodesShares.getFirst();
+		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = longVoteCastReturnCodesShares.get(0);
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 

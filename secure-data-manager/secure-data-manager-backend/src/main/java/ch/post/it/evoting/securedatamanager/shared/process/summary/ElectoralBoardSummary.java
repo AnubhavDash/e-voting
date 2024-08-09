@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
-import java.util.List;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public class ElectoralBoardSummary {
 
@@ -13,7 +13,8 @@ public class ElectoralBoardSummary {
 
 	private boolean constituted;
 
-	private ElectoralBoardSummary(final String electoralBoardId, final String electoralBoardName, final String electoralBoardDescription, final List<String> members) {
+	private ElectoralBoardSummary(final String electoralBoardId, final String electoralBoardName, final String electoralBoardDescription,
+			final ImmutableList<String> members) {
 		this.electoralBoardId = electoralBoardId;
 		this.electoralBoardName = electoralBoardName;
 		this.electoralBoardDescription = electoralBoardDescription;
@@ -44,7 +45,7 @@ public class ElectoralBoardSummary {
 		private String electoralBoardId;
 		private String electoralBoardName;
 		private String electoralBoardDescription;
-		private List<String> members;
+		private ImmutableList<String> members;
 
 		public Builder electoralBoardId(final String electoralBoardId) {
 			this.electoralBoardId = electoralBoardId;
@@ -61,7 +62,7 @@ public class ElectoralBoardSummary {
 			return this;
 		}
 
-		public Builder members(final List<String> members) {
+		public Builder members(final ImmutableList<String> members) {
 			this.members = members;
 			return this;
 		}

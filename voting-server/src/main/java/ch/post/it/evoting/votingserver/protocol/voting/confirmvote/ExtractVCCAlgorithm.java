@@ -9,16 +9,17 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Base64;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTable;
@@ -66,7 +67,7 @@ public class ExtractVCCAlgorithm {
 		final String vc_id = context.verificationCardId();
 
 		// Input.
-		final List<GqElement> lVCC_id_vector = input.longVoteCastReturnCodeShares();
+		final GroupVector<GqElement, GqGroup> lVCC_id_vector = input.longVoteCastReturnCodeShares();
 		final ReturnCodesMappingTable CMtable = input.returnCodesMappingTable();
 
 		// Operation.
@@ -96,9 +97,9 @@ public class ExtractVCCAlgorithm {
 			final ImmutableByteArray ctVCC_id_nonce = ImmutableByteArray.copyOfRange(ctVCC_id_combined, split, length);
 
 			final int l_KD = KEY_DERIVATION_BYTES_LENGTH;
-			final ImmutableByteArray skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), l_KD);
+			final ImmutableByteArray skvcc_id = keyDerivation.KDF(lVCC_id, ImmutableList.emptyList(), l_KD);
 
-			final ImmutableByteArray VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce, List.of());
+			final ImmutableByteArray VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce, ImmutableList.emptyList());
 
 			final String VCC_id = byteArrayToString(VCC_id_bytes);
 

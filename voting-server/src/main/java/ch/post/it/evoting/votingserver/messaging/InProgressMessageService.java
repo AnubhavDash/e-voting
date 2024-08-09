@@ -7,12 +7,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @Service
 public class InProgressMessageService {
@@ -56,9 +55,9 @@ public class InProgressMessageService {
 	}
 
 	@Transactional
-	public List<InProgressMessage> getAllNodesResponses(final String correlationId) {
+	public ImmutableList<InProgressMessage> getAllNodesResponses(final String correlationId) {
 		checkNotNull(correlationId);
-		return inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
+		return ImmutableList.from(inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId));
 	}
 
 	@Transactional
@@ -86,7 +85,7 @@ public class InProgressMessageService {
 	}
 
 	@Transactional
-	public List<InProgressMessage> findAggregateReadyMessages() {
-		return inProgressMessageRepository.findAggregateReadyMessages(NODE_IDS.size());
+	public ImmutableList<InProgressMessage> findAggregateReadyMessages() {
+		return ImmutableList.from(inProgressMessageRepository.findAggregateReadyMessages(NODE_IDS.size()));
 	}
 }

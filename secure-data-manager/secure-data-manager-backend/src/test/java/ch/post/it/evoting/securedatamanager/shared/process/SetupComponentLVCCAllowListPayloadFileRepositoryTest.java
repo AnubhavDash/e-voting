@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.Base64;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -29,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -79,7 +79,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 56 });
 		final String lVCC3 = Base64.getEncoder().encodeToString(new byte[] { 3 });
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
-				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Arrays.asList(lVCC1, lVCC2, lVCC3));
+				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ImmutableList.of(lVCC1, lVCC2, lVCC3));
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
@@ -93,7 +93,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 26 });
 		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 56 });
 		final String lVCC3 = Base64.getEncoder().encodeToString(new byte[] { 3 });
-		return new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID, Arrays.asList(lVCC1, lVCC2, lVCC3));
+		return new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID, ImmutableList.of(lVCC1, lVCC2, lVCC3));
 	}
 
 	@Nested

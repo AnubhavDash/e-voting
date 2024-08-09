@@ -9,7 +9,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Objects;
 
 import jakarta.persistence.Convert;
@@ -24,9 +23,8 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import com.google.common.base.Preconditions;
-
-import ch.post.it.evoting.domain.converters.ListConverter;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.domain.converters.ImmutableListConverter;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_SET")
@@ -40,8 +38,8 @@ public class VerificationCardSetEntity {
 	private String verificationCardSetId;
 	private String verificationCardSetAlias;
 	private String verificationCardSetDescription;
-	@Convert(converter = ListConverter.class)
-	private List<String> domainsOfInfluence;
+	@Convert(converter = ImmutableListConverter.class)
+	private ImmutableList<String> domainsOfInfluence;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ID")
@@ -54,12 +52,13 @@ public class VerificationCardSetEntity {
 	}
 
 	private VerificationCardSetEntity(final String verificationCardSetId, final String verificationCardSetAlias,
-			final String verificationCardSetDescription, final List<String> domainsOfInfluence, final ElectionEventEntity electionEventEntity) {
+			final String verificationCardSetDescription, final ImmutableList<String> domainsOfInfluence,
+			final ElectionEventEntity electionEventEntity) {
 
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.verificationCardSetAlias = validateXsToken(verificationCardSetAlias);
 		this.verificationCardSetDescription = validateNonBlankUCS(verificationCardSetDescription);
-		this.domainsOfInfluence = checkNotNull(domainsOfInfluence).stream().map(Preconditions::checkNotNull).toList();
+		this.domainsOfInfluence = checkNotNull(domainsOfInfluence);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 
 		checkArgument(!domainsOfInfluence.isEmpty(), "The list of domains of influence cannot be empty.");
@@ -81,8 +80,8 @@ public class VerificationCardSetEntity {
 		return electionEventEntity;
 	}
 
-	public List<String> getDomainsOfInfluence() {
-		return List.copyOf(domainsOfInfluence);
+	public ImmutableList<String> getDomainsOfInfluence() {
+		return domainsOfInfluence;
 	}
 
 	@Override
@@ -113,7 +112,7 @@ public class VerificationCardSetEntity {
 		private String verificationCardSetId;
 		private String verificationCardSetAlias;
 		private String verificationCardSetDescription;
-		private List<String> domainsOfInfluence;
+		private ImmutableList<String> domainsOfInfluence;
 		private ElectionEventEntity electionEventEntity;
 
 		public Builder() {
@@ -140,7 +139,7 @@ public class VerificationCardSetEntity {
 			return this;
 		}
 
-		public Builder setDomainsOfInfluence(final List<String> domainsOfInfluence) {
+		public Builder setDomainsOfInfluence(final ImmutableList<String> domainsOfInfluence) {
 			this.domainsOfInfluence = domainsOfInfluence;
 			return this;
 		}

@@ -7,8 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -27,7 +26,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
  */
 public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 								GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmSchnorrProofs,
-								List<SafePasswordHolder> electoralBoardMembersPasswords) {
+								ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
 
 	/**
 	 * Constructor for a SetupTallyEBInput.

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static java.nio.file.Files.exists;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -17,7 +18,6 @@ import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
@@ -31,6 +31,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -75,12 +76,12 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 		final Path basePath = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH));
 		final Path verificationCardSetPath = basePath.resolve(ELECTION_EVENT_ID).resolve(VOTE_VERIFICATION_FOLDER).resolve(VERIFICATION_CARD_SET_ID);
 
-		final List<List<ControlComponentCodeSharesPayload>> payloads = IntStream.range(0, 3).mapToObj(
+		final ImmutableList<ImmutableList<ControlComponentCodeSharesPayload>> payloads = IntStream.range(0, 3).mapToObj(
 				i -> {
 					final Resource contributionsResource = new ClassPathResource(
 							String.format("GenEncLongCodeSharesServiceTest/controlComponentCodeSharesPayload.%s.json", i));
 					try {
-						final List<ControlComponentCodeSharesPayload> contributions = objectMapper.readValue(contributionsResource.getFile(),
+						final ImmutableList<ControlComponentCodeSharesPayload> contributions = objectMapper.readValue(contributionsResource.getFile(),
 								new TypeReference<>() {
 								});
 						return contributions;
@@ -88,7 +89,7 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 						throw new UncheckedIOException(e);
 					}
 				}
-		).toList();
+		).collect(toImmutableList());
 
 		when(pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(verificationCardSetPath);
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");

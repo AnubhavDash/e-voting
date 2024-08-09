@@ -3,14 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -19,8 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -65,7 +63,7 @@ public class GetMixnetInitialCiphertextsService {
 	 */
 	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertexts(final String electionEventId,
 			final VerificationCardSetContext verificationCardSetContext, final SetupComponentPublicKeys setupComponentPublicKeys,
-			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads) {
+			final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads) {
 		validateUUID(electionEventId);
 		checkNotNull(verificationCardSetContext);
 		checkNotNull(setupComponentPublicKeys);
@@ -86,7 +84,7 @@ public class GetMixnetInitialCiphertextsService {
 		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotesMap = controlComponentBallotBoxPayloads.get(0)
 				.getConfirmedEncryptedVotes()
 				.stream()
-				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
+				.collect(Collectors.toUnmodifiableMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote));
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
@@ -99,12 +97,11 @@ public class GetMixnetInitialCiphertextsService {
 	}
 
 	private void verifyConsistency(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId,
-			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads) {
-		final List<Integer> shufflePayloadsNodeIds = controlComponentBallotBoxPayloads.stream()
-				.map(Preconditions::checkNotNull)
+			final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads) {
+		final ImmutableList<Integer> shufflePayloadsNodeIds = controlComponentBallotBoxPayloads.stream()
 				.map(ControlComponentBallotBoxPayload::getNodeId)
-				.toList();
-		checkState(NODE_IDS.size() == shufflePayloadsNodeIds.size() && NODE_IDS.equals(new HashSet<>(shufflePayloadsNodeIds)),
+				.collect(toImmutableList());
+		checkState(NODE_IDS.size() == shufflePayloadsNodeIds.size() && NODE_IDS.equals(shufflePayloadsNodeIds.toSet()),
 				"Wrong number of control component ballot box payloads.");
 
 		controlComponentBallotBoxPayloads.stream().parallel()

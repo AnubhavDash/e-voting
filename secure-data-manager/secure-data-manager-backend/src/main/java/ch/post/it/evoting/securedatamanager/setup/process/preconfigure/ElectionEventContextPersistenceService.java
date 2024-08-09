@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -18,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -88,7 +89,8 @@ public class ElectionEventContextPersistenceService {
 
 		LOGGER.debug("Building Verification Card Set Contexts... [electionEventId: {}]", electionEventId);
 
-		final List<VerificationCardSetContext> verificationCardSetContexts = buildVerificationCardSetContexts(electionEventId, genSetupDataOutput);
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = buildVerificationCardSetContexts(electionEventId,
+				genSetupDataOutput);
 
 		LOGGER.debug("Built Verification Card Set Contexts. [electionEventId: {}]", electionEventId);
 
@@ -101,15 +103,14 @@ public class ElectionEventContextPersistenceService {
 		final int maximumNumberOfWriteInsPlusOne = genSetupDataOutput.getMaximumNumberOfWriteInsPlusOne();
 
 		final Configuration configuration = evotingConfigService.load();
-		final List<VoteInformationType> voteInformation = configuration.getContest().getVoteInformation();
-		final List<VoteTexts> votesTexts = voteInformation.stream()
+		final ImmutableList<VoteTexts> votesTexts = configuration.getContest().getVoteInformation().stream()
 				.map(VoteInformationType::getVote)
 				.map(VoteTextsMapper.INSTANCE::voteTypeToVoteTexts)
-				.toList();
-		final List<ElectionTexts> electionsTexts = configuration.getContest().getElectionGroupBallot()
+				.collect(toImmutableList());
+		final ImmutableList<ElectionTexts> electionsTexts = configuration.getContest().getElectionGroupBallot()
 				.stream()
 				.map(ElectionTextsMapper.INSTANCE::electionTypeToElectionTexts)
-				.toList();
+				.collect(toImmutableList());
 
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
 				verificationCardSetContexts, startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections,
@@ -133,12 +134,12 @@ public class ElectionEventContextPersistenceService {
 	 * @throws NullPointerException      if the input is null.
 	 * @throws FailedValidationException if the input is not a valid UUID.
 	 */
-	private List<VerificationCardSetContext> buildVerificationCardSetContexts(final String electionEventId,
+	private ImmutableList<VerificationCardSetContext> buildVerificationCardSetContexts(final String electionEventId,
 			final GenSetupDataOutput genSetupDataOutput) {
 		validateUUID(electionEventId);
 		checkNotNull(genSetupDataOutput);
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final ImmutableList<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
 		final Map<String, PrimesMappingTable> primesMappingTables = genSetupDataOutput.getPrimesMappingTables();
 
 		return votingCardSetIds.stream()
@@ -165,7 +166,7 @@ public class ElectionEventContextPersistenceService {
 										votingCardSetId));
 					}
 
-					final List<String> domainsOfInfluence = votingCardSetRepository.getVotingCardSetDomainsOfInfluence(votingCardSetId);
+					final ImmutableList<String> domainsOfInfluence = votingCardSetRepository.getVotingCardSetDomainsOfInfluence(votingCardSetId);
 
 					return new VerificationCardSetContext.Builder()
 							.setVerificationCardSetId(verificationCardSetId)
@@ -181,7 +182,7 @@ public class ElectionEventContextPersistenceService {
 							.setDomainsOfInfluence(domainsOfInfluence)
 							.build();
 				})
-				.toList();
+				.collect(toImmutableList());
 	}
 
 	private ElectionEventContextPayload createElectionEventContextPayload(final GqGroup group, final String seed,

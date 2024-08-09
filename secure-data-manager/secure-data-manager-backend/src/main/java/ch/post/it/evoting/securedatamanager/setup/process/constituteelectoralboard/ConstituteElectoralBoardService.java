@@ -3,20 +3,18 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.CONSTITUTE_ELECTORAL_BOARD;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.BoardMember;
@@ -48,14 +46,13 @@ public class ConstituteElectoralBoardService {
 		this.electoralBoardConfigService = electoralBoardConfigService;
 	}
 
-	public void constitute(final String electionEventId, final List<SafePasswordHolder> electoralBoardMembersPasswords) {
+	public void constitute(final String electionEventId, final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 
 		// Create a safe copy of the passwords and clear the original ones.
-		final List<SafePasswordHolder> electoralBoardMembersPasswordsCopy = checkNotNull(electoralBoardMembersPasswords).stream()
-				.map(Preconditions::checkNotNull)
+		final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswordsCopy = checkNotNull(electoralBoardMembersPasswords).stream()
 				.map(SafePasswordHolder::copy)
-				.toList();
+				.collect(toImmutableList());
 		electoralBoardMembersPasswords.forEach(SafePasswordHolder::clear);
 		checkArgument(electoralBoardMembersPasswordsCopy.size() >= 2, "There must be at least two passwords.");
 
@@ -70,12 +67,12 @@ public class ConstituteElectoralBoardService {
 		workflowStepRunner.run(CONSTITUTE_ELECTORAL_BOARD, workflowTask);
 	}
 
-	public List<BoardMember> getElectoralBoardMembers() {
+	public ImmutableList<BoardMember> getElectoralBoardMembers() {
 		final ElectoralBoard electoralBoard = electoralBoardService.getElectoralBoard();
 		return electoralBoard.members();
 	}
 
-	private void performConstitute(final String electionEventId, final List<SafePasswordHolder> electoralBoardMembersPasswords) {
+	private void performConstitute(final String electionEventId, final ImmutableList<SafePasswordHolder> electoralBoardMembersPasswords) {
 		final ElectoralBoard electoralBoard = electoralBoardService.getElectoralBoard();
 
 		LOGGER.debug("Constituting the Electoral Board... [electionEventId: {}]", electionEventId);

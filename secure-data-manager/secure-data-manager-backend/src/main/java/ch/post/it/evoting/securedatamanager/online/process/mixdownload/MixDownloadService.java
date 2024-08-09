@@ -3,14 +3,15 @@
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.DEFAULT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_DOWNLOAD;
+import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -24,6 +25,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
@@ -55,12 +57,13 @@ public class MixDownloadService {
 		this.mixDecryptOnlineService = mixDecryptOnlineService;
 	}
 
-	public void mixAndDownload(final String electionEventId, final List<String> ballotBoxIds) {
+	public void mixAndDownload(final String electionEventId, final ImmutableList<String> ballotBoxIds) {
 		validateUUID(electionEventId);
+		checkNotNull(ballotBoxIds);
 
 		workflowService.notifyInProgress(MIX_DOWNLOAD);
 
-		final List<CompletableFuture<Void>> futures = ballotBoxIds.stream()
+		final ImmutableList<CompletableFuture<Void>> futures = ballotBoxIds.stream()
 				.map(ballotBoxId -> {
 
 					final Runnable mixDownloadTask = () -> {
@@ -93,7 +96,7 @@ public class MixDownloadService {
 								}
 							});
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		CompletableFuture.allOf(futures.toArray(new CompletableFuture[] {}))
 				.whenComplete((unused, throwable) -> {

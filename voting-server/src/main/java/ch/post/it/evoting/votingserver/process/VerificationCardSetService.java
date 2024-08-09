@@ -3,16 +3,16 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
@@ -32,13 +32,13 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	public void saveAllFromContext(final String electionEventId, final List<VerificationCardSetContext> verificationCardSetContexts) {
+	public void saveAllFromContext(final String electionEventId, final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
 		validateUUID(electionEventId);
 		checkNotNull(verificationCardSetContexts);
 
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
 
-		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
+		final ImmutableList<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
 					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 					final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
@@ -56,7 +56,7 @@ public class VerificationCardSetService {
 							.build();
 
 				})
-				.toList();
+				.collect(toImmutableList());
 
 		verificationCardSetRepository.saveAll(verificationCardSetEntities);
 		LOGGER.info("Successfully saved verification card sets. [electionEventId: {}]", electionEventId);

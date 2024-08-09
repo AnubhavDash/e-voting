@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -100,7 +102,8 @@ public class VotingCardSetDataGenerationService {
 		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
 		// Load node contributions chunk paths
-		final List<Path> nodeContributionsChunkPaths = nodeContributionsResponsesService.loadAllChunkPaths(electionEventId, verificationCardSetId);
+		final ImmutableList<Path> nodeContributionsChunkPaths = nodeContributionsResponsesService.loadAllChunkPaths(electionEventId,
+				verificationCardSetId);
 		verifyChunkPaths(electionEventId, verificationCardSetId, nodeContributionsChunkPaths);
 
 		LOGGER.info("Node contributions chunk paths successfully loaded."
@@ -110,10 +113,11 @@ public class VotingCardSetDataGenerationService {
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 				verificationCardSetId);
-		final List<String> correctnessInformation = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable, List.of());
+		final ImmutableList<String> correctnessInformation = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable,
+				ImmutableList.emptyList());
 		final ElGamalMultiRecipientPrivateKey setupSecretKey = setupKeyPairService.load(electionEventId).getPrivateKey();
 
-		final List<ReturnCodesGenerationOutputChunk> returnCodesGenerationOutputChunks = nodeContributionsChunkPaths.stream().parallel()
+		final ImmutableList<ReturnCodesGenerationOutputChunk> returnCodesGenerationOutputChunks = nodeContributionsChunkPaths.stream().parallel()
 				.map(nodeContributionsPath -> {
 					// Load node contributions chunk and convert it
 					final NodeContributionsResponsesService.NodeContributionsChunk nodeContributionsChunk = nodeContributionsResponsesService.loadNodeContributionsChunk(
@@ -138,7 +142,7 @@ public class VotingCardSetDataGenerationService {
 
 					return new ReturnCodesGenerationOutputChunk(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds(),
 							combineEncLongCodeSharesOutput.getLongVoteCastReturnCodesAllowList(), genCMTableOutput);
-				}).toList();
+				}).collect(toImmutableList());
 
 		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream().parallel()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
@@ -154,35 +158,36 @@ public class VotingCardSetDataGenerationService {
 		final List<String> verificationCardIds = new ArrayList<>();
 		final List<String> longVoteCastReturnCodesAllowList = new ArrayList<>();
 		final List<String> shortVoteCastReturnCodes = new ArrayList<>();
-		final List<List<String>> shortChoiceReturnCodes = new ArrayList<>();
+		final List<ImmutableList<String>> shortChoiceReturnCodes = new ArrayList<>();
 		final SortedMap<String, String> returnCodesMappingTable = new TreeMap<>();
 		returnCodesGenerationOutputChunks.forEach(returnCodesGenerationOutputChunk -> {
-			verificationCardIds.addAll(returnCodesGenerationOutputChunk.verificationCardIds());
-			longVoteCastReturnCodesAllowList.addAll(returnCodesGenerationOutputChunk.longVoteCastReturnCodesAllowList());
-			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortChoiceReturnCodes());
-			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortVoteCastReturnCodes());
+			verificationCardIds.addAll(returnCodesGenerationOutputChunk.verificationCardIds().elements());
+			longVoteCastReturnCodesAllowList.addAll(returnCodesGenerationOutputChunk.longVoteCastReturnCodesAllowList().elements());
+			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortChoiceReturnCodes().elements());
+			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortVoteCastReturnCodes().elements());
 			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().returnCodesMappingTable());
 		});
 
 		return new ReturnCodesGenerationOutput.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardIds(verificationCardIds)
-				.setShortVoteCastReturnCodes(shortVoteCastReturnCodes)
-				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList)
+				.setVerificationCardIds(ImmutableList.from(verificationCardIds))
+				.setShortVoteCastReturnCodes(ImmutableList.from(shortVoteCastReturnCodes))
+				.setLongVoteCastReturnCodesAllowList(ImmutableList.from(longVoteCastReturnCodesAllowList))
 				.setReturnCodesMappingTable(returnCodesMappingTable)
-				.setShortChoiceReturnCodes(shortChoiceReturnCodes)
+				.setShortChoiceReturnCodes(ImmutableList.from(shortChoiceReturnCodes))
 				.build();
 	}
 
 	/**
 	 * Verifies the consistency of the chunks' paths between the SetupComponentVerificationDataPayloads and ControlComponentCodeSharesPayloads.
 	 */
-	private void verifyChunkPaths(final String electionEventId, final String verificationCardSetId, final List<Path> nodeContributionsChunkPaths) {
+	private void verifyChunkPaths(final String electionEventId, final String verificationCardSetId,
+			final ImmutableList<Path> nodeContributionsChunkPaths) {
 		checkState(!nodeContributionsChunkPaths.isEmpty(), "No node contributions responses. [electionEventId: %s, verificationCardSetId: %s]",
 				electionEventId, verificationCardSetId);
 
-		final List<Path> verificationDataPayloadChunkPaths = setupComponentVerificationDataPayloadFileRepository.findAllPathsOrderByChunkId(
+		final ImmutableList<Path> verificationDataPayloadChunkPaths = setupComponentVerificationDataPayloadFileRepository.findAllPathsOrderByChunkId(
 				electionEventId, verificationCardSetId);
 		checkState(nodeContributionsChunkPaths.size() == verificationDataPayloadChunkPaths.size(),
 				"The SetupComponentVerificationDataPayloads and ControlComponentCodeSharesPayloads have different chunk counts. "
@@ -202,7 +207,7 @@ public class VotingCardSetDataGenerationService {
 				});
 	}
 
-	record ReturnCodesGenerationOutputChunk(List<String> verificationCardIds, List<String> longVoteCastReturnCodesAllowList,
+	record ReturnCodesGenerationOutputChunk(ImmutableList<String> verificationCardIds, ImmutableList<String> longVoteCastReturnCodesAllowList,
 											GenCMTableOutput genCMTableOutput) {
 	}
 

@@ -8,16 +8,14 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -70,10 +68,10 @@ public class ElectoralBoardPersistenceService {
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws IllegalStateException     if any hash is empty.
 	 */
-	public void persist(final String electionEventId, final List<ControlComponentPublicKeys> controlComponentPublicKeys,
+	public void persist(final String electionEventId, final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
-			final List<ImmutableByteArray> electoralBoardMembersHashes) {
+			final ImmutableList<ImmutableByteArray> electoralBoardMembersHashes) {
 
 		validateUUID(electionEventId);
 		checkNotNull(controlComponentPublicKeys);
@@ -81,10 +79,11 @@ public class ElectoralBoardPersistenceService {
 		checkNotNull(electionPublicKey);
 		checkNotNull(electoralBoardPublicKey);
 		checkNotNull(electoralBoardSchnorrProofs);
-		final List<ImmutableByteArray> immutableHashes = checkNotNull(electoralBoardMembersHashes).stream().map(Preconditions::checkNotNull).toList();
-		immutableHashes.forEach(hash -> checkArgument(!hash.isEmpty()));
+		checkNotNull(electoralBoardMembersHashes);
+		electoralBoardMembersHashes.forEach(hash -> checkArgument(!hash.isEmpty()));
 
-		final ElectoralBoardHashesPayload electoralBoardHashesPayload = createElectoralBoardHashesPayload(electionEventId, immutableHashes);
+		final ElectoralBoardHashesPayload electoralBoardHashesPayload = createElectoralBoardHashesPayload(electionEventId,
+				electoralBoardMembersHashes);
 		electoralBoardHashesPayloadService.save(electoralBoardHashesPayload);
 
 		LOGGER.info("Electoral board hashes payload successfully persisted. [electionEventId: {}]", electionEventId);
@@ -99,7 +98,7 @@ public class ElectoralBoardPersistenceService {
 	}
 
 	private ElectoralBoardHashesPayload createElectoralBoardHashesPayload(final String electionEventId,
-			final List<ImmutableByteArray> immutableHashes) {
+			final ImmutableList<ImmutableByteArray> immutableHashes) {
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload = new ElectoralBoardHashesPayload(electionEventId, immutableHashes);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentElectoralBoardHashes(electionEventId);

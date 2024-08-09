@@ -8,8 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -32,8 +31,8 @@ public record SetupComponentVoterAuthenticationData(String electionEventId, Stri
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
-		return List.of(HashableString.from(electionEventId),
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableString.from(votingCardSetId),
 				HashableString.from(ballotBoxId),
