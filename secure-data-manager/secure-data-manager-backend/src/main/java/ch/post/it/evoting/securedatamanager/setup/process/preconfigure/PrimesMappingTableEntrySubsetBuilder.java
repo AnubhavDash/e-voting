@@ -176,8 +176,8 @@ public class PrimesMappingTableEntrySubsetBuilder {
 				.flatMap(candidate -> {
 					final String candidateIdentifier = candidate.getCandidateIdentification();
 
-					final String semanticInformation = getCandidateSemanticInformation(candidate.getFamilyName(), candidate.getFirstName(),
-							candidate.getCallName(), candidate.getDateOfBirth().toXMLFormat());
+					final String semanticInformation = getCandidateSemanticInformation(candidate.getFamilyName(), candidate.getCallName(),
+							candidate.getDateOfBirth().toXMLFormat());
 
 					final String correctnessInformation = getCandidateCorrectnessInformation(electionIdentifier);
 
