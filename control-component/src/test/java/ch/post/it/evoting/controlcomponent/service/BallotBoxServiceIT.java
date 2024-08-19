@@ -110,10 +110,10 @@ class BallotBoxServiceIT {
 		assertThrows(IllegalArgumentException.class,
 				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, 10,
 						-1, primesMappingTable));
+		final LocalDateTime ballotBoxStartTimeMinusOneDay = ballotBoxStartTime.minusDays(1);
 		assertThrows(IllegalArgumentException.class,
-				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxStartTime.minusDays(1), testBallotBox,
-						10,
-						gracePeriod, primesMappingTable));
+				() -> ballotBoxService.save(ballotBoxId, verificationCardSetId, ballotBoxStartTime, ballotBoxStartTimeMinusOneDay, testBallotBox,
+						10, gracePeriod, primesMappingTable));
 	}
 
 	@Test

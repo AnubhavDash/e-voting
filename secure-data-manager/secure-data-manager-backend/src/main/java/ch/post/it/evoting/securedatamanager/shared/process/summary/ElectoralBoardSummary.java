@@ -10,6 +10,7 @@ public class ElectoralBoardSummary {
 	private final String electoralBoardId;
 	private final String electoralBoardName;
 	private final String electoralBoardDescription;
+	private final ImmutableList<String> members;
 
 	private boolean constituted;
 
@@ -18,6 +19,7 @@ public class ElectoralBoardSummary {
 		this.electoralBoardId = electoralBoardId;
 		this.electoralBoardName = electoralBoardName;
 		this.electoralBoardDescription = electoralBoardDescription;
+		this.members = members;
 	}
 
 	public String getElectoralBoardId() {
@@ -30,6 +32,10 @@ public class ElectoralBoardSummary {
 
 	public String getElectoralBoardDescription() {
 		return electoralBoardDescription;
+	}
+
+	public ImmutableList<String> getMembers() {
+		return members;
 	}
 
 	public boolean isConstituted() {

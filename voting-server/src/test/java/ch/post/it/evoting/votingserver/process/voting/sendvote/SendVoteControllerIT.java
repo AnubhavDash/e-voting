@@ -231,7 +231,6 @@ class SendVoteControllerIT extends TestGroupSetup {
 		final BigInteger authenticationNonce = random.genRandomInteger(TWO_POW_256);
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(elGamalGenerator, contextIds);
 		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge,
 				authenticationNonce);

@@ -132,8 +132,8 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			setupComponentPublicKeysPayloadFileRepository1 = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
+			final PathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
+			setupComponentPublicKeysPayloadFileRepository1 = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, setupPathResolver);
 		}
 
 		@BeforeEach

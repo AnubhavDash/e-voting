@@ -96,9 +96,9 @@ class MixDecryptMessagingCC4ITCase extends MixDecryptMessagingTestBase {
 		final MixDecryptResponse mixDecryptResponseNode3 = getResponseMessage(3);
 		final ImmutableByteArray responseMessageNode3 = mixDecryptResponseNode3.getMessage();
 
-		final String electionEventId = mixDecryptResponseNode2.getElectionEventId();
+		final String payloadElectionEventId = mixDecryptResponseNode2.getElectionEventId();
 		final String ballotBoxIdToMix = mixDecryptResponseNode2.getBallotBoxId();
-		final GqGroup gqGroup = electionEventService.getEncryptionGroup(electionEventId);
+		final GqGroup gqGroup = electionEventService.getEncryptionGroup(payloadElectionEventId);
 
 		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload1 = objectMapper.reader()
 				.withAttribute("group", gqGroup)
@@ -111,7 +111,7 @@ class MixDecryptMessagingCC4ITCase extends MixDecryptMessagingTestBase {
 				.readValue(responseMessageNode3.elements(), MixDecryptOnlineResponsePayload.class);
 
 		// Send to node 4.
-		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_4,
+		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(payloadElectionEventId, ballotBoxIdToMix, NODE_ID_4,
 				controlComponentVotesHashPayloads, ImmutableList.of(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
 				mixDecryptOnlineResponsePayload2.controlComponentShufflePayload(),
 				mixDecryptOnlineResponsePayload3.controlComponentShufflePayload()));

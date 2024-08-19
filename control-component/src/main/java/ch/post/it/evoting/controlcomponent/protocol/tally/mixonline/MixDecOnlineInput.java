@@ -27,12 +27,13 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
  *     <li>hvc=(hvc<sub>1</sub>,hvc<sub>2</sub>,hvc<sub>3</sub>,hvc<sub>4</sub>), the CCM hashes of the encrypted, confirmed votes. Not null, of size 4 and all entries equal to hvc<sub>j</sub>.</li>
  * </ul>
  */
+@SuppressWarnings("java:S1068") // Fields encryptionConfirmedVotesHash and encryptedConfirmedVotesHashes are aligned to specification.
 public class MixDecOnlineInput {
 
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
 	private final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey;
-	private final String encryptedConfirmedVotesHash;
-	private final ImmutableList<String> encryptedConfirmedVotesHashes;
+	private final String encryptedConfirmedVotesHash; // Aligned to specification.
+	private final ImmutableList<String> encryptedConfirmedVotesHashes; // Aligned to specification.
 
 	private MixDecOnlineInput(
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,

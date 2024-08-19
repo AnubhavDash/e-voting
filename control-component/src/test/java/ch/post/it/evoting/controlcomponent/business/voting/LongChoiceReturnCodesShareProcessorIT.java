@@ -475,7 +475,6 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 			final PrimesMappingTable primesMappingTable, final String ee) {
 		final Hash hash = HashFactory.createHash();
 		final Base64 base64 = BaseEncodingFactory.createBase64();
-		final GqGroup gqGroup = p_tilde.getGroup();
 
 		final int n = p_tilde.size();
 

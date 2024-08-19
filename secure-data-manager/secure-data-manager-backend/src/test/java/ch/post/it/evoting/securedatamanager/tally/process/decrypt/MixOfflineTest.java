@@ -345,14 +345,14 @@ class MixOfflineTest {
 				verificationCardSetContexts.get(2).getBallotBoxId(),
 				verificationCardSetContexts.get(3).getBallotBoxId()));
 
-		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
+		final ElectionEventContextPayloadService mockElectionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
+		when(mockElectionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
 
 		when(signatureKeystore.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(electionEventContextPayload.getSignature().signatureContents());
 
 		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, mixDecOfflineService, verifyMixOfflineService, processPlaintextsService,
-				tallyComponentVotesService, signatureKeystore, electionEventContextPayloadService, tallyComponentShufflePayloadFileRepository);
+				tallyComponentVotesService, signatureKeystore, mockElectionEventContextPayloadService, tallyComponentShufflePayloadFileRepository);
 	}
 
 }

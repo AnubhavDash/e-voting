@@ -91,10 +91,10 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 		final ImmutableByteArray responseMessageNode1 = mixDecryptResponseNode1.getMessage();
 
 		final MixDecryptResponse mixDecryptResponseNode2 = getResponseMessage(2);
-		final String electionEventId = mixDecryptResponseNode2.getElectionEventId();
+		final String payloadElectionEventId = mixDecryptResponseNode2.getElectionEventId();
 		final String ballotBoxIdToMix = mixDecryptResponseNode2.getBallotBoxId();
 		final ImmutableByteArray responseMessageNode2 = mixDecryptResponseNode2.getMessage();
-		final GqGroup gqGroup = electionEventService.getEncryptionGroup(electionEventId);
+		final GqGroup gqGroup = electionEventService.getEncryptionGroup(payloadElectionEventId);
 
 		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload1 = objectMapper.reader()
 				.withAttribute("group", gqGroup)
@@ -104,7 +104,7 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 				.readValue(responseMessageNode2.elements(), MixDecryptOnlineResponsePayload.class);
 
 		// Send to node 3.
-		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_3,
+		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(payloadElectionEventId, ballotBoxIdToMix, NODE_ID_3,
 				controlComponentVotesHashPayloads, ImmutableList.of(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
 				mixDecryptOnlineResponsePayload2.controlComponentShufflePayload()));
 		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
@@ -131,7 +131,7 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.
-		addResponseMessage(NODE_ID_3, electionEventId, ballotBoxIdToMix, new ImmutableByteArray(responseMessage.getBody(byte[].class)));
+		addResponseMessage(NODE_ID_3, payloadElectionEventId, ballotBoxIdToMix, new ImmutableByteArray(responseMessage.getBody(byte[].class)));
 	}
 
 }

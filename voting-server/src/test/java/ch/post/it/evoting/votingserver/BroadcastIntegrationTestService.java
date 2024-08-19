@@ -89,7 +89,7 @@ public class BroadcastIntegrationTestService {
 	 * @param responsePayload function of nodeId to response payload to create the response to be sent on the response queue.
 	 */
 	public void respondWith(final Function<Integer, Object> responsePayload) {
-		NODE_IDS.forEach((nodeId) -> respondWithForGivenNodeId(CONTROL_COMPONENT_QUEUE + nodeId, responsePayload, nodeId));
+		NODE_IDS.forEach(nodeId -> respondWithForGivenNodeId(CONTROL_COMPONENT_QUEUE + nodeId, responsePayload, nodeId));
 	}
 
 	private void respondWithForGivenNodeId(final String requestQueue, final Function<Integer, Object> responsePayload, final Integer nodeId) {

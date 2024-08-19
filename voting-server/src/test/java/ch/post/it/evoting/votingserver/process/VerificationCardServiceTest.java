@@ -208,16 +208,21 @@ class VerificationCardServiceTest {
 		@Test
 		@DisplayName("with state CONFIRMED throws a VerifyAuthenticationChallengeException")
 		void saveConfirmedStateWhenCurrentStateIsConfirmedThrows() {
-			verificationCardService.blockVotingCard(votingCardId);
+			final ImmutableList<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
+			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
+			verificationCardService.saveConfirmingState(verificationCardId);
 
 			final String shortVoteCastReturnCode = RANDOM.genUniqueDecimalStrings(8, 1).get(0);
+			verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode);
+
 			final VerifyAuthenticationChallengeException exception = assertThrows(VerifyAuthenticationChallengeException.class,
 					() -> verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode));
-			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED, exception.getErrorStatus());
+			assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR,
+					exception.getErrorStatus());
 
 			final VerificationCardState verificationCardState = verificationCardService.getVerificationCardEntity(verificationCardId)
 					.getVerificationCardStateEntity().getState();
-			assertEquals(VerificationCardState.BLOCKED, verificationCardState);
+			assertEquals(VerificationCardState.CONFIRMED, verificationCardState);
 		}
 
 		@Test

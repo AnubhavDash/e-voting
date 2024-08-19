@@ -82,9 +82,4 @@ public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable
 				String.format("Return Codes Mapping table must have a size of %s.", expectedReturnCodesMappingTableSize));
 	}
 
-	@Override
-	public SortedMap<String, String> returnCodesMappingTable() {
-		return returnCodesMappingTable;
-	}
-
 }

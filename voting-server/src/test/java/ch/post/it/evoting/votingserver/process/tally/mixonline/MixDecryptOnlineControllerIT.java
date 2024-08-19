@@ -211,7 +211,6 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 	private void getMixnetInitialCiphertextsProcessor() throws InterruptedException {
 		final String encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
 
-		// Waits for (broadcast) requests to be saved.
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		// Simulates Control Components answers, one for each node.

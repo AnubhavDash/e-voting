@@ -72,8 +72,6 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIds with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 		final String differentElectionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = generateVerificationCardEntity(differentElectionEventId, verificationCardSetId,
@@ -90,8 +88,6 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIds with inconsistent verification card set id and verification card id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentVerificationCardSetIdAndVerificationCardIdThrows() {
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 		final String differentVerificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = generateVerificationCardEntity(electionEventId, differentVerificationCardSetId,

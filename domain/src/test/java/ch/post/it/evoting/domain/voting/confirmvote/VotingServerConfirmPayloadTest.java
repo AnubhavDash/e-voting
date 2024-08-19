@@ -137,7 +137,6 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	@DisplayName("equals returns expected value")
 	void testEquals() {
 		final int unsuccessfulConfirmationAttemptCount = 0;
-		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		final GqElement element1 = gqGroupGenerator.genMember();
 		final ContextIds contextIds = confirmationKey.contextIds();

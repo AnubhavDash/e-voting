@@ -26,6 +26,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
 @Service
 public class EncryptionDecryptionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptionDecryptionService.class);
+	private static final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
 
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
 
@@ -34,8 +35,6 @@ public class EncryptionDecryptionService {
 
 	private final Path sourcePath;
 	private final Path targetPath;
-
-	private final ImmutableByteArray associatedData = ImmutableByteArray.EMPTY;
 
 	public EncryptionDecryptionService(
 			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
@@ -65,12 +64,12 @@ public class EncryptionDecryptionService {
 			switch (mode) {
 			case ENCRYPT -> {
 				LOGGER.info("Encrypting file. Please wait... [path: {}]", sourcePath);
-				streamedEncryptionDecryptionService.encrypt(outputStream, inputStream, password, associatedData);
+				streamedEncryptionDecryptionService.encrypt(outputStream, inputStream, password, ASSOCIATED_DATA);
 				LOGGER.info("File successfully encrypted. [path: {}]", targetPath);
 			}
 			case DECRYPT -> {
 				LOGGER.info("Decrypting file. Please wait... [path: {}]", sourcePath);
-				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, password, associatedData);
+				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, password, ASSOCIATED_DATA);
 				decryptedStream.transferTo(outputStream);
 				LOGGER.info("File successfully decrypted. [path: {}]", targetPath);
 			}

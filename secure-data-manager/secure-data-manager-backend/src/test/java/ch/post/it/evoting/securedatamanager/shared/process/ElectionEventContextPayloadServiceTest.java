@@ -172,9 +172,9 @@ class ElectionEventContextPayloadServiceTest {
 		@Test
 		@DisplayName("existing election event returns expected election event context payload")
 		void loadExistingElectionEvent() {
-			final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+			final ElectionEventContextPayload loadedElectionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 
-			assertNotNull(electionEventContextPayload);
+			assertNotNull(loadedElectionEventContextPayload);
 		}
 
 		@Test

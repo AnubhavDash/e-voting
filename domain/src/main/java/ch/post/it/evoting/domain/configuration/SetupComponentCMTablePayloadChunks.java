@@ -45,10 +45,6 @@ public record SetupComponentCMTablePayloadChunks(ImmutableList<SetupComponentCMT
 		this.payloads = sortedPayloads;
 	}
 
-	public ImmutableList<SetupComponentCMTablePayload> payloads() {
-		return payloads;
-	}
-
 	public int getChunkCount() {
 		return payloads.size();
 	}

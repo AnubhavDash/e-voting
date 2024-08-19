@@ -67,7 +67,8 @@ public class OnlineWorkflowResumeService {
 		if (workflowService.isStepInProgress(WorkflowStep.MIX_DOWNLOAD)) {
 			final ImmutableList<String> ballotBoxIds = ballotBoxService.getBallotBoxesIdByStatus(electionEventId,
 					ImmutableList.of(BallotBoxStatus.MIXING, BallotBoxStatus.MIXED, BallotBoxStatus.MIXING_ERROR));
-			LOGGER.info("Resume the mix download step. [electionEventId: {}, ballotBoxIds: {}]", electionEventId, String.join(", ", ballotBoxIds));
+			final String ballotBoxIdsString = String.join(", ", ballotBoxIds);
+			LOGGER.info("Resume the mix download step. [electionEventId: {}, ballotBoxIds: {}]", electionEventId, ballotBoxIdsString);
 			mixDownloadService.mixAndDownload(electionEventId, ballotBoxIds);
 			return;
 		}

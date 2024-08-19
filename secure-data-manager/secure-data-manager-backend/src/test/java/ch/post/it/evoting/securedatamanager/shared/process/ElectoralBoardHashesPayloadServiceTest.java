@@ -157,10 +157,10 @@ class ElectoralBoardHashesPayloadServiceTest {
 		@Test
 		@DisplayName("existing election event with valid signature returns expected electoral board hashes")
 		void loadExistingElectionEventValidSignature() {
-			final ElectoralBoardHashesPayload electoralBoardHashesPayload = electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID);
-			final ImmutableList<ImmutableByteArray> electoralBoardHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
+			final ElectoralBoardHashesPayload loadedElectoralBoardHashesPayload = electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID);
+			final ImmutableList<ImmutableByteArray> electoralBoardHashes = loadedElectoralBoardHashesPayload.getElectoralBoardHashes();
 
-			assertNotNull(electoralBoardHashesPayload);
+			assertNotNull(loadedElectoralBoardHashesPayload);
 			assertEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(0),
 					electoralBoardHashes.get(0));
 			assertEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(1),

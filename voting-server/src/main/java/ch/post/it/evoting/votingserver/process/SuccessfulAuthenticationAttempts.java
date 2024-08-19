@@ -14,9 +14,4 @@ public record SuccessfulAuthenticationAttempts(ImmutableList<String> successfulC
 		checkNotNull(successfulChallenges);
 		successfulChallenges.forEach(Validations::validateBase64Encoded);
 	}
-
-	@Override
-	public ImmutableList<String> successfulChallenges() {
-		return successfulChallenges;
-	}
 }

@@ -123,7 +123,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
 				setupComponentLVCCAllowListPayloadService, webClientFactory);
 
-		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+		assertThrows(IllegalStateException.class,
 				() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
 

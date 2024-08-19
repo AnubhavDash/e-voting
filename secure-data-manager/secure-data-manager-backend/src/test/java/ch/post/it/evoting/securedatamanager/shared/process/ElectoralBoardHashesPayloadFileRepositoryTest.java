@@ -94,8 +94,8 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final PathResolver pathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
-			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
+			final PathResolver setupPathResolver = new SetupPathResolver(tempDir, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
+			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(objectMapper, setupPathResolver);
 		}
 
 		@BeforeEach
@@ -118,14 +118,14 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 		}
 
 		private ElectoralBoardHashesPayload getValidElectoralBoardHashesPayload() {
-			final ElectoralBoardHashesPayload electoralBoardHashesPayload =
-					new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID, ELECTORAL_BOARD_HASHES);
+			final ElectoralBoardHashesPayload validElectoralBoardHashesPayload = new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID,
+					ELECTORAL_BOARD_HASHES);
 
-			final ImmutableByteArray payloadHash = HashFactory.createHash().recursiveHash(electoralBoardHashesPayload);
+			final ImmutableByteArray payloadHash = HashFactory.createHash().recursiveHash(validElectoralBoardHashesPayload);
 			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
-			electoralBoardHashesPayload.setSignature(signature);
+			validElectoralBoardHashesPayload.setSignature(signature);
 
-			return electoralBoardHashesPayload;
+			return validElectoralBoardHashesPayload;
 		}
 	}
 

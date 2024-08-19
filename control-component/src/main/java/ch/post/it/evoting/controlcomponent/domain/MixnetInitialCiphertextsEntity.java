@@ -57,6 +57,14 @@ public class MixnetInitialCiphertextsEntity {
 		this.mixnetInitialCiphertexts = checkNotNull(mixnetInitialCiphertexts);
 	}
 
+	public String getElectionEventId() {
+		return electionEventId;
+	}
+
+	public String getBallotBoxId() {
+		return ballotBoxId;
+	}
+
 	public String getEncryptedConfirmedVotesHash() {
 		return encryptedConfirmedVotesHash;
 	}

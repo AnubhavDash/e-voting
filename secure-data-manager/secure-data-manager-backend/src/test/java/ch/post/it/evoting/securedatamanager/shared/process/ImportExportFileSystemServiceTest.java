@@ -270,7 +270,7 @@ class ImportExportFileSystemServiceTest {
 	}
 
 	private ImmutableList<FileExportInformation> getFiles() {
-		final List<FileExportInformation> files = new ArrayList<>();
+		final List<FileExportInformation> fileExportInformationList = new ArrayList<>();
 
 		final String configurationDirectory = CONFIGURATION + "/";
 		final String electionEventDirectory = String.format("%s/", electionEventId);
@@ -280,10 +280,10 @@ class ImportExportFileSystemServiceTest {
 		final String tally = "tally/";
 		final String ballotBoxes = tally + Constants.BALLOT_BOXES + "/";
 
-		files.add(new FileExportInformation(configurationDirectory, SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG,
+		fileExportInformationList.add(new FileExportInformation(configurationDirectory, SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG,
 				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5)));
 
-		files.addAll(List.of(
+		fileExportInformationList.addAll(List.of(
 				new FileExportInformation(configurationDirectory, CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED, context,
 						ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_TALLY_5), VerifierExportType.CONTEXT),
 				// unwanted file
@@ -295,7 +295,7 @@ class ImportExportFileSystemServiceTest {
 				// unwanted file
 		));
 
-		files.addAll(List.of(
+		fileExportInformationList.addAll(List.of(
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.0.json"), // unwanted file
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.1.json",
 						context,
@@ -321,10 +321,10 @@ class ImportExportFileSystemServiceTest {
 						VerifierExportType.CONTEXT)
 		));
 
-		files.add(new FileExportInformation(electionEventDirectory, CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD,
+		fileExportInformationList.add(new FileExportInformation(electionEventDirectory, CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD,
 				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_4, WorkflowStep.EXPORT_TO_TALLY_5)));
 
-		files.addAll(verificationCardSetIds.stream()
+		fileExportInformationList.addAll(verificationCardSetIds.stream()
 				.flatMap(verificationCardSetId -> {
 					final String sdmVerificationCardSetDirectory =
 							electionEventDirectory + VERIFICATION_CARD_SETS + "/" + verificationCardSetId + "/";
@@ -370,7 +370,7 @@ class ImportExportFileSystemServiceTest {
 					);
 				}).toList());
 
-		files.addAll(ballotBoxIds.stream()
+		fileExportInformationList.addAll(ballotBoxIds.stream()
 				.flatMap(ballotBoxId -> {
 					final String sdmBallotBoxDirectory = electionEventDirectory + BALLOT_BOXES + "/" + ballotBoxId + "/";
 					final String verifierBallotBoxDirectory = ballotBoxes + ballotBoxId + "/";
@@ -421,7 +421,7 @@ class ImportExportFileSystemServiceTest {
 					);
 				}).toList());
 
-		return ImmutableList.from(files);
+		return ImmutableList.from(fileExportInformationList);
 	}
 
 	private record FileExportInformation(String sdmPath, String fileName, String verifierPath, ImmutableList<WorkflowStep> workflowSteps,

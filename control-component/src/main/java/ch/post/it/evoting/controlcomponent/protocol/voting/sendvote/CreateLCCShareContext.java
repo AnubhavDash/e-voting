@@ -55,9 +55,4 @@ public record CreateLCCShareContext(GqGroup encryptionGroup,
 				"The blank correctness information size must be in range [1, %s].", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 	}
 
-	@Override
-	public ImmutableList<String> blankCorrectnessInformation() {
-		return blankCorrectnessInformation;
-	}
-
 }

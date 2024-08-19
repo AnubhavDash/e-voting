@@ -46,9 +46,7 @@ public class KeystoreRepository {
 	 */
 	public char[] getKeystorePassword() throws IOException {
 		final ImmutableByteArray passwordBytes = new ImmutableByteArray(Files.readAllBytes(Paths.get(keystorePasswordLocation)));
-		final char[] passwordChars = ConversionUtils.byteArrayToCharArray(passwordBytes);
-
-		return passwordChars;
+		return ConversionUtils.byteArrayToCharArray(passwordBytes);
 	}
 
 	/**

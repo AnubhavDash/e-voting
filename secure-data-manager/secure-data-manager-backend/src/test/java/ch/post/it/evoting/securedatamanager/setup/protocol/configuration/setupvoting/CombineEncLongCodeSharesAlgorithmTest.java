@@ -101,7 +101,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("Vector of Verification Card Ids with different columns")
 		void differentSizeVerificationCardIdsThrows() {
-			final CombineEncLongCodeSharesContext context = new CombineEncLongCodeSharesContext.Builder()
+			final CombineEncLongCodeSharesContext combineEncLongCodeSharesContext = new CombineEncLongCodeSharesContext.Builder()
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
@@ -111,7 +111,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, input));
+					() -> combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(combineEncLongCodeSharesContext, input));
 
 			final String expectedMessage = "The number of rows of the matrices C_expPCC and C_expCK must be equal to the number of eligible voters.";
 			final String actualMessage = exception.getMessage();

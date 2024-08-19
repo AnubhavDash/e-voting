@@ -227,7 +227,6 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 		final String derivedAuthenticationChallenge = random.genRandomString(44, base64Alphabet);
 		final BigInteger authenticationNonce = random.genRandomInteger(TWO_POW_256);
 
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final GqElement confirmationKey = gqGroupGenerator.genMember();
 		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge,
 				authenticationNonce);

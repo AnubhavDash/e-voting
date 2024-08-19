@@ -14,10 +14,8 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.util.Base64;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -32,8 +30,6 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.annotation.DirtiesContext;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -53,6 +49,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
+import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -93,8 +90,6 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	private WorkflowShelfService workflowShelfService;
 	@Autowired
 	private ResponseCompletionService responseCompletionService;
-	@Autowired
-	private Hash hash;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -134,10 +129,6 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
 
-		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
-		final String confirmationKeyAsString = Base64.getEncoder()
-				.encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)).elements());
-
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("service-pool-"));
 
 		// Call the service in a separate thread and wait for the results.
@@ -164,14 +155,15 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
 
-		final GqElement confirmationKey = votingServerConfirmPayload.getConfirmationKey().element();
+		final GqElement confirmationKeyElement = votingServerConfirmPayload.getConfirmationKey().element();
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			assertThrows(ConfirmationKeyInvalidException.class,
-					() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey).get());
+			final ResponseCompletionCompletableFuture<String> retrieveShortVoteCastCodeFuture = voteCastReturnCodeService.retrieveShortVoteCastCode(
+					contextIds, confirmationKeyElement);
+			assertThrows(ConfirmationKeyInvalidException.class, retrieveShortVoteCastCodeFuture::get);
 			serviceCountDownLatch.countDown();
 		});
 

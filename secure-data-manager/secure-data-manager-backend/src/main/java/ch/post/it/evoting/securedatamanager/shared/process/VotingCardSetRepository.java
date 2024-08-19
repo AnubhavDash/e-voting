@@ -277,7 +277,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	public String getVotingCardSetAlias(final String votingCardSetId) {
 		validateUUID(votingCardSetId);
 
-		final String sql = "select alias from " + entityName() + " where id = :id";
+		final String sql = String.format("select alias from %s where id = :id", entityName());
 		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
 		final ImmutableList<ODocument> documents;
 		try {
@@ -291,7 +291,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	public ImmutableList<String> getVotingCardSetDomainsOfInfluence(final String votingCardSetId) {
 		validateUUID(votingCardSetId);
 
-		final String sql = "select domainsOfInfluence from " + entityName() + " where id = :id";
+		final String sql = String.format("select domainsOfInfluence from %s where id = :id", entityName());
 		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
 		final ImmutableList<ODocument> documents;
 		try {
@@ -320,7 +320,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	public String getVotingCardSetDefaultDescription(final String votingCardSetId) {
 		validateUUID(votingCardSetId);
 
-		final String sql = "select defaultDescription from " + entityName() + " where id = :id";
+		final String sql = String.format("select defaultDescription from %s where id = :id", entityName());
 		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
 		final ImmutableList<ODocument> documents;
 		try {

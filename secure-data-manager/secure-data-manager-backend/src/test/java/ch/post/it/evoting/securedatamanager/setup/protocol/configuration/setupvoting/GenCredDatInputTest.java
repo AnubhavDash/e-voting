@@ -111,10 +111,10 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardSecretKeys argument empty")
 		void emptyVerificationCardSecretKeysTest() {
-			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = GroupVector.of();
+			final GroupVector<ZqElement, ZqGroup> emptyVerificationCardSecretKeys = GroupVector.empty();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(emptyVerificationCardSecretKeys, startVotingKeys));
 
 			final String expectedMessage = "All vectors must have the same size.";
 
@@ -125,11 +125,11 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardSecretKeys and startVotingKeys argument empty")
 		void emptyVerificationCardSecretKeysAndStartVotingKeysTest() {
-			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = GroupVector.of();
-			final ImmutableList<String> startVotingKeys = ImmutableList.emptyList();
+			final GroupVector<ZqElement, ZqGroup> emptyVerificationCardSecretKeys = GroupVector.empty();
+			final ImmutableList<String> emptyStartVotingKeys = ImmutableList.emptyList();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(emptyVerificationCardSecretKeys, emptyStartVotingKeys));
 
 			final String expectedMessage = "The vector of verification card secret key must not be empty.";
 
@@ -140,11 +140,12 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardSecretKeys argument invalid size")
 		void invalidVerificationCardSecretKeysTest() {
-			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
-					Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size + 1).collect(GroupVector.toGroupVector());
+			final GroupVector<ZqElement, ZqGroup> invalidVerificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember)
+					.limit(size + 1)
+					.collect(GroupVector.toGroupVector());
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(invalidVerificationCardSecretKeys, startVotingKeys));
 
 			final String expectedMessage = "All vectors must have the same size.";
 
@@ -155,10 +156,10 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("startVotingKeys argument empty")
 		void invalidStartVotingKeysTest() {
-			final ImmutableList<String> startVotingKeys = ImmutableList.emptyList();
+			final ImmutableList<String> emptyStartVotingKeys = ImmutableList.emptyList();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(verificationCardSecretKeys, emptyStartVotingKeys));
 
 			final String expectedMessage = "All vectors must have the same size.";
 

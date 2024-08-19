@@ -37,9 +37,4 @@ public record VoterReturnCodesPayload(GqGroup encryptionGroup,
 		checkArgument(hasNoDuplicates(this.voterReturnCodes().stream().map(VoterReturnCodes::verificationCardId).collect(toImmutableList())),
 				"The list of voter return codes must not contain any duplicate verification card ids.");
 	}
-
-	@Override
-	public ImmutableList<VoterReturnCodes> voterReturnCodes() {
-		return voterReturnCodes;
-	}
 }

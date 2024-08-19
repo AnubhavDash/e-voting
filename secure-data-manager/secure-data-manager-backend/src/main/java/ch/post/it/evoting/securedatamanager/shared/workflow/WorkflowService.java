@@ -76,7 +76,6 @@ public class WorkflowService {
 	 * @return workflow state list.
 	 */
 	public ImmutableList<WorkflowState> getWorkflowStateList() {
-		final ServerMode serverMode = this.serverMode;
 		final ImmutableList<WorkflowLog> workflowLogs = workflowLogService.findLogs();
 
 		// To get first step at READY state, initial value is true.
