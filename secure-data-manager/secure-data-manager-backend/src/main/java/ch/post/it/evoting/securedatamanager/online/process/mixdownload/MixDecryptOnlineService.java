@@ -177,8 +177,8 @@ public class MixDecryptOnlineService {
 		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);
-		LOGGER.info("Ballot box status updated. [electionEventId: {}, ballotBoxId: {}, status: {}]", BallotBoxStatus.DOWNLOADED, electionEventId,
-				ballotBoxId);
+		LOGGER.info("Ballot box status updated. [electionEventId: {}, ballotBoxId: {}, status: {}]", electionEventId,
+				ballotBoxId, BallotBoxStatus.DOWNLOADED);
 	}
 
 }
