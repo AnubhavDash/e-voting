@@ -39,13 +39,13 @@ function validateElectionInformation(electionInformation: ElectionInformation): 
 	checkNotNull(electionInformation);
 	validateElection(electionInformation.election);
 	checkNotNull(electionInformation.candidates).forEach(candidate => validateCandidate(candidate));
-	if (electionInformation.lists) {
+	if (electionInformation.lists && electionInformation.lists.length > 0) {
 		checkArgument(!electionInformation.election.writeInsAllowed, "The election allows write-ins.");
 		checkNotNull(electionInformation.lists).forEach(list => validateList(list));
 	}
 	const numberOfMandates: number = electionInformation.election.numberOfMandates;
 	validateEmptyList(electionInformation.emptyList, numberOfMandates);
-	if (electionInformation.writeInCandidates) {
+	if (electionInformation.writeInCandidates && electionInformation.writeInCandidates.length > 0) {
 		checkArgument(electionInformation.election.writeInsAllowed, "The election does not allow write-ins.");
 		checkNotNull(electionInformation.writeInCandidates).forEach(writeInCandidate => validateWriteInCandidate(writeInCandidate));
 		checkArgument(electionInformation.writeInCandidates.length === numberOfMandates,
@@ -58,12 +58,16 @@ function validateElection(election: Election): Election {
 	checkNotNull(election);
 	validateXsToken(election.electionIdentification);
 	validateTranslatableText(election.electionDescription);
-	validateTranslatableText(election.electionRulesExplanation);
+	if (election.electionRulesExplanation) {
+		validateTranslatableText(election.electionRulesExplanation);
+	}
 	checkArgument(election.electionPosition >= 0, "The election position must be positive.");
 	checkArgument(election.numberOfMandates > 0, "The number of mandates must be strictly positive.");
 	checkArgument(election.candidateAccumulation >= 0, "The candidate accumulation must be positive.");
 	checkArgument(election.minimalCandidateSelectionInList >= 0, "The minimal candidate selection in list must be positive.");
-	checkNotNull(election.referencedElectionsInformation).forEach(referencedElectionInformation => validateReferencedElectionInformation(referencedElectionInformation));
+	if (election.referencedElectionsInformation) {
+		checkNotNull(election.referencedElectionsInformation).forEach(referencedElectionInformation => validateReferencedElectionInformation(referencedElectionInformation));
+	}
 	return election;
 }
 

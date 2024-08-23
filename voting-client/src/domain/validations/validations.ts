@@ -206,7 +206,7 @@ export function validateInAlphabet(toValidate: string, pattern: string): string 
 }
 
 /**
- * Validates that the translatable text contains the expected number of languages. And the values are valid xml xs:tokens.
+ * Validates that the translatable text contains the expected number of languages. And the values are valid non blank UTF8 string.
  *
  * @param {string} toValidate - the {@link TranslatableText} to validate. Must be non-null.
  *
@@ -220,7 +220,7 @@ export function validateTranslatableText(toValidate: TranslatableText): Translat
 
 	Object.entries(toValidate).forEach(([language, translation]) => {
 		checkArgument(supportedLanguages.elements().includes(language), `The language ${language} is not supported.`);
-		validateXsToken(translation);
+		validateNonBlankUCS(translation);
 	});
 
 	return toValidate;

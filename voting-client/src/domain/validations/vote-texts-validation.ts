@@ -17,7 +17,7 @@ import {
 	VariantBallot,
 	VoteTexts
 } from "../electoral-model/texts.types";
-import {validateTranslatableText, validateXsToken} from "./validations";
+import {validateNonBlankUCS, validateTranslatableText, validateXsToken} from "./validations";
 
 /**
  * Validates the input vote texts.
@@ -49,7 +49,7 @@ function validateBallot(ballot: Ballot): Ballot {
 function validateStandardBallot(standardBallot: StandardBallot): StandardBallot {
 	checkNotNull(standardBallot);
 	validateXsToken(standardBallot.questionIdentification);
-	validateXsToken(standardBallot.questionNumber);
+	validateNonBlankUCS(standardBallot.questionNumber);
 	validateBallotQuestion(standardBallot.ballotQuestion);
 	checkNotNull(standardBallot.answers).forEach(standardAnswer => validateStandardAnswer(standardAnswer));
 	checkArgument(standardBallot.answers.length > 0, "There must be at least one answer.");
@@ -60,6 +60,7 @@ function validateVariantBallot(variantBallot: VariantBallot): VariantBallot {
 	checkNotNull(variantBallot);
 	checkNotNull(variantBallot.standardQuestions).forEach(standardQuestion => validateStandardQuestion(standardQuestion));
 	checkNotNull(variantBallot.tieBreakQuestions).forEach(tieBreakQuestion => validateTieBreakQuestion(tieBreakQuestion));
+	checkArgument(variantBallot.standardQuestions.length >= 2, "There must be at least two standard questions.");
 	return variantBallot;
 }
 
@@ -67,7 +68,7 @@ function validateStandardQuestion(standardQuestion: StandardQuestion): StandardQ
 	checkNotNull(standardQuestion);
 	validateXsToken(standardQuestion.questionIdentification);
 	checkArgument(standardQuestion.questionPosition >= 0, "The question position must be positive.");
-	validateXsToken(standardQuestion.questionNumber);
+	validateNonBlankUCS(standardQuestion.questionNumber);
 	validateBallotQuestion(standardQuestion.ballotQuestion);
 	checkNotNull(standardQuestion.answers).forEach(standardAnswer => validateStandardAnswer(standardAnswer));
 	checkArgument(standardQuestion.answers.length > 0, "There must be at least one answer.");
@@ -78,7 +79,7 @@ function validateTieBreakQuestion(tieBreakQuestion: TieBreakQuestion): TieBreakQ
 	checkNotNull(tieBreakQuestion);
 	validateXsToken(tieBreakQuestion.questionIdentification);
 	checkArgument(tieBreakQuestion.questionPosition >= 0, "The question position must be positive.");
-	validateXsToken(tieBreakQuestion.questionNumber);
+	validateNonBlankUCS(tieBreakQuestion.questionNumber);
 	validateBallotQuestion(tieBreakQuestion.ballotQuestion);
 	checkNotNull(tieBreakQuestion.answers).forEach(tieBreakAnswer => validateTieBreakAnswer(tieBreakAnswer));
 	checkArgument(tieBreakQuestion.answers.length > 0, "There must be at least one answer.");
