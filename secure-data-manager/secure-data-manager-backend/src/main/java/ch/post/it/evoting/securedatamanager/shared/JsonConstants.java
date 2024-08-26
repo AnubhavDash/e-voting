@@ -38,10 +38,9 @@ public final class JsonConstants {
 	public static final String ELECTORAL_BOARD = "electoralBoard";
 	public static final String TEST = "test";
 
-	public static final String VOTING_CARD_SETS = "votingCardSets";
+	public static final String VERIFICATION_CARD_SETS = "verificationCardSets";
 	public static final String NUMBER_OF_VOTING_CARDS_TO_GENERATE = "numberOfVotingCardsToGenerate";
 	public static final String BALLOT_BOX = "ballotBox";
-	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
 	public static final String ELECTORAL_BOARDS = "electoralBoards";
 	public static final String BOARD_MEMBERS = "boardMembers";

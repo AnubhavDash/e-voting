@@ -29,26 +29,24 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
-import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseFixture;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
 
 /**
- * Tests of {@link VotingCardSetRepository}.
+ * Tests of {@link VerificationCardSetRepository}.
  */
-class VotingCardSetRepositoryTest {
+class VerificationCardSetRepositoryTest {
 
-	private static final String VOTING_CARD_SET_ID = "1d9bf23fecd24f899c30b11fe1a6cb5f";
+	private static final String VERIFICATION_CARD_SET_ID = "1d9bf23fecd24f899c30b11fe1a6cb5f";
 	private static final String BALLOT_BOX_ID = "268872255b9b44f39c5404f3ebd85c07";
 	private static final String ELECTION_EVENT_ID = "101549c5a4a04c7b88a0cb9be8ab3df6";
-	private static final String VERIFICATION_CARD_SET_ID = "504d6292395b4aba8bde7e25496a0c14";
-	private static final String INVALID_VOTING_CARD_SET_ID = "1d9";
+	private static final String INVALID_VERIFICATION_CARD_SET_ID = "1d9";
 	private static final int NUMBER_OF_VOTING_CARDS = 3;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private DatabaseFixture fixture;
 	private BallotBoxRepository ballotBoxRepository;
-	private VotingCardSetRepository repository;
+	private VerificationCardSetRepository repository;
 
 	@BeforeEach
 	void setUp() throws OException, IOException {
@@ -56,7 +54,7 @@ class VotingCardSetRepositoryTest {
 		fixture.setUp();
 		final DatabaseManager manager = fixture.databaseManager();
 		ballotBoxRepository = mock(BallotBoxRepository.class);
-		repository = new VotingCardSetRepository(manager, ballotBoxRepository);
+		repository = new VerificationCardSetRepository(manager, ballotBoxRepository);
 		repository.ballotBoxRepository = ballotBoxRepository;
 		repository.initialize();
 		final URL resource = getClass().getResource(getClass().getSimpleName() + ".json");
@@ -70,7 +68,7 @@ class VotingCardSetRepositoryTest {
 
 	@Test
 	void testGetBallotBoxId() {
-		assertEquals(BALLOT_BOX_ID, repository.getBallotBoxId(VOTING_CARD_SET_ID));
+		assertEquals(BALLOT_BOX_ID, repository.getBallotBoxId(VERIFICATION_CARD_SET_ID));
 	}
 
 	@Test
@@ -83,22 +81,10 @@ class VotingCardSetRepositoryTest {
 	void testUpdateRelatedBallotBox() {
 		final JsonObject ballotBox = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotBoxAlias").build();
 		when(ballotBoxRepository.find(BALLOT_BOX_ID)).thenReturn(ballotBox.toString());
-		repository.updateRelatedBallotBox(ImmutableList.of(VOTING_CARD_SET_ID));
-		final String json = repository.find(VOTING_CARD_SET_ID);
+		repository.updateRelatedBallotBox(ImmutableList.of(VERIFICATION_CARD_SET_ID));
+		final String json = repository.find(VERIFICATION_CARD_SET_ID);
 		final JsonObject object = JsonUtils.getJsonObject(json);
 		assertEquals("ballotBoxAlias", object.getString(JsonConstants.BALLOT_BOX_ALIAS));
-	}
-
-	@Test
-	void testUpdateRelatedVerificationCardSet() {
-		repository.updateRelatedVerificationCardSet(VOTING_CARD_SET_ID, "verificationCardSetId");
-		final String json = repository.find(VOTING_CARD_SET_ID);
-		assertEquals("verificationCardSetId", JsonUtils.getJsonObject(json).getString(JsonConstants.VERIFICATION_CARD_SET_ID));
-	}
-
-	@Test
-	void testUpdateRelatedVerificationCardSetNotFound() {
-		assertThrows(DatabaseException.class, () -> repository.updateRelatedVerificationCardSet("unknownVotingCardSet", "verificationCardSetId"));
 	}
 
 	@Test
@@ -107,7 +93,7 @@ class VotingCardSetRepositoryTest {
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(1, array.size());
 		final JsonObject object = array.getJsonObject(0);
-		assertEquals(VOTING_CARD_SET_ID, object.getString(JsonConstants.ID));
+		assertEquals(VERIFICATION_CARD_SET_ID, object.getString(JsonConstants.ID));
 
 	}
 
@@ -120,42 +106,38 @@ class VotingCardSetRepositoryTest {
 	}
 
 	@Test
-	void testGetVotingCardSetAlias() {
-		final String alias = repository.getVotingCardSetAlias(VOTING_CARD_SET_ID);
+	void testGetVerificationCardSetAlias() {
+		final String alias = repository.getVerificationCardSetAlias(VERIFICATION_CARD_SET_ID);
 		assertEquals("vcs_133", alias);
 	}
 
 	@Test
-	void testGetVotingCardSetAliasWithNullAndInvalidParameter() {
-		assertThrows(NullPointerException.class, () -> repository.getVotingCardSetAlias(null));
-		assertThrows(FailedValidationException.class, () -> repository.getVotingCardSetAlias(INVALID_VOTING_CARD_SET_ID));
+	void testGetVerificationCardSetAliasWithNullAndInvalidParameter() {
+		assertThrows(NullPointerException.class, () -> repository.getVerificationCardSetAlias(null));
+		assertThrows(FailedValidationException.class, () -> repository.getVerificationCardSetAlias(INVALID_VERIFICATION_CARD_SET_ID));
 	}
 
 	@Test
 	void testGetNumberOfVotingCards() throws ResourceNotFoundException {
-		final int numberOfVotingCards = repository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID);
+		final int numberOfVotingCards = repository.getNumberOfVotingCards(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 		assertEquals(NUMBER_OF_VOTING_CARDS, numberOfVotingCards);
 	}
 
 	@Test
 	void testGetNumberOfVotingCardsWithInvalidParametersThrows() {
-		assertThrows(FailedValidationException.class, () -> repository.getNumberOfVotingCards("", VOTING_CARD_SET_ID));
+		assertThrows(FailedValidationException.class, () -> repository.getNumberOfVotingCards("", VERIFICATION_CARD_SET_ID));
 		assertThrows(FailedValidationException.class, () -> repository.getNumberOfVotingCards(ELECTION_EVENT_ID, ""));
 	}
 
 	@Test
-	void testFindAllVotingCardSetIds() {
-		final ImmutableList<String> votingCardSetIds = repository.findAllVotingCardSetIds(ELECTION_EVENT_ID);
-		assertEquals(ImmutableList.of(VOTING_CARD_SET_ID), votingCardSetIds);
+	void testFindAllVerificationCardSetIds() {
+		final ImmutableList<String> verificationCardSetIds = repository.findAllVerificationCardSetIds(ELECTION_EVENT_ID);
+		assertEquals(ImmutableList.of(VERIFICATION_CARD_SET_ID), verificationCardSetIds);
 	}
 
 	@Test
-	void testFindAllVotingCardSetIdsFailedValidation() {
-		assertThrows(FailedValidationException.class, () -> repository.findAllVotingCardSetIds("ELECTION_EVENT_ID"));
+	void testFindAllVerificationCardSetIdsFailedValidation() {
+		assertThrows(FailedValidationException.class, () -> repository.findAllVerificationCardSetIds("ELECTION_EVENT_ID"));
 	}
 
-	@Test
-	void testGetVotingCardSetIdFromVerificationCardId() {
-		assertEquals(VOTING_CARD_SET_ID, repository.getVotingCardSetId(VERIFICATION_CARD_SET_ID));
-	}
 }

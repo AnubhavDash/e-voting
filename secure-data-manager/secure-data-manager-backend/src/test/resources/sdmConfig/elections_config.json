@@ -49,7 +49,7 @@
 			"status": "LOCKED"
 		}
 	],
-	"votingCardSets": [
+	"verificationCardSets": [
 		{
 			"id": "fff4aa1d3f194c11aac03e421472bfff",
 			"defaultTitle": "Votting Card 1 ",

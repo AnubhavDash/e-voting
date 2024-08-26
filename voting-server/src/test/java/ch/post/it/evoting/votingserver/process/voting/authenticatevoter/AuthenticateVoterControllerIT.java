@@ -241,7 +241,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId,
 				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet), random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet),
 				random.genRandomString(ID_LENGTH, base16Alphabet), random.genRandomString(ID_LENGTH, base16Alphabet), credentialId);
 
 		final VerificationCardKeystore verificationCardKeystore = new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),

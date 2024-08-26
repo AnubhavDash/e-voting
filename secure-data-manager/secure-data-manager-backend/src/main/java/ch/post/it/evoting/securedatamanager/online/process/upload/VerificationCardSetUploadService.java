@@ -23,29 +23,28 @@ import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 /**
- * Service which will upload the information related to the voting card sets.
+ * Service which will upload the information related to the verification card sets.
  */
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class VotingCardSetUploadService {
+public class VerificationCardSetUploadService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetUploadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetUploadService.class);
 
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService;
 	private final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService;
 	private final SetupComponentVoterAuthenticationPayloadUploadService setupComponentVoterAuthenticationPayloadUploadService;
 
-	public VotingCardSetUploadService(
-			final VotingCardSetRepository votingCardSetRepository,
+	public VerificationCardSetUploadService(
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService,
 			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService,
-			final SetupComponentVoterAuthenticationPayloadUploadService setupComponentVoterAuthenticationPayloadUploadService
-	) {
-		this.votingCardSetRepository = votingCardSetRepository;
+			final SetupComponentVoterAuthenticationPayloadUploadService setupComponentVoterAuthenticationPayloadUploadService) {
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.setupComponentCMTablePayloadUploadService = setupComponentCMTablePayloadUploadService;
 		this.longVoteCastReturnCodesAllowListUploadService = longVoteCastReturnCodesAllowListUploadService;
 		this.setupComponentVoterAuthenticationPayloadUploadService = setupComponentVoterAuthenticationPayloadUploadService;
@@ -59,23 +58,23 @@ public class VotingCardSetUploadService {
 	 *     <li>the long Vote Cast Return Codes allow lists.</li>
 	 * </ul>
 	 */
-	public void uploadVotingCardSets(final String electionEventId) {
+	public void uploadVerificationCardSets(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Map<String, Object> votingCardSetsParams = new HashMap<>();
-		addSigned(votingCardSetsParams);
-		addPendingToSynchronize(votingCardSetsParams);
-		votingCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
+		final Map<String, Object> verificationCardSetsParams = new HashMap<>();
+		addSigned(verificationCardSetsParams);
+		addPendingToSynchronize(verificationCardSetsParams);
+		verificationCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 
-		final String votingCardSetDocuments = votingCardSetRepository.list(votingCardSetsParams);
-		final JsonArray votingCardSets = JsonUtils.getJsonObject(votingCardSetDocuments).getJsonArray(JsonConstants.RESULT);
+		final String verificationCardSetDocuments = verificationCardSetRepository.list(verificationCardSetsParams);
+		final JsonArray verificationCardSets = JsonUtils.getJsonObject(verificationCardSetDocuments).getJsonArray(JsonConstants.RESULT);
 
-		for (int i = 0; i < votingCardSets.size(); i++) {
-			final JsonObject votingCardSetInArray = votingCardSets.getJsonObject(i);
+		for (int i = 0; i < verificationCardSets.size(); i++) {
+			final JsonObject verificationCardSetInArray = verificationCardSets.getJsonObject(i);
 
-			checkArgument(electionEventId.equals(votingCardSetInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID)));
+			checkArgument(electionEventId.equals(verificationCardSetInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID)));
 
-			final String verificationCardSetId = votingCardSetInArray.getString(JsonConstants.VERIFICATION_CARD_SET_ID);
+			final String verificationCardSetId = verificationCardSetInArray.getString(JsonConstants.ID);
 
 			LOGGER.debug("Uploading voter authentication... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 					verificationCardSetId);
@@ -92,24 +91,22 @@ public class VotingCardSetUploadService {
 			LOGGER.info("The voting card and verification card sets where successfully uploaded. [electionEventId: {}, verificationCardSetId: {}]",
 					electionEventId, verificationCardSetId);
 
-			final String votingCardSetId = votingCardSetInArray.getString(JsonConstants.ID);
 			final JsonObjectBuilder builder = Json.createObjectBuilder();
-			builder.add(JsonConstants.ID, votingCardSetId);
+			builder.add(JsonConstants.ID, verificationCardSetId);
 			builder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
 			builder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
 
-			votingCardSetRepository.update(builder.build().toString());
-			LOGGER.info("Changed the state of the voting card set. [votingCardSetId: {}, verificationCardSetId: {}]", votingCardSetId,
-					verificationCardSetId);
+			verificationCardSetRepository.update(builder.build().toString());
+			LOGGER.info("Changed the state of the verification card set. [verificationCardSetId: {}]", verificationCardSetId);
 		}
 	}
 
-	private void addSigned(final Map<String, Object> votingCardSetsParams) {
-		votingCardSetsParams.put(JsonConstants.STATUS, Status.SIGNED.name());
+	private void addSigned(final Map<String, Object> verificationCardSetsParams) {
+		verificationCardSetsParams.put(JsonConstants.STATUS, Status.SIGNED.name());
 	}
 
-	private void addPendingToSynchronize(final Map<String, Object> votingCardSetsParams) {
-		votingCardSetsParams.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
+	private void addPendingToSynchronize(final Map<String, Object> verificationCardSetsParams) {
+		verificationCardSetsParams.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
 	}
 
 }

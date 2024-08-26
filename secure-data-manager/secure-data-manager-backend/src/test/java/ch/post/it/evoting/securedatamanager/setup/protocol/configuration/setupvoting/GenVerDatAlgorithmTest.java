@@ -30,14 +30,14 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetServiceTestBase;
 
 /**
  * Tests of GenVerDatAlgorithm.
  */
 @DisplayName("GenVerDatAlgorithm")
 @ExtendWith(MockitoExtension.class)
-class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
+class GenVerDatAlgorithmTest extends VerificationCardSetServiceTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();

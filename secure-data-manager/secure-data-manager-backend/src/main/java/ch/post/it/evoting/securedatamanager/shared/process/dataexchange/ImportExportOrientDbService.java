@@ -27,7 +27,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.EntityRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus;
 
@@ -40,7 +40,7 @@ public class ImportExportOrientDbService {
 
 	private final ElectionEventRepository electionEventRepository;
 	private final BallotBoxRepository ballotBoxRepository;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final ElectoralBoardRepository electoralBoardRepository;
 	private final ElectionEventContextRepository electionEventContextRepository;
 
@@ -50,13 +50,13 @@ public class ImportExportOrientDbService {
 	public ImportExportOrientDbService(
 			final ElectionEventRepository electionEventRepository,
 			final BallotBoxRepository ballotBoxRepository,
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
 			final ElectionEventContextRepository electionEventContextRepository,
 			final WorkflowLogRepository workflowLogRepository) {
 		this.electionEventRepository = electionEventRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
 		this.electionEventContextRepository = electionEventContextRepository;
 		this.workflowLogRepository = workflowLogRepository;
@@ -76,8 +76,8 @@ public class ImportExportOrientDbService {
 		final String ballotBoxes = ballotBoxRepository.listByElectionEvent(eeid);
 		dumpJsonBuilder.add(JsonConstants.BALLOT_BOXES, JsonUtils.getJsonObject(ballotBoxes).getJsonArray(JsonConstants.RESULT));
 
-		final String votingCardSets = votingCardSetRepository.listByElectionEvent(eeid);
-		dumpJsonBuilder.add(JsonConstants.VOTING_CARD_SETS, JsonUtils.getJsonObject(votingCardSets).getJsonArray(JsonConstants.RESULT));
+		final String verificationCardSets = verificationCardSetRepository.listByElectionEvent(eeid);
+		dumpJsonBuilder.add(JsonConstants.VERIFICATION_CARD_SETS, JsonUtils.getJsonObject(verificationCardSets).getJsonArray(JsonConstants.RESULT));
 
 		final String electoralBoards = electoralBoardRepository.listByElectionEvent(eeid);
 		dumpJsonBuilder.add(JsonConstants.ELECTORAL_BOARDS, JsonUtils.getJsonObject(electoralBoards).getJsonArray(JsonConstants.RESULT));
@@ -126,9 +126,9 @@ public class ImportExportOrientDbService {
 			saveOrUpdate(ballotBox, ballotBoxRepository, BallotBoxStatus.class);
 		}
 
-		final JsonArray votingCardSets = dumpJson.getJsonArray(JsonConstants.VOTING_CARD_SETS);
-		for (final JsonValue votingCardSet : votingCardSets) {
-			saveOrUpdate(votingCardSet, votingCardSetRepository, Status.class);
+		final JsonArray verificationCardSets = dumpJson.getJsonArray(JsonConstants.VERIFICATION_CARD_SETS);
+		for (final JsonValue verificationCardSet : verificationCardSets) {
+			saveOrUpdate(verificationCardSet, verificationCardSetRepository, Status.class);
 		}
 
 		final JsonArray electoralBoards = dumpJson.getJsonArray(JsonConstants.ELECTORAL_BOARDS);

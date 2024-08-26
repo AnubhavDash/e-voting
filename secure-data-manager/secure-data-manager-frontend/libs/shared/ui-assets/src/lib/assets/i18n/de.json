@@ -278,11 +278,6 @@
 		"title": "Generierung der Stimmrechtsausweise",
 		"instruction": "Bitte warten Sie, bis die Generierung abgeschlossen ist.",
 		"description": "Bitte warten Sie, bis die Generierung abgeschlossen ist.",
-		"ballotBoxes": {
-			"title": "Urnen und Anzahl der Stimmrechtsausweise",
-			"ballotBoxesTitle": "Urnen",
-			"votingCardsTitle": "Stimmrechtsausweise"
-		},
 		"pageActions": {
 			"generate": "Generieren",
 			"instruction": "Bitte starten Sie die Generierung.",

@@ -34,7 +34,6 @@ export interface AuthenticateVoterRequestPayload {
 /**
  * @property {string} electionEventId - the election event id.
  * @property {string} verificationCardSetId - the verification card set id.
- * @property {string} votingCardSetId - the voting card set id.
  * @property {string} ballotBoxId - the ballot box id.
  * @property {string} verificationCardId - the verification card id.
  * @property {string} ballotBoxId - the voting card id.
@@ -43,7 +42,6 @@ export interface AuthenticateVoterRequestPayload {
 export interface VoterAuthenticationData {
 	electionEventId: string;
 	verificationCardSetId: string;
-	votingCardSetId: string;
 	ballotBoxId: string;
 	verificationCardId: string;
 	votingCardId: string;

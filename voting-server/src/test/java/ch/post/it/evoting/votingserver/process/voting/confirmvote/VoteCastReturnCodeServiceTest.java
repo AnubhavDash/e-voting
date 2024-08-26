@@ -152,14 +152,13 @@ class VoteCastReturnCodeServiceTest {
 
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 
-		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
-				verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
+				verificationCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -286,10 +285,11 @@ class VoteCastReturnCodeServiceTest {
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, ImmutableList.of(controlComponentlVCCSharePayload1,
-					controlComponentlVCCSharePayload2,
-					controlComponentlVCCSharePayload3,
-					controlComponentlVCCSharePayload4));
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID,
+					ImmutableList.of(controlComponentlVCCSharePayload1,
+							controlComponentlVCCSharePayload2,
+							controlComponentlVCCSharePayload3,
+							controlComponentlVCCSharePayload4));
 			return true;
 		});
 

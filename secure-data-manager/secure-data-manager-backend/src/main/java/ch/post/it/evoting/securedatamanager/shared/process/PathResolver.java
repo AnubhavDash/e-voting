@@ -177,51 +177,6 @@ public abstract class PathResolver {
 		return verificationCardSetPath;
 	}
 
-	/**
-	 * Provides the voting card sets directory path in the workspace for the given election event.
-	 * <p>
-	 * The path corresponds to the location {@code electionEventId}/{@value Constants#VOTING_CARD_SETS}.
-	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @return the election event printing path in the workspace.
-	 * @throws NullPointerException      if {@code electionEventId} is null.
-	 * @throws FailedValidationException if {@code electionEventId} is not valid.
-	 */
-	@Cacheable(value = "votingCardSetsPaths", sync = true)
-	public Path resolveVotingCardSetsPath(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		final Path printingPath = resolveElectionEventPath(electionEventId)
-				.resolve(Constants.VOTING_CARD_SETS);
-
-		createFolderIfNotExists(printingPath);
-
-		return printingPath;
-	}
-
-	/**
-	 * Provides the voting card set directory path in the workspace for the given election event and voting card set.
-	 * <p>
-	 * The path corresponds to the location {@code electionEventId}/{@value Constants#VOTING_CARD_SETS}/{@code votingCardSetId}.
-	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @param votingCardSetId the voting card set id. Must be non-null and a valid UUID.
-	 * @return the election event printing path in the workspace.
-	 * @throws NullPointerException      if any of the inputs is null.
-	 * @throws FailedValidationException if any of the inputs is not valid.
-	 */
-	@Cacheable(value = "votingCardSetPaths", sync = true)
-	public Path resolveVotingCardSetPath(final String electionEventId, final String votingCardSetId) {
-		validateUUID(electionEventId);
-		validateUUID(votingCardSetId);
-
-		final Path printingPath = resolveVotingCardSetsPath(electionEventId).resolve(votingCardSetId);
-
-		createFolderIfNotExists(printingPath);
-
-		return printingPath;
-	}
-
 	private void createFolderIfNotExists(final Path path) {
 		if (!Files.exists(path)) {
 			try {

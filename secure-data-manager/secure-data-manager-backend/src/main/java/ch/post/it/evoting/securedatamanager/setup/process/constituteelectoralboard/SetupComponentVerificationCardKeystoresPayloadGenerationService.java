@@ -38,7 +38,7 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 /**
  * Creates and persists the setup component verification card keystores payload in the SDM file system.
@@ -51,7 +51,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
 	private final GenCredDatService genCredDatService;
 	private final ElectionEventService electionEventService;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -62,7 +62,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	public SetupComponentVerificationCardKeystoresPayloadGenerationService(
 			final GenCredDatService genCredDatService,
 			final ElectionEventService electionEventService,
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
@@ -71,7 +71,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.genCredDatService = genCredDatService;
 		this.electionEventService = electionEventService;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -101,14 +101,15 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
 		LOGGER.debug("Generating setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
 
-		votingCardSetRepository.findAllVotingCardSetIds(electionEventId).stream().parallel()
-				.forEach(votingCardSetId -> {
-					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+		verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId).stream()
+				.parallel()
+				.forEach(verificationCardSetId -> {
 					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = setupComponentTallyDataPayloadService.load(electionEventId,
 							verificationCardSetId);
 					final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 							verificationCardSetId);
-					final VoterInitialCodesPayload voterInitialCodesPayload = voterInitialCodesPayloadService.load(electionEventId, votingCardSetId);
+					final VoterInitialCodesPayload voterInitialCodesPayload = voterInitialCodesPayloadService.load(electionEventId,
+							verificationCardSetId);
 					final VerificationCardSecretKeyPayload verificationCardSecretKeyPayload = verificationCardSecretKeyPayloadService.load(
 							electionEventId, verificationCardSetId);
 

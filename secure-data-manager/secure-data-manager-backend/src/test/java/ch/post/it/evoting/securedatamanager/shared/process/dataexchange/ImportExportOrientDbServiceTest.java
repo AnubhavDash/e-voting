@@ -28,7 +28,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextR
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,7 +37,7 @@ class ImportExportOrientDbServiceTest {
 	private static final String EE_ID = "eeid";
 
 	@Mock
-	private VotingCardSetRepository votingCardSetRepository;
+	private VerificationCardSetRepository verificationCardSetRepository;
 	@Mock
 	private ElectionEventContextRepository electionEventContextRepository;
 	@Mock
@@ -51,7 +51,7 @@ class ImportExportOrientDbServiceTest {
 	@TempDir
 	private Path workingDirectory;
 
-	private String votingCardSetJson;
+	private String verificationCardSet;
 	private String electionEventJson;
 	private String ballotBoxJson;
 	private String electoralBoardJson;
@@ -63,7 +63,7 @@ class ImportExportOrientDbServiceTest {
 		importExportOrientDbService = spy(new ImportExportOrientDbService(
 				electionEventRepository,
 				ballotBoxRepository,
-				votingCardSetRepository,
+				verificationCardSetRepository,
 				electoralBoardRepository,
 				electionEventContextRepository,
 				workflowLogRepository));
@@ -76,7 +76,7 @@ class ImportExportOrientDbServiceTest {
 		when(electionEventRepository.find(anyString())).thenReturn(getElectionEventJson());
 		when(ballotBoxRepository.listByElectionEvent(any())).thenReturn(getBallotBoxJson());
 		when(electoralBoardRepository.listByElectionEvent(anyString())).thenReturn(getElectoralBoardJson());
-		when(votingCardSetRepository.listByElectionEvent(anyString())).thenReturn(getVotingCardSetJson());
+		when(verificationCardSetRepository.listByElectionEvent(anyString())).thenReturn(getVerificationCardSetJson());
 		when(workflowLogRepository.list()).thenReturn(getWorkflowLogJson());
 
 		// when
@@ -87,14 +87,14 @@ class ImportExportOrientDbServiceTest {
 	}
 
 	/**
-	 * Returns a sample voting card set JSON string.
+	 * Returns a sample verification card set JSON string.
 	 */
-	private String getVotingCardSetJson() throws IOException {
-		if (null == votingCardSetJson) {
-			votingCardSetJson = readJson("votingCardSet.json");
+	private String getVerificationCardSetJson() throws IOException {
+		if (null == verificationCardSet) {
+			verificationCardSet = readJson("verificationCardSet.json");
 		}
 
-		return votingCardSetJson;
+		return verificationCardSet;
 	}
 
 	private String getElectionEventJson() throws IOException {

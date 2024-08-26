@@ -64,12 +64,8 @@ public final class SetupComponentVoterAuthenticationDataPayload implements Signe
 		checkArgument(setupComponentVoterAuthenticationData.stream()
 						.allMatch(s -> s.electionEventId().equals(electionEventId) && s.verificationCardSetId().equals(verificationCardSetId)),
 				"All voter authentications must have the same election event id and verification card set id.");
-
-		checkArgument(allEqual(setupComponentVoterAuthenticationData.stream(), SetupComponentVoterAuthenticationData::votingCardSetId),
-				"All voter authentication data must have the same voting card set ids.");
 		checkArgument(allEqual(setupComponentVoterAuthenticationData.stream(), SetupComponentVoterAuthenticationData::ballotBoxId),
 				"All voter authentication data must have the same ballot box ids.");
-
 		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationData.stream()
 				.map(SetupComponentVoterAuthenticationData::verificationCardId)
 				.collect(toImmutableList())), "The list of voter authentication data must not contain any duplicate verification card ids.");

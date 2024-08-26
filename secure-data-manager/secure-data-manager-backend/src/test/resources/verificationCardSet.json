@@ -3,8 +3,7 @@
     {
       "status": "GENERATED",
       "numberOfVotingCardsToGenerate": 10,
-      "defaultTitle": "Voting Card Set Test",
-      "verificationCardSetId": "123"
+      "defaultTitle": "Verification Card Set Test"
     }
   ]
 }

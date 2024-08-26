@@ -14,7 +14,7 @@ export class PreComputeService {
 	constructor(private httpClient: HttpClient) {
 	}
 
-	preComputeVotingCardSets(): void {
+	preComputeVerificationCardSets(): void {
 		this.httpClient.post(this.url, {}).subscribe();
 	}
 }

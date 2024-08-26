@@ -54,7 +54,7 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 @DisplayName("SetupComponentVerificationCardKeystoresPayloadGenerationService")
 class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extends TestGroupSetup {
@@ -70,24 +70,23 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final String ballotBoxAlias = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private final String votingCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
+	private final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 	private final GenCredDatService genCredDatService = mock(GenCredDatService.class);
 	private final ElectionEventService electionEventService = mock(ElectionEventService.class);
 	private final SignatureKeystore<Alias> signatureKeystoreService = mock(SignatureKeystore.class);
 	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService = mock(VoterInitialCodesPayloadService.class);
 	private final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService = mock(SetupComponentTallyDataPayloadService.class);
-	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService = mock(VerificationCardSecretKeyPayloadService.class);
+	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService = mock(
+			VerificationCardSecretKeyPayloadService.class);
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService
 			= mock(SetupComponentVerificationCardKeystoresPayloadService.class);
 
-
-	private final SetupComponentVerificationCardKeystoresPayloadGenerationService sut =
+	private final SetupComponentVerificationCardKeystoresPayloadGenerationService generationService =
 			new SetupComponentVerificationCardKeystoresPayloadGenerationService(
 					genCredDatService,
 					electionEventService,
-					votingCardSetRepository,
+					verificationCardSetRepository,
 					signatureKeystoreService,
 					voterInitialCodesPayloadService,
 					electionEventContextPayloadService,
@@ -104,7 +103,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		void invalidElectionEventIdArguments() {
 			final String invalidElectionEventId = "electionEventId";
 			assertThrows(FailedValidationException.class,
-					() -> sut.generate(invalidElectionEventId, choiceReturnCodesEncryptionPublicKey, electionPublicKey));
+					() -> generationService.generate(invalidElectionEventId, choiceReturnCodesEncryptionPublicKey, electionPublicKey));
 		}
 
 		@Test
@@ -112,7 +111,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		void nonExistingElectionEventIdArgument() {
 			final String nonExistingElectionEventId = "0123456789abcdef0123456789abcdef";
 			assertThrows(IllegalArgumentException.class,
-					() -> sut.generate(nonExistingElectionEventId, choiceReturnCodesEncryptionPublicKey, electionPublicKey));
+					() -> generationService.generate(nonExistingElectionEventId, choiceReturnCodesEncryptionPublicKey, electionPublicKey));
 		}
 
 		@Test
@@ -120,11 +119,11 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		void nullArguments() {
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
-							() -> sut.generate(null, choiceReturnCodesEncryptionPublicKey, electionPublicKey)),
+							() -> generationService.generate(null, choiceReturnCodesEncryptionPublicKey, electionPublicKey)),
 					() -> assertThrows(NullPointerException.class,
-							() -> sut.generate(electionEventId, null, electionPublicKey)),
+							() -> generationService.generate(electionEventId, null, electionPublicKey)),
 					() -> assertThrows(NullPointerException.class,
-							() -> sut.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, null))
+							() -> generationService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, null))
 			);
 		}
 
@@ -140,14 +139,16 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			assertAll(
 					() -> {
 						final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-								() -> sut.generate(electionEventId, choiceReturnCodesEncryptionPublicKeyDifferentGroup, electionPublicKey));
+								() -> generationService.generate(electionEventId, choiceReturnCodesEncryptionPublicKeyDifferentGroup,
+										electionPublicKey));
 
 						assertEquals("The choice return codes encryption public key and the election public key must have the same group",
 								illegalArgumentException.getMessage());
 					},
 					() -> {
 						final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-								() -> sut.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, electionPublicKeyDifferentGroup));
+								() -> generationService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey,
+										electionPublicKeyDifferentGroup));
 
 						assertEquals("The choice return codes encryption public key and the election public key must have the same group",
 								illegalArgumentException.getMessage());
@@ -159,8 +160,6 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 	@Nested
 	@DisplayName("executing generate")
 	class GenerateExecutionTest {
-
-		private final ImmutableList<String> votingCardSetIds = ImmutableList.of(votingCardSetId);
 
 		@BeforeEach
 		void setup() throws SignatureException {
@@ -188,9 +187,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
 
 			// In generate method:
-			when(votingCardSetRepository.findAllVotingCardSetIds(anyString())).thenReturn(votingCardSetIds);
-
-			when(votingCardSetRepository.getVerificationCardSetId(anyString())).thenReturn(verificationCardSetId);
+			when(verificationCardSetRepository.findAllVerificationCardSetIds(anyString())).thenReturn(verificationCardIds);
 
 			final VoterInitialCodesPayload voterInitialCodesPayload = mock(VoterInitialCodesPayload.class);
 			final VoterInitialCodes voterInitialCodes = mock(VoterInitialCodes.class);
@@ -213,30 +210,26 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		@Test
 		@DisplayName("behaves as expected.")
 		void happyPath() throws SignatureException {
-			assertDoesNotThrow(() -> sut.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, electoralBoardPublicKey));
+			assertDoesNotThrow(() -> generationService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, electoralBoardPublicKey));
 
-			final int votingCardSetIdsSize = votingCardSetIds.size();
-
-			verify(votingCardSetRepository, times(votingCardSetIdsSize)).findAllVotingCardSetIds(anyString());
-			verify(setupComponentTallyDataPayloadService, times(votingCardSetIdsSize)).load(anyString(), anyString());
-			verify(signatureKeystoreService, times(1)).generateSignature(any(SetupComponentVerificationCardKeystoresPayload.class), any());
-			verify(votingCardSetRepository, times(votingCardSetIdsSize)).getVerificationCardSetId(anyString());
-			verify(genCredDatService, times(votingCardSetIdsSize)).genCredDat(any(), any(), any(), any(), any(), any());
-			verify(signatureKeystoreService, times(votingCardSetIdsSize)).generateSignature(any(), any());
+			verify(verificationCardSetRepository, times(1)).findAllVerificationCardSetIds(anyString());
+			verify(setupComponentTallyDataPayloadService, times(SIZE)).load(anyString(), anyString());
+			verify(signatureKeystoreService, times(SIZE)).generateSignature(any(SetupComponentVerificationCardKeystoresPayload.class), any());
+			verify(genCredDatService, times(SIZE)).genCredDat(any(), any(), any(), any(), any(), any());
+			verify(signatureKeystoreService, times(SIZE)).generateSignature(any(), any());
 		}
 
 		@Test
-		@DisplayName("with an empty voting card set found returns an empty list of SetupComponentVerificationCardKeystoresPayload.")
-		void givenAnEmptylistOfVotingCardSetIdsThenNodata() throws SignatureException {
-			when(votingCardSetRepository.findAllVotingCardSetIds(anyString())).thenReturn(ImmutableList.emptyList());
+		@DisplayName("with an empty verification card set found returns an empty list of SetupComponentVerificationCardKeystoresPayload.")
+		void givenAnEmptyListOfVerificationCardSetIdsThenNodata() throws SignatureException {
+			when(verificationCardSetRepository.findAllVerificationCardSetIds(anyString())).thenReturn(ImmutableList.emptyList());
 
-			assertDoesNotThrow(() -> sut.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, electoralBoardPublicKey));
+			assertDoesNotThrow(() -> generationService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey, electoralBoardPublicKey));
 
-			verify(votingCardSetRepository, times(1)).findAllVotingCardSetIds(anyString());
+			verify(verificationCardSetRepository, times(1)).findAllVerificationCardSetIds(anyString());
 
 			verify(setupComponentTallyDataPayloadService, times(0)).load(anyString(), anyString());
 
-			verify(votingCardSetRepository, times(0)).getVerificationCardSetId(anyString());
 			verify(signatureKeystoreService, times(0)).generateSignature(any(), any());
 
 			verify(genCredDatService, times(0)).genCredDat(any(), any(), any(), any(), any(), any());

@@ -37,7 +37,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralBoard;
 import ch.post.it.evoting.evotinglibraries.domain.election.Identifier;
-import ch.post.it.evoting.evotinglibraries.domain.election.VotingCardSet;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSet;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -85,10 +85,10 @@ public class ElectionsConfigFactory {
 		final ArrayNode electionEvents = createElectionEvents(configuration, electionEventId);
 		final ArrayNode settings = createSettings(electionEventId);
 		final ArrayNode ballotBoxes = createBallotBoxes(authorizationTypes, electionEventId, authorizationTypeIdsMap, electoralBoardId);
-		final ArrayNode votingCardSets = createVotingCardSets(configuration, electionEventId, authorizationTypeIdsMap);
+		final ArrayNode verificationCardSets = createVerificationCardSets(configuration, electionEventId, authorizationTypeIdsMap);
 		final ArrayNode electoralBoards = createElectoralBoards(configuration, electionEventId, electoralBoardId);
 
-		final ObjectNode electionsConfig = createGenericElectionsConfig(electionEvents, settings, ballotBoxes, votingCardSets, electoralBoards);
+		final ObjectNode electionsConfig = createGenericElectionsConfig(electionEvents, settings, ballotBoxes, verificationCardSets, electoralBoards);
 
 		LOGGER.info("Successfully created the elections_config.");
 
@@ -101,9 +101,9 @@ public class ElectionsConfigFactory {
 						AuthorizationType::getAuthorizationIdentification,
 						authorizationType -> {
 							final ObjectNode ballotBoxId = generateIdObjectFor(JsonConstants.BALLOT_BOX);
-							final String votingCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+							final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-							return new AuthorizationTypeIds(ballotBoxId, votingCardSetId);
+							return new AuthorizationTypeIds(ballotBoxId, verificationCardSetId);
 						}));
 	}
 
@@ -217,21 +217,21 @@ public class ElectionsConfigFactory {
 				.toLocalDateTime();
 	}
 
-	private static ArrayNode createVotingCardSets(final Configuration configuration, final ObjectNode electionEventId,
+	private static ArrayNode createVerificationCardSets(final Configuration configuration, final ObjectNode electionEventId,
 			final Map<String, AuthorizationTypeIds> authorizationTypeIdsMap) {
 		return configuration.getAuthorizations().getAuthorization().stream()
 				.map(authorizationType -> {
 					final AuthorizationTypeIds authorizationTypeIds = authorizationTypeIdsMap.get(authorizationType.getAuthorizationIdentification());
 					final ObjectNode ballotBoxId = authorizationTypeIds.ballotBoxId();
-					final String votingCardSetId = authorizationTypeIds.votingCardSetId();
+					final String verificationCardSetId = authorizationTypeIds.verificationCardSetId();
 
-					return createVotingCardSet(configuration, authorizationType, electionEventId, ballotBoxId, votingCardSetId);
+					return createVerificationCardSet(configuration, authorizationType, electionEventId, ballotBoxId, verificationCardSetId);
 				})
 				.reduce(objectMapper.createArrayNode(), ArrayNode::add, ArrayNode::addAll);
 	}
 
-	private static JsonNode createVotingCardSet(final Configuration configuration, final AuthorizationType authorizationType,
-			final ObjectNode electionEventId, final ObjectNode ballotBoxId, final String votingCardSetId) {
+	private static JsonNode createVerificationCardSet(final Configuration configuration, final AuthorizationType authorizationType,
+			final ObjectNode electionEventId, final ObjectNode ballotBoxId, final String verificationCardSetId) {
 		final int numberOfVotingCardsToGenerate = (int) configuration.getRegister().getVoter().stream()
 				.filter(voterType -> voterType.getAuthorization().equals(authorizationType.getAuthorizationIdentification()))
 				.count();
@@ -242,27 +242,26 @@ public class ElectionsConfigFactory {
 				.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
 				.collect(toImmutableList());
 
-		final VotingCardSet votingCardSet = new VotingCardSet.VotingCardSetBuilder()
-				.setId(votingCardSetId)
-				.setDefaultTitle(VotingCardSet.PREFIX + authorizationType.getAuthorizationName())
-				.setDefaultDescription(VotingCardSet.PREFIX + authorizationType.getAuthorizationAlias())
-				.setAlias(VotingCardSet.PREFIX + authorizationType.getAuthorizationIdentification())
+		final VerificationCardSet verificationCardSet = new VerificationCardSet.VerificationCardSetBuilder()
+				.setId(verificationCardSetId)
+				.setDefaultTitle(VerificationCardSet.PREFIX + authorizationType.getAuthorizationName())
+				.setDefaultDescription(VerificationCardSet.PREFIX + authorizationType.getAuthorizationAlias())
+				.setAlias(VerificationCardSet.PREFIX + authorizationType.getAuthorizationIdentification())
 				.setNumberOfVotingCardsToGenerate(numberOfVotingCardsToGenerate)
-				.setVerificationCardSetId(random.genRandomString(ID_LENGTH, base16Alphabet))
 				.setStatus(STATUS_LOCKED)
 				.setElectionEvent(electionEvent)
 				.setBallotBox(ballotBox)
 				.setDomainsOfInfluence(domainsOfInfluence)
 				.build();
 
-		final JsonNode votingCardSetNode;
+		final JsonNode verificationCardSetNode;
 		try {
-			votingCardSetNode = objectMapper.readTree(objectMapper.writeValueAsBytes(votingCardSet));
+			verificationCardSetNode = objectMapper.readTree(objectMapper.writeValueAsBytes(verificationCardSet));
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Cannot serialize the VotingCardSet object to a JsonNode.", e);
+			throw new UncheckedIOException("Cannot serialize the VerificationCardSet object to a JsonNode.", e);
 		}
 
-		return votingCardSetNode;
+		return verificationCardSetNode;
 	}
 
 	private static ArrayNode createElectoralBoards(final Configuration configuration, final ObjectNode electionEventId,
@@ -292,20 +291,20 @@ public class ElectionsConfigFactory {
 	}
 
 	private static ObjectNode createGenericElectionsConfig(final ArrayNode electionEvents, final ArrayNode settings,
-			final ArrayNode ballotBoxes, final ArrayNode votingCardSets, final ArrayNode electoralBoards) {
+			final ArrayNode ballotBoxes, final ArrayNode verificationCardSets, final ArrayNode electoralBoards) {
 
 		final ObjectNode electionsConfig = objectMapper.createObjectNode();
 		electionsConfig.put(JsonConstants.RESOURCE_TYPE, RESOURCE_TYPE_CONFIGURATION);
 		electionsConfig.set(JsonConstants.ELECTION_EVENTS, electionEvents);
 		electionsConfig.set(JsonConstants.SETTINGS, settings);
 		electionsConfig.set(JsonConstants.BALLOT_BOXES, ballotBoxes);
-		electionsConfig.set(JsonConstants.VOTING_CARD_SETS, votingCardSets);
+		electionsConfig.set(JsonConstants.VERIFICATION_CARD_SETS, verificationCardSets);
 		electionsConfig.set(JsonConstants.ELECTORAL_BOARDS, electoralBoards);
 
 		return electionsConfig;
 	}
 
-	record AuthorizationTypeIds(ObjectNode ballotBoxId, String votingCardSetId) {
+	record AuthorizationTypeIds(ObjectNode ballotBoxId, String verificationCardSetId) {
 	}
 
 }

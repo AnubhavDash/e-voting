@@ -187,15 +187,15 @@
 		}
 	},
 	"preCompute": {
-		"title": "Precomputation of Voting Cards",
-		"instruction": "Please start the precomputation of the voting card sets.",
+		"title": "Precomputation of Verification Card Sets",
+		"instruction": "Please start the precomputation of the verification card sets.",
 		"pageActions": {
 			"preCompute": "Precompute",
 			"instruction": "Please start precompute.",
 			"inProgress": "Precomputation in progress...",
 			"processCompleted": "Precomputation has been processed successfully!",
 			"error": {
-				"DEFAULT": "The pre-computation of the voting card sets has failed. Please try again.",
+				"DEFAULT": "The pre-computation of the verification card sets has failed. Please try again.",
 				"NEGATIVE_CHUNK_SIZE": "The pre-computation could not be started. Please check the chunk size and try again."
 			}
 		}
@@ -275,20 +275,15 @@
 		}
 	},
 	"generate": {
-		"title": "Generation of Voting Cards",
+		"title": "Generation of Verification Card Sets",
 		"instruction": "Please wait for the generation to complete.",
 		"description": "Please wait until generate finished.",
-		"ballotBoxes": {
-			"title": "Ballot boxes and number of voting cards",
-			"ballotBoxesTitle": "Ballot boxes",
-			"votingCardsTitle": "Voting cards"
-		},
 		"pageActions": {
 			"generate": "Generate",
 			"instruction": "Please start generate.",
 			"inProgress": "Generation in progress...",
-			"processCompleted": "All the voting cards have been generated.",
-			"error": "The generation of the voting cards has failed. Please try again."
+			"processCompleted": "All the verification card sets have been generated.",
+			"error": "The generation of the verification card sets has failed. Please try again."
 		}
 	},
 	"requestCcKeys": {
@@ -339,14 +334,14 @@
 		}
 	},
 	"compute": {
-		"title": "Computation Voting Cards",
-		"instruction": "Please start the computation of the voting card sets.",
+		"title": "Computation of Verification Card Sets",
+		"instruction": "Please start the computation of the verification card sets.",
 		"pageActions": {
 			"compute": "Compute",
 			"instruction": "Please start compute.",
 			"inProgress": "Computation in progress...",
 			"processCompleted": "Computation has been processed successfully!",
-			"error": "The computation of the voting card sets has failed. Please try again."
+			"error": "The computation of the verification card sets has failed. Please try again."
 		}
 	},
 	"dataCollection": {
@@ -373,14 +368,14 @@
 		}
 	},
 	"download": {
-		"title": "Download Voting Cards",
-		"instruction": "Please start the download of the voting cards.",
+		"title": "Download of Verification Card Sets",
+		"instruction": "Please start the download of the verification card sets.",
 		"pageActions": {
 			"download": "Download",
 			"instruction": "Please start download.",
 			"inProgress": "Download in progress...",
-			"complete": "Voting cards have been successfully downloaded.",
-			"error": "The download of the voting cards has failed. Please try again."
+			"complete": "Verification card sets have been successfully downloaded.",
+			"error": "The download of the verification card sets has failed. Please try again."
 		}
 	},
 	"generatePrintFile": {

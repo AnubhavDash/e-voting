@@ -12,10 +12,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.online.process.download.EncryptedLongReturnCodeSharesDownloadService;
-import ch.post.it.evoting.securedatamanager.online.process.download.VotingCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.online.process.download.VerificationCardSetDownloadService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.ReturnCodesPayloadsGenerateService;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.VotingCardSetBallotBoxService;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.VerificationCardSetBallotBoxService;
 import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.ElectionEventContextPersistenceService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
@@ -26,10 +26,10 @@ import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResp
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentCMTablePayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 @Configuration
-public class VotingCardSetServiceTestSpringConfig {
+public class VerificationCardSetServiceTestSpringConfig {
 
 	@Bean
 	public ConfigurationEntityStatusService configurationEntityStatusService() {
@@ -42,8 +42,8 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public VotingCardSetRepository votingCardSetRepository() {
-		return mock(VotingCardSetRepository.class);
+	public VerificationCardSetRepository verificationCardSetRepository() {
+		return mock(VerificationCardSetRepository.class);
 	}
 
 	@Bean
@@ -62,7 +62,7 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public EncryptedLongReturnCodeSharesDownloadService votingCardSetChoiceCodesService() {
+	public EncryptedLongReturnCodeSharesDownloadService verificationCardSetChoiceCodesService() {
 		return mock(EncryptedLongReturnCodeSharesDownloadService.class);
 	}
 
@@ -88,22 +88,21 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public VotingCardSetDownloadService votingCardSetDownloadService(
-			final VotingCardSetRepository votingCardSetRepository,
+	public VerificationCardSetDownloadService verificationCardSetDownloadService(
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
 			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VotingCardSetDownloadService(true, votingCardSetRepository, configurationEntityStatusService,
+		return new VerificationCardSetDownloadService(true, verificationCardSetRepository, configurationEntityStatusService,
 				nodeContributionsResponsesFileRepository, encryptedLongReturnCodeSharesDownloadService,
 				setupComponentVerificationDataPayloadFileRepository);
 	}
 
 	@Bean
-	public VotingCardSetBallotBoxService votingCardSetGenerateBallotService(
-			final BallotBoxService ballotBoxService,
-			final VotingCardSetRepository votingCardSetRepository) {
-		return new VotingCardSetBallotBoxService(ballotBoxService, votingCardSetRepository);
+	public VerificationCardSetBallotBoxService verificationCardSetGenerateBallotService(
+			final BallotBoxService ballotBoxService, final VerificationCardSetRepository verificationCardSetRepository) {
+		return new VerificationCardSetBallotBoxService(ballotBoxService, verificationCardSetRepository);
 	}
 
 	@Bean

@@ -13,7 +13,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
-public record SetupComponentVoterAuthenticationData(String electionEventId, String verificationCardSetId, String votingCardSetId, String ballotBoxId,
+public record SetupComponentVoterAuthenticationData(String electionEventId, String verificationCardSetId, String ballotBoxId,
 													String verificationCardId, String votingCardId, String credentialId,
 													String baseAuthenticationChallenge)
 		implements HashableList {
@@ -21,7 +21,6 @@ public record SetupComponentVoterAuthenticationData(String electionEventId, Stri
 	public SetupComponentVoterAuthenticationData {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		validateUUID(votingCardSetId);
 		validateUUID(ballotBoxId);
 		validateUUID(verificationCardId);
 		validateUUID(votingCardId);
@@ -34,7 +33,6 @@ public record SetupComponentVoterAuthenticationData(String electionEventId, Stri
 	public ImmutableList<Hashable> toHashableForm() {
 		return ImmutableList.of(HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
-				HashableString.from(votingCardSetId),
 				HashableString.from(ballotBoxId),
 				HashableString.from(verificationCardId),
 				HashableString.from(votingCardId),

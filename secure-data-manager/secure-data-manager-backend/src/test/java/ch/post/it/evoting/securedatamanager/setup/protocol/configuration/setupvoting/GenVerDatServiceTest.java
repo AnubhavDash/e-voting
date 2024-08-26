@@ -72,7 +72,7 @@ class GenVerDatServiceTest {
 				.get(0);
 		primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		verificationCardSet = new VerificationCardSet(electionEventId, verificationCardSetContext.getBallotBoxId(),
-				random.genRandomString(ID_LENGTH, base16Alphabet), verificationCardSetContext.getVerificationCardSetId());
+				verificationCardSetContext.getVerificationCardSetId());
 		numberOfVotingCardsToGenerate = verificationCardSetContext.getNumberOfVotingCards();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);

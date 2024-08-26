@@ -52,7 +52,6 @@ public final class Constants {
 	public static final String BALLOT_BOXES = "ballotBoxes";
 	public static final String CONFIGURATION = "configuration";
 	public static final String VERIFICATION_CARD_SETS = "verificationCardSets";
-	public static final String VOTING_CARD_SETS = "votingCardSets";
 
 	// ////////////////////////////////////
 	//

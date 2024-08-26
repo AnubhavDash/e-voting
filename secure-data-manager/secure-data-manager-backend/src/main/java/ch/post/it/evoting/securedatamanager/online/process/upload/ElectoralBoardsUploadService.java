@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.IntStream;
 
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
@@ -33,7 +32,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 /**
  * Service which uploads files to voter portal after creating the electoral board
@@ -47,16 +46,16 @@ public class ElectoralBoardsUploadService {
 	private final ElectoralBoardRepository electoralBoardRepository;
 	private final ElectoralBoardUploadRepository electoralBoardUploadRepository;
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
 	public ElectoralBoardsUploadService(
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
 			final ElectoralBoardUploadRepository electoralBoardUploadRepository,
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
 		this.electoralBoardUploadRepository = electoralBoardUploadRepository;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
@@ -143,19 +142,13 @@ public class ElectoralBoardsUploadService {
 
 		LOGGER.info("Uploading setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
 
-		final Map<String, Object> votingCardSetsCriteria = new HashMap<>();
-		votingCardSetsCriteria.put(JsonConstants.STATUS, Status.SIGNED.name());
-		votingCardSetsCriteria.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
+		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIdsByStatus(
+				electionEventId, Status.SIGNED);
 
-		final String votingCardSetsEntities = votingCardSetRepository.list(votingCardSetsCriteria);
-		final JsonArray votingCardSets = JsonUtils.getJsonObject(votingCardSetsEntities).getJsonArray(JsonConstants.RESULT);
-
-		final ImmutableList<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads = IntStream.range(0,
-						votingCardSets.size())
-				.mapToObj(votingCardSets::getJsonObject)
-				.map(votingCardSet -> votingCardSet.getString(JsonConstants.VERIFICATION_CARD_SET_ID))
-				.map(verificationCardId -> setupComponentVerificationCardKeystoresPayloadService.load(electionEventId, verificationCardId))
-				.collect(toImmutableList());
+		final ImmutableList<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads =
+				verificationCardSetIds.stream()
+						.map(verificationCardId -> setupComponentVerificationCardKeystoresPayloadService.load(electionEventId, verificationCardId))
+						.collect(toImmutableList());
 
 		setupComponentVerificationCardKeystoresPayloadService.upload(setupComponentVerificationCardKeystoresPayloads);
 

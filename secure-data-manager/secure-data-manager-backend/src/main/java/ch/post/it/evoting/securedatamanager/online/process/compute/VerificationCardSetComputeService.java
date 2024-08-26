@@ -23,13 +23,13 @@ import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
 
 /**
- * This is an application service that deals with the computation of voting card data.
+ * This is an application service that deals with the computation of verification card data.
  */
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -39,7 +39,7 @@ public class VerificationCardSetComputeService {
 
 	private final long maxRequestBodySize;
 	private final WebClientFactory webClientFactory;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptedLongReturnCodeSharesComputeService encryptedLongReturnCodeSharesComputeService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
@@ -48,27 +48,27 @@ public class VerificationCardSetComputeService {
 			@Value("${compute.max-request-size}")
 			final long maxRequestBodySize,
 			final WebClientFactory webClientFactory,
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final EncryptedLongReturnCodeSharesComputeService encryptedLongReturnCodeSharesComputeService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.maxRequestBodySize = maxRequestBodySize;
 		this.webClientFactory = webClientFactory;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptedLongReturnCodeSharesComputeService = encryptedLongReturnCodeSharesComputeService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
 	/**
-	 * Computes the voting card sets.
+	 * Computes the verification card sets.
 	 */
-	public void computeVerificationCardSet(final String electionEventId, final String votingCardSetId, final String verificationCardSetId) {
+	public void computeVerificationCardSet(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
-		validateUUID(votingCardSetId);
 		validateUUID(verificationCardSetId);
-		LOGGER.debug("Starting computation of voting card set... [electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
-				electionEventId, verificationCardSetId, votingCardSetId);
+
+		LOGGER.debug("Starting computation of verification card set... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+				verificationCardSetId);
 
 		final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 		checkState(chunkCount > 0, "No chunk found for computation. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
@@ -100,14 +100,14 @@ public class VerificationCardSetComputeService {
 						list -> {
 							encryptedLongReturnCodeSharesComputeService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list);
 							LOGGER.info(
-									"Computation of batch started. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, batchSize: {}]",
-									electionEventId, votingCardSetId, verificationCardSetId, list.size());
+									"Computation of batch started. [electionEventId: {}, verificationCardSetId: {}, batchSize: {}]", electionEventId,
+									verificationCardSetId, list.size());
 						})
 				.doOnComplete(() -> {
 					// All chunks have been sent, update status.
-					configurationEntityStatusService.update(Status.COMPUTING.name(), votingCardSetId, votingCardSetRepository);
-					LOGGER.info("Computation of voting card set started. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
-							electionEventId, votingCardSetId, verificationCardSetId);
+					configurationEntityStatusService.update(Status.COMPUTING.name(), verificationCardSetId, verificationCardSetRepository);
+					LOGGER.info("Computation of verification card set started. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+							verificationCardSetId);
 				})
 				.blockLast();
 	}

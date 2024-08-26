@@ -67,11 +67,10 @@ public class AuthenticateVoterService {
 
 		final String verificationCardSetId = setupComponentVoterAuthenticationData.verificationCardSetId();
 		final String verificationCardId = setupComponentVoterAuthenticationData.verificationCardId();
-		final String votingCardSetId = setupComponentVoterAuthenticationData.votingCardSetId();
 		final String ballotBoxId = setupComponentVoterAuthenticationData.ballotBoxId();
 		final String votingCardId = setupComponentVoterAuthenticationData.votingCardId();
-		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId,
-				ballotBoxId, verificationCardId, votingCardId, credentialId);
+		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId,
+				verificationCardId, votingCardId, credentialId);
 
 		// Construct authenticate voter response payload depending on the verification card state (re-login).
 		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);

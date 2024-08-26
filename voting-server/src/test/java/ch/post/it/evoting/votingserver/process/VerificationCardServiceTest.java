@@ -64,14 +64,13 @@ class VerificationCardServiceTest {
 
 		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
-				verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
+				verificationCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -360,7 +359,8 @@ class VerificationCardServiceTest {
 		void searchVotingCardsWithValidArgumentReturns() {
 			final String partialVotingCardId = votingCardId.substring(0, 3);
 			doReturn(1L).when(verificationCardRepository).countAllByPartialVotingCardId(partialVotingCardId);
-			final ImmutableList<VotingCardDto> votingCardDtos = assertDoesNotThrow(() -> verificationCardService.searchVotingCards(partialVotingCardId));
+			final ImmutableList<VotingCardDto> votingCardDtos = assertDoesNotThrow(
+					() -> verificationCardService.searchVotingCards(partialVotingCardId));
 			assertEquals(1, votingCardDtos.size());
 			assertEquals(votingCardId, votingCardDtos.get(0).votingCardId());
 		}

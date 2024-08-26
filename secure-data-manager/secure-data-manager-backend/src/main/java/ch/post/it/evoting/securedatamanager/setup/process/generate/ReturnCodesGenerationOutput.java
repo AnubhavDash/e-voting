@@ -14,7 +14,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Regroups the outputs produced by the {@link VotingCardSetDataGenerationService}.
+ * Regroups the outputs produced by the {@link VerificationCardSetDataGenerationService}.
  */
 @SuppressWarnings("java:S115")
 public class ReturnCodesGenerationOutput {

@@ -45,7 +45,7 @@ class VoterInitialCodesPayloadServiceTest {
 
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String EXISTING_VOTING_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String INVALID_ID = "invalidId";
 	private static final int NUMBER_OF_VOTER_INITIAL_CODES = 3;
 
@@ -65,7 +65,7 @@ class VoterInitialCodesPayloadServiceTest {
 				new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
 
 		final VoterInitialCodesPayload voterInitialCodesPayload = validVoterInitialCodesPayload();
-		voterInitialCodesPayloadFileRepository.save(voterInitialCodesPayload, EXISTING_VOTING_CARD_SET_ID);
+		voterInitialCodesPayloadFileRepository.save(voterInitialCodesPayload, EXISTING_VERIFICATION_CARD_SET_ID);
 
 		voterInitialCodesPayloadService = new VoterInitialCodesPayloadService(voterInitialCodesPayloadFileRepository);
 	}
@@ -85,10 +85,10 @@ class VoterInitialCodesPayloadServiceTest {
 
 		final ImmutableList<VoterInitialCodes> voterInitialCodes = IntStream.range(0, NUMBER_OF_VOTER_INITIAL_CODES)
 				.mapToObj(i -> new VoterInitialCodes(
-				voterIdentifications.get(i), UUIDs.get(i), UUIDs.get(i), SVKs.get(i), extendedAuthenticationFactor.get(i), BCKs.get(i))
+						voterIdentifications.get(i), UUIDs.get(i), UUIDs.get(i), SVKs.get(i), extendedAuthenticationFactor.get(i), BCKs.get(i))
 				).collect(toImmutableList());
 
-		return new VoterInitialCodesPayload(EXISTING_ELECTION_EVENT_ID, EXISTING_VOTING_CARD_SET_ID, voterInitialCodes);
+		return new VoterInitialCodesPayload(EXISTING_ELECTION_EVENT_ID, EXISTING_VERIFICATION_CARD_SET_ID, voterInitialCodes);
 	}
 
 	@Nested
@@ -121,16 +121,16 @@ class VoterInitialCodesPayloadServiceTest {
 		@Test
 		@DisplayName("a valid payload does not throw")
 		void saveValidPayload() {
-			assertDoesNotThrow(() -> voterInitialCodesPayloadServiceTemp.save(voterInitialCodesPayload, EXISTING_VOTING_CARD_SET_ID));
+			assertDoesNotThrow(() -> voterInitialCodesPayloadServiceTemp.save(voterInitialCodesPayload, EXISTING_VERIFICATION_CARD_SET_ID));
 
-			assertTrue(Files.exists(pathResolver.resolveVotingCardSetPath(EXISTING_ELECTION_EVENT_ID, EXISTING_VOTING_CARD_SET_ID)
+			assertTrue(Files.exists(pathResolver.resolveVerificationCardSetPath(EXISTING_ELECTION_EVENT_ID, EXISTING_VERIFICATION_CARD_SET_ID)
 					.resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD)));
 		}
 
 		@Test
 		@DisplayName("a null parameters throws")
 		void saveNullPayload() {
-			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadServiceTemp.save(null, EXISTING_VOTING_CARD_SET_ID));
+			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadServiceTemp.save(null, EXISTING_VERIFICATION_CARD_SET_ID));
 			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadServiceTemp.save(voterInitialCodesPayload, null));
 		}
 	}
@@ -144,7 +144,7 @@ class VoterInitialCodesPayloadServiceTest {
 		@DisplayName("existing election event and verification card set returns expected voter initial codes payload")
 		void loadExistingElectionEventValidSignature() {
 			final VoterInitialCodesPayload voterInitialCodesPayload = voterInitialCodesPayloadService.load(EXISTING_ELECTION_EVENT_ID,
-					EXISTING_VOTING_CARD_SET_ID);
+					EXISTING_VERIFICATION_CARD_SET_ID);
 
 			assertEquals(EXISTING_ELECTION_EVENT_ID, voterInitialCodesPayload.electionEventId());
 		}
@@ -152,14 +152,14 @@ class VoterInitialCodesPayloadServiceTest {
 		@Test
 		@DisplayName("null input throws NullPointerException")
 		void loadNullInput() {
-			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadService.load(null, EXISTING_VOTING_CARD_SET_ID));
+			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadService.load(null, EXISTING_VERIFICATION_CARD_SET_ID));
 			assertThrows(NullPointerException.class, () -> voterInitialCodesPayloadService.load(EXISTING_ELECTION_EVENT_ID, null));
 		}
 
 		@Test
 		@DisplayName("invalid input throws FailedValidationException")
 		void loadInvalidInput() {
-			assertThrows(FailedValidationException.class, () -> voterInitialCodesPayloadService.load(INVALID_ID, EXISTING_VOTING_CARD_SET_ID));
+			assertThrows(FailedValidationException.class, () -> voterInitialCodesPayloadService.load(INVALID_ID, EXISTING_VERIFICATION_CARD_SET_ID));
 			assertThrows(FailedValidationException.class, () -> voterInitialCodesPayloadService.load(EXISTING_ELECTION_EVENT_ID, INVALID_ID));
 		}
 
@@ -167,11 +167,11 @@ class VoterInitialCodesPayloadServiceTest {
 		@DisplayName("existing election event and verification card set but with missing payload throws IllegalStateException")
 		void loadMissingPayload() {
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> voterInitialCodesPayloadService.load(NON_EXISTING_ELECTION_EVENT_ID, EXISTING_VOTING_CARD_SET_ID));
+					() -> voterInitialCodesPayloadService.load(NON_EXISTING_ELECTION_EVENT_ID, EXISTING_VERIFICATION_CARD_SET_ID));
 
 			final String errorMessage = String.format(
-					"Requested voter initial codes payload is not present. [electionEventId: %s, votingCardSetId: %s]",
-					NON_EXISTING_ELECTION_EVENT_ID, EXISTING_VOTING_CARD_SET_ID);
+					"Requested voter initial codes payload is not present. [electionEventId: %s, verificationCardSetId: %s]",
+					NON_EXISTING_ELECTION_EVENT_ID, EXISTING_VERIFICATION_CARD_SET_ID);
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 		}
 

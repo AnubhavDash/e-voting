@@ -42,14 +42,14 @@ import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetServiceTestBase;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @ExtendWith(MockitoExtension.class)
-class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase {
+class VerificationCardSetComputeServiceTest extends VerificationCardSetServiceTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -59,7 +59,7 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 	private ExecutorService executorService = Executors.newFixedThreadPool(10);
 
 	@Mock
-	private VotingCardSetRepository votingCardSetRepositoryMock;
+	private VerificationCardSetRepository verificationCardSetRepositoryMock;
 
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
@@ -83,20 +83,20 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 	void beforeEach() {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		verificationCardSetComputeService = new VerificationCardSetComputeService(26214400, webClientFactoryMock, votingCardSetRepositoryMock,
+		verificationCardSetComputeService = new VerificationCardSetComputeService(26214400, webClientFactoryMock, verificationCardSetRepositoryMock,
 				configurationEntityStatusServiceMock, encryptedLongReturnCodeSharesComputeServiceMock,
 				setupComponentVerificationDataPayloadFileRepositoryMock);
 	}
 
 	@Test
-	@DisplayName("compute voting card sets with invalid election event id throws FailedValidationException")
+	@DisplayName("compute verification card sets with invalid election event id throws FailedValidationException")
 	void computeInvalidParamsThrows() {
-		assertThrows(FailedValidationException.class, () -> verificationCardSetComputeService.computeVerificationCardSet("", "", ""));
+		assertThrows(FailedValidationException.class, () -> verificationCardSetComputeService.computeVerificationCardSet("", ""));
 	}
 
 	@Test
-	@DisplayName("compute voting card sets with valid input does not throw")
-	void computeVotingCardSetsHappyPath() {
+	@DisplayName("compute verification card sets with valid input does not throw")
+	void computeVerificationCardSetsHappyPath() {
 
 		when(setupComponentVerificationDataPayloadFileRepositoryMock.getCount(eq(electionEventId), anyString())).thenReturn(1);
 		configureWebClientFactoryMock();
@@ -106,7 +106,7 @@ class VerificationCardSetComputeServiceTest extends VotingCardSetServiceTestBase
 				.then(p -> setupComponentVerificationDataPayloadGenerator.generate(electionEventId, p.getArgument(1), 4));
 
 		assertDoesNotThrow(
-				() -> verificationCardSetComputeService.computeVerificationCardSet(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet),
+				() -> verificationCardSetComputeService.computeVerificationCardSet(electionEventId,
 						random.genRandomString(ID_LENGTH, base16Alphabet)));
 		verify(encryptedLongReturnCodeSharesComputeServiceMock, times(1)).computeGenEncLongCodeShares(eq(electionEventId),
 				anyString(),

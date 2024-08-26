@@ -36,7 +36,7 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 @DisplayName("genSetupData called with")
 class GenSetupDataServiceTest {
@@ -54,7 +54,7 @@ class GenSetupDataServiceTest {
 				createElGamal());
 		final GenSetupDataAlgorithm genSetupDataAlgorithm = new GenSetupDataAlgorithm(random, new PrimesMappingTableAlgorithms(),
 				getElectionEventEncryptionParametersAlgorithm);
-		final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
+		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 
 		final URI uri = GenSetupDataAlgorithm.class.getClassLoader().getResource("testdata/configuration-anonymized.xml").toURI();
 		final Path configurationPath = Path.of(uri);
@@ -64,26 +64,24 @@ class GenSetupDataServiceTest {
 		final EvotingConfigService evotingConfigService = mock(EvotingConfigService.class);
 		when(evotingConfigService.load()).thenReturn(configuration);
 
-		genSetupDataService = new GenSetupDataService(evotingConfigService, genSetupDataAlgorithm, votingCardSetRepository);
+		genSetupDataService = new GenSetupDataService(evotingConfigService, genSetupDataAlgorithm, verificationCardSetRepository);
 
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		seed = "NE_20231124_TT05";
 
-		final ImmutableList<String> votingCardSetIds = IntStream.range(0, 4)
+		final ImmutableList<String> verificationCardSetIds = IntStream.range(0, 4)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.collect(toImmutableList());
-		when(votingCardSetRepository.findAllVotingCardSetIds(electionEventId)).thenReturn(votingCardSetIds);
+		when(verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId)).thenReturn(verificationCardSetIds);
 
-		votingCardSetIds.forEach(votingCardSetId -> when(votingCardSetRepository.getVerificationCardSetId(votingCardSetId))
-				.thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet)));
-		when(votingCardSetRepository.getBallotBoxId(anyString())).thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet));
+		when(verificationCardSetRepository.getBallotBoxId(anyString())).thenReturn(random.genRandomString(ID_LENGTH, base16Alphabet));
 
 		final ImmutableList<String> domainsOfInfluence = Stream.concat(
 						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 				.collect(toImmutableList());
-		votingCardSetIds.forEach(votingCardSetId ->
-				when(votingCardSetRepository.getVotingCardSetDomainsOfInfluence(votingCardSetId)).thenReturn(domainsOfInfluence));
+		verificationCardSetIds.forEach(verificationCardSetId ->
+				when(verificationCardSetRepository.getVerificationCardSetDomainsOfInfluence(verificationCardSetId)).thenReturn(domainsOfInfluence));
 	}
 
 	private static Stream<Arguments> provideNullParameters() {

@@ -278,11 +278,6 @@
 		"title": "Generazione delle Schede Elettorali",
 		"instruction": "Si prega di attendere il completamento della generazione.",
 		"description": "Si prega di attendere fino al termine della generazione.",
-		"ballotBoxes": {
-			"title": "Cabine elettorali e numero di schede elettorali",
-			"ballotBoxesTitle": "Cabine elettorali",
-			"votingCardsTitle": "Schede elettorali"
-		},
 		"pageActions": {
 			"generate": "Genera",
 			"instruction": "Si prega di avviare la generazione.",

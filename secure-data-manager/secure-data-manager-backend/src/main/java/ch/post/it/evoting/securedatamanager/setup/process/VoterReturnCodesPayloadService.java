@@ -39,38 +39,38 @@ public class VoterReturnCodesPayloadService {
 	/**
 	 * Persists a {@link VoterReturnCodesPayload}.
 	 *
-	 * @param payload         the payload to be saved. Must be non-null.
-	 * @param votingCardSetId the voting card set id. Must be non-null and a valid UUID.
-	 * @throws NullPointerException      if the {@code payload} or {@code votingCardSetId} is null.
-	 * @throws FailedValidationException if the {@code votingCardSetId} format is not valid.
+	 * @param payload               the payload to be saved. Must be non-null.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if the {@code payload} or {@code verificationCardSetId} is null.
+	 * @throws FailedValidationException if the {@code verificationCardSetId} format is not valid.
 	 */
-	public void save(final VoterReturnCodesPayload payload, final String votingCardSetId) {
+	public void save(final VoterReturnCodesPayload payload, final String verificationCardSetId) {
 		checkNotNull(payload);
-		validateUUID(votingCardSetId);
+		validateUUID(verificationCardSetId);
 
-		voterReturnCodesPayloadFileRepository.save(payload, votingCardSetId);
+		voterReturnCodesPayloadFileRepository.save(payload, verificationCardSetId);
 		final String electionEventId = payload.electionEventId();
-		LOGGER.info("Voter return codes payload successfully saved. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
+		LOGGER.info("Voter return codes payload successfully saved. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+				verificationCardSetId);
 	}
 
 	/**
-	 * Loads the {@link VoterReturnCodesPayload} for the given the election event and voting card set.
+	 * Loads the {@link VoterReturnCodesPayload} for the given the election event and verification card set.
 	 *
-	 * @param electionEventId, the election event id. Must be non-null and a valid UUID.
-	 * @param votingCardSetId, the voting card set id. Must be non-null and a valid UUID.
+	 * @param electionEventId,       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId, the verification card set id. Must be non-null and a valid UUID.
 	 * @return a {@link VoterReturnCodesPayload}.
-	 * @throws FailedValidationException if {@code electionEventId} or {@code votingCardSetId} is invalid.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 * @throws IllegalStateException     if the requested voter return codes payload is not present.
 	 */
-	public VoterReturnCodesPayload load(final String electionEventId, final String votingCardSetId) {
+	public VoterReturnCodesPayload load(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
-		validateUUID(votingCardSetId);
+		validateUUID(verificationCardSetId);
 
-		return voterReturnCodesPayloadFileRepository.findByElectionEventIdAndVotingCardSetId(
-						electionEventId, votingCardSetId)
+		return voterReturnCodesPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Requested voter return codes payload is not present. [electionEventId: %s, votingCardSetId: %s]",
-								electionEventId, votingCardSetId)));
+						String.format("Requested voter return codes payload is not present. [electionEventId: %s, verificationCardSetId: %s]",
+								electionEventId, verificationCardSetId)));
 	}
 
 	/**

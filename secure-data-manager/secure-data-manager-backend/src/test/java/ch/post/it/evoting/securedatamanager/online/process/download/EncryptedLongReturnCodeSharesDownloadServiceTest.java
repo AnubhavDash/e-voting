@@ -35,31 +35,30 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.VotingCardSetServiceTestSpringConfig;
+import ch.post.it.evoting.securedatamanager.shared.VerificationCardSetServiceTestSpringConfig;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetServiceTestBase;
 
 import reactor.core.publisher.Flux;
 
 @ExtendWith(MockitoExtension.class)
-@SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)
-class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServiceTestBase {
+@SpringJUnitConfig(VerificationCardSetServiceTestSpringConfig.class)
+class EncryptedLongReturnCodeSharesDownloadServiceTest extends VerificationCardSetServiceTestBase {
 
 	private static final String ELECTION_EVENT_ID = "A3D790FD1AC543F9B0A05CA79A20C9E2";
-	private static final String VERIFICATION_CARD_SET_ID = "E8C82C55701C4BBDBEF2CD8A675549D1";
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
-	private static final String VOTE_VERIFICATION_FOLDER = "voteVerification";
+	private static final String VERIFICATION_CARD_SETS_PATH = "verificationCardSets";
 
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	@Autowired
-	private VotingCardSetDownloadService votingCardSetDownloadService;
+	private VerificationCardSetDownloadService verificationCardSetDownloadService;
 	@Autowired
-	private VotingCardSetRepository votingCardSetRepositoryMock;
+	private VerificationCardSetRepository verificationCardSetRepositoryMock;
 	@Autowired
 	private PathResolver pathResolver;
 	@Autowired
@@ -71,10 +70,11 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 
 	@Test
 	void download() throws ResourceNotFoundException, URISyntaxException {
-		setStatusForVotingCardSetFromRepository(Status.COMPUTED.name(), votingCardSetRepositoryMock);
+		setStatusForVerificationCardSetFromRepository(Status.COMPUTED.name(), verificationCardSetRepositoryMock);
 
 		final Path basePath = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH));
-		final Path verificationCardSetPath = basePath.resolve(ELECTION_EVENT_ID).resolve(VOTE_VERIFICATION_FOLDER).resolve(VERIFICATION_CARD_SET_ID);
+		final Path verificationCardSetPath = basePath.resolve(ELECTION_EVENT_ID).resolve(VERIFICATION_CARD_SETS_PATH)
+				.resolve(VERIFICATION_CARD_SET_ID);
 
 		final ImmutableList<ImmutableList<ControlComponentCodeSharesPayload>> payloads = IntStream.range(0, 3).mapToObj(
 				i -> {
@@ -96,9 +96,9 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest extends VotingCardSetServ
 		when(setupComponentVerificationDataPayloadFileRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
 		when(encryptedLongReturnCodeSharesDownloadServiceMock.downloadGenEncLongCodeShares(anyString(), anyString(), anyInt()))
 				.thenReturn(Flux.fromIterable(payloads));
-		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).thenReturn(VERIFICATION_CARD_SET_ID);
 
-		assertAll(() -> assertDoesNotThrow(() -> votingCardSetDownloadService.download(VOTING_CARD_SET_ID, ELECTION_EVENT_ID)),
+		assertAll(() -> assertDoesNotThrow(
+						() -> verificationCardSetDownloadService.download(ELECTION_EVENT_ID, VerificationCardSetServiceTestBase.VERIFICATION_CARD_SET_ID)),
 				() -> assertTrue(
 						exists(verificationCardSetPath.resolve(Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + ".0" + Constants.JSON))),
 				() -> assertTrue(

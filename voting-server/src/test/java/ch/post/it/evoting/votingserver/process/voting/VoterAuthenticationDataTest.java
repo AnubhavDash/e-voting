@@ -24,7 +24,6 @@ class VoterAuthenticationDataTest {
 
 	private String electionEventId;
 	private String verificationCardSetId;
-	private String votingCardSetId;
 	private String ballotBoxId;
 	private String verificationCardId;
 	private String votingCardId;
@@ -34,7 +33,6 @@ class VoterAuthenticationDataTest {
 	void setup() {
 		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
@@ -44,25 +42,22 @@ class VoterAuthenticationDataTest {
 	@Test
 	void constructWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> new VoterAuthenticationData(null, verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, votingCardId,
+				() -> new VoterAuthenticationData(null, verificationCardSetId, ballotBoxId, verificationCardId, votingCardId,
 						credentialId));
 		assertThrows(NullPointerException.class,
-				() -> new VoterAuthenticationData(electionEventId, null, votingCardSetId, ballotBoxId, verificationCardId, votingCardId,
+				() -> new VoterAuthenticationData(electionEventId, null, ballotBoxId, verificationCardId, votingCardId,
 						credentialId));
 		assertThrows(NullPointerException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, null, ballotBoxId, verificationCardId, votingCardId,
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, null, verificationCardId, votingCardId,
 						credentialId));
 		assertThrows(NullPointerException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, null, verificationCardId, votingCardId,
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId, null, votingCardId,
 						credentialId));
 		assertThrows(NullPointerException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, null, votingCardId,
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId, verificationCardId, null,
 						credentialId));
 		assertThrows(NullPointerException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, null,
-						credentialId));
-		assertThrows(NullPointerException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId,
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId, verificationCardId,
 						votingCardId, null));
 	}
 
@@ -70,37 +65,33 @@ class VoterAuthenticationDataTest {
 	void constructWithNonUuidArgumentsThrows() {
 		final String nonUuid = "this is not a UUID";
 		assertThrows(FailedValidationException.class,
-				() -> new VoterAuthenticationData(nonUuid, verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, votingCardId,
+				() -> new VoterAuthenticationData(nonUuid, verificationCardSetId, ballotBoxId, verificationCardId, votingCardId,
 						credentialId));
 		assertThrows(FailedValidationException.class,
-				() -> new VoterAuthenticationData(electionEventId, nonUuid, votingCardSetId, ballotBoxId, verificationCardId, votingCardId,
+				() -> new VoterAuthenticationData(electionEventId, nonUuid, ballotBoxId, verificationCardId, votingCardId,
 						credentialId));
 		assertThrows(FailedValidationException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, nonUuid, ballotBoxId, verificationCardId, votingCardId,
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, nonUuid, verificationCardId, votingCardId,
 						credentialId));
 		assertThrows(FailedValidationException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, nonUuid, verificationCardId, votingCardId,
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId, nonUuid, votingCardId,
 						credentialId));
 		assertThrows(FailedValidationException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, nonUuid, votingCardId,
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId, verificationCardId, nonUuid,
 						credentialId));
 		assertThrows(FailedValidationException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId, nonUuid,
-						credentialId));
-		assertThrows(FailedValidationException.class,
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId,
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId, verificationCardId,
 						votingCardId, nonUuid));
 	}
 
 	@Test
 	void constructWithValidInputInstantiatesObject() {
 		final VoterAuthenticationData voterAuthenticationData = assertDoesNotThrow(
-				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, verificationCardId,
-						votingCardId, credentialId));
+				() -> new VoterAuthenticationData(electionEventId, verificationCardSetId, ballotBoxId, verificationCardId, votingCardId,
+						credentialId));
 
 		assertEquals(electionEventId, voterAuthenticationData.electionEventId());
 		assertEquals(verificationCardSetId, voterAuthenticationData.verificationCardSetId());
-		assertEquals(votingCardSetId, voterAuthenticationData.votingCardSetId());
 		assertEquals(ballotBoxId, voterAuthenticationData.ballotBoxId());
 		assertEquals(verificationCardId, voterAuthenticationData.verificationCardId());
 		assertEquals(votingCardId, voterAuthenticationData.votingCardId());

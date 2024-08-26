@@ -7,6 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionP
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -16,7 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.PrimesMappingTableEntrySubsetBuilder;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -24,15 +25,15 @@ public class GenSetupDataService {
 
 	private final EvotingConfigService evotingConfigService;
 	private final GenSetupDataAlgorithm genSetupDataAlgorithm;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 
 	public GenSetupDataService(
 			final EvotingConfigService evotingConfigService,
 			final GenSetupDataAlgorithm genSetupDataAlgorithm,
-			final VotingCardSetRepository votingCardSetRepository) {
+			final VerificationCardSetRepository verificationCardSetRepository) {
 		this.evotingConfigService = evotingConfigService;
 		this.genSetupDataAlgorithm = genSetupDataAlgorithm;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 	}
 
 	/**
@@ -45,16 +46,16 @@ public class GenSetupDataService {
 		validateUUID(electionEventId);
 		validateSeed(seed);
 
-		final ImmutableList<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId);
 		final Configuration configuration = evotingConfigService.load();
 
-		final Map<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = votingCardSetIds.stream()
+		final Map<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = verificationCardSetIds.stream()
 				.parallel()
 				.collect(Collectors.toUnmodifiableMap(
-						votingCardSetRepository::getVerificationCardSetId,
-						votingCardSetId -> {
-							final ImmutableList<String> domainsOfInfluence = votingCardSetRepository.getVotingCardSetDomainsOfInfluence(
-									votingCardSetId);
+						Function.identity(),
+						verificationCardSetId -> {
+							final ImmutableList<String> domainsOfInfluence = verificationCardSetRepository.getVerificationCardSetDomainsOfInfluence(
+									verificationCardSetId);
 							return PrimesMappingTableEntrySubsetBuilder.create(configuration, domainsOfInfluence);
 						}));
 

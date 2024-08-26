@@ -15,8 +15,7 @@
     },
     "details": "Synchronized",
     "ballotAlias": "343",
-    "ballotBoxAlias": "133",
-    "verificationCardSetId": "504d6292395b4aba8bde7e25496a0c14"
+    "ballotBoxAlias": "133"
   },
   {
     "id": "478079602b3d4ea8a07129146a8f15f2",
@@ -34,7 +33,6 @@
     },
     "details": "Synchronized",
     "ballotAlias": "343",
-    "ballotBoxAlias": "139",
-    "verificationCardSetId": "12003043bd0a4d12bf8e5fe85ec37c1b"
+    "ballotBoxAlias": "139"
   }
 ]

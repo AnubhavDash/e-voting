@@ -278,11 +278,6 @@
 		"title": "Génération de cartes de vote",
 		"instruction": "Veuillez patienter pendant que la génération se termine.",
 		"description": "Veuillez patienter jusqu'à ce que la génération soit terminée.",
-		"ballotBoxes": {
-			"title": "Urnes et nombre de cartes de vote",
-			"ballotBoxesTitle": "Urnes",
-			"votingCardsTitle": "Cartes de vote"
-		},
 		"pageActions": {
 			"generate": "Générer",
 			"instruction": "Veuillez démarrer la génération.",

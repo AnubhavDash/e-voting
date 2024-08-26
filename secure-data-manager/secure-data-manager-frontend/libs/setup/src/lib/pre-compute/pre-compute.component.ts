@@ -22,8 +22,8 @@ import {PreComputeService} from './pre-compute.service';
 })
 export class PreComputeComponent {
 	constructor(private readonly preComputeService: PreComputeService) {}
-  
+
 	preCompute() {
-	  this.preComputeService.preComputeVotingCardSets();
+		this.preComputeService.preComputeVerificationCardSets();
 	}
 }

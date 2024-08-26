@@ -19,36 +19,36 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 import reactor.core.scheduler.Schedulers;
 
 /**
- * This is an application service that manages voting card sets.
+ * This is an application service that manages verification card sets.
  */
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class VotingCardSetDownloadService {
+public class VerificationCardSetDownloadService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDownloadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetDownloadService.class);
 
 	private final boolean deleteNodeContributions;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository;
 	private final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
-	public VotingCardSetDownloadService(
+	public VerificationCardSetDownloadService(
 			@Value("${download-genenclongcodeshares.delete}")
 			final boolean deleteNodeContributions,
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
 			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.deleteNodeContributions = deleteNodeContributions;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.nodeContributionsResponsesFileRepository = nodeContributionsResponsesFileRepository;
 		this.encryptedLongReturnCodeSharesDownloadService = encryptedLongReturnCodeSharesDownloadService;
@@ -56,16 +56,13 @@ public class VotingCardSetDownloadService {
 	}
 
 	/**
-	 * Download the computed values for a votingCardSet.
+	 * Download the computed values for a verification card set.
 	 */
-	public void download(final String votingCardSetId, final String electionEventId) {
-		validateUUID(votingCardSetId);
+	public void download(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
 
-		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
-
-		LOGGER.info("Downloading the computed values. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]", electionEventId,
-				votingCardSetId, verificationCardSetId);
+		LOGGER.info("Downloading the computed values. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
 		if (deleteNodeContributions) {
 			try {
@@ -73,31 +70,31 @@ public class VotingCardSetDownloadService {
 			} catch (final IOException e) {
 				throw new UncheckedIOException(
 						String.format(
-								"Failed to delete node contribution before voting cards download. [electionEventId: %s, votingCardSetId: %s, verificationCardSetId: %s]",
-								electionEventId, votingCardSetId, verificationCardSetId), e);
+								"Failed to delete node contribution before verification cards download. [electionEventId: %s, verificationCardSetId: %s]",
+								electionEventId, verificationCardSetId), e);
 			}
 		}
 
 		final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 
-		checkState(chunkCount > 0, "No chunk found for download. [electionEventId: %s, votingCardSetId: %s, verificationCardSetId: %s]",
-				electionEventId, votingCardSetId, verificationCardSetId);
+		checkState(chunkCount > 0, "No chunk found for download. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+				verificationCardSetId);
 
 		encryptedLongReturnCodeSharesDownloadService.downloadGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkCount)
 				.publishOn(Schedulers.boundedElastic())
 				.doOnNext(contributions -> {
 					final int chunkId = contributions.get(0).getChunkId();
 					nodeContributionsResponsesFileRepository.writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
-					LOGGER.debug("Node contributions saved. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
-							electionEventId, votingCardSetId, verificationCardSetId, chunkId);
+					LOGGER.debug("Node contributions saved. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
+							verificationCardSetId, chunkId);
 				})
 				.doOnComplete(() -> {
-					LOGGER.debug("Download of all chunks completed. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
-							electionEventId, votingCardSetId, verificationCardSetId);
+					LOGGER.debug("Download of all chunks completed. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+							verificationCardSetId);
 
-					configurationEntityStatusService.update(VCS_DOWNLOADED.name(), votingCardSetId, votingCardSetRepository);
-					LOGGER.debug("Voting card set updated. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]", electionEventId,
-							votingCardSetId, verificationCardSetId);
+					configurationEntityStatusService.update(VCS_DOWNLOADED.name(), verificationCardSetId, verificationCardSetRepository);
+					LOGGER.debug("Verification card set updated. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+							verificationCardSetId);
 				})
 				.blockLast();
 	}

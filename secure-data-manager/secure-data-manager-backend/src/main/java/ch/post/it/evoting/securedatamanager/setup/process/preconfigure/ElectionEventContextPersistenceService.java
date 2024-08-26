@@ -45,7 +45,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextP
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -56,7 +56,7 @@ public class ElectionEventContextPersistenceService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ElectionEventService electionEventService;
 	private final EvotingConfigService evotingConfigService;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
@@ -64,13 +64,13 @@ public class ElectionEventContextPersistenceService {
 			final BallotBoxRepository ballotBoxRepository,
 			final ElectionEventService electionEventService,
 			final EvotingConfigService evotingConfigService,
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventService = electionEventService;
 		this.evotingConfigService = evotingConfigService;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
@@ -139,16 +139,16 @@ public class ElectionEventContextPersistenceService {
 		validateUUID(electionEventId);
 		checkNotNull(genSetupDataOutput);
 
-		final ImmutableList<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId);
 		final Map<String, PrimesMappingTable> primesMappingTables = genSetupDataOutput.getPrimesMappingTables();
 
-		return votingCardSetIds.stream()
+		return verificationCardSetIds.stream()
 				.parallel()
-				.map(votingCardSetId -> {
-					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
-					final String votingCardSetAlias = votingCardSetRepository.getVotingCardSetAlias(votingCardSetId);
-					final String votingCardSetDefaultDescription = votingCardSetRepository.getVotingCardSetDefaultDescription(votingCardSetId);
-					final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
+				.map(verificationCardSetId -> {
+					final String verificationCardSetAlias = verificationCardSetRepository.getVerificationCardSetAlias(verificationCardSetId);
+					final String verificationCardSetDefaultDescription = verificationCardSetRepository.getVerificationCardSetDefaultDescription(
+							verificationCardSetId);
+					final String ballotBoxId = verificationCardSetRepository.getBallotBoxId(verificationCardSetId);
 					final LocalDateTime ballotBoxDateFrom = ballotBoxRepository.getDateFrom(ballotBoxId);
 					final LocalDateTime ballotBoxDateTo = ballotBoxRepository.getDateTo(ballotBoxId);
 
@@ -159,19 +159,20 @@ public class ElectionEventContextPersistenceService {
 
 					final int numberOfVotingCards;
 					try {
-						numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
+						numberOfVotingCards = verificationCardSetRepository.getNumberOfVotingCards(electionEventId, verificationCardSetId);
 					} catch (final ResourceNotFoundException e) {
 						throw new IllegalStateException(
-								String.format("Number of voting cards not found. [electionEventId: %s, votingCardSetId: %s]", electionEventId,
-										votingCardSetId));
+								String.format("Number of voting cards not found. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+										verificationCardSetId));
 					}
 
-					final ImmutableList<String> domainsOfInfluence = votingCardSetRepository.getVotingCardSetDomainsOfInfluence(votingCardSetId);
+					final ImmutableList<String> domainsOfInfluence = verificationCardSetRepository.getVerificationCardSetDomainsOfInfluence(
+							verificationCardSetId);
 
 					return new VerificationCardSetContext.Builder()
 							.setVerificationCardSetId(verificationCardSetId)
-							.setVerificationCardSetAlias(votingCardSetAlias)
-							.setVerificationCardSetDescription(votingCardSetDefaultDescription)
+							.setVerificationCardSetAlias(verificationCardSetAlias)
+							.setVerificationCardSetDescription(verificationCardSetDefaultDescription)
 							.setBallotBoxId(ballotBoxId)
 							.setBallotBoxStartTime(ballotBoxDateFrom)
 							.setBallotBoxFinishTime(ballotBoxDateTo)

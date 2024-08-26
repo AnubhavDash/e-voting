@@ -39,18 +39,18 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
-public class VotingCardSetDataGenerationService {
+public class VerificationCardSetDataGenerationService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDataGenerationService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetDataGenerationService.class);
 
 	private final GenCMTableService genCMTableService;
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventService electionEventService;
-	private final VotingCardSetRepository votingCardSetRepository;
+	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final CombineEncLongCodeSharesService combineEncLongCodeSharesService;
 	private final NodeContributionsResponsesService nodeContributionsResponsesService;
@@ -59,10 +59,11 @@ public class VotingCardSetDataGenerationService {
 
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
-	public VotingCardSetDataGenerationService(final GenCMTableService genCMTableService,
+	public VerificationCardSetDataGenerationService(
+			final GenCMTableService genCMTableService,
 			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventService electionEventService,
-			final VotingCardSetRepository votingCardSetRepository,
+			final VerificationCardSetRepository verificationCardSetRepository,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final CombineEncLongCodeSharesService combineEncLongCodeSharesService,
 			final NodeContributionsResponsesService nodeContributionsResponsesService,
@@ -72,7 +73,7 @@ public class VotingCardSetDataGenerationService {
 		this.genCMTableService = genCMTableService;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventService = electionEventService;
-		this.votingCardSetRepository = votingCardSetRepository;
+		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.combineEncLongCodeSharesService = combineEncLongCodeSharesService;
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
@@ -84,31 +85,28 @@ public class VotingCardSetDataGenerationService {
 	/**
 	 * Calls the CombineEncLongCodeShares and GenCMTable algorithms.
 	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @param votingCardSetId the voting card set id. Must be non-null and a valid UUID.
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
 	 * @return a {@link ReturnCodesGenerationOutput} containing outputs of the CombineEncLongCodeShares and GenCMTable algorithms.
-	 * @throws NullPointerException      if {@code electionEventId} or {@code votingCardSetId} is null.
-	 * @throws FailedValidationException if {@code electionEventId} or {@code votingCardSetId} is invalid.
+	 * @throws NullPointerException      if {@code electionEventId} or {@code verificationCardSetId} is null.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
-	public ReturnCodesGenerationOutput generate(final String electionEventId, final String votingCardSetId) {
+	public ReturnCodesGenerationOutput generate(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
-		validateUUID(votingCardSetId);
+		validateUUID(verificationCardSetId);
 		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
 				electionEventId);
-		checkArgument(votingCardSetRepository.exists(electionEventId, votingCardSetId),
-				"The given voting card set ID does not belong to the given election event ID. [votingCardSetId: %s, electionEventId: %s]",
-				votingCardSetId, electionEventId);
-
-		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+		checkArgument(verificationCardSetRepository.exists(electionEventId, verificationCardSetId),
+				"The given verification card set ID does not belong to the given election event ID. [verificationCardSetId: %s, electionEventId: %s]",
+				verificationCardSetId, electionEventId);
 
 		// Load node contributions chunk paths
 		final ImmutableList<Path> nodeContributionsChunkPaths = nodeContributionsResponsesService.loadAllChunkPaths(electionEventId,
 				verificationCardSetId);
 		verifyChunkPaths(electionEventId, verificationCardSetId, nodeContributionsChunkPaths);
 
-		LOGGER.info("Node contributions chunk paths successfully loaded."
-						+ " [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunks: {}]", electionEventId, votingCardSetId,
-				verificationCardSetId, nodeContributionsChunkPaths.size());
+		LOGGER.info("Node contributions chunk paths successfully loaded. [electionEventId: {}, verificationCardSetId: {}, chunks: {}]",
+				electionEventId, verificationCardSetId, nodeContributionsChunkPaths.size());
 
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
@@ -131,14 +129,14 @@ public class VotingCardSetDataGenerationService {
 							electionEventContextPayload, primesMappingTable, verificationCardSetId, encryptedNodeLongReturnCodeSharesChunk,
 							setupSecretKey);
 					LOGGER.info(
-							"Encrypted long return code shares successfully combined. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
-							electionEventId, votingCardSetId, verificationCardSetId, chunkId);
+							"Encrypted long return code shares successfully combined. [electionEventId: {}, verificationCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
+							electionEventId, verificationCardSetId, verificationCardSetId, chunkId);
 
 					final GenCMTableOutput genCMTableOutput = genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation,
 							setupSecretKey, encryptedNodeLongReturnCodeSharesChunk, combineEncLongCodeSharesOutput);
 					LOGGER.info(
-							"Return codes mapping table successfully generated. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
-							electionEventId, votingCardSetId, verificationCardSetId, chunkId);
+							"Return codes mapping table successfully generated. [electionEventId: {}, verificationCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
+							electionEventId, verificationCardSetId, verificationCardSetId, chunkId);
 
 					return new ReturnCodesGenerationOutputChunk(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds(),
 							combineEncLongCodeSharesOutput.getLongVoteCastReturnCodesAllowList(), genCMTableOutput);
@@ -152,8 +150,8 @@ public class VotingCardSetDataGenerationService {
 				.flatMap(chunk -> chunk.verificationCardIds().stream()).collect(Collectors.toUnmodifiableSet());
 		checkState(numberOfEligibleVoters == treatedVerificationCardIds.size());
 
-		LOGGER.info("Return codes generation finished. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]", electionEventId,
-				votingCardSetId, verificationCardSetId);
+		LOGGER.info("Return codes generation finished. [electionEventId: {}, verificationCardSetId: {}, verificationCardSetId: {}]", electionEventId,
+				verificationCardSetId, verificationCardSetId);
 
 		final List<String> verificationCardIds = new ArrayList<>();
 		final List<String> longVoteCastReturnCodesAllowList = new ArrayList<>();
