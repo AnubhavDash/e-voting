@@ -3,11 +3,13 @@
  */
 
 
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+
 /**
  * List of symbols (with their UTF-8 codepoint) included in the extended latin alphabet.
- * @type {string[]} LATIN_ALPHABET
+ * @type {ImmutableArray<string>} LATIN_ALPHABET
  */
-export const LATIN_ALPHABET: string[] = [
+export const LATIN_ALPHABET: ImmutableArray<string> = ImmutableArray.from([
 	String.fromCharCode(parseInt('0023', 16)), // # (U+0023)
 	String.fromCharCode(parseInt('0020', 16)), //   (U+0020)
 	String.fromCharCode(parseInt('0027', 16)), // ' (U+0027)
@@ -163,5 +165,4 @@ export const LATIN_ALPHABET: string[] = [
 	String.fromCharCode(parseInt('00FE', 16)), // þ (U+00FE)
 
 	String.fromCharCode(parseInt('00FF', 16)), // ÿ (U+00FF)
-];
-
+]);

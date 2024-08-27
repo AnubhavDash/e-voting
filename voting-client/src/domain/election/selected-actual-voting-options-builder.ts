@@ -23,7 +23,7 @@ export function getSelectedActualVotingOptions(voterAnswers: VoterAnswers, prime
 		...getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers)
 	]);
 
-	const actualVotingOptions: string[] = getActualVotingOptions(primesMappingTable, GroupVector.of()).elements();
+	const actualVotingOptions: ImmutableArray<string> = getActualVotingOptions(primesMappingTable, GroupVector.of());
 	checkArgument(selectedActualVotingOptions.every(selectedActualVotingOption => actualVotingOptions.includes(selectedActualVotingOption)),
 		"The primes mapping table's actual voting options must contains all the selected actual voting options.");
 
@@ -37,16 +37,18 @@ export function getSelectedActualVotingOptions(voterAnswers: VoterAnswers, prime
  *
  * @param {VoterAnswers} voterAnswers - the voter's answers.
  *
- * @returns {string[]} - the list of actual voting options of the chosen question's answers.
+ * @returns {ImmutableArray<string>} - the list of actual voting options of the chosen question's answers.
  */
-function getSelectedActualVotingOptionsAnswers(voterAnswers: VoterAnswers): string[] {
-	return voterAnswers.voteAnswers.flatMap(voteAnswer => {
-		return voteAnswer.chosenAnswers.map(chosenAnswer => {
-			return chosenAnswer.questionIdentification
-				+ ACTUAL_VOTING_OPTION_SEPARATOR
-				+ chosenAnswer.answerIdentification;
-		});
-	});
+function getSelectedActualVotingOptionsAnswers(voterAnswers: VoterAnswers): ImmutableArray<string> {
+	return ImmutableArray.from(
+		voterAnswers.voteAnswers.flatMap(voteAnswer => {
+			return voteAnswer.chosenAnswers.map(chosenAnswer => {
+				return chosenAnswer.questionIdentification
+					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ chosenAnswer.answerIdentification;
+			});
+		})
+	);
 }
 
 /**
@@ -54,17 +56,19 @@ function getSelectedActualVotingOptionsAnswers(voterAnswers: VoterAnswers): stri
  *
  * @param {VoterAnswers} voterAnswers - the voter's answers.
  *
- * @returns {string[]} - the list of actual voting options of the chosen election's candidates and lists.
+ * @returns {ImmutableArray<string>} - the list of actual voting options of the chosen election's candidates and lists.
  */
-function getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers: VoterAnswers): string[] {
-	return voterAnswers.electionAnswers.flatMap(electionAnswer => {
-		return electionAnswer.electionsInformation.flatMap(electionInformationAnswer => {
-			return [
-				...getSelectedActualVotingOptionsCandidates(electionInformationAnswer),
-				getSelectedActualVotingOptionList(electionInformationAnswer)
-			];
-		});
-	});
+function getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers: VoterAnswers): ImmutableArray<string> {
+	return ImmutableArray.from(
+		voterAnswers.electionAnswers.flatMap(electionAnswer => {
+			return electionAnswer.electionsInformation.flatMap(electionInformationAnswer => {
+				return [
+					...getSelectedActualVotingOptionsCandidates(electionInformationAnswer),
+					getSelectedActualVotingOptionList(electionInformationAnswer)
+				];
+			});
+		})
+	);
 }
 
 /**
@@ -80,33 +84,35 @@ function getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers: VoterAns
  *
  * @returns {string} - the actual voting options of the chosen candidates.
  */
-function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: ElectionInformationAnswers): string[] {
+function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: ElectionInformationAnswers): ImmutableArray<string> {
 	const candidateAccumulations: {} = {};
 
-	return electionInformationAnswer.chosenCandidates.map((chosenCandidate, index) => {
-		const candidateChosen: boolean = chosenCandidate.candidateIdentification !== null;
-		const writeInsAllowed: boolean = electionInformationAnswer.chosenWriteInCandidates !== undefined;
-		const writeInCandidateChosen: boolean = writeInsAllowed && electionInformationAnswer.chosenWriteInCandidates[index].writeIn !== null;
+	return ImmutableArray.from(
+		electionInformationAnswer.chosenCandidates.map((chosenCandidate, index) => {
+			const candidateChosen: boolean = chosenCandidate.candidateIdentification !== null;
+			const writeInsAllowed: boolean = electionInformationAnswer.chosenWriteInCandidates !== undefined;
+			const writeInCandidateChosen: boolean = writeInsAllowed && electionInformationAnswer.chosenWriteInCandidates[index].writeIn !== null;
 
-		if (candidateChosen) {
-			const candidateAccumulation: number = candidateAccumulations[chosenCandidate.candidateIdentification] ?? 0;
-			const actualVotingOptionCandidate: string = electionInformationAnswer.electionIdentification
-				+ ACTUAL_VOTING_OPTION_SEPARATOR
-				+ chosenCandidate.candidateIdentification
-				+ ACTUAL_VOTING_OPTION_SEPARATOR
-				+ candidateAccumulation;
-			candidateAccumulations[chosenCandidate.candidateIdentification] = candidateAccumulation + 1;
-			return actualVotingOptionCandidate;
-		} else if (writeInCandidateChosen) {
-			return electionInformationAnswer.electionIdentification
-				+ ACTUAL_VOTING_OPTION_SEPARATOR
-				+ electionInformationAnswer.chosenWriteInCandidates[index].writeInCandidateIdentification;
-		} else {
-			return electionInformationAnswer.electionIdentification
-				+ ACTUAL_VOTING_OPTION_SEPARATOR
-				+ electionInformationAnswer.emptyListIds.emptyPositionIds[index].emptyPositionIdentification;
-		}
-	});
+			if (candidateChosen) {
+				const candidateAccumulation: number = candidateAccumulations[chosenCandidate.candidateIdentification] ?? 0;
+				const actualVotingOptionCandidate: string = electionInformationAnswer.electionIdentification
+					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ chosenCandidate.candidateIdentification
+					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ candidateAccumulation;
+				candidateAccumulations[chosenCandidate.candidateIdentification] = candidateAccumulation + 1;
+				return actualVotingOptionCandidate;
+			} else if (writeInCandidateChosen) {
+				return electionInformationAnswer.electionIdentification
+					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ electionInformationAnswer.chosenWriteInCandidates[index].writeInCandidateIdentification;
+			} else {
+				return electionInformationAnswer.electionIdentification
+					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ electionInformationAnswer.emptyListIds.emptyPositionIds[index].emptyPositionIdentification;
+			}
+		})
+	);
 }
 
 /**

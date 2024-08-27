@@ -39,7 +39,7 @@ export function writeInToQuadraticResidue(
 	checkArgument(checkExpLength(a, s_length, p_q_g),
 		"The exponential form of a to s_length must be smaller than q.");
 	checkArgument(s_length.intValue() > 0, "The character string length must be greater than 0.");
-	checkArgument(!s.startsWith(LATIN_ALPHABET[0]), `The character string must not start with rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`);
+	checkArgument(!s.startsWith(LATIN_ALPHABET.get(0)), `The character string must not start with rank 0 character. [rank 0 character: ${LATIN_ALPHABET.get(0)}]`);
 
 	// Operation.
 	const x: ZqElement = writeInToInteger({encryptionGroup: p_q_g}, s);

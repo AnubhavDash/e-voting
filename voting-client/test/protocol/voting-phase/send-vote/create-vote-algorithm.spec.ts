@@ -139,16 +139,16 @@ describe("Create vote algorithm", function (): void {
 		});
 
 		test("All selected write-in options must not contain the rank 0 character.", function () {
-			const s_id_hat_with_rank_zero_char = ImmutableArray.of(LATIN_ALPHABET[0], LATIN_ALPHABET[1], LATIN_ALPHABET[0], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5]);
+			const s_id_hat_with_rank_zero_char = ImmutableArray.of(LATIN_ALPHABET.get(0), LATIN_ALPHABET.get(1), LATIN_ALPHABET.get(0), LATIN_ALPHABET.get(2), LATIN_ALPHABET.get(3), LATIN_ALPHABET.get(4), LATIN_ALPHABET.get(5));
 			expect(() => runCreateVote({selectedWriteIns: s_id_hat_with_rank_zero_char}))
-				.toThrow(new Error(`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`));
+				.toThrow(new Error(`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET.get(0)}]`));
 		});
 
 		test("selected write-in options contain characters not in A_latin alphabet", function () {
 			const hebrew_char: string = 'ה';
 			const greek_char: string = 'Δ';
-			const s_id_hat_with_hebrew_char = ImmutableArray.of(LATIN_ALPHABET[1], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5], hebrew_char);
-			const s_id_hat_with_greek_char = ImmutableArray.of(LATIN_ALPHABET[1], LATIN_ALPHABET[2], LATIN_ALPHABET[3], LATIN_ALPHABET[4], LATIN_ALPHABET[5], greek_char);
+			const s_id_hat_with_hebrew_char = ImmutableArray.of(LATIN_ALPHABET.get(1), LATIN_ALPHABET.get(2), LATIN_ALPHABET.get(3), LATIN_ALPHABET.get(4), LATIN_ALPHABET.get(5), hebrew_char);
+			const s_id_hat_with_greek_char = ImmutableArray.of(LATIN_ALPHABET.get(1), LATIN_ALPHABET.get(2), LATIN_ALPHABET.get(3), LATIN_ALPHABET.get(4), LATIN_ALPHABET.get(5), greek_char);
 
 			// Test with ה (Hebrew letter), which is not a latin alphabet character.
 			expect(() => runCreateVote({selectedWriteIns: s_id_hat_with_hebrew_char}))

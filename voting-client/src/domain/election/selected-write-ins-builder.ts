@@ -19,8 +19,8 @@ export function getSelectedWriteIns(voterAnswers: VoterAnswers): ImmutableArray<
 		.flatMap(electionInformationAnswers => electionInformationAnswers.chosenWriteInCandidates ?? [])
 		.map(chosenWriteInCandidate => chosenWriteInCandidate.writeIn));
 
-	checkArgument(selectedWriteIns.every(s_i_hat => !s_i_hat.includes(LATIN_ALPHABET[0])),
-		`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`);
+	checkArgument(selectedWriteIns.every(s_i_hat => !s_i_hat.includes(LATIN_ALPHABET.get(0))),
+		`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET.get(0)}]`);
 	checkArgument(selectedWriteIns.every(s_i_hat => s_i_hat.split('').every(char => LATIN_ALPHABET.includes(char))),
 		"All characters in each selected write-in option must be in A_latin alphabet.");
 

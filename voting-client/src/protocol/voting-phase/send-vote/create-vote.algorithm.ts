@@ -66,8 +66,8 @@ export function createVote(
 	// Input.
 	const v_id_hat: ImmutableArray<string> = validateActualVotingOptions(selectedActualVotingOptions);
 	const s_id_hat: ImmutableArray<string> = checkNotNull(selectedWriteIns);
-	checkArgument(s_id_hat.every(s_i_hat => !s_i_hat.includes(LATIN_ALPHABET[0])),
-		`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`);
+	checkArgument(s_id_hat.every(s_i_hat => !s_i_hat.includes(LATIN_ALPHABET.get(0))),
+		`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET.get(0)}]`);
 	checkArgument(s_id_hat.every(s_i_hat => s_i_hat.split('').every(char => LATIN_ALPHABET.includes(char))),
 		"All characters in each selected write-in option must be in A_latin alphabet.");
 	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
