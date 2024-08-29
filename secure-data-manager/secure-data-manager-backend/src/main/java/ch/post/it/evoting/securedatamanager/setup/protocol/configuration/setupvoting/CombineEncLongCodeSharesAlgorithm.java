@@ -89,15 +89,15 @@ public class CombineEncLongCodeSharesAlgorithm {
 				"The number of rows of the matrices C_expPCC and C_expCK must be equal to the number of eligible voters.");
 
 		// Operation.
-		record VoterCombinedCodes(ElGamalMultiRecipientCiphertext c_pC_id, GqElement pVCC_id, String hlVCC_id) {
-		}
+		record VoterCombinedCodes(ElGamalMultiRecipientCiphertext c_pC_id, GqElement pVCC_id, String hlVCC_id) {}
+		final ElGamalMultiRecipientCiphertext neutralElement = elGamal.neutralElement(n, group);
 
 		final ImmutableList<VoterCombinedCodes> voterCombinedCodes = IntStream.range(0, N_E)
 				.parallel()
 				.mapToObj(id -> {
-					ElGamalMultiRecipientCiphertext c_pC_id = elGamal.neutralElement(n, group);
 					final String vc_id = vc.get(id);
 
+					ElGamalMultiRecipientCiphertext c_pC_id = neutralElement;
 					final List<GqElement> lVCC_id = new ArrayList<>();
 					final List<HashableString> hlVCC_id = new ArrayList<>();
 
