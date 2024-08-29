@@ -9,17 +9,12 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-import java.net.URL;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.idempotence.IdempotentExecutionRepository;
@@ -35,11 +30,9 @@ class SetupComponentPublicKeysControllerTest {
 	private static SetupComponentPublicKeysController setupComponentPublicKeysController;
 
 	@BeforeAll
-	static void setUpAll() throws IOException {
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-		final URL setupComponentPublicKeysPayloadUrl = SetupComponentPublicKeysControllerTest.class.getResource(
-				"/process/setupComponentPublicKeysServiceTest/setup-component-public-keys-payload.json");
-		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadUrl, SetupComponentPublicKeysPayload.class);
+	static void setUpAll() {
+		final SetupComponentPublicKeysPayloadGenerator setupComponentPublicKeysPayloadGenerator = new SetupComponentPublicKeysPayloadGenerator();
+		setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadGenerator.generate();
 
 		setupComponentPublicKeysController = new SetupComponentPublicKeysController(IDEMPOTENCE_SERVICE, SETUP_COMPONENT_PUBLIC_KEYS_SERVICE);
 

@@ -130,7 +130,9 @@ class ImportExportOrientDbServiceTest {
 	}
 
 	private String readJson(final String fileName) throws IOException {
-		try (final InputStream is = getClass().getResourceAsStream("/" + fileName); final Scanner scanner = new Scanner(is, StandardCharsets.UTF_8)) {
+		try (final InputStream is = getClass().getResourceAsStream("/" + ImportExportOrientDbServiceTest.class.getSimpleName() + "/" + fileName
+		);
+				final Scanner scanner = new Scanner(is, StandardCharsets.UTF_8)) {
 			return scanner.useDelimiter("\\A").next();
 		}
 	}

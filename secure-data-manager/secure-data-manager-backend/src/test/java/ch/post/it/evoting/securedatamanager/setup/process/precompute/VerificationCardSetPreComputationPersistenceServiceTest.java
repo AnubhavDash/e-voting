@@ -87,15 +87,15 @@ import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetServiceTestBase;
 
 @ExtendWith(MockitoExtension.class)
-class VerificationCardSetPreComputationPersistenceServiceTest extends VerificationCardSetServiceTestBase {
+class VerificationCardSetPreComputationPersistenceServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String AUTHORIZATION_ID = "9997c020-cc5c-33b4-b7ff-0696c2d36092";
 	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String BALLOT_BOX_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String VOTING_CARD_ID_SUFFIX = "A13ECA37FA";
 
 	private static final BigInteger P = new BigInteger(
@@ -227,9 +227,10 @@ class VerificationCardSetPreComputationPersistenceServiceTest extends Verificati
 					      "defaultTitle": "Ballot Box Title",
 					      "defaultDescription": "Ballot Box Description",
 					      "alias": "vcs_%s",
-					      "dateFrom": "12/12/2012", "dateTo": "14/12/2012",
+					      "dateFrom": "12/12/2012",
+					      "dateTo": "14/12/2012",
 					      "electionEvent": {
-					        "id": "314bd34dcf6e4de4b771a92fa3849d3d"
+					        "id": "%s"
 					      },
 					      "electoralBoard": {
 					       "id": "hhhbd34dcf6e4de4b771a92fa38abhhh"
@@ -237,7 +238,7 @@ class VerificationCardSetPreComputationPersistenceServiceTest extends Verificati
 					    }
 					  ]
 					}
-					""".formatted(JsonConstants.RESULT, BALLOT_BOX_ID, AUTHORIZATION_ID);
+					""".formatted(JsonConstants.RESULT, BALLOT_BOX_ID, AUTHORIZATION_ID, electionEventId);
 
 			assertDoesNotThrow(
 					() -> verificationCardSetPrecomputationPersistenceService.persistPreComputationPayloads(precomputeContext, genVerDatOutputs,

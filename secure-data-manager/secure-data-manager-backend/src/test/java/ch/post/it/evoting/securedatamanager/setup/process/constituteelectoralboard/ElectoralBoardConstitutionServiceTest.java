@@ -14,16 +14,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -50,6 +47,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.domain.generators.ControlComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
@@ -82,17 +80,6 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-
-	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_1 =
-			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.1.json";
-	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_2 =
-			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.2.json";
-	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_3 =
-			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.3.json";
-	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_4 =
-			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.4.json";
 	private static final ImmutableList<SafePasswordHolder> PASSWORDS = ImmutableList.of(
 			new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
 			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
@@ -104,46 +91,34 @@ class ElectoralBoardConstitutionServiceTest {
 			.map(ImmutableByteArray::new)
 			.collect(toImmutableList());
 
+	private static String electionEventId;
 	private static PathResolver pathResolver;
 	private static ElectoralBoardConstitutionService electoralBoardConstitutionService;
 
 	@BeforeAll
 	static void setUp(
 			@TempDir
-			final Path tempDir) throws IOException, URISyntaxException, SignatureException {
+			final Path tempDir) throws IOException, SignatureException {
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
-		final Path controlComponentPublicKeysPayload1 =
-				Paths.get(Objects.requireNonNull(
-						ElectoralBoardConstitutionServiceTest.class.getClassLoader().getResource(CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_1)).toURI());
-		final Path controlComponentPublicKeysPayload2 =
-				Paths.get(Objects.requireNonNull(
-						ElectoralBoardConstitutionServiceTest.class.getClassLoader().getResource(CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_2)).toURI());
-		final Path controlComponentPublicKeysPayload3 =
-				Paths.get(Objects.requireNonNull(
-						ElectoralBoardConstitutionServiceTest.class.getClassLoader().getResource(CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_3)).toURI());
-		final Path controlComponentPublicKeysPayload4 =
-				Paths.get(Objects.requireNonNull(
-						ElectoralBoardConstitutionServiceTest.class.getClassLoader().getResource(CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_4)).toURI());
+		final ControlComponentPublicKeysPayloadGenerator controlComponentPublicKeysPayloadGenerator = new ControlComponentPublicKeysPayloadGenerator();
+		final int maximumNumberOfWriteInsPlusOne = 16;
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = controlComponentPublicKeysPayloadGenerator.generate(
+				maximumNumberOfWriteInsPlusOne);
+		electionEventId = controlComponentPublicKeysPayloads.get(0).getElectionEventId();
 
-		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloadList = ImmutableList.of(
-				objectMapper.readValue(controlComponentPublicKeysPayload1.toFile(), ControlComponentPublicKeysPayload.class),
-				objectMapper.readValue(controlComponentPublicKeysPayload2.toFile(), ControlComponentPublicKeysPayload.class),
-				objectMapper.readValue(controlComponentPublicKeysPayload3.toFile(), ControlComponentPublicKeysPayload.class),
-				objectMapper.readValue(controlComponentPublicKeysPayload4.toFile(), ControlComponentPublicKeysPayload.class));
-
-		final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeysList = controlComponentPublicKeysPayloadList.stream()
+		final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeysList = controlComponentPublicKeysPayloads.stream()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.collect(toImmutableList());
 
 		final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigServiceMock = mock(
 				ControlComponentPublicKeysConfigService.class);
-		when(controlComponentPublicKeysConfigServiceMock.loadOrderByNodeId(ELECTION_EVENT_ID)).thenReturn(controlComponentPublicKeysList);
+		when(controlComponentPublicKeysConfigServiceMock.loadOrderByNodeId(electionEventId)).thenReturn(controlComponentPublicKeysList);
 
 		final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
-		when(electionEventServiceMock.exists(ELECTION_EVENT_ID)).thenReturn(true);
+		when(electionEventServiceMock.exists(electionEventId)).thenReturn(true);
 
 		final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
 		final ZqGroup zqGroup = controlComponentPublicKeysList.get(0).ccmjSchnorrProofs().getGroup();
@@ -174,14 +149,15 @@ class ElectoralBoardConstitutionServiceTest {
 
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(encryptionGroup);
 		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(1);
-		when(electionEventContextPayloadService.loadPrimesMappingTable(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		when(electionEventContextPayloadService.loadPrimesMappingTable(electionEventId, verificationCardSetId)).thenReturn(primesMappingTable);
 
 		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(
 				setupComponentPublicKeysPayloadService, signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
 
-		when(electionEventContextPayloadService.load(ELECTION_EVENT_ID)).thenReturn(electionEventContextPayload);
+		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
 
 		final Hash hash = HashFactory.createHash();
 		final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm = new GetHashElectionEventContextAlgorithm(
@@ -204,8 +180,8 @@ class ElectoralBoardConstitutionServiceTest {
 	@Test
 	@DisplayName("constitutes successfully and persists the payloads.")
 	void constituteHappyPath() {
-		assertDoesNotThrow(() -> electoralBoardConstitutionService.constitute(ELECTION_EVENT_ID, PASSWORDS, HASHES));
-		assertTrue(Files.exists(pathResolver.resolveElectionEventPath(ELECTION_EVENT_ID).resolve("setupComponentElectoralBoardHashesPayload.json")));
+		assertDoesNotThrow(() -> electoralBoardConstitutionService.constitute(electionEventId, PASSWORDS, HASHES));
+		assertTrue(Files.exists(pathResolver.resolveElectionEventPath(electionEventId).resolve("setupComponentElectoralBoardHashesPayload.json")));
 	}
 
 	@Test
@@ -215,9 +191,9 @@ class ElectoralBoardConstitutionServiceTest {
 				() -> assertThrows(NullPointerException.class, () -> electoralBoardConstitutionService.constitute(null, PASSWORDS, HASHES)),
 				() -> assertThrows(FailedValidationException.class, () -> electoralBoardConstitutionService.constitute("invalid", PASSWORDS, HASHES)),
 				() -> assertThrows(NullPointerException.class,
-						() -> electoralBoardConstitutionService.constitute(ELECTION_EVENT_ID, null, HASHES)),
+						() -> electoralBoardConstitutionService.constitute(electionEventId, null, HASHES)),
 				() -> assertThrows(NullPointerException.class,
-						() -> electoralBoardConstitutionService.constitute(ELECTION_EVENT_ID, PASSWORDS, null))
+						() -> electoralBoardConstitutionService.constitute(electionEventId, PASSWORDS, null))
 		);
 	}
 

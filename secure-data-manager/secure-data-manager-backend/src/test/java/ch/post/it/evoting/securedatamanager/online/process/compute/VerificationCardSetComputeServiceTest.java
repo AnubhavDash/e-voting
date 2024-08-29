@@ -43,13 +43,12 @@ import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntitySt
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetServiceTestBase;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @ExtendWith(MockitoExtension.class)
-class VerificationCardSetComputeServiceTest extends VerificationCardSetServiceTestBase {
+class VerificationCardSetComputeServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
@@ -18,18 +19,24 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.VerificationCardSetServiceTestSpringConfig;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetServiceTestBase;
 
 @ExtendWith(MockitoExtension.class)
 @SpringJUnitConfig(VerificationCardSetServiceTestSpringConfig.class)
-class VerificationCardSetGenerateBallotConfigServiceTest extends VerificationCardSetServiceTestBase {
+class VerificationCardSetGenerateBallotConfigServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "A3D790FD1AC543F9B0A05CA79A20C9E2";
+	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Base16Alphabet BASE_16_ALPHABET = Base16Alphabet.getInstance();
+	private static final String ELECTION_EVENT_ID = RANDOM.genRandomString(ID_LENGTH, BASE_16_ALPHABET);
+	private static final String VERIFICATION_CARD_SET_ID = RANDOM.genRandomString(ID_LENGTH, BASE_16_ALPHABET);
+	private static final String BALLOT_BOX_ID = RANDOM.genRandomString(ID_LENGTH, BASE_16_ALPHABET);
 
 	@Autowired
 	private BallotBoxService ballotBoxService;

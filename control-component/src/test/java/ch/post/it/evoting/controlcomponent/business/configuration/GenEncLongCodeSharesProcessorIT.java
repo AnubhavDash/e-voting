@@ -33,8 +33,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -60,6 +58,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -69,11 +68,15 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 @DisplayName("GenEncLongCodeSharesProcessor consuming")
 class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 
+	private static final int NUMBER_OF_VOTING_CARDS = 3;
+	private static final int NUMBER_OF_VOTING_OPTIONS = 25;
+
+	private static String electionEventId;
+	private static GqGroup encryptionGroup;
 	private static byte[] requestPayloadBytes;
 	private static ElectionEventEntity electionEventEntity;
 	private static SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
-
-	private final String electionEventId = "A3FF69A9621BABE579760A17D82D2C4B";
+	private static SetupComponentVerificationDataPayloadGenerator setupComponentVerificationDataPayloadGenerator;
 
 	@Autowired
 	private PCCAllowListEntryService pCCAllowListEntryService;
@@ -107,19 +110,18 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService
 	) throws IOException {
 
-		final Resource payloadsResource = new ClassPathResource(
-				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.2.json");
-
-		setupComponentVerificationDataPayload = objectMapper.readValue(payloadsResource.getFile(),
-				SetupComponentVerificationDataPayload.class);
+		setupComponentVerificationDataPayloadGenerator = new SetupComponentVerificationDataPayloadGenerator();
+		final int chunkId = 2;
+		setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadGenerator.generate(chunkId, NUMBER_OF_VOTING_OPTIONS,
+				NUMBER_OF_VOTING_CARDS);
 
 		requestPayloadBytes = objectMapper.writeValueAsBytes(setupComponentVerificationDataPayload);
 
 		// Must match the group in the json.
-		final GqGroup encryptionGroup = setupComponentVerificationDataPayload.getEncryptionGroup();
+		encryptionGroup = setupComponentVerificationDataPayload.getEncryptionGroup();
 
 		// Save election event.
-		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
+		electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
 		electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		// Save verification card set.
@@ -135,7 +137,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(25);
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(NUMBER_OF_VOTING_OPTIONS);
 		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(3), true, 32, 900,
 				primesMappingTable);
 
@@ -176,7 +178,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		verify(genEncLongCodeSharesAlgorithm, times(1)).genEncLongCodeShares(any(), any());
 		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
 
-		assertEquals(setupComponentVerificationDataPayload.getElectionEventId(), controlComponentCodeSharesPayload.getElectionEventId());
+		assertEquals(electionEventId, controlComponentCodeSharesPayload.getElectionEventId());
 		assertEquals(verificationCardSetId, controlComponentCodeSharesPayload.getVerificationCardSetId());
 		assertEquals(setupComponentVerificationDataPayload.getChunkId(), controlComponentCodeSharesPayload.getChunkId());
 	}
@@ -188,20 +190,16 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 				new ImmutableByteArray(electionEventId.getBytes(StandardCharsets.UTF_8)));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
 
-		final Resource payloadsResource0 = new ClassPathResource(
-				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.0.json");
-		final SetupComponentVerificationDataPayload payload0 = objectMapper.readValue(payloadsResource0.getFile(),
-				SetupComponentVerificationDataPayload.class);
+		final SetupComponentVerificationDataPayload payload0 = setupComponentVerificationDataPayloadGenerator.generate(electionEventId, 0,
+				NUMBER_OF_VOTING_OPTIONS, NUMBER_OF_VOTING_CARDS);
 		final byte[] requestPayloadBytes0 = objectMapper.writeValueAsBytes(payload0);
 
-		final Resource payloadsResource1 = new ClassPathResource(
-				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.1.json");
-		final SetupComponentVerificationDataPayload payload1 = objectMapper.readValue(payloadsResource1.getFile(),
-				SetupComponentVerificationDataPayload.class);
+		final String verificationCardSetId = payload0.getVerificationCardSetId();
+		final SetupComponentVerificationDataPayload payload1 = setupComponentVerificationDataPayloadGenerator.generate(electionEventId,
+				verificationCardSetId, 1, NUMBER_OF_VOTING_OPTIONS, NUMBER_OF_VOTING_CARDS);
 		final byte[] requestPayloadBytes1 = objectMapper.writeValueAsBytes(payload1);
 
 		// Save verification card set.
-		final String verificationCardSetId = payload0.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
@@ -213,10 +211,9 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		final GqGroup encryptionGroup = electionEventEntity.getEncryptionGroup();
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(25);
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(3), true, 32, 900,
-				primesMappingTable);
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(NUMBER_OF_VOTING_OPTIONS);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(3), true,
+				32, 900, primesMappingTable);
 
 		// Send two messages roughly at the same time to test that when two chunks are processed at the same time, one will success and one fail
 		// to create the verification card set. The failing one will retry once and will be able to process the message. Depending on the thread

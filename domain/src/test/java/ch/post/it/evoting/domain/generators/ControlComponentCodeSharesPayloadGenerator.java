@@ -5,6 +5,7 @@ package ch.post.it.evoting.domain.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
@@ -18,8 +19,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -30,7 +31,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 public class ControlComponentCodeSharesPayloadGenerator {
 
 	private static final Hash hash = createHash();
-	private static final Random random = RandomFactory.createRandom();
+	private static final Random random = createRandom();
 	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	final GqGroup encryptionGroup;
@@ -44,17 +45,21 @@ public class ControlComponentCodeSharesPayloadGenerator {
 		this.zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	}
 
+	public ControlComponentCodeSharesPayloadGenerator() {
+		this(GroupTestData.getLargeGqGroup());
+	}
+
 	public ImmutableList<ControlComponentCodeSharesPayload> generate() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final int chunkId = 2;
+		final int chunkId = 0;
 		final int numberOfControlComponentCodeShares = 10;
 
 		return generate(electionEventId, verificationCardSetId, chunkId, numberOfControlComponentCodeShares);
 	}
 
-	public ImmutableList<ControlComponentCodeSharesPayload> generate(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final int numberOfControlComponentCodeShares) {
+	public ImmutableList<ControlComponentCodeSharesPayload> generate(final String electionEventId, final String verificationCardSetId,
+			final int chunkId, final int numberOfControlComponentCodeShares) {
 		final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = IntStream.range(0, numberOfControlComponentCodeShares)
 				.mapToObj(i -> generateControlComponentCodeShare())
 				.collect(toImmutableList());

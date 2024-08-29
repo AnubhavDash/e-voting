@@ -14,7 +14,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URL;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -33,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 
 @DisplayName("SetupComponentPublicKeysServiceTest")
 class SetupComponentPublicKeysServiceTest {
@@ -49,13 +49,10 @@ class SetupComponentPublicKeysServiceTest {
 	@BeforeAll
 	static void setUpAll() throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-		final URL setupComponentPublicKeysPayloadUrl = SetupComponentPublicKeysServiceTest.class.getResource(
-				"/configuration/setupkeys/setup-component-public-keys-payload.json");
-		final GqGroup encryptionGroup;
-		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadUrl,
-				SetupComponentPublicKeysPayload.class);
+		final SetupComponentPublicKeysPayloadGenerator setupComponentPublicKeysPayloadGenerator = new SetupComponentPublicKeysPayloadGenerator();
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadGenerator.generate();
 		setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
-		encryptionGroup = setupComponentPublicKeysPayload.getEncryptionGroup();
+		final GqGroup encryptionGroup = setupComponentPublicKeysPayload.getEncryptionGroup();
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 

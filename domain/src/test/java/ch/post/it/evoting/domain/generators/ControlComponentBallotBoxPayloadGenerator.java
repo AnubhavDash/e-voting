@@ -5,6 +5,7 @@ package ch.post.it.evoting.domain.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
@@ -17,8 +18,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -31,7 +32,7 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBo
 public class ControlComponentBallotBoxPayloadGenerator {
 
 	private static final Hash hash = createHash();
-	private static final Random random = RandomFactory.createRandom();
+	private static final Random random = createRandom();
 	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	final GqGroup encryptionGroup;
@@ -46,6 +47,10 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		this.zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	}
 
+	public ControlComponentBallotBoxPayloadGenerator() {
+		this(GroupTestData.getLargeGqGroup());
+	}
+
 	public ImmutableList<ControlComponentBallotBoxPayload> generate() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -55,8 +60,8 @@ public class ControlComponentBallotBoxPayloadGenerator {
 		return generate(electionEventId, ballotBoxId, psi, delta);
 	}
 
-	public ImmutableList<ControlComponentBallotBoxPayload> generate(final String electionEventId, final String ballotBoxId, final int numberOfSelections,
-			final int numberOfWriteInsPlusOne) {
+	public ImmutableList<ControlComponentBallotBoxPayload> generate(final String electionEventId, final String ballotBoxId,
+			final int numberOfSelections, final int numberOfWriteInsPlusOne) {
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final int numberOfConfirmedVotes = 10;
