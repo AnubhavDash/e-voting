@@ -46,6 +46,9 @@ class VotingCardManagerControllerIT {
 	@Test
 	void searchHappyPathRest() throws Exception {
 		// given
+		final String electionEvenId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId2 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId3 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
@@ -60,16 +63,26 @@ class VotingCardManagerControllerIT {
 		final String targetUrl = String.format("/api/v1/voting-card-manager/voting-cards/%s", votingCardId);
 
 		final ImmutableList<VotingCardDto> expectedVotingCards = ImmutableList.of(
-				new VotingCardDto(votingCardId, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId2, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId3, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId4, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId5, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId6, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId7, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId8, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId9, VerificationCardState.CONFIRMED, LocalDateTime.now()),
-				new VotingCardDto(votingCardId10, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId2, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId3, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId4, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId5, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId6, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId7, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId8, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId9, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()),
+				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId10, VerificationCardState.CONFIRMED,
+						LocalDateTime.now()));
 
 		when(verificationCardService.searchVotingCards(votingCardId)).thenReturn(expectedVotingCards);
 

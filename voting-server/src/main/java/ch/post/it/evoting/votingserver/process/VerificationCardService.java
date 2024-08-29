@@ -288,7 +288,12 @@ public class VerificationCardService {
 		return verificationCardRepository.findAllByContainingPartialId(partialVotingCardId).stream().parallel()
 				.map(verificationCardEntity -> {
 					final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
-					return new VotingCardDto(verificationCardEntity.getVotingCardId(), verificationCardStateEntity.getState(),
+					return new VotingCardDto(
+							verificationCardEntity.getVoterAuthenticationData().electionEventId(),
+							verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId(),
+							verificationCardEntity.getVerificationCardId(),
+							verificationCardEntity.getVotingCardId(),
+							verificationCardStateEntity.getState(),
 							verificationCardStateEntity.getStateDate());
 				})
 				.collect(toImmutableList());
@@ -313,8 +318,13 @@ public class VerificationCardService {
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
 
-		return new VotingCardDto(verificationCardEntity.getVotingCardId(),
-				verificationCardStateEntity.getState(), verificationCardStateEntity.getStateDate());
+		return new VotingCardDto(
+				verificationCardEntity.getVoterAuthenticationData().electionEventId(),
+				verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId(),
+				verificationCardEntity.getVerificationCardId(),
+				verificationCardEntity.getVotingCardId(),
+				verificationCardStateEntity.getState(),
+				verificationCardStateEntity.getStateDate());
 	}
 
 	@Transactional

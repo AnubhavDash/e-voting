@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import com.google.common.base.Throwables;
 
@@ -68,7 +69,8 @@ class VerificationCardServiceTest {
 		credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+		final VerificationCardSetEntity verificationCardSetEntity = Mockito.mock(VerificationCardSetEntity.class);
+		Mockito.when(verificationCardSetEntity.getVerificationCardSetId()).thenReturn(verificationCardSetId);
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, ballotBoxId, verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
