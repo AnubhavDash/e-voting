@@ -6,7 +6,7 @@ app:
   directory:
     output: output
   certificate:
-    country: Switzerland
+    country: CH
     state: NEUCHATEL
     locality: Neuchatel
     organization: DT_

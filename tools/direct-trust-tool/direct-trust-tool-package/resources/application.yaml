@@ -11,7 +11,7 @@ app:
 
   # Prefill the certificate parameters
   certificate:
-    country: Switzerland
+    country: CH
     locality: Neuchatel
     organization: DT_CT_YYYYMMDD_XY01
     # Supported states: AARGAU, APPENZELL_AUSSERRHODEN, APPENZELL_INNERRHODEN, BASEL_LANDSCHAFT, BASEL_STADT, BERN, FRIBOURG, GENEVE, GLARUS, GRISONS,
