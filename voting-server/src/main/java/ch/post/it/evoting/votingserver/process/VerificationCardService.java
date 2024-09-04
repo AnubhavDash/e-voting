@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.votingserver.process.Constants.MAX_AUTHENTICATION_ATTEMPTS;
 import static ch.post.it.evoting.votingserver.process.Constants.MAX_CONFIRMATION_ATTEMPTS;
@@ -30,6 +31,8 @@ public class VerificationCardService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
 	private static final String UPDATED_STATE_MESSAGE = "Updated state. [verificationCardId: {}, state: {}]";
+	public static final int MIN_PARTIAL_UUID_LENGTH = 3;
+
 	private final VerificationCardRepository verificationCardRepository;
 	private final VerificationCardStateService verificationCardStateService;
 	private final int votingCardLimitNumber;
@@ -276,14 +279,33 @@ public class VerificationCardService {
 	}
 
 	@Transactional
+	public VotingCardDto getVotingCard(final String votingCardId) {
+		validateUUID(votingCardId);
+
+		return verificationCardRepository.findByVotingCardId(votingCardId)
+				.map(verificationCardEntity -> {
+					final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
+					return new VotingCardDto(
+							verificationCardEntity.getVoterAuthenticationData().electionEventId(),
+							verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId(),
+							verificationCardEntity.getVerificationCardId(),
+							verificationCardEntity.getVotingCardId(),
+							verificationCardStateEntity.getState(),
+							verificationCardStateEntity.getStateDate());
+				}).orElseThrow(() -> new VerificationCardNotFoundException(
+						String.format("Verification card not found. [votingCardIdSearched: %s]", votingCardId)));
+	}
+
+	@Transactional
 	public ImmutableList<VotingCardDto> searchVotingCards(final String partialVotingCardId) {
+		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
 
 		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(partialVotingCardId);
 
 		if (matchingVerificationCards > votingCardLimitNumber) {
 			throw new TooManyVerificationCardsException(
-					String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]", votingCardLimitNumber,
-							matchingVerificationCards, partialVotingCardId));
+					String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]",
+							votingCardLimitNumber, matchingVerificationCards, partialVotingCardId));
 		}
 		return verificationCardRepository.findAllByContainingPartialId(partialVotingCardId).stream().parallel()
 				.map(verificationCardEntity -> {
@@ -352,8 +374,8 @@ public class VerificationCardService {
 		validateUUID(credentialId);
 
 		return verificationCardRepository.findByCredentialId(credentialId)
-				.orElseThrow(() -> new IllegalStateException(String.format("Verification card not found. [credentialId: %s]", credentialId)))
+				.orElseThrow(
+						() -> new VerificationCardNotFoundException(String.format("Verification card not found. [credentialId: %s]", credentialId)))
 				.getVerificationCardId();
 	}
-
 }

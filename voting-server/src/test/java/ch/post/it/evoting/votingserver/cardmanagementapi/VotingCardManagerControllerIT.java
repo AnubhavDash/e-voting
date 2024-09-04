@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -60,8 +61,6 @@ class VotingCardManagerControllerIT {
 		final String votingCardId9 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String votingCardId10 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
-		final String targetUrl = String.format("/api/v1/voting-card-manager/voting-cards/%s", votingCardId);
-
 		final ImmutableList<VotingCardDto> expectedVotingCards = ImmutableList.of(
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId, VerificationCardState.CONFIRMED,
 						LocalDateTime.now()),
@@ -84,10 +83,14 @@ class VotingCardManagerControllerIT {
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId10, VerificationCardState.CONFIRMED,
 						LocalDateTime.now()));
 
+		final String targetUrl = "/api/v1/voting-card-manager/voting-cards/query";
+		final String url = UriComponentsBuilder.fromUriString(targetUrl)
+				.toUriString();
 		when(verificationCardService.searchVotingCards(votingCardId)).thenReturn(expectedVotingCards);
 
 		// when
-		final String jsonResult = webTestClient.get().uri(targetUrl)
+		final String jsonResult = webTestClient.post().uri(url)
+				.bodyValue(votingCardId)
 				.exchange()
 				.expectStatus().isOk()
 				.returnResult(String.class)
