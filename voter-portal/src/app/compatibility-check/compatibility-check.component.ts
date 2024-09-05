@@ -1,0 +1,22 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+import {Component} from '@angular/core';
+import {BackendService} from "@vp/data-access";
+import {from, Observable} from "rxjs";
+import {map, take} from "rxjs/operators";
+
+@Component({
+	selector: 'vp-compatibility-check',
+	templateUrl: './compatibility-check.component.html',
+})
+export class CompatibilityCheckComponent {
+	isBrowserCompatible$: Observable<boolean>;
+
+	constructor(private readonly backendService: BackendService) {
+		this.isBrowserCompatible$ = from(this.backendService.isBrowserCompatible()).pipe(
+			take(1),
+			map(isBrowserCompatible => isBrowserCompatible)
+		);
+	}
+}

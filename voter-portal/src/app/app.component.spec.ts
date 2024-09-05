@@ -13,6 +13,7 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 import {AppComponent} from './app.component';
 import {HeaderComponent} from './header/header.component';
 import {StepperComponent} from './stepper/stepper.component';
+import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
 
 describe('AppComponent', () => {
 	let fixture: ComponentFixture<AppComponent>;
@@ -34,6 +35,7 @@ describe('AppComponent', () => {
 				AppComponent,
 				MockComponent(HeaderComponent),
 				MockComponent(StepperComponent),
+				MockComponent(CompatibilityCheckComponent),
 			],
 			providers: [
 				provideMockStore({ initialState: { [SHARED_FEATURE_KEY]: {} } }),

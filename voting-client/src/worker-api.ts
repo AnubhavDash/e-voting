@@ -9,6 +9,7 @@ import {ConfirmVoteResponse} from "./domain/confirm-vote.types";
 import {AuthenticateVoterProcess} from "./process/authenticate-voter.process";
 import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
 import {VoterAnswers} from "./domain/electoral-model/voter-answers.types";
+import {CompatibilityCheckProcess} from "./process/compatibility-check.process";
 
 /**
  * Provides an api for the worker calls.
@@ -27,6 +28,11 @@ class WorkerApi {
 	public static confirmVote(ballotCastingKey: string): Promise<ConfirmVoteResponse> {
 		const confirmVoteProcess: ConfirmVoteProcess = new ConfirmVoteProcess();
 		return confirmVoteProcess.confirmVote(ballotCastingKey);
+	}
+
+	public static isBrowserCompatible(): Promise<boolean> {
+		const compatibilityCheckProcess: CompatibilityCheckProcess = new CompatibilityCheckProcess();
+		return compatibilityCheckProcess.isBrowserCompatible();
 	}
 }
 

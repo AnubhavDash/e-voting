@@ -62,4 +62,12 @@ export class OvBackendService implements BackendService {
 			throw new BackendError(error);
 		}
 	}
+
+	async isBrowserCompatible(): Promise<boolean> {
+		try {
+			return await this.ovApi.isBrowserCompatible();
+		} catch (error) {
+			throw new BackendError(error);
+		}
+	}
 }

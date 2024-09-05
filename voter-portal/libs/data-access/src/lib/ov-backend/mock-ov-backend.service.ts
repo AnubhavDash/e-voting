@@ -152,6 +152,10 @@ class MockOvBackendService implements BackendService {
 		}
 		return choices;
 	}
+
+	isBrowserCompatible(): Promise<boolean> {
+		return Promise.resolve(false);
+	}
 }
 
 export {MockOvBackendService as OvBackendService};

@@ -32,6 +32,8 @@ import {AppComponent} from './app.component';
 import {HeaderComponent} from './header/header.component';
 import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
 import {StepperComponent} from './stepper/stepper.component';
+import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
+import {UiPipesModule} from "@vp/ui-pipes";
 
 registerLocaleData(localeDeCH, 'de');
 registerLocaleData(localeItCH, 'it');
@@ -48,6 +50,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 		AppComponent,
 		HeaderComponent,
 		StepperComponent,
+		CompatibilityCheckComponent,
 		PageNotFoundComponent,
 	],
 	imports: [
@@ -89,7 +92,9 @@ export function HttpLoaderFactory(http: HttpClient) {
 		ConfirmModule,
 		NgbCollapseModule,
 		UiComponentsModule,
-		AppRoutingModule, // keep after all page modules for correct rooting
+		AppRoutingModule,
+		UiPipesModule,
+		// keep after all page modules for correct rooting
 	],
 	providers: [
 		{
@@ -101,7 +106,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 		},
 		{ provide: NgbDateAdapter, useClass: SwpDateAdapter },
 		{ provide: NgbDateParserFormatter, useClass: SwpDateParserFormatter },
-		{ provide: NgbDatepickerI18n, useClass: SwpDatepickerI18n },
+		{ provide: NgbDatepickerI18n, useClass: SwpDatepickerI18n }
 	],
 	bootstrap: [AppComponent],
 })

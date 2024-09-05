@@ -30,6 +30,7 @@
 	"stepper.confirm": "A voté!",
 	"stepper.stepindex": "Étape {{index}} :",
 	"stepper.completed": "(terminé)",
+	"compatibilityCheck.browserNotCompatible": "Votre navigateur semble ne pas être compatible avec le portail de vote. Veuillez suivre les recommandations de votre canton sur les navigateurs supportés.",
 	"datepicker.placeholder": "jj.mm.aaaa",
 	"datepicker.open": "Ouvrir le calendrier",
 	"datepicker.weekday.monday": "Lun",

@@ -30,6 +30,7 @@
 	"stepper.confirm": "Stimme abgegeben",
 	"stepper.stepindex": "Schritt {{index}}:",
 	"stepper.completed": "(beendet)",
+	"compatibilityCheck.browserNotCompatible": "Ihr Browser scheint mit dem Wahl- und Abstimmungsportal nicht kompatibel zu sein. Bitte folgen Sie den Empfehlungen Ihres Kantons zu den unterstützten Browsern.",
 	"datepicker.placeholder": "TT.MM.JJJJ",
 	"datepicker.open": "Kalender öffnen",
 	"datepicker.weekday.monday": "Mon",

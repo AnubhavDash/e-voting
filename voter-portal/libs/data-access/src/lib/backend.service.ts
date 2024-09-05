@@ -17,4 +17,6 @@ export abstract class BackendService {
 	): Promise<string[]>;
 
 	abstract confirmVote(confirmationKey: string): Promise<string>;
+
+	abstract isBrowserCompatible(): Promise<boolean>;
 }

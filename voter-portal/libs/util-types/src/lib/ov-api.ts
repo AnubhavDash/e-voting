@@ -17,4 +17,6 @@ export interface OvApi {
 	): Promise<{ choiceReturnCodes: string[] }>;
 
 	confirmVote(confirmationKey: string): Promise<{ voteCastReturnCode: string }>;
+
+	isBrowserCompatible(): Promise<boolean>;
 }

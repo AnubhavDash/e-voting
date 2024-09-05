@@ -14,6 +14,7 @@ class MockOvApi implements OvApi {
 	authenticateVoter = jest.fn().mockReturnValue(Promise.resolve({}));
 	sendVote = jest.fn().mockReturnValue(Promise.resolve([]));
 	confirmVote = jest.fn().mockReturnValue(Promise.resolve(''));
+	isBrowserCompatible = jest.fn().mockReturnValue(Promise.resolve(true));
 }
 
 describe('BackendService', () => {
@@ -101,6 +102,19 @@ describe('BackendService', () => {
 			await expect(backendService.confirmVote('')).rejects.toBeInstanceOf(
 				BackendError
 			);
+		});
+	});
+
+	describe('isBrowserCompatible', () => {
+		it('should return true if the OvApi indicates the browser is compatible', async () => {
+			mockOvApi.isBrowserCompatible.mockReturnValueOnce(Promise.resolve(true));
+			const isCompatible = await backendService.isBrowserCompatible();
+			expect(isCompatible).toBe(true);
+		});
+
+		it('should throw a backend error if the OvApi throws an error', async () => {
+			mockOvApi.isBrowserCompatible.mockImplementationOnce(throwError);
+			await expect(backendService.isBrowserCompatible()).rejects.toBeInstanceOf(BackendError);
 		});
 	});
 });

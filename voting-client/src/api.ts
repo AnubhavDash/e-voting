@@ -51,6 +51,16 @@ export class OnlineVotingApi {
 		// @ts-ignore
 		return this.workerWrapper.invoke("confirmVote", ballotCastingKey);
 	}
+
+	/**
+	 * Checks the browser compatibility	with the voting system.
+	 *
+	 * @returns {Promise<boolean>} - the compatibility flag.
+	 */
+	static isBrowserCompatible(): Promise<boolean> {
+		// @ts-ignore
+		return this.workerWrapper.invoke("isBrowserCompatible");
+	}
 }
 
 (window as any).OvApi = OnlineVotingApi;

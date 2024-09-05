@@ -30,6 +30,7 @@
 	"stepper.confirm": "Vote Cast",
 	"stepper.stepindex": "Step {{index}}:",
 	"stepper.completed": "(completed)",
+	"compatibilityCheck.browserNotCompatible": "Your browser appears to be incompatible with the voter portal. Please follow the recommendations of your canton regarding supported browsers.",
 	"datepicker.placeholder": "dd.mm.yyyy",
 	"datepicker.open": "Open calendar",
 	"datepicker.weekday.monday": "Mon",
