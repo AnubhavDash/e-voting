@@ -38,6 +38,7 @@
 		<artemis-jakarta-client.version>2.36.0</artemis-jakarta-client.version>
 		<bouncycastle.version>1.78.1</bouncycastle.version>
 		<guava.version>33.2.1-jre</guava.version>
+		<picocli.version>4.7.6</picocli.version>
 		<jackson.version>2.17.2</jackson.version>
 		<jakarta.annotation.version>3.0.0</jakarta.annotation.version>
 		<jakarta.jms-api.version>3.1.0</jakarta.jms-api.version>
@@ -196,6 +197,13 @@
 				<version>${jackson.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+
+			<!-- cli interface -->
+			<dependency>
+				<groupId>info.picocli</groupId>
+				<artifactId>picocli-spring-boot-starter</artifactId>
+				<version>${picocli.version}</version>
 			</dependency>
 
 			<!-- jakarta -->

@@ -18,10 +18,6 @@
 	<name>Direct Trust Tool - CLI</name>
 	<description>Command Line Tool for generating direct trust keystore</description>
 
-	<properties>
-		<picocli.version>4.7.6</picocli.version>
-	</properties>
-
 	<dependencies>
 		<!-- PROD DEPENDENCIES -->
 
