@@ -15,7 +15,6 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -163,7 +162,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 
 	@DisplayName("getEncLongCodeShares with valid input returns list of ControlComponentCodeSharesPayloads")
 	@Test
-	void getEncLongCodeSharesWithValidInputReturnsControlComponentCodeSharesPayloads() throws IOException {
+	void getEncLongCodeSharesWithValidInputReturnsControlComponentCodeSharesPayloads() {
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final ImmutableList<EncLongCodeShareEntity> encLongCodeShareEntities = IntStream.rangeClosed(1, 4)
 				.mapToObj(nodeId -> {
@@ -188,13 +187,12 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		doReturn(encLongCodeShareEntities.elements()).when(encLongCodeShareRepository)
 				.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId);
 
-		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = assertDoesNotThrow(
+		final ImmutableList<ImmutableByteArray> controlComponentCodeSharesPayloadsBytes = assertDoesNotThrow(
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeShares(electionEventId, verificationCardSetId, chunkId));
-		assertEquals(encLongCodeShareEntities.size(), controlComponentCodeSharesPayloads.size());
-		for (int i = 0; i < controlComponentCodeSharesPayloads.size(); i++) {
-			final ControlComponentCodeSharesPayload expectedPayload = objectMapper.readValue(
-					encLongCodeShareEntities.get(i).getEncLongCodeShare().elements(), ControlComponentCodeSharesPayload.class);
-			assertEquals(expectedPayload, controlComponentCodeSharesPayloads.get(i));
+		assertEquals(encLongCodeShareEntities.size(), controlComponentCodeSharesPayloadsBytes.size());
+		for (int i = 0; i < controlComponentCodeSharesPayloadsBytes.size(); i++) {
+			final ImmutableByteArray expectedPayloadBytes = encLongCodeShareEntities.get(i).getEncLongCodeShare();
+			assertEquals(expectedPayloadBytes, controlComponentCodeSharesPayloadsBytes.get(i));
 		}
 	}
 

@@ -20,10 +20,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.reactor.Box;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
 import reactor.core.publisher.Flux;
@@ -103,7 +103,7 @@ public class EncryptedLongReturnCodeSharesController {
 	}
 
 	@PostMapping(value = "/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download", consumes = MediaType.APPLICATION_NDJSON_VALUE, produces = MediaType.APPLICATION_NDJSON_VALUE)
-	public Flux<Box<ImmutableList<ControlComponentCodeSharesPayload>>> downloadGenEncLongCodeShares(
+	public Flux<Box<ImmutableList<ImmutableByteArray>>> downloadGenEncLongCodeShares(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
@@ -116,23 +116,23 @@ public class EncryptedLongReturnCodeSharesController {
 		checkNotNull(chunkIds);
 
 		return chunkIds
-				.publishOn(Schedulers.boundedElastic())
 				.map(chunkId -> {
 					checkArgument(chunkId >= 0);
 					LOGGER.debug(
 							"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);
 
-					final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = encryptedLongReturnCodeSharesService.getEncLongCodeShares(
+					final ImmutableList<ImmutableByteArray> controlComponentCodeSharesPayloadsBytes = encryptedLongReturnCodeSharesService.getEncLongCodeShares(
 							electionEventId, verificationCardSetId, chunkId);
 
 					LOGGER.info(
 							"Retrieved control component code shares payload for download. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);
 
-					return new Box<>(controlComponentCodeSharesPayloads);
+					return new Box<>(controlComponentCodeSharesPayloadsBytes);
 				})
-				.publishOn(Schedulers.single());
+				.limitRate(1)
+				.subscribeOn(Schedulers.parallel());
 	}
 
 }

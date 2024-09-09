@@ -90,7 +90,7 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest {
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 		when(setupComponentVerificationDataPayloadFileRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
 		when(encryptedLongReturnCodeSharesDownloadServiceMock.downloadGenEncLongCodeShares(anyString(), anyString(), anyInt()))
-				.thenReturn(Flux.fromIterable(payloads));
+				.thenReturn(Flux.fromIterable(payloads).parallel());
 
 		assertAll(() -> assertDoesNotThrow(
 						() -> verificationCardSetDownloadService.download(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)),

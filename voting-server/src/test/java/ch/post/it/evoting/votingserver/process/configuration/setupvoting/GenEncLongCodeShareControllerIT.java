@@ -3,9 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -24,11 +27,15 @@ import org.springframework.http.MediaType;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.domain.reactor.Box;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
@@ -39,8 +46,11 @@ import reactor.core.publisher.Flux;
 @DisplayName("GenEncLongCodeShareController integration test")
 class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 
+	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
+
 	@Autowired
 	private WebTestClient webTestClient;
 
@@ -123,11 +133,18 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 				.exchange()
 				.expectStatus()
 				.isOk()
-				.returnResult(new ParameterizedTypeReference<Box<ImmutableList<ControlComponentCodeSharesPayload>>>() {
+				.returnResult(new ParameterizedTypeReference<Box<ImmutableList<ImmutableByteArray>>>() {
 				})
 				.getResponseBody()
 				.next()
 				.map(Box::boxed)
+				.map(controlComponentCodeSharesPayloadBytes -> controlComponentCodeSharesPayloadBytes.stream().map(immutableByteArray -> {
+					try {
+						return objectMapper.readValue(immutableByteArray.elements(), ControlComponentCodeSharesPayload.class);
+					} catch (final IOException e) {
+						throw new UncheckedIOException(e);
+					}
+				}).collect(toImmutableList()))
 				.block();
 
 		assertEquals(controlComponentCodeSharesPayloads, downloadedControlComponentCodeSharesPayloads);

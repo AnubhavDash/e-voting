@@ -10,9 +10,10 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNS
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -23,6 +24,9 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -31,6 +35,8 @@ import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResp
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.ParallelFlux;
+import reactor.core.scheduler.Schedulers;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -38,21 +44,28 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesDownloadService.class);
 
+	private final int splitConcurrency;
 	private final long maxRequestBodySize;
+	private final ObjectMapper objectMapper;
 	private final boolean deleteNodeContributions;
 	private final WebClientFactory webClientFactory;
 	private final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public EncryptedLongReturnCodeSharesDownloadService(
+			@Value("${download-genenclongcodeshares.split-concurrency}")
+			final int splitConcurrency,
 			@Value("${compute.max-request-size}")
 			final long maxRequestBodySize,
+			final ObjectMapper objectMapper,
 			@Value("${download-genenclongcodeshares.delete}")
 			final boolean deleteNodeContributions,
 			final WebClientFactory webClientFactory,
 			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
+		this.splitConcurrency = splitConcurrency;
 		this.maxRequestBodySize = maxRequestBodySize;
+		this.objectMapper = objectMapper;
 		this.deleteNodeContributions = deleteNodeContributions;
 		this.webClientFactory = webClientFactory;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
@@ -62,7 +75,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	/**
 	 * Download the control components' encrypted long Choice Return codes and the encrypted long Vote Cast Return code shares.
 	 */
-	public Flux<ImmutableList<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
+	public ParallelFlux<ImmutableList<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
 			final String verificationCardSetId, final int chunkCount) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -74,10 +87,29 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 				.filter(chunkId -> deleteNodeContributions ||
 						!nodeContributionsResponsesFileRepository.existsNodeContributions(electionEventId, verificationCardSetId, chunkId))
 				.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
-				.map(chunkIds -> downloadControlComponentCodeSharesPayloads(electionEventId, verificationCardSetId, chunkIds))
-				.flatMap(Function.identity())
+				.flatMap(chunkIds -> downloadControlComponentCodeSharesPayloads(electionEventId, verificationCardSetId, chunkIds), splitConcurrency)
+				.parallel()
+				.runOn(Schedulers.boundedElastic())
+				.map(controlComponentCodeSharesPayloadsBytes -> controlComponentCodeSharesPayloadsBytes.stream()
+						.map(this::deserializePayload)
+						.collect(toImmutableList()))
 				.map(controlComponentCodeSharesPayloads -> checkPayloadsConsistency(electionEventId, verificationCardSetId,
 						controlComponentCodeSharesPayloads));
+	}
+
+	private ControlComponentCodeSharesPayload deserializePayload(final ImmutableByteArray bytes) {
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload;
+		try {
+			controlComponentCodeSharesPayload = objectMapper.readValue(bytes.elements(), ControlComponentCodeSharesPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
+
+		LOGGER.debug("Control Component Code Shares Payload deserialized. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, nodeId: {}]",
+				controlComponentCodeSharesPayload.getElectionEventId(), controlComponentCodeSharesPayload.getVerificationCardSetId(),
+				controlComponentCodeSharesPayload.getChunkId(), controlComponentCodeSharesPayload.getNodeId());
+
+		return controlComponentCodeSharesPayload;
 	}
 
 	private Flux<ImmutableList<Integer>> splitFluxBySize(final Flux<Integer> flux, final String electionEventId, final String verificationCardSetId,
@@ -98,7 +130,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 				.map(ImmutableList::from);
 	}
 
-	private Flux<ImmutableList<ControlComponentCodeSharesPayload>> downloadControlComponentCodeSharesPayloads(final String electionEventId,
+	private Flux<ImmutableList<ImmutableByteArray>> downloadControlComponentCodeSharesPayloads(final String electionEventId,
 			final String verificationCardSetId, final ImmutableList<Integer> chunkIds) {
 		return webClientFactory.getWebClient(
 						String.format("%s [electionEventId: %s, verificationCardSetId: %s]",
@@ -111,7 +143,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 				.accept(MediaType.APPLICATION_NDJSON)
 				.body(Flux.fromIterable(chunkIds), Integer.class)
 				.retrieve()
-				.bodyToFlux(new ParameterizedTypeReference<Box<ImmutableList<ControlComponentCodeSharesPayload>>>() {
+				.bodyToFlux(new ParameterizedTypeReference<Box<ImmutableList<ImmutableByteArray>>>() {
 				})
 				.map(Box::boxed);
 	}

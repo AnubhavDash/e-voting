@@ -21,8 +21,6 @@ import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResp
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
-import reactor.core.scheduler.Schedulers;
-
 /**
  * This is an application service that manages verification card sets.
  */
@@ -81,13 +79,13 @@ public class VerificationCardSetDownloadService {
 				verificationCardSetId);
 
 		encryptedLongReturnCodeSharesDownloadService.downloadGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkCount)
-				.publishOn(Schedulers.boundedElastic())
 				.doOnNext(contributions -> {
 					final int chunkId = contributions.get(0).getChunkId();
 					nodeContributionsResponsesFileRepository.writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
 					LOGGER.debug("Node contributions saved. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 							verificationCardSetId, chunkId);
 				})
+				.sequential()
 				.doOnComplete(() -> {
 					LOGGER.debug("Download of all chunks completed. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 							verificationCardSetId);

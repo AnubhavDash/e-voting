@@ -50,8 +50,7 @@ public class EncryptedLongReturnCodeSharesService {
 		this.serializer = serializer;
 	}
 
-	@Transactional
-	public ImmutableList<ControlComponentCodeSharesPayload> getEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
+	public ImmutableList<ImmutableByteArray> getEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
 			final int chunkId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -70,10 +69,7 @@ public class EncryptedLongReturnCodeSharesService {
 		}
 
 		return encLongCodeShareEntities.stream()
-				.map(encLongCodeShareEntity -> {
-					final ImmutableByteArray bytes = encLongCodeShareEntity.getEncLongCodeShare();
-					return serializer.deserialize(bytes, ControlComponentCodeSharesPayload.class);
-				})
+				.map(EncLongCodeShareEntity::getEncLongCodeShare)
 				.collect(toImmutableList());
 	}
 
