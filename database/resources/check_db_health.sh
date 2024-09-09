@@ -3,7 +3,6 @@
 #
 # (c) Copyright 2024 Swiss Post Ltd.
 #
-# Schemas.
 declare -a StringArray=("voting_server" "control_component_1" "control_component_2" "control_component_3" "control_component_4")
 
 # Validate migration with flyway validate.
