@@ -83,7 +83,7 @@ class VotingCardManagerControllerIT {
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId10, VerificationCardState.CONFIRMED,
 						LocalDateTime.now()));
 
-		final String targetUrl = "/api/v1/voting-card-manager/voting-cards/query";
+		final String targetUrl = "/api/v1/votingcardmanager/votingcards/query";
 		final String url = UriComponentsBuilder.fromUriString(targetUrl)
 				.toUriString();
 		when(verificationCardService.searchVotingCards(votingCardId)).thenReturn(expectedVotingCards);
