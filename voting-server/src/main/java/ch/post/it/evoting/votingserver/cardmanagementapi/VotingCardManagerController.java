@@ -25,7 +25,7 @@ import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VotingCardDto;
 
 @RestController
-@RequestMapping("api/v1/voting-card-manager")
+@RequestMapping("api/v1/votingcardmanager")
 public class VotingCardManagerController {
 
 	private final VerificationCardService verificationCardService;
@@ -38,7 +38,7 @@ public class VotingCardManagerController {
 	 * @param votingCardId voting card id. Must be non-null and a valid UUID.
 	 * @return a VotingCardDto corresponding to the id searched.
 	 */
-	@GetMapping("voting-cards/{" + VOTING_CARD_ID + "}")
+	@GetMapping("votingcards/{" + VOTING_CARD_ID + "}")
 	@ResponseStatus(HttpStatus.OK)
 	public VotingCardDto getVotingCard(
 			@PathVariable(VOTING_CARD_ID)
@@ -60,7 +60,7 @@ public class VotingCardManagerController {
 	 *                            {@value VerificationCardService#MIN_PARTIAL_UUID_LENGTH}.
 	 * @return a list of VotingCardDto corresponding to the partial voting id searched.
 	 */
-	@PostMapping("voting-cards/query")
+	@PostMapping("votingcards/query")
 	@ResponseStatus(HttpStatus.OK)
 	public ImmutableList<VotingCardDto> searchVotingCards(
 			@RequestBody
@@ -88,7 +88,7 @@ public class VotingCardManagerController {
 	 * @param votingCardId the voting card id. Must be non-null and a valid UUID.
 	 * @return the blocked VotingCardDto.
 	 */
-	@PostMapping("voting-cards/{" + VOTING_CARD_ID + "}/block")
+	@PostMapping("votingcards/{" + VOTING_CARD_ID + "}/block")
 	@ResponseStatus(HttpStatus.OK)
 	public VotingCardDto blockVotingCard(
 			@PathVariable(VOTING_CARD_ID)
@@ -111,7 +111,7 @@ public class VotingCardManagerController {
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return The list of used voting cards for a given election event id.
 	 */
-	@GetMapping(value = "electionevents/{" + PARAMETER_VALUE_ELECTION_EVENT_ID + "}/voting-cards/used", produces = "application/json")
+	@GetMapping(value = "electionevents/{" + PARAMETER_VALUE_ELECTION_EVENT_ID + "}/votingcards/used", produces = "application/json")
 	@ResponseStatus(HttpStatus.OK)
 	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
 			@PathVariable(PARAMETER_VALUE_ELECTION_EVENT_ID)
