@@ -12,6 +12,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.annotations.VisibleForTesting;
+
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.LVCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
@@ -42,21 +44,13 @@ public class VerificationCardSetService {
 		this.lvccAllowListEntryService = lvccAllowListEntryService;
 	}
 
-	@Transactional
+	@VisibleForTesting
 	public VerificationCardSetEntity save(final VerificationCardSetEntity verificationCardSetEntity) {
 		checkNotNull(verificationCardSetEntity);
 
 		return verificationCardSetRepository.save(verificationCardSetEntity);
 	}
 
-	@Transactional
-	public boolean exists(final String verificationCardSetId) {
-		validateUUID(verificationCardSetId);
-
-		return verificationCardSetRepository.existsByVerificationCardSetId(verificationCardSetId);
-	}
-
-	@Transactional
 	public VerificationCardSetEntity getVerificationCardSet(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
@@ -65,7 +59,7 @@ public class VerificationCardSetService {
 						String.format("Verification card set not found. [verificationCardSetId: %s]", verificationCardSetId)));
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void saveFromContext(final ElectionEventContext electionEventContext) {
 		checkNotNull(electionEventContext);
 
@@ -92,7 +86,6 @@ public class VerificationCardSetService {
 	 * @param verificationCardSetId the verification card set id. Must be a valid UUID.
 	 * @return the partial Choice Return Codes allow list.
 	 */
-	@Transactional
 	public PartialChoiceReturnCodeAllowList getPartialChoiceReturnCodesAllowList(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
@@ -105,8 +98,9 @@ public class VerificationCardSetService {
 	 * @param verificationCardSetId            the verification card set id. Must be non-null and a valid UUID.
 	 * @param longVoteCastReturnCodesAllowList the long vote cast return codes allow list. Must be non-null.
 	 */
-	@Transactional
-	public void setLongVoteCastReturnCodesAllowList(final String verificationCardSetId, final ImmutableList<String> longVoteCastReturnCodesAllowList) {
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
+	public void setLongVoteCastReturnCodesAllowList(final String verificationCardSetId,
+			final ImmutableList<String> longVoteCastReturnCodesAllowList) {
 		LOGGER.info("Updating verification card set with long vote cast return codes allow list... [verificationCardSetId: {}]",
 				verificationCardSetId);
 
@@ -128,7 +122,6 @@ public class VerificationCardSetService {
 				verificationCardSetId);
 	}
 
-	@Transactional
 	public ImmutableList<String> getLongVoteCastReturnCodesAllowList(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
@@ -137,7 +130,6 @@ public class VerificationCardSetService {
 				.collect(toImmutableList());
 	}
 
-	@Transactional
 	public ImmutableList<VerificationCardSetEntity> findAllByElectionEventId(final String electionEventId) {
 		validateUUID(electionEventId);
 

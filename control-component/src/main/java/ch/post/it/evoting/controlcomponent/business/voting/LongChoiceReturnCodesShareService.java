@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.CreateLCCShareOutput;
@@ -68,7 +69,9 @@ public class LongChoiceReturnCodesShareService {
 	 * @param controlComponentPartialDecryptPayloads the partially decrypted encrypted node contributions.
 	 * @return the Long Choice Return Codes share.
 	 */
-	LongChoiceReturnCodesShare computeLCCShares(final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+	@Transactional
+	public LongChoiceReturnCodesShare computeLCCShares(
+			final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		checkNotNull(controlComponentPartialDecryptPayloads);
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 

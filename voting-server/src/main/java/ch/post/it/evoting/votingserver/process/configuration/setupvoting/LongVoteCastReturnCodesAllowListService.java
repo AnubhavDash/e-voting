@@ -11,7 +11,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -64,7 +63,6 @@ public class LongVoteCastReturnCodesAllowListService {
 		responseCompletionService.registerForCompletion(correlationId).get();
 	}
 
-	@Transactional
 	public void onResponse(final String correlationId,
 			final ImmutableList<LongVoteCastReturnCodesAllowListResponsePayload> longVoteCastReturnCodesAllowListResponsePayloads) {
 		checkNotNull(correlationId);

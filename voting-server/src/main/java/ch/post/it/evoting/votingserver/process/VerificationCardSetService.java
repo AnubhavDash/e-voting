@@ -31,7 +31,7 @@ public class VerificationCardSetService {
 		this.verificationCardSetRepository = verificationCardSetRepository;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void saveAllFromContext(final String electionEventId, final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
 		validateUUID(electionEventId);
 		checkNotNull(verificationCardSetContexts);
@@ -62,7 +62,6 @@ public class VerificationCardSetService {
 		LOGGER.info("Successfully saved verification card sets. [electionEventId: {}]", electionEventId);
 	}
 
-	@Transactional
 	public VerificationCardSetEntity getVerificationCardSetEntity(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 

@@ -81,7 +81,6 @@ public class ReturnCodesMappingTableService {
 				verificationCardSetId, setupComponentCMTablePayload.getChunkId());
 	}
 
-	@Transactional
 	public Optional<String> getEncryptedShortReturnCode(final String verificationCardSetId, final String hashLongReturnCode) {
 		validateUUID(verificationCardSetId);
 		checkNotNull(hashLongReturnCode);

@@ -38,7 +38,7 @@ public class VoterAuthenticationDataService {
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void saveVoterAuthenticationData(final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload) {
 		checkNotNull(setupComponentVoterAuthenticationDataPayload);
 

@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -60,6 +61,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
+	@Transactional
 	public LongVoteCastReturnCodesAllowListResponsePayload onRequest(final SetupComponentLVCCAllowListPayload longVoteCastCodeAllowListPayload) {
 		checkNotNull(longVoteCastCodeAllowListPayload);
 		final String electionEventId = longVoteCastCodeAllowListPayload.getElectionEventId();

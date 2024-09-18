@@ -74,7 +74,6 @@ public class ElectionContextService {
 		LOGGER.info("Saved ballot box entities. [electionEventId: {}]", electionEventId);
 	}
 
-	@Transactional
 	public ElectionEventContext getElectionEventContext(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -107,14 +106,12 @@ public class ElectionContextService {
 				electionContextEntity.getVotesTexts(), electionContextEntity.getElectionsTexts());
 	}
 
-	@Transactional
 	public LocalDateTime getElectionEventStartTime(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		return getElectionContextEntity(electionEventId).getStartTime();
 	}
 
-	@Transactional
 	public LocalDateTime getElectionEventFinishTime(final String electionEventId) {
 		validateUUID(electionEventId);
 

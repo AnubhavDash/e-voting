@@ -72,18 +72,15 @@ public class MixDecryptOnlineService {
 		final int nodeId = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getNodeId();
 
 		// Save payloads
-		final int lastSavedNodeId = mixnetPayloadService.getMaxNodeId(electionEventId, ballotBoxId);
-		if (lastSavedNodeId < nodeId) {
-			final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload();
-			mixnetPayloadService.saveControlComponentBallotBoxPayload(controlComponentBallotBoxPayload);
+		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload();
+		mixnetPayloadService.saveControlComponentBallotBoxPayload(controlComponentBallotBoxPayload);
 
-			final ControlComponentShufflePayload mixnetShufflePayload = mixDecryptOnlineResponsePayload.controlComponentShufflePayload();
-			mixnetPayloadService.saveShufflePayload(mixnetShufflePayload);
+		final ControlComponentShufflePayload mixnetShufflePayload = mixDecryptOnlineResponsePayload.controlComponentShufflePayload();
+		mixnetPayloadService.saveShufflePayload(mixnetShufflePayload);
 
-			LOGGER.info(
-					"Control component ballot box and shuffle payloads are successfully saved for node {}. [electionEventId:{}, ballotBoxId:{}, correlationId:{}]",
-					nodeId, electionEventId, ballotBoxId, correlationId);
-		}
+		LOGGER.info(
+				"Control component ballot box and shuffle payloads are successfully saved for node {}. [electionEventId:{}, ballotBoxId:{}, correlationId:{}]",
+				nodeId, electionEventId, ballotBoxId, correlationId);
 
 		// Check mixing progress
 		if (nodeId < NODE_IDS.size()) {

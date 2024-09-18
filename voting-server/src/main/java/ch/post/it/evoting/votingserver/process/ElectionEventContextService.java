@@ -83,7 +83,6 @@ public class ElectionEventContextService {
 		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
 	}
 
-	@Transactional
 	public VotesElectionsTexts getVerificationCardSetTexts(final String electionEventId, final String verificationCardSetId) {
 		final ElectionEventContextEntity electionEventContextEntity = electionEventContextRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
@@ -116,7 +115,6 @@ public class ElectionEventContextService {
 	 * @throws NullPointerException  if {@code ElectionEventEntity} is null.
 	 * @throws IllegalStateException if the election event context entity does not exist.
 	 */
-	@Transactional
 	public ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventEntity electionEventEntity) {
 		checkNotNull(electionEventEntity);
 
@@ -136,7 +134,6 @@ public class ElectionEventContextService {
 	/**
 	 * Retrieves all election events.
 	 */
-	@Transactional
 	public ImmutableList<ElectionEventDTO> retrieveAll() {
 		return ImmutableList.from(electionEventContextRepository.findAllElectionEvents());
 	}

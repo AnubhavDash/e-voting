@@ -66,7 +66,7 @@ public class SetupComponentVerificationCardKeystoreService {
 	 * @throws NullPointerException if the setup component verification card keystores is null.
 	 * @throws UncheckedIOException if an error occurs while serializing the setup component verification card keystores.
 	 */
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void save(final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload) {
 		checkNotNull(setupComponentVerificationCardKeystoresPayload);
 
@@ -109,7 +109,6 @@ public class SetupComponentVerificationCardKeystoreService {
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 * @throws IllegalStateException     if the related election event is closed.
 	 */
-	@Transactional
 	public VerificationCardKeystore loadVerificationCardKeystore(final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);

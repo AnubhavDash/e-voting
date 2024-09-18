@@ -19,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -101,6 +102,7 @@ public class GenEncLongCodeSharesProcessor {
 		this.genEncLongCodeSharesService = genEncLongCodeSharesService;
 	}
 
+	@Transactional
 	public ControlComponentCodeSharesPayload onRequest(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 		checkNotNull(setupComponentVerificationDataPayload);
 

@@ -10,6 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.Streams;
 
@@ -56,6 +57,7 @@ public class MixDecOnlineAlgorithm {
 	 * @return the output of the mixing and decryption of the ciphertexts.
 	 */
 	@SuppressWarnings("java:S117")
+	@Transactional
 	public MixDecOnlineOutput mixDecOnline(final MixDecOnlineContext context, final MixDecOnlineInput input) {
 		checkNotNull(context);
 		checkNotNull(input);

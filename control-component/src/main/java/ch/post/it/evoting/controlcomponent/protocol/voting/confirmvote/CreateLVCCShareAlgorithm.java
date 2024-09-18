@@ -12,6 +12,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -68,6 +69,7 @@ public class CreateLVCCShareAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
+	@Transactional
 	public CreateLVCCShareOutput createLVCCShare(final LVCCHashContext context, final CreateLVCCShareInput input) {
 		checkNotNull(context);
 		checkNotNull(input);

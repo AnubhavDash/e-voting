@@ -70,7 +70,7 @@ public class LongVoteCastReturnCodesShareService {
 		this.electionContextService = electionContextService;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void saveLVCCShare(final ConfirmationKey confirmationKey, final CreateLVCCShareOutput createLVCCShareOutput) {
 		checkNotNull(confirmationKey);
 		checkNotNull(createLVCCShareOutput);
@@ -112,7 +112,6 @@ public class LongVoteCastReturnCodesShareService {
 	 * @throws IllegalArgumentException if {@code nodeId} is not part of {@link ControlComponentConstants#NODE_IDS}.
 	 * @throws IllegalStateException    if no long Vote Cast Return Code Share is found for the given confirmation key.
 	 */
-	@Transactional
 	public LongVoteCastReturnCodesShare load(final ConfirmationKey confirmationKey, final int nodeId) {
 		checkNotNull(confirmationKey);
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
@@ -143,7 +142,6 @@ public class LongVoteCastReturnCodesShareService {
 		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare);
 	}
 
-	@Transactional
 	public boolean exists(final String verificationCardId, final ConfirmationKey confirmationKey) {
 		validateUUID(verificationCardId);
 		checkNotNull(confirmationKey);
@@ -152,7 +150,7 @@ public class LongVoteCastReturnCodesShareService {
 				confirmationKey.element().getValue().toString());
 	}
 
-	@Transactional
+	@Transactional // Required due to the lazy loading of entities.
 	public void validateConfirmationIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardId);

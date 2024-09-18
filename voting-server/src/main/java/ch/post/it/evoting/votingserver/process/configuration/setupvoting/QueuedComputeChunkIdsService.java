@@ -25,7 +25,9 @@ public class QueuedComputeChunkIdsService {
 		validateUUID(verificationCardSetId);
 
 		return queuedComputeChunkIdsRepository.findAllByElectionEventIdAndVerificationCardSetIdOrderByChunkId(electionEventId, verificationCardSetId)
-				.stream().map(QueuedComputeChunkIdsEntity::getChunkId).collect(toImmutableList());
+				.stream()
+				.map(QueuedComputeChunkIdsEntity::getChunkId)
+				.collect(toImmutableList());
 	}
 
 	public void saveQueuedComputeChunkId(final String electionEventId, final String verificationCardSetId, final int chunkId) {

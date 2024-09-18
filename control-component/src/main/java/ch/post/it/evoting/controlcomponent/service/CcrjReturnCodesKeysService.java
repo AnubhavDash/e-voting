@@ -43,7 +43,7 @@ public class CcrjReturnCodesKeysService {
 		this.ccrjReturnCodesKeysRepository = ccrjReturnCodesKeysRepository;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public CcrjReturnCodesKeysEntity save(final CcrjReturnCodesKeys ccrjReturnCodesKeys) {
 		checkNotNull(ccrjReturnCodesKeys);
 
@@ -69,7 +69,6 @@ public class CcrjReturnCodesKeysService {
 		return ccrjReturnCodesKeysRepository.save(entityToSave);
 	}
 
-	@Transactional
 	@Cacheable("ccrjReturnCodesKeys")
 	public CcrjReturnCodesKeys getCcrjReturnCodesKeys(final String electionEventId) {
 		validateUUID(electionEventId);

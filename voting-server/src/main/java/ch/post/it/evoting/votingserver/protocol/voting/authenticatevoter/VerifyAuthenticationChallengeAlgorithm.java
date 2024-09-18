@@ -65,7 +65,7 @@ public class VerifyAuthenticationChallengeAlgorithm {
 	 * @throws NullPointerException if the context or the input is null.
 	 */
 	@SuppressWarnings("java:S117")
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRES_NEW) // Ensure the attempt counter is updated at the end of the transaction.
 	public VerifyAuthenticationChallengeOutput verifyAuthenticationChallenge(final VerifyAuthenticationChallengeContext context,
 			final VerifyAuthenticationChallengeInput input) {
 		checkNotNull(context);

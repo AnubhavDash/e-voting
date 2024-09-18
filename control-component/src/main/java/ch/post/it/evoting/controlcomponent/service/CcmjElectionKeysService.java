@@ -39,7 +39,7 @@ public class CcmjElectionKeysService {
 		this.ccmjElectionKeysRepository = ccmjElectionKeysRepository;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public CcmjElectionKeysEntity save(final String electionEventId, final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair) {
 		validateUUID(electionEventId);
 		checkNotNull(ccmjElectionKeyPair);
@@ -57,7 +57,6 @@ public class CcmjElectionKeysService {
 		return ccmjElectionKeysRepository.save(entityToSave);
 	}
 
-	@Transactional
 	@Cacheable("ccmjElectionKeyPairs")
 	public ElGamalMultiRecipientKeyPair getCcmjElectionKeyPair(final String electionEventId) {
 		validateUUID(electionEventId);

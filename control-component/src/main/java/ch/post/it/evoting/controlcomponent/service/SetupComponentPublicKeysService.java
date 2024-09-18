@@ -45,7 +45,7 @@ public class SetupComponentPublicKeysService {
 		this.setupComponentPublicKeysRepository = setupComponentPublicKeysRepository;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void save(final String electionEventId, final SetupComponentPublicKeys setupComponentPublicKeys) {
 		validateUUID(electionEventId);
 		checkNotNull(setupComponentPublicKeys);
@@ -61,8 +61,10 @@ public class SetupComponentPublicKeysService {
 		try {
 			serializedCombinedControlComponentPublicKeys = new ImmutableByteArray(objectMapper.writeValueAsBytes(
 					setupComponentPublicKeys.combinedControlComponentPublicKeys()));
-			serializedElectoralBoardPublicKey = new ImmutableByteArray(objectMapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardPublicKey()));
-			serializedElectoralBoardSchnorrProofs = new ImmutableByteArray(objectMapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardSchnorrProofs()));
+			serializedElectoralBoardPublicKey = new ImmutableByteArray(
+					objectMapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardPublicKey()));
+			serializedElectoralBoardSchnorrProofs = new ImmutableByteArray(
+					objectMapper.writeValueAsBytes(setupComponentPublicKeys.electoralBoardSchnorrProofs()));
 			serializedElectionPublicKey = new ImmutableByteArray(objectMapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey()));
 			serializedChoiceReturnCodesPublicKey = new ImmutableByteArray(
 					objectMapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey()));
@@ -82,7 +84,6 @@ public class SetupComponentPublicKeysService {
 		setupComponentPublicKeysRepository.save(setupComponentPublicKeysEntity);
 	}
 
-	@Transactional
 	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getCcmElectionPublicKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -92,7 +93,6 @@ public class SetupComponentPublicKeysService {
 				.collect(GroupVector.toGroupVector());
 	}
 
-	@Transactional
 	public ImmutableList<ControlComponentPublicKeys> getCombinedControlComponentPublicKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -111,7 +111,6 @@ public class SetupComponentPublicKeysService {
 		return ImmutableList.of(controlComponentsPublicKeys);
 	}
 
-	@Transactional
 	public ElGamalMultiRecipientPublicKey getElectoralBoardPublicKey(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -130,7 +129,6 @@ public class SetupComponentPublicKeysService {
 		return electoralBoardPublicKey;
 	}
 
-	@Transactional
 	public ElGamalMultiRecipientPublicKey getElectionPublicKey(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -148,7 +146,6 @@ public class SetupComponentPublicKeysService {
 		return electionPublicKey;
 	}
 
-	@Transactional
 	public ElGamalMultiRecipientPublicKey getChoiceReturnCodesEncryptionPublicKey(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -167,7 +164,6 @@ public class SetupComponentPublicKeysService {
 		return choiceReturnCodesEncryptionPublicKey;
 	}
 
-	@Transactional
 	public SetupComponentPublicKeysEntity getSetupComponentPublicKeysEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 

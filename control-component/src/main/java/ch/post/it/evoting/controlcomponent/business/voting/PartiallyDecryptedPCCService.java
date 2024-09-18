@@ -44,7 +44,7 @@ public class PartiallyDecryptedPCCService {
 		this.partiallyDecryptedPCCRepository = partiallyDecryptedPCCRepository;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void save(final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC) {
 		checkNotNull(partiallyDecryptedEncryptedPCC);
 
@@ -66,7 +66,7 @@ public class PartiallyDecryptedPCCService {
 		LOGGER.debug("Partially decrypted encrypted PCC saved. [contextIds: {}]", contextIds);
 	}
 
-	@Transactional
+	@Transactional // Required due to the lazy loading of entities.
 	public PartiallyDecryptedEncryptedPCC get(final String verificationCardId) {
 		validateUUID(verificationCardId);
 

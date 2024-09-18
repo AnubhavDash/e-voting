@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
 
@@ -62,7 +61,7 @@ public class EncryptedLongReturnCodeSharesService {
 		final int numberOfEncLongCodeShares = encLongCodeShareEntities.size();
 		final int numberOfControlComponents = NODE_IDS.size();
 
-		if (numberOfEncLongCodeShares % numberOfControlComponents != 0) {
+		if (numberOfEncLongCodeShares != numberOfControlComponents) {
 			throw new IllegalStateException(String.format(
 					"The number of enc long code shares doesn't match the number of nodes. [numberOfEncLongCodeShares: %s, numberOfControlComponents: %s]",
 					numberOfEncLongCodeShares, numberOfControlComponents));
@@ -73,7 +72,6 @@ public class EncryptedLongReturnCodeSharesService {
 				.collect(toImmutableList());
 	}
 
-	@Transactional
 	public ComputingStatus getEncLongCodeSharesComputingStatus(final String electionEventId, final String verificationCardSetId,
 			final int chunkCount) {
 		validateUUID(electionEventId);
@@ -95,7 +93,6 @@ public class EncryptedLongReturnCodeSharesService {
 		}
 	}
 
-	@Transactional
 	public void saveControlComponentCodeSharesPayload(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
 		checkNotNull(controlComponentCodeSharesPayload);
 
@@ -114,7 +111,6 @@ public class EncryptedLongReturnCodeSharesService {
 				electionEventId, verificationCardSetId, chunkId, nodeId);
 	}
 
-	@Transactional
 	public void onRequest(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 		checkNotNull(setupComponentVerificationDataPayload);
 
@@ -129,7 +125,6 @@ public class EncryptedLongReturnCodeSharesService {
 				});
 	}
 
-	@Transactional
 	public void onResponse(final String correlationId, final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentCodeSharesPayloads);

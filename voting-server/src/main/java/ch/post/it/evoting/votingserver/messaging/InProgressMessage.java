@@ -84,8 +84,8 @@ public class InProgressMessage {
 		return detectedForAggregation;
 	}
 
-	public void setDetectedForAggregation(final boolean b) {
-		this.detectedForAggregation = b;
+	public void setDetectedForAggregation() {
+		this.detectedForAggregation = true;
 	}
 
 	public String getResponseMessageType() {

@@ -12,6 +12,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static org.mockito.Mockito.doAnswer;
 
 import java.io.UncheckedIOException;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -65,12 +66,12 @@ public class BroadcastIntegrationTestService {
 		doAnswer(invocation -> {
 			final Object[] args = invocation.getArguments();
 			final String correlationId = (String) args[0];
-			final int nodeId = (int) args[1];
+			final Set<Integer> nodes = (Set) args[1];
 
 			invocation.callRealMethod();
-			notifyRequestEvent(correlationId, nodeId);
+			nodes.forEach(nodeId -> notifyRequestEvent(correlationId, nodeId));
 			return null;
-		}).when(inProgressMessageService).storeRequest(Mockito.anyString(), Mockito.anyInt(), Mockito.anyString(), Mockito.anyString());
+		}).when(inProgressMessageService).storeRequests(Mockito.anyString(), Mockito.any(), Mockito.anyString(), Mockito.anyString());
 	}
 
 	private void notifyRequestEvent(final String correlationId, final int nodeId) {

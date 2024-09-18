@@ -74,7 +74,6 @@ public class PCCAllowListEntryService {
 	 * @param verificationCardSetId the verification card set id. Must be a valid UUID.
 	 * @return the pcc allow lists.
 	 */
-	@Transactional
 	public ImmutableList<PCCAllowListEntryEntity> getPCCAllowList(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
@@ -86,7 +85,6 @@ public class PCCAllowListEntryService {
 		return pccAllowList;
 	}
 
-	@Transactional
 	public boolean exists(final String verificationCardSetId, final String longVoteCastReturnCode) {
 		return pccAllowListEntryRepository.existsByPartialChoiceReturnCode(verificationCardSetId, longVoteCastReturnCode);
 	}

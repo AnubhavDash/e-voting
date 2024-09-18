@@ -12,7 +12,6 @@ import java.io.UncheckedIOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -45,7 +44,6 @@ public class MixnetInitialCiphertextsService {
 		this.mixnetInitialCiphertextsRepository = mixnetInitialCiphertextsRepository;
 	}
 
-	@Transactional
 	public void save(final String electionEventId, final String ballotBoxId,
 			final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput) {
 		validateUUID(electionEventId);
@@ -70,7 +68,6 @@ public class MixnetInitialCiphertextsService {
 		LOGGER.debug("Mixnet initial ciphertexts entity saved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 	}
 
-	@Transactional
 	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);

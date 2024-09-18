@@ -51,7 +51,7 @@ public class EncryptedVerifiableVoteService {
 		this.encryptedVerifiableVoteRepository = encryptedVerifiableVoteRepository;
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void save(final EncryptedVerifiableVote encryptedVerifiableVote) {
 		checkNotNull(encryptedVerifiableVote);
 
@@ -92,7 +92,7 @@ public class EncryptedVerifiableVoteService {
 		encryptedVerifiableVoteRepository.save(encryptedVerifiableVoteEntity);
 	}
 
-	@Transactional
+	@Transactional // Required due to the lazy loading of entities.
 	public EncryptedVerifiableVote getEncryptedVerifiableVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -110,7 +110,6 @@ public class EncryptedVerifiableVoteService {
 		return deserializeEncryptedVerifiableVote(encryptedVerifiableVoteEntity, encryptionGroup);
 	}
 
-	@Transactional
 	public ImmutableList<EncryptedVerifiableVote> getConfirmedVotes(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 

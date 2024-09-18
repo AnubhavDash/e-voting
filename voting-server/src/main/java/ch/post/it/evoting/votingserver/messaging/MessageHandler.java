@@ -48,6 +48,7 @@ public class MessageHandler {
 	private final InProgressMessageService inProgressMessageService;
 	private final EntityManager entityManager;
 	private final boolean enableAggregationCheck;
+	private final MessageHandler self;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
 
@@ -60,13 +61,16 @@ public class MessageHandler {
 			final InProgressMessageService inProgressMessageService,
 			final EntityManager entityManager,
 			@Value("${message-handler.enable-aggregation-check}")
-			final boolean enableAggregationCheck) {
+			final boolean enableAggregationCheck,
+			@Lazy
+			final MessageHandler messageHandler) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
 		this.entityManager = entityManager;
 		this.enableAggregationCheck = enableAggregationCheck;
+		this.self = messageHandler;
 	}
 
 	public String generateCorrelationId() {
@@ -75,7 +79,7 @@ public class MessageHandler {
 
 	/**
 	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
-	 * transaction.
+	 * transaction. The transaction is flushed before the message is sent.
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final String correlationId) {
@@ -85,7 +89,7 @@ public class MessageHandler {
 
 	/**
 	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
-	 * transaction.
+	 * transaction. The transaction is flushed before the message is sent.
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg) {
@@ -94,7 +98,7 @@ public class MessageHandler {
 
 	/**
 	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
-	 * transaction.
+	 * transaction. The transaction is flushed before the message is sent.
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final Integer nodeId) {
@@ -103,7 +107,7 @@ public class MessageHandler {
 
 	/**
 	 * As this method is transactional but contains a non-transactional operation (send to queue), it must be the last operation done in the current
-	 * transaction.
+	 * transaction. The transaction is flushed before the message is sent.
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final String correlationId, final Integer nodeId) {
@@ -128,12 +132,15 @@ public class MessageHandler {
 		final String requestMessageType = msg.getClass().getName();
 		final String contextId = configuration.contextIdExtractor().apply(msg);
 
-		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId, requestMessageType, contextId));
-
-		//ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
-		entityManager.flush();
+		inProgressMessageService.storeRequests(correlationId, nodes, requestMessageType, contextId);
 
 		final byte[] payload = serializer.serialize(msg).elements();
+
+		// Ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
+		entityManager.flush();
+		// Ensure that no unintentional changes to already flushed entities will be persisted later.
+		entityManager.clear();
+
 		// As this call is not transactional, it must be the last operation done in the current transaction.
 		mutlicastJmsTemplate.convertAndSend(CONTROL_COMPONENTS_ADDRESS, payload, jmsMessage -> {
 			jmsMessage.setJMSCorrelationID(correlationId);
@@ -149,7 +156,6 @@ public class MessageHandler {
 		return correlationId;
 	}
 
-	@Transactional
 	@JmsListener(destination = VOTING_SERVER_ADDRESS, containerFactory = "customFactory")
 	public <T, U> void onMessage(final Message message) throws JMSException {
 		checkNotNull(message);
@@ -168,13 +174,19 @@ public class MessageHandler {
 		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
 		final boolean aggregateResults = configuration.aggregateResponseResults();
 
+		self.processMessage(aggregateResults, correlationId, nodeId, messageBody, messageType, responseHandler, payload);
+	}
+
+	@Transactional
+	public <U> void processMessage(final boolean aggregateResults, final String correlationId, final int nodeId, final ImmutableByteArray messageBody,
+			final String messageType, final BiConsumer<String, ImmutableList<U>> responseHandler, final U payload) {
 		if (aggregateResults) {
 			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
 			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
 			if (enableAggregationCheck && count == NODE_IDS.size()) {
 				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
 				inProgressMessageService.setDetectedForAggregation(correlationId);
-				handleResponseForAggregatedMessages(correlationId, messageType);
+				self.handleResponseForAggregatedMessages(correlationId, messageType);
 			} else {
 				LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
 			}
@@ -207,10 +219,16 @@ public class MessageHandler {
 		checkState(payloads.size() == NODE_IDS.size(),
 				"The number of payloads does not correspond to the number of control component nodes");
 
-		responseHandler.accept(correlationId, payloads);
-		inProgressMessageService.removeInProgressMessages(correlationId);
+		self.handleResponse(correlationId, responseHandler, payloads);
 
 		LOGGER.info("Response for aggregated messages handled. [correlationId: {}]", correlationId);
+	}
+
+	@Transactional
+	public <U> void handleResponse(final String correlationId, final BiConsumer<String, ImmutableList<U>> responseHandler,
+			final ImmutableList<U> payloads) {
+		inProgressMessageService.removeInProgressMessages(correlationId);
+		responseHandler.accept(correlationId, payloads);
 	}
 
 	private Configuration<?, ?> getConfiguration(final String responseMessageType) {

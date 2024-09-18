@@ -147,6 +147,8 @@ public class ResponseCompletionService {
 
 		// Ensure the DB is up-to-date before executing non-transactional task (i.e. sending the message)
 		entityManager.flush();
+		// Ensure that no unintentional changes to already flushed entities will be persisted later.
+		entityManager.clear();
 
 		// As this call is not transactional, it must be the last operation done in the current transaction.
 		multicastJmsTemplate.convertAndSend(BROADCAST_TOPIC_EXCHANGE, payload, jmsMessage -> {

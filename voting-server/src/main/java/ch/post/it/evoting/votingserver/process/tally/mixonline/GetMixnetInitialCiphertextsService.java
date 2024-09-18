@@ -65,7 +65,7 @@ public class GetMixnetInitialCiphertextsService {
 
 		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
 
-		controlComponentVotesHashPayloads.forEach(mixnetPayloadService::saveControlComponentVotesHashPayload);
+		mixnetPayloadService.saveControlComponentVotesHashPayloads(controlComponentVotesHashPayloads);
 
 		mixDecryptOnlineService.onRequest(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
 	}

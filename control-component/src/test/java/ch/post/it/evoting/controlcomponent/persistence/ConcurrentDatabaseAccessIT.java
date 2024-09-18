@@ -176,7 +176,7 @@ class ConcurrentDatabaseAccessIT {
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 
-				ballotBox.setMixed(true);
+				ballotBox.setMixed();
 				ballotBoxRepository.save(ballotBox);
 				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {
@@ -193,7 +193,7 @@ class ConcurrentDatabaseAccessIT {
 				awaitOneSecondWithRuntimeException(checkLatch);
 				awaitOneSecondWithRuntimeException(saveLatch);
 
-				ballotBox.setMixed(false);
+				ballotBox.setMixed();
 				ballotBoxRepository.save(ballotBox);
 				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {

@@ -13,11 +13,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
@@ -49,7 +49,8 @@ public class VerificationCardService {
 		this.verificationCardRepository = verificationCardRepository;
 	}
 
-	@Transactional
+	@VisibleForTesting
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public VerificationCardEntity save(final VerificationCard verificationCard) {
 		checkNotNull(verificationCard);
 
@@ -58,7 +59,7 @@ public class VerificationCardService {
 		return verificationCardRepository.save(verificationCardEntity);
 	}
 
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void saveAll(final ImmutableList<VerificationCard> verificationCards) {
 		checkNotNull(verificationCards);
 
@@ -69,7 +70,6 @@ public class VerificationCardService {
 		verificationCardRepository.saveAll(verificationCardEntities);
 	}
 
-	@Transactional(isolation = Isolation.SERIALIZABLE)
 	public boolean existsNone(final ImmutableList<String> verificationCardIds) {
 		final Set<String> ids = checkNotNull(verificationCardIds).stream()
 				.map(Validations::validateUUID)
@@ -78,7 +78,6 @@ public class VerificationCardService {
 		return !verificationCardRepository.existsByVerificationCardIdIn(ids);
 	}
 
-	@Transactional
 	public int countNumberOfVotingCards(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 		validateUUID(electionEventId);
@@ -87,7 +86,7 @@ public class VerificationCardService {
 				verificationCardSetId, electionEventId);
 	}
 
-	@Transactional
+	@Transactional // Required due to the lazy loading of entities.
 	public VerificationCard getVerificationCard(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -112,7 +111,6 @@ public class VerificationCardService {
 		return new VerificationCard(verificationCardEntity.getVerificationCardId(), verificationCardSetId, verificationCardPublicKey);
 	}
 
-	@Transactional
 	public VerificationCardEntity getVerificationCardEntity(final String verificationCardId) {
 		validateUUID(verificationCardId);
 

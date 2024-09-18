@@ -11,6 +11,7 @@ import java.math.BigInteger;
 import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
@@ -67,6 +68,7 @@ public class CreateLCCShareAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
+	@Transactional
 	public CreateLCCShareOutput createLCCShare(final CreateLCCShareContext context, final CreateLCCShareInput input) {
 		checkNotNull(context);
 		checkNotNull(input);

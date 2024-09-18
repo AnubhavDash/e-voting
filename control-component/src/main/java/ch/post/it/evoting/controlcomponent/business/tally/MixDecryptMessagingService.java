@@ -13,6 +13,7 @@ import java.security.SignatureException;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -49,6 +50,7 @@ public class MixDecryptMessagingService {
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
+	@Transactional
 	public MixDecryptOnlineResponsePayload generateMixDecryptOnlineResponsePayload(
 			final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
 		checkNotNull(mixDecryptOnlineRequestPayload);

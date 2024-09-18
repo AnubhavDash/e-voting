@@ -7,12 +7,11 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.data.repository.CrudRepository;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 
-@Transactional(propagation = Propagation.MANDATORY)
+@Transactional(readOnly = true)
 public interface VerificationCardRepository extends CrudRepository<VerificationCardEntity, Long> {
 
 	Optional<VerificationCardEntity> findByVerificationCardId(final String verificationCardId);

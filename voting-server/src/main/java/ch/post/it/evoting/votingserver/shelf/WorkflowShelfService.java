@@ -6,7 +6,6 @@ package ch.post.it.evoting.votingserver.shelf;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
@@ -29,7 +28,6 @@ public class WorkflowShelfService {
 	 * @param data the data to be shelved.
 	 * @param <T>  the type of the data
 	 */
-	@Transactional
 	public <T> void pushToShelf(final String id, final T data) {
 		checkNotNull(id);
 		checkNotNull(data);
@@ -49,7 +47,6 @@ public class WorkflowShelfService {
 	 * @param <T>   the type of the data
 	 * @return the data
 	 */
-	@Transactional
 	public <T> T pullFromShelf(final String id, final Class<T> clazz) {
 		checkNotNull(id);
 		checkNotNull(clazz);
@@ -57,8 +54,10 @@ public class WorkflowShelfService {
 		final WorkflowShelfEntity entity = repository.findById(id)
 				.orElseThrow(() -> new IllegalStateException(String.format("No shelf with this correlationId. [id: %s]", id)));
 
+		final T deserialize = serializer.deserialize(entity.getShelfData(), clazz);
+
 		repository.deleteById(id);
 
-		return serializer.deserialize(entity.getShelfData(), clazz);
+		return deserialize;
 	}
 }

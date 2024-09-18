@@ -29,17 +29,17 @@ public class LVCCAllowListEntryService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LVCCAllowListEntryService.class);
 
-	private final LVCCAllowListEntryRepository castReturnCodeRepository;
+	private final LVCCAllowListEntryRepository lvccAllowListEntryRepository;
 	private final int batchSize;
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	public LVCCAllowListEntryService(
-			final LVCCAllowListEntryRepository castReturnCodeRepository,
+			final LVCCAllowListEntryRepository lvccAllowListEntryRepository,
 			@Value("${spring.jpa.properties.hibernate.jdbc.batch_size}")
 			final int batchSize) {
-		this.castReturnCodeRepository = castReturnCodeRepository;
+		this.lvccAllowListEntryRepository = lvccAllowListEntryRepository;
 		this.batchSize = batchSize;
 	}
 
@@ -56,7 +56,7 @@ public class LVCCAllowListEntryService {
 			final LVCCAllowListEntryEntity longVoteCastReturnCode = iterator.next();
 			entities.add(longVoteCastReturnCode);
 			if (entities.size() == batchSize || !iterator.hasNext()) {
-				castReturnCodeRepository.saveAll(entities);
+				lvccAllowListEntryRepository.saveAll(entities);
 				entityManager.flush();
 				entityManager.clear();
 				entities = new ArrayList<>(batchSize);
@@ -67,15 +67,13 @@ public class LVCCAllowListEntryService {
 				castReturnCodeEntities.get(0).getVerificationCardSetEntity().getVerificationCardSetId());
 	}
 
-	@Transactional
 	public ImmutableList<LVCCAllowListEntryEntity> getLongVoteCastReturnCodeEntities(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		return ImmutableList.from(castReturnCodeRepository.findAllByVerificationCardSetId(verificationCardSetId));
+		return ImmutableList.from(lvccAllowListEntryRepository.findAllByVerificationCardSetId(verificationCardSetId));
 	}
 
-	@Transactional
 	public boolean exists(final String verificationCardSetId, final String longVoteCastReturnCode) {
-		return castReturnCodeRepository.existsByLongVoteCastReturnCode(verificationCardSetId, longVoteCastReturnCode);
+		return lvccAllowListEntryRepository.existsByLongVoteCastReturnCode(verificationCardSetId, longVoteCastReturnCode);
 	}
 }

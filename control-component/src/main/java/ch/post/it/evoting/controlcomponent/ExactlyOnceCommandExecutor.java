@@ -54,7 +54,7 @@ public class ExactlyOnceCommandExecutor {
 	 * @throws NullPointerException  if the exactlyOnceCommand is null.
 	 * @throws IllegalStateException if the request could not be processed correctly.
 	 */
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRES_NEW) // Ensure all processing is atomically executed in its own transaction.
 	public <T> ImmutableByteArray process(final ExactlyOnceCommand<T> exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
 		final LocalDateTime requestDateTime = LocalDateTime.now();

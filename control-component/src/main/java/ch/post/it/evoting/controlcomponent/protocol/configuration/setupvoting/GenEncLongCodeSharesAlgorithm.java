@@ -15,6 +15,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.Streams;
 
@@ -59,6 +60,7 @@ public class GenEncLongCodeSharesAlgorithm {
 	 * @throws IllegalArgumentException if any of the voting cards has already been generated.
 	 */
 	@SuppressWarnings("java:S117")
+	@Transactional
 	public GenEncLongCodeSharesOutput genEncLongCodeShares(final GenEncLongCodeSharesContext context, final GenEncLongCodeSharesInput input) {
 		checkNotNull(context);
 		checkNotNull(input);

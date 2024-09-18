@@ -18,7 +18,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -50,7 +49,7 @@ public class AggregatorService {
 				.collect(Collectors.groupingBy(InProgressMessage::getCorrelationId, toImmutableList()));
 	}
 
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional
 	public void aggregateInProgressMessage(final String correlationId, final String messageType) {
 		checkNotNull(correlationId);
 		checkNotNull(messageType);
@@ -70,7 +69,6 @@ public class AggregatorService {
 		LOGGER.debug("Message information for aggregation sent through the queue. [correlationId: {}].", correlationId);
 	}
 
-	@Transactional
 	@JmsListener(destination = AGGREGATED_MESSAGE_QUEUE, containerFactory = "customFactory")
 	public void onMessageReceived(final Message message) throws JMSException {
 		checkNotNull(message);

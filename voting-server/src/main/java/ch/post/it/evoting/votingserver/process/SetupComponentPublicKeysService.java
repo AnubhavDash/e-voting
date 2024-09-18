@@ -79,7 +79,7 @@ public class SetupComponentPublicKeysService {
 	 * @param setupComponentPublicKeysPayload the request payload. Must be non null.
 	 * @throws NullPointerException if {@code setupComponentPublicKeysPayload} is null.
 	 */
-	@Transactional
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void saveSetupComponentPublicKeys(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);
 		verifyPayloadSignature(setupComponentPublicKeysPayload);
@@ -134,7 +134,8 @@ public class SetupComponentPublicKeysService {
 	 * @throws IllegalArgumentException if the size of the list of setup component public keys is not the size of
 	 *                                  {@link ControlComponentConstants#NODE_IDS}.
 	 */
-	public void onResponse(final String correlationId, final ImmutableList<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloads) {
+	public void onResponse(final String correlationId,
+			final ImmutableList<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(setupComponentPublicKeysResponsePayloads);
 
@@ -153,7 +154,6 @@ public class SetupComponentPublicKeysService {
 	 * @return the voting client public keys.
 	 * @throws FailedValidationException if {@code electionEventId} is not valid.
 	 */
-	@Transactional
 	public VotingClientPublicKeys getVotingClientPublicKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -271,8 +271,8 @@ public class SetupComponentPublicKeysService {
 		}
 
 		return new SetupComponentPublicKeysEntity(electionEventEntity, serializedCombinedControlComponentPublicKeys,
-				serializedElectoralBoardPublicKey,
-				serializedElectoralBoardSchnorrProofs, serializedElectionPublicKey, serializedChoiceReturnCodesPublicKey);
+				serializedElectoralBoardPublicKey, serializedElectoralBoardSchnorrProofs, serializedElectionPublicKey,
+				serializedChoiceReturnCodesPublicKey);
 	}
 
 }
