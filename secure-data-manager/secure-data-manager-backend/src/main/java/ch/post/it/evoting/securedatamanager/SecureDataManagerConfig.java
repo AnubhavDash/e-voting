@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
@@ -241,9 +243,20 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	ExecutorService fixedThreadExecutorService() {
-		final int numberOfThreads = 20;
-		return Executors.newFixedThreadPool(numberOfThreads);
+	ExecutorService fixedThreadExecutorService(
+			@Value("${fixed-thread-pool.available-processors-usage-rate}")
+			final double availableProcessorsUsageRate) {
+		checkArgument(0 < availableProcessorsUsageRate && availableProcessorsUsageRate <= 1,
+				"Property 'fixed-thread-pool.available-processors-usage-rate' must be in the range (0, 1]. [Current: %s]",
+				availableProcessorsUsageRate);
+
+		final int availableProcessors = Runtime.getRuntime().availableProcessors();
+		final int numberOfThreads = Integer.max(1, (int) (availableProcessors * availableProcessorsUsageRate));
+
+		final ExecutorService executorService = Executors.newFixedThreadPool(numberOfThreads);
+
+		LOGGER.debug("Created fixed thread pool executor with {} threads.", numberOfThreads);
+		return executorService;
 	}
 
 	@Bean
