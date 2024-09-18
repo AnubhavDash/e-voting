@@ -9,7 +9,7 @@ ARG FLYWAY_URL
 RUN wget -O /tmp/flyway.tar.gz ${FLYWAY_URL}
 RUN mkdir /flyway && tar -xzf /tmp/flyway.tar.gz -C /flyway
 
-FROM postgres:15.4
+FROM postgres:16.4
 COPY --from=builder /flyway /flyway/
 
 RUN mv /flyway/flyway-* /flyway/flyway-commandline && \
