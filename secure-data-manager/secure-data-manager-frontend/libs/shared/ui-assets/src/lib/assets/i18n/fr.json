@@ -530,8 +530,8 @@
 					}
 				},
 				"mode": "Mode du Secure Data Manager",
-				"onlineHost": "Hôte du portail de vote (mode ONLINE uniquement)",
-				"votingServerUrl": "URL du voting server (mode ONLINE uniquement)",
+				"voterPortalHost": "URL du portail de vote",
+				"votingServerHost": "URL du voting server",
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
 				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
 			},

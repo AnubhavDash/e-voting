@@ -530,8 +530,8 @@
 					}
 				},
 				"mode": "Mode of the Secure Data Manager",
-				"onlineHost": "Voter Portal URL (ONLINE Mode only)",
-				"votingServerUrl": "Voting Server URL (ONLINE Mode only)",
+				"voterPortalHost": "Voter Portal URL",
+				"votingServerHost": "Voting Server URL",
 				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
 				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)"
 			},

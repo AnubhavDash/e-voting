@@ -118,7 +118,7 @@ public class VerificationCardSetComputeService {
 								verificationCardSetId))
 				.get()
 				.uri(uriBuilder -> uriBuilder.path(
-								"/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/queuedcomputechunkids")
+								"api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/queuedcomputechunkids")
 						.build(electionEventId, verificationCardSetId))
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()

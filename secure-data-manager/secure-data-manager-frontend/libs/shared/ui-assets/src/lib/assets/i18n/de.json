@@ -530,8 +530,8 @@
 					}
 				},
 				"mode": "Modus des Secure Data Managers",
-				"onlineHost": "URL des Wahl- und Abstimmungsportals (nur ONLINE-Modus)",
-				"votingServerUrl": "URL des Voting Servers (NUR ONLINE-Modus)",
+				"voterPortalHost": "URL des Wahl- und Abstimmungsportals",
+				"votingServerHost": "URL des Voting Servers",
 				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)"
 			},

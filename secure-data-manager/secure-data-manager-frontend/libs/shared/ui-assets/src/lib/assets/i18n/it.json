@@ -529,8 +529,8 @@
 					}
 				},
 				"mode": "Modalità del SDM",
-				"onlineHost": "URL del portale dei votanti (solo modalità ONLINE)",
-				"votingServerUrl": "URL del Server di Voto (solo modalità ONLINE)",
+				"voterPortalHost": "URL del portale dei votanti",
+				"votingServerHost": "URL del Server di Voto",
 				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
 				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)"
 			},

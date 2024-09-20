@@ -52,7 +52,7 @@
 			<div class="card-body">
 				<div class="mb-3">
 					<p id="existingModes">{{ 'manageSettings.properties.overallSection.mode' | translate }}</p>
-					<p class="fs-5 mt-2 ms-3">{{mode.value}}</p>
+					<p class="fs-5 mt-2 ms-3">{{ mode.value }}</p>
 					<input type="hidden" formControlName="mode" id="modeInput"/>
 				</div>
 				<div class="mb-3">
@@ -83,8 +83,13 @@
 				<ng-container *ngIf="mode.value === 'ONLINE'">
 					<div class="mb-3">
 						<label class="form-label"
-							   for="onlineHostInput">{{ 'manageSettings.properties.overallSection.onlineHost' | translate }}</label>
-						<input class="form-control form-control" formControlName="onlineHost" id="onlineHostInput" type="text"/>
+							   for="voterPortalHostInput">{{ 'manageSettings.properties.overallSection.voterPortalHost' | translate }}</label>
+						<input class="form-control form-control" formControlName="voterPortalHost" id="voterPortalHostInput" type="text"/>
+					</div>
+					<div class="mb-3">
+						<label class="form-label"
+							   for="votingServerHostInput">{{ 'manageSettings.properties.overallSection.votingServerHost' | translate }}</label>
+						<input class="form-control form-control" formControlName="votingServerHost" id="votingServerHostInput" type="text"/>
 					</div>
 					<div class="mb-3">
 						<label class="form-label"

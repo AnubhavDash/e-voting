@@ -30,24 +30,16 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 public class UploadController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadController.class);
 
-	private final String voterPortalHost;
-	private final String voterPortalHostToReplace;
-	private final String voterPortalUrlSuffix;
+	private final String voterPortalUrl;
 	private final UploadService uploadService;
 	private final ElectionEventService electionEventService;
 
 	public UploadController(
-			@Value("${voter.portal.host}")
-			final String voterPortalHost,
-			@Value("${voter.portal.host.to.replace}")
-			final String voterPortalHostToReplace,
-			@Value("${voter.portal.url.suffix}")
-			final String voterPortalUrlSuffix,
+			@Value("${voter-portal.url}")
+			final String voterPortalUrl,
 			final UploadService uploadService,
 			final ElectionEventService electionEventService) {
-		this.voterPortalHost = checkNotNull(voterPortalHost);
-		this.voterPortalHostToReplace = checkNotNull(voterPortalHostToReplace);
-		this.voterPortalUrlSuffix = checkNotNull(voterPortalUrlSuffix);
+		this.voterPortalUrl = checkNotNull(voterPortalUrl);
 		this.uploadService = uploadService;
 		this.electionEventService = electionEventService;
 	}
@@ -55,8 +47,7 @@ public class UploadController {
 	@PostMapping()
 	public void uploadConfiguration(
 			@RequestBody
-			final int day
-	) {
+			final int day) {
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		final WorkflowStep uploadConfigurationStep = WorkflowStep.getUploadConfigurationStep(day);
@@ -69,15 +60,13 @@ public class UploadController {
 	}
 
 	/**
-	 * Returns the voter portal URL.
+	 * Returns the voter portal URL after upload of day 2.
 	 */
 	@GetMapping(value = "voter-portal-url", produces = "application/json")
 	public URI getVoterPortalUrl() throws URISyntaxException {
 		final String electionEventId = electionEventService.findElectionEventId();
 
-		final String voterPortalUrlPrefix = voterPortalHost.replace(voterPortalHostToReplace, "");
-
-		return new URI(voterPortalUrlPrefix + voterPortalUrlSuffix + electionEventId);
+		return new URI(voterPortalUrl + electionEventId);
 	}
 
 }
