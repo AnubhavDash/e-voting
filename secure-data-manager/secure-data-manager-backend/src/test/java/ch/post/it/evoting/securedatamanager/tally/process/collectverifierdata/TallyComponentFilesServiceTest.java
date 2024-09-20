@@ -103,8 +103,7 @@ class TallyComponentFilesServiceTest {
 
 		when(ballotBoxRepositoryMock.listByElectionEvent(ELECTION_EVENT_ID)).thenReturn(Files.readString(testFolderPath.resolve("ballotBoxes.json")));
 
-		final TallyComponentDecryptService tallyComponentDecryptService = new TallyComponentDecryptService(evotingConfigService);
-		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentDecryptService, tallyComponentEch0222Service, evotingConfigService,
+		tallyComponentFilesService = new TallyComponentFilesService(tallyComponentEch0222Service, evotingConfigService,
 				ballotBoxRepositoryMock, tallyComponentVotesService);
 	}
 
