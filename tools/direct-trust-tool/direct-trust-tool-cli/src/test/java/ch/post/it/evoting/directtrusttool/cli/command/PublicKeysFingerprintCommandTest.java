@@ -1,0 +1,75 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.directtrusttool.cli.command;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.NONE;
+
+import java.util.Collections;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
+import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
+
+import picocli.CommandLine;
+
+@SpringBootTest(webEnvironment = NONE, classes = DirectTrustToolCliApplication.class)
+class PublicKeysFingerprintCommandTest {
+
+	@MockBean
+	KeystoresDownloadService keystoresDownloadService;
+
+	@Autowired
+	CommandLine.IFactory factory;
+
+	@Autowired
+	PublicKeysFingerprintCommand publicKeysFingerprintCommand;
+
+	@AfterEach
+	void tearDown() {
+		Mockito.reset(keystoresDownloadService);
+	}
+
+	@Test
+	void testPublicKeysFingerprintWithDefaultSession() {
+		// given
+		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
+		final String expectedSessionId = "00000000000000000000000000000000";
+
+		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(Collections.emptyMap());
+
+		// when
+		final int exitCode = new CommandLine(publicKeysFingerprintCommand, factory).execute();
+
+		// then
+		assertEquals(0, exitCode);
+		then(keystoresDownloadService).should().extractFingerprints(expectedSessionId);
+	}
+
+	@Test
+	void testPublicKeysFingerprintWithCustomSession() {
+		// given
+		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
+		final String expectedSessionId = "11111111111111111111111111111111";
+
+		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(Collections.emptyMap());
+
+		// when
+		final int exitCode = new CommandLine(publicKeysFingerprintCommand, factory)
+				.execute("--session-id", expectedSessionId);
+
+		// then
+		assertEquals(0, exitCode);
+		then(keystoresDownloadService).should().extractFingerprints(expectedSessionId);
+	}
+}
