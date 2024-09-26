@@ -3,7 +3,7 @@
 #
 
 # Prefilter the available components
-# Available components: canton, sdm_config, sdm_tally, voting_server, control_component_1, control_component_2, control_component_3, control_component_4, verifier, printing_component
+# Available components: canton, sdm_config, sdm_tally, voting_server, control_component_1, control_component_2, control_component_3, control_component_4, verifier, printing_component, dispute_resolver
 # See the class ch.post.it.evoting.evotinglibraries.domain.signature.Alias
 app:
   component:
