@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
+import {Injectable, inject} from '@angular/core';
 import {Actions, concatLatestFrom, createEffect, ofType} from '@ngrx/effects';
 import {Store} from '@ngrx/store';
 import {BackendService} from '@vp/data-access';
@@ -10,20 +10,25 @@ import {
 	AuthenticateVoterResponseForSentVote,
 	AuthenticateVoterResponseForUnsentVote,
 	BackendError,
+	SharedState,
 	VotingCardState,
 } from '@vp/util-types';
 import {from, merge, of} from 'rxjs';
 import {catchError, exhaustMap, filter, map, share} from 'rxjs/operators';
-import {LegalTermsActions, ReviewActions, SharedActions, StartVotingActions, VerifyActions,} from '../actions/shared-state.actions';
+import {LegalTermsActions, ReviewActions, SharedActions, StartVotingActions, VerifyActions,} from '@vp/ui-state';
 import {catchConnectionError} from '../operators/catch-connection-error.operator';
 
 import * as SharedOperators from '../operators/shared-state.operators';
-import * as SharedReducers from '../reducer/shared-state.reducer';
 import * as SharedSelectors from '../selectors/shared-state.selectors';
 import {ConfigurationService} from '@vp/ui-services';
 
 @Injectable()
 export class SharedStateEffects {
+	private readonly actions$ = inject(Actions);
+	private readonly store = inject<Store<SharedState>>(Store);
+	private readonly backendService = inject(BackendService);
+	private readonly configuration = inject(ConfigurationService);
+
 
 	clearBackendError$ = createEffect(() =>
 		this.actions$.pipe(
@@ -53,18 +58,24 @@ export class SharedStateEffects {
 			filter((response): response is AuthenticateVoterResponseForUnsentVote => {
 				return response.votingCardState === VotingCardState.Initial;
 			}),
-			map(({voteTexts, electionTexts, writeInAlphabet}) => StartVotingActions.textsLoaded({voteTexts, electionTexts, writeInAlphabet}))
+			map(({votesTexts, electionsTexts, writeInAlphabet}) => {
+				return StartVotingActions.textsLoaded({
+					votesTexts: votesTexts,
+					electionsTexts: electionsTexts,
+					writeInAlphabet
+				});
+			})
 		);
 
-		const choiceReturnCodesLoaded$ = authenticateVoter$.pipe(
+		const shortChoiceReturnCodesLoaded$ = authenticateVoter$.pipe(
 			filter((response): response is AuthenticateVoterResponseForSentVote => {
 				return response.votingCardState === VotingCardState.Sent;
 			}),
-			map(({choiceReturnCodes, voteTexts, electionTexts, writeInAlphabet}) => {
-				return StartVotingActions.choiceReturnCodesLoaded({
-					choiceReturnCodes,
-					voteTexts,
-					electionTexts,
+			map(({shortChoiceReturnCodes, votesTexts, electionsTexts, writeInAlphabet}) => {
+				return StartVotingActions.shortChoiceReturnCodesLoaded({
+					shortChoiceReturnCodes,
+					votesTexts: votesTexts,
+					electionsTexts: electionsTexts,
 					writeInAlphabet
 				});
 			})
@@ -83,7 +94,7 @@ export class SharedStateEffects {
 
 		return merge(
 			textsLoaded$,
-			choiceReturnCodesLoaded$,
+			shortChoiceReturnCodesLoaded$,
 			voteCastReturnCodeLoaded$,
 			authenticationFailed$
 		);
@@ -96,8 +107,8 @@ export class SharedStateEffects {
 			]),
 			exhaustMap(([_action, answers]) =>
 				from(this.backendService.sendVote(answers)).pipe(
-					map((choiceReturnCodes) =>
-						ReviewActions.sealedVoteLoaded({choiceReturnCodes})
+					map((shortChoiceReturnCodes) =>
+						ReviewActions.sealedVoteLoaded({shortChoiceReturnCodes})
 					),
 					catchConnectionError(this.configuration.requestTimeout.sendVote),
 					catchError((error) =>
@@ -121,12 +132,4 @@ export class SharedStateEffects {
 			)
 		)
 	);
-
-	constructor(
-		private readonly actions$: Actions,
-		private readonly store: Store<SharedReducers.SharedState>,
-		private readonly backendService: BackendService,
-		private readonly configuration: ConfigurationService
-	) {
-	}
 }

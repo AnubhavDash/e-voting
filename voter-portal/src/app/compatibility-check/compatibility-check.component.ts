@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {BackendService} from "@vp/data-access";
 import {from, Observable} from "rxjs";
 import {map, take} from "rxjs/operators";
@@ -11,9 +11,11 @@ import {map, take} from "rxjs/operators";
 	templateUrl: './compatibility-check.component.html',
 })
 export class CompatibilityCheckComponent {
+	private readonly backendService = inject(BackendService);
+
 	isBrowserCompatible$: Observable<boolean>;
 
-	constructor(private readonly backendService: BackendService) {
+	constructor() {
 		this.isBrowserCompatible$ = from(this.backendService.isBrowserCompatible()).pipe(
 			take(1),
 			map(isBrowserCompatible => isBrowserCompatible)

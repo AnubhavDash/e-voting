@@ -17,12 +17,12 @@ import {StoreDevtoolsModule} from '@ngrx/store-devtools';
 import {TranslateCompiler, TranslateLoader, TranslateModule,} from '@ngx-translate/core';
 import {TranslateHttpLoader} from '@ngx-translate/http-loader';
 import {environment} from '@vp/data-access';
-import {ChooseModule} from '@vp/step-choose';
+import {ChooseModule} from '@vp/new-step-choose';
 import {ConfirmModule} from '@vp/step-confirm';
 import {LegalTermsModule} from '@vp/step-legal-terms';
-import {ReviewModule} from '@vp/step-review';
+import {ReviewModule} from '@vp/new-step-review';
 import {StartVotingModule} from '@vp/step-start-voting';
-import {VerifyModule} from '@vp/step-verify';
+import {VerifyModule} from '@vp/new-step-verify';
 import {UiComponentsModule} from '@vp/ui-components';
 import {ConfigurationService, SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n, SwpTranslateCompiler,} from '@vp/ui-services';
 import {metaReducers} from '@vp/ui-state';
@@ -72,7 +72,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 			defaultLanguage:
 				environment.availableLanguages
 					.map((l) => l.id)
-					.find((l) => navigator.language.includes(l)) || 'de',
+					.find((l) => navigator.language.includes(l)) || environment.defaultLang,
 			loader: {
 				provide: TranslateLoader,
 				useFactory: HttpLoaderFactory,
@@ -104,10 +104,11 @@ export function HttpLoaderFactory(http: HttpClient) {
 			deps: [ConfigurationService],
 			multi: true,
 		},
-		{ provide: NgbDateAdapter, useClass: SwpDateAdapter },
-		{ provide: NgbDateParserFormatter, useClass: SwpDateParserFormatter },
-		{ provide: NgbDatepickerI18n, useClass: SwpDatepickerI18n }
+		{provide: NgbDateAdapter, useClass: SwpDateAdapter},
+		{provide: NgbDateParserFormatter, useClass: SwpDateParserFormatter},
+		{provide: NgbDatepickerI18n, useClass: SwpDatepickerI18n},
 	],
 	bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule {
+}

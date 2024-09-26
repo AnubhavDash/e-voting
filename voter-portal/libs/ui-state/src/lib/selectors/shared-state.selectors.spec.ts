@@ -1,9 +1,9 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ElectionTexts, VoteTexts} from '@vp/util-types';
+import {ElectionTexts, Eligibility, SharedState, VoteTexts} from '@vp/util-types';
 import * as SharedStateSelectors from '@vp/ui-state';
-import {initialState, SharedState} from '@vp/ui-state';
+import {initialState} from '@vp/ui-state';
 
 describe('SharedState Selectors', () => {
 	let state: SharedState;
@@ -12,7 +12,7 @@ describe('SharedState Selectors', () => {
 		state = {
 			...initialState,
 			error: null,
-			voteTexts: [
+			votesTexts: [
 				{
 					voteIdentification: "ch_test",
 					domainOfInfluence: "doid-ch1-mu",
@@ -76,7 +76,7 @@ describe('SharedState Selectors', () => {
 					]
 				}
 			],
-			electionTexts: [
+			electionsTexts: [
 				{
 					electionGroupIdentification: "majorz_test",
 					domainOfInfluence: "doid-ct1-mu",
@@ -101,7 +101,7 @@ describe('SharedState Selectors', () => {
 								{
 									candidateIdentification: "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
 									position: 1,
-									eligibility: "EXPLICIT",
+									eligibility: Eligibility.EXPLICIT,
 									displayCandidateLine1: {
 										DE: "1 Rot Doris Rote Partei",
 										FR: "1 Rot Doris Rote Partei",
@@ -118,7 +118,7 @@ describe('SharedState Selectors', () => {
 								{
 									candidateIdentification: "b5c605ec-9398-41d9-b934-006c548381c3",
 									position: 2,
-									eligibility: "EXPLICIT",
+									eligibility: Eligibility.EXPLICIT,
 									displayCandidateLine1: {
 										DE: "2 Gelb Henry Gelbe Partei",
 										FR: "2 Gelb Henry Gelbe Partei",
@@ -133,6 +133,7 @@ describe('SharedState Selectors', () => {
 									}
 								}
 							],
+							lists: [],
 							emptyList: {
 								listIdentification: "ca127938-5e2f-372f-8a4e-a0cb1da35b3b",
 								listDescription: {
@@ -173,20 +174,20 @@ describe('SharedState Selectors', () => {
 		};
 	});
 
-	it('getVoteTexts() should return the list of VoteTexts', () => {
-		const voteTexts: VoteTexts[] = <VoteTexts[]>(
-			SharedStateSelectors.getVoteTexts.projector(state)
+	it('getVotesTexts() should return the list of VoteTexts', () => {
+		const votesTexts: VoteTexts[] = <VoteTexts[]>(
+			SharedStateSelectors.getVotesTexts.projector(state)
 		);
 
-		expect(voteTexts.length).toBe(1);
+		expect(votesTexts.length).toBe(1);
 	});
 
-	it('getElectionTexts() should return the list of ElectionTexts', () => {
-		const electionTexts: ElectionTexts[] = <ElectionTexts[]>(
-			SharedStateSelectors.getElectionTexts.projector(state)
+	it('getElectionsTexts() should return the list of ElectionTexts', () => {
+		const electionsTexts: ElectionTexts[] = <ElectionTexts[]>(
+			SharedStateSelectors.getElectionsTexts.projector(state)
 		);
 
-		expect(electionTexts.length).toBe(1);
+		expect(electionsTexts.length).toBe(1);
 	});
 
 	it('getLoading() should return the current "loading" status', () => {

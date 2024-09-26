@@ -17,7 +17,8 @@ export function getSelectedWriteIns(voterAnswers: VoterAnswers): ImmutableArray<
 	const selectedWriteIns: ImmutableArray<string> = ImmutableArray.from(voterAnswers.electionAnswers
 		.flatMap(electionAnswers => electionAnswers.electionsInformation)
 		.flatMap(electionInformationAnswers => electionInformationAnswers.chosenWriteInCandidates ?? [])
-		.map(chosenWriteInCandidate => chosenWriteInCandidate.writeIn));
+		.map(chosenWriteInCandidate => chosenWriteInCandidate.writeIn)
+		.filter(writeIn => writeIn !== null));
 
 	checkArgument(selectedWriteIns.every(s_i_hat => !s_i_hat.includes(LATIN_ALPHABET.get(0))),
 		`All selected write-in options must not contain the rank 0 character. [rank 0 character: ${LATIN_ALPHABET.get(0)}]`);

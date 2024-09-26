@@ -1,14 +1,17 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
+import {Injectable, inject} from '@angular/core';
 import {Router} from '@angular/router';
 import {Actions, createEffect, ofType} from '@ngrx/effects';
 import {tap} from 'rxjs/operators';
-import {ChooseActions, LegalTermsActions, ReviewActions, SharedActions, StartVotingActions, VerifyActions,} from '../actions/shared-state.actions';
+import {ChooseActions, LegalTermsActions, ReviewActions, SharedActions, StartVotingActions, VerifyActions,} from '@vp/ui-state';
 
 @Injectable()
 export class NavigationEffects {
+	private readonly actions$ = inject(Actions);
+	private readonly router = inject(Router);
+
 	navigateToStartVoting$ = createEffect(
 		() =>
 			this.actions$.pipe(
@@ -50,7 +53,7 @@ export class NavigationEffects {
 			this.actions$.pipe(
 				ofType(
 					ReviewActions.sealedVoteLoaded,
-					StartVotingActions.choiceReturnCodesLoaded
+					StartVotingActions.shortChoiceReturnCodesLoaded
 				),
 				tap(() => {
 					this.router.navigate(['/verify']).then((_) => {
@@ -74,10 +77,4 @@ export class NavigationEffects {
 			),
 		{dispatch: false}
 	);
-
-	constructor(
-		private readonly actions$: Actions,
-		private readonly router: Router
-	) {
-	}
 }

@@ -7,7 +7,7 @@ import {RouterTestingModule} from '@angular/router/testing';
 import {provideMockActions} from '@ngrx/effects/testing';
 import {Action} from '@ngrx/store';
 import {Observable, of} from 'rxjs';
-import {ReviewActions, StartVotingActions,} from '../actions/shared-state.actions';
+import {ReviewActions, StartVotingActions,} from '@vp/ui-state';
 
 import {NavigationEffects} from './navigation.effects';
 
@@ -28,8 +28,8 @@ describe('NavigationEffects', () => {
 
 	it('should navigate to the start voting page after a logout', () => {
 		actions$ = of(StartVotingActions.textsLoaded({
-			voteTexts: [],
-			electionTexts: [],
+			votesTexts: [],
+			electionsTexts: [],
 			writeInAlphabet: '',
 		}));
 		effects.navigateToChoose$.subscribe();
@@ -38,8 +38,8 @@ describe('NavigationEffects', () => {
 
 	it('should navigate to the start voting page after the legal terms have been agreed', () => {
 		actions$ = of(StartVotingActions.textsLoaded({
-			voteTexts: [],
-			electionTexts: [],
+			votesTexts: [],
+			electionsTexts: [],
 			writeInAlphabet: '',
 		}));
 		effects.navigateToChoose$.subscribe();
@@ -48,8 +48,8 @@ describe('NavigationEffects', () => {
 
 	it('should navigate to the choose page after the ballot has been loaded', () => {
 		actions$ = of(StartVotingActions.textsLoaded({
-			voteTexts: [],
-			electionTexts: [],
+			votesTexts: [],
+			electionsTexts: [],
 			writeInAlphabet: '',
 		}));
 		effects.navigateToChoose$.subscribe();
@@ -62,13 +62,13 @@ describe('NavigationEffects', () => {
 		expect(router.navigate).toHaveBeenNthCalledWith(1, ['/choose']);
 	});
 
-	it('should navigate to the verify page after the choice return codes have been loaded', () => {
+	it('should navigate to the verify page after the short choice return codes have been loaded', () => {
 		actions$ = of(
-			StartVotingActions.choiceReturnCodesLoaded({
-				voteTexts: [],
-				electionTexts: [],
+			StartVotingActions.shortChoiceReturnCodesLoaded({
+				votesTexts: [],
+				electionsTexts: [],
 				writeInAlphabet: '',
-				choiceReturnCodes: [],
+				shortChoiceReturnCodes: [],
 			})
 		);
 		effects.navigateToVerify$.subscribe();

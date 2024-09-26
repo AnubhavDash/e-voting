@@ -3,6 +3,7 @@
  */
 import {AuthenticateVoterResponse} from './authenticate-voter-response';
 import {VoterAnswers} from "./voter-answers";
+import {ShortChoiceReturnCode} from "./short-choice-return-code";
 
 export interface OvApi {
 	authenticateVoter(
@@ -14,7 +15,7 @@ export interface OvApi {
 
 	sendVote(
 		answers: VoterAnswers
-	): Promise<{ choiceReturnCodes: string[] }>;
+	): Promise<{ shortChoiceReturnCodes: ShortChoiceReturnCode[] }>;
 
 	confirmVote(confirmationKey: string): Promise<{ voteCastReturnCode: string }>;
 

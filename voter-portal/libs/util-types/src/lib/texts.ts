@@ -3,8 +3,8 @@
  */
 
 export interface Texts {
-	voteTexts?: VoteTexts[];
-	electionTexts?: ElectionTexts[];
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
 }
 
 export interface VoteTexts {
@@ -12,27 +12,19 @@ export interface VoteTexts {
 	domainOfInfluence: string;
 	votePosition: number;
 	voteDescription: TranslatableText;
-	ballots: NewBallot[];
+	ballots: Ballot[];
 }
 
-export type NewBallot = StandardBallot | VariantBallot;
+export type Ballot = StandardBallot | VariantBallot;
 
-export interface StandardBallot extends BallotBase {
-	questionIdentification: string;
-	questionNumber: string;
-	ballotQuestion: BallotQuestion;
-	answers: StandardAnswer[];
-}
+export type StandardBallot = BallotBase & QuestionBase<StandardAnswer>;
 
 export interface BallotQuestion {
 	question: TranslatableText;
 }
 
-export interface StandardAnswer {
-	answerIdentification: string;
-	answerPosition: number;
+export interface StandardAnswer extends AnswerBase {
 	answerType: string;
-	answerInformation: TranslatableText;
 }
 
 export interface VariantBallot extends BallotBase {
@@ -40,32 +32,34 @@ export interface VariantBallot extends BallotBase {
 	tieBreakQuestions?: TieBreakQuestion[];
 }
 
-export interface StandardQuestion {
-	questionIdentification: string;
+export interface StandardQuestion extends QuestionBase<StandardAnswer> {
 	questionPosition: number;
-	questionNumber: string;
-	ballotQuestion: BallotQuestion;
-	answers: StandardAnswer[];
 }
 
-export interface TieBreakQuestion {
-	questionIdentification: string;
+export interface TieBreakQuestion extends QuestionBase<TieBreakAnswer> {
 	questionPosition: number;
-	questionNumber: string;
-	ballotQuestion: BallotQuestion;
-	answers: TieBreakAnswer[];
 }
 
-export interface TieBreakAnswer {
-	answerIdentification: string;
-	answerPosition: number;
+export interface TieBreakAnswer extends AnswerBase {
 	hiddenAnswer?: boolean;
-	answerInformation: TranslatableText;
 }
 
 export interface BallotBase {
 	ballotIdentification: string;
 	ballotPosition: number;
+}
+
+export interface QuestionBase<TAnswer extends AnswerBase> {
+	questionIdentification: string;
+	questionNumber: string;
+	ballotQuestion: BallotQuestion;
+	answers: TAnswer[];
+}
+
+export interface AnswerBase {
+	answerIdentification: string;
+	answerPosition: number;
+	answerInformation: TranslatableText;
 }
 
 export interface ElectionTexts {
@@ -77,10 +71,10 @@ export interface ElectionTexts {
 
 export interface ElectionInformation {
 	election: Election;
-	candidates: NewCandidate[];
-	lists?: List[];
+	candidates: Candidate[];
+	lists: List[];
 	emptyList: EmptyList;
-	writeInCandidates?: WriteInCandidate[];
+	writeInCandidates: WriteInCandidate[];
 }
 
 export interface Election {
@@ -97,13 +91,13 @@ export interface Election {
 
 export interface ReferencedElectionInformation {
 	referencedElection: string;
-	electionRelation: number;
+	electionRelation: ElectionRelation;
 }
 
-export interface NewCandidate {
+export interface Candidate {
 	candidateIdentification: string;
 	position?: number;
-	eligibility: string;
+	eligibility: Eligibility;
 	displayCandidateLine1: TranslatableText;
 	displayCandidateLine2: TranslatableText;
 	displayCandidateLine3?: TranslatableText;
@@ -154,6 +148,11 @@ export interface TranslatableText {
 	RM: string
 }
 
+export enum ElectionRelation {
+	PRIMARY = 1,
+	SECONDARY = 2,
+}
+
 export enum Eligibility {
 	EXPLICIT = 'EXPLICIT',
 	IMPLICIT = 'IMPLICIT',
@@ -164,12 +163,4 @@ export enum AnswerType {
 	YES = 'YES',
 	NO = 'NO',
 	EMPTY = 'EMPTY'
-}
-
-export function isStandardBallot(ballot: NewBallot): ballot is StandardBallot {
-	return !!(ballot as StandardBallot).questionIdentification;
-}
-
-export function isVariantBallot(ballot: NewBallot): ballot is VariantBallot {
-	return !!(ballot as VariantBallot).standardQuestions;
 }

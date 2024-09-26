@@ -235,6 +235,7 @@
 						}
 					}
 				],
+				"lists": [],
 				"emptyList": {
 					"listIdentification": "641f8d10-9c47-3ac4-b076-ed4f3fe500eb",
 					"listDescription": {
@@ -499,6 +500,7 @@
 						}
 					}
 				],
+				"lists": [],
 				"emptyList": {
 					"listIdentification": "599ae7c2-9c46-3fa5-8fbb-372d5f279df9",
 					"listDescription": {

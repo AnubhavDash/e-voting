@@ -4,21 +4,22 @@
 
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {ElectionTexts, VoteTexts} from "./electoral-model/texts.types";
+import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
 
 /**
  * @property {string} votingCardState - the voting card state.
- * @property {VoteTexts[]} [voteTexts] - the vote texts for the voter.
- * @property {ElectionTexts[]} [electionTexts] - the election texts for the voter.
+ * @property {VoteTexts[]} [votesTexts] - the votes texts for the voter.
+ * @property {ElectionTexts[]} [electionsTexts] - the elections texts for the voter.
  * @property {string} [writeInAlphabet] - the write-in alphabet.
- * @property {string[]} [choiceReturnCodes] - the short choice return codes.
+ * @property {ShortChoiceReturnCode[]} [shortChoiceReturnCodes] - the short choice return codes.
  * @property {string} [voteCastReturnCode] - the short vote cast return code.
  */
 export interface AuthenticateVoterResponse {
 	votingCardState: string;
-	voteTexts?: VoteTexts[];
-	electionTexts?: ElectionTexts[];
+	votesTexts?: VoteTexts[];
+	electionsTexts?: ElectionTexts[];
 	writeInAlphabet?: string;
-	choiceReturnCodes?: string[];
+	shortChoiceReturnCodes?: ShortChoiceReturnCode[];
 	voteCastReturnCode?: string;
 }
 
@@ -80,16 +81,16 @@ export interface VotingClientPublicKeys {
 }
 
 /**
- * @property {VoteTexts[]} [voteTexts] - the vote texts for the voter.
- * @property {ElectionTexts[]} [electionTexts] - the election texts for the voter.
+ * @property {VoteTexts[]} [votesTexts] - the votes texts for the voter.
+ * @property {ElectionTexts[]} [electionsTexts] - the elections texts for the voter.
  * @property {string[]} [shortChoiceReturnCodes] - the short choice return codes.
  * @property {string} [shortVoteCastReturnCode] - the short vote cast return code.
  */
 export interface VoterMaterial {
-	voteTexts?: VoteTexts[];
-	electionTexts?: ElectionTexts[];
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
 	shortChoiceReturnCodes?: string[];
-	shortVoteCastReturnCode: string;
+	shortVoteCastReturnCode?: string;
 }
 
 

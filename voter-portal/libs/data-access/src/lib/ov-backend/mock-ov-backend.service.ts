@@ -8,8 +8,7 @@ import {
 	BackendError,
 	ElectionTexts,
 	ErrorStatus,
-	isStandardBallot,
-	isVariantBallot,
+	ShortChoiceReturnCode,
 	Texts,
 	Voter,
 	VoterAnswers,
@@ -18,9 +17,10 @@ import {
 } from '@vp/util-types';
 import {firstValueFrom, of} from 'rxjs';
 import {delay, map} from 'rxjs/operators';
-import {BackendService} from '../backend.service';
+import {BackendService} from '@vp/data-access';
 import * as mockVoteTexts from './mock-vote-texts.json';
 import * as mockElectionTexts from './mock-election-texts.json';
+import {isStandardBallot, isVoteTexts} from "@vp/util-helpers";
 
 function generateId(length: number) {
 	return Array.from({length}, () => RandomInt(10)).join('');
@@ -35,9 +35,60 @@ function throwBackendError(errorProperties: object) {
 class MockOvBackendService implements BackendService {
 	get texts(): Texts {
 		return {
-			voteTexts: mockVoteTexts as VoteTexts[],
-			electionTexts: mockElectionTexts as ElectionTexts[]
+			votesTexts: Array.from(mockVoteTexts) as VoteTexts[],
+			electionsTexts: Array.from(mockElectionTexts) as ElectionTexts[]
 		} as Texts;
+	}
+
+	get shortChoiceReturnCodes(): ShortChoiceReturnCode[] {
+		const shortChoiceReturnCodes: ShortChoiceReturnCode[] = [];
+
+		const texts: (VoteTexts | ElectionTexts)[] = [...this.texts.votesTexts ?? [], ...this.texts.electionsTexts ?? []];
+		texts.forEach(text => {
+			if (isVoteTexts(text)) {
+				text.ballots.forEach(ballot => {
+					if (isStandardBallot(ballot)) {
+						shortChoiceReturnCodes.push({
+							questionIdentification: ballot.questionIdentification,
+							shortChoiceReturnCode: generateId(4)
+						});
+					} else {
+						ballot.standardQuestions.forEach(question =>
+							shortChoiceReturnCodes.push({
+								questionIdentification: question.questionIdentification,
+								shortChoiceReturnCode: generateId(4)
+							}));
+						ballot.tieBreakQuestions?.forEach(question =>
+							shortChoiceReturnCodes.push({
+								questionIdentification: question.questionIdentification,
+								shortChoiceReturnCode: generateId(4)
+							}));
+					}
+				});
+			} else {
+				text.electionsInformation.forEach(electionInformation => {
+					if (electionInformation.lists.length > 0) {
+						shortChoiceReturnCodes.push({
+							electionIdentification: electionInformation.election.electionIdentification,
+							shortChoiceReturnCode: generateId(4)
+						});
+					}
+					electionInformation.emptyList.emptyPositions.forEach(emptyPosition =>
+						shortChoiceReturnCodes.push({
+							electionIdentification: electionInformation.election.electionIdentification,
+							position: emptyPosition.positionOnList,
+							shortChoiceReturnCode: generateId(4)
+						})
+					);
+				});
+			}
+		});
+
+		return shortChoiceReturnCodes;
+	}
+
+	get writeInAlphabet(): string {
+		return "# '(),-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ";
 	}
 
 	async authenticateVoter(
@@ -48,10 +99,10 @@ class MockOvBackendService implements BackendService {
 		if (voter.startVotingKey.startsWith('s')) {
 			const verifyResponse$ = of({
 				votingCardState: VotingCardState.Sent,
-				voteTexts: this.texts.voteTexts,
-				electionTexts: this.texts.electionTexts,
-				writeInAlphabet: '',
-				choiceReturnCodes: this.getChoiceReturnCodes(),
+				votesTexts: this.texts.votesTexts,
+				electionsTexts: this.texts.electionsTexts,
+				writeInAlphabet: this.writeInAlphabet,
+				shortChoiceReturnCodes: this.shortChoiceReturnCodes,
 			}).pipe(delay(500));
 
 			return firstValueFrom(verifyResponse$);
@@ -67,9 +118,10 @@ class MockOvBackendService implements BackendService {
 		}
 
 		const chooseResponse$ = of({
-			votingCardState: VotingCardState.Initial, voteTexts: this.texts.voteTexts,
-			electionTexts: this.texts.electionTexts,
-			writeInAlphabet: '',
+			votingCardState: VotingCardState.Initial,
+			votesTexts: this.texts.votesTexts,
+			electionsTexts: this.texts.electionsTexts,
+			writeInAlphabet: this.writeInAlphabet,
 		}).pipe(
 			map((ballot) => {
 				if (voter.startVotingKey.substring(2, 3) === 'r') {
@@ -93,15 +145,15 @@ class MockOvBackendService implements BackendService {
 
 	async sendVote(
 		answers: VoterAnswers
-	): Promise<string[]> {
-		const choiceReturnCodes$ = of(this.getChoiceReturnCodes()).pipe(
+	): Promise<ShortChoiceReturnCode[]> {
+		const shortChoiceReturnCodes$ = of(this.shortChoiceReturnCodes).pipe(
 			delay(3000),
 			map((sendVoteResponse) => {
 				return sendVoteResponse;
 			})
 		);
 
-		return firstValueFrom(choiceReturnCodes$);
+		return firstValueFrom(shortChoiceReturnCodes$);
 	}
 
 	confirmVote(confirmationKey: string): Promise<string> {
@@ -123,34 +175,6 @@ class MockOvBackendService implements BackendService {
 		);
 
 		return firstValueFrom(confirmationCode$);
-	}
-
-	private getChoiceReturnCodes(): string[] {
-		const numChoiceCodesForVotes: number = this.texts.voteTexts?.flatMap(voteText => {
-			return voteText.ballots.flatMap(ballot => {
-				if (isStandardBallot(ballot)) {
-					return ballot.answers.length;
-				} else if (isVariantBallot(ballot)) {
-					return ballot.standardQuestions.flatMap(question => question.answers).length
-						+ (ballot.tieBreakQuestions?.flatMap(question => question.answers).length ?? 0);
-				} else {
-					return 0;
-				}
-			})
-		}).reduce((acc, curr) => acc + curr, 0) ?? 0;
-
-		const numChoiceCodesForElections: number = this.texts.electionTexts?.flatMap(electionText => {
-			return electionText.electionsInformation.flatMap(electionInformation => {
-				const electionWithLists: number = electionInformation.lists ? 1 : 0;
-				return electionInformation.election.numberOfMandates + electionWithLists;
-			})
-		}).reduce((acc, curr) => acc + curr, 0) ?? 0;
-
-		const choices: string[] = [];
-		for (let i = 0; i < numChoiceCodesForVotes + numChoiceCodesForElections; i++) {
-			choices.push(generateId(4));
-		}
-		return choices;
 	}
 
 	isBrowserCompatible(): Promise<boolean> {

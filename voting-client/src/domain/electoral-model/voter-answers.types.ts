@@ -31,8 +31,8 @@ export interface ElectionInformationAnswers {
 }
 
 export interface ChosenCandidate {
-	candidateIdentification: string;
-	candidateListIdentification?: string;
+	candidateIdentification: string | null;
+	candidateListIdentification?: string | null;
 }
 
 export interface ChosenList {
@@ -50,5 +50,5 @@ export interface EmptyPositionId {
 
 export interface ChosenWriteInCandidate {
 	writeInCandidateIdentification: string;
-	writeIn: string;
+	writeIn: string | null;
 }

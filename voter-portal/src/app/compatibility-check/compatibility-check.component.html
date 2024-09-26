@@ -1,8 +1,10 @@
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
-  -->
+~ (c) Copyright 2024 Swiss Post Ltd.
+-->
 <div class="container">
-	<div class="alert alert-warning mt-3" *ngIf="!(isBrowserCompatible$ | async)">
-		<p [innerHTML]="'compatibilityCheck.browserNotCompatible' | translate | markdown: { allowLinks: true, allowBlock : true }"></p>
-	</div>
+  @if (!(isBrowserCompatible$ | async)) {
+    <div class="alert alert-warning mt-3">
+      <p [innerHTML]="'compatibilityCheck.browserNotCompatible' | translate | markdown: { allowLinks: true, allowBlock : true }"></p>
+    </div>
+  }
 </div>

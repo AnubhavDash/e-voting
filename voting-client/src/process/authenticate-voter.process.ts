@@ -18,6 +18,8 @@ import {validateUUID} from "../domain/validations/validations";
 import {LATIN_ALPHABET} from "../domain/latin-alphabet";
 import {validateVoteTexts} from "../domain/validations/vote-texts-validation";
 import {validateElectionTexts} from "../domain/validations/election-texts-validation";
+import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 
 export class AuthenticateVoterProcess {
 
@@ -87,8 +89,8 @@ export class AuthenticateVoterProcess {
 		};
 
 		if (verificationCardState === "INITIAL" || verificationCardState === "SENT") {
-			authenticateVoterResponsePayload.voterMaterial.voteTexts?.forEach(voteTexts => validateVoteTexts(voteTexts));
-			authenticateVoterResponsePayload.voterMaterial.electionTexts?.forEach(electionTexts => validateElectionTexts(electionTexts));
+			authenticateVoterResponsePayload.voterMaterial.votesTexts?.forEach(voteTexts => validateVoteTexts(voteTexts));
+			authenticateVoterResponsePayload.voterMaterial.electionsTexts?.forEach(electionTexts => validateElectionTexts(electionTexts));
 
 			// Store ids in session.
 			this.sessionService.voterAuthenticationData(authenticateVoterResponsePayload.voterAuthenticationData);
@@ -116,13 +118,14 @@ export class AuthenticateVoterProcess {
 			this.sessionService.verificationCardSecretKey(verificationCardSecretKey);
 
 			// Add the vote texts, the election texts and the write-ins alphabet.
-			authenticateVoterResponse.voteTexts = authenticateVoterResponsePayload.voterMaterial.voteTexts;
-			authenticateVoterResponse.electionTexts = authenticateVoterResponsePayload.voterMaterial.electionTexts;
+			authenticateVoterResponse.votesTexts = authenticateVoterResponsePayload.voterMaterial.votesTexts;
+			authenticateVoterResponse.electionsTexts = authenticateVoterResponsePayload.voterMaterial.electionsTexts;
 			authenticateVoterResponse.writeInAlphabet = LATIN_ALPHABET.join("");
 
 			// In the SENT state, we also have the Choice Return Codes to return.
 			if (verificationCardState === "SENT") {
-				authenticateVoterResponse.choiceReturnCodes = authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes;
+				authenticateVoterResponse.shortChoiceReturnCodes = getShortChoiceReturnCodes(primitivesParams.primesMappingTable,
+					ImmutableArray.from(authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes));
 			}
 		}
 

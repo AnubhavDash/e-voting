@@ -64,15 +64,18 @@ describe('BackendService', () => {
 	});
 
 	describe('sendVote', () => {
-		it('should return the choice return codes fetched from the OvApi', async () => {
-			const mockChoiceReturnCodes = ['mockChoiceReturnCode'];
+		it('should return the short choice return codes fetched from the OvApi', async () => {
+			const mockShortChoiceReturnCodes = [{
+				questionIdentification: 'mockQuestionIdentification',
+				shortChoiceReturnCode: 'mockChoiceReturnCode'
+			}];
 
 			mockOvApi.sendVote.mockReturnValueOnce({
-				choiceReturnCodes: mockChoiceReturnCodes,
+				shortChoiceReturnCodes: mockShortChoiceReturnCodes,
 			});
 			const sendVoteResponse = await backendService.sendVote({} as VoterAnswers);
 
-			expect(sendVoteResponse).toBe(mockChoiceReturnCodes);
+			expect(sendVoteResponse).toBe(mockShortChoiceReturnCodes);
 		});
 
 		it('should throw a backend error if the OvApi throws an error', async () => {

@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {createActionGroup, emptyProps, props} from '@ngrx/store';
-import {BackendConfig, BackendError, ElectionTexts, Voter, VoterAnswers, VoteTexts,} from '@vp/util-types';
+import {BackendConfig, BackendError, ElectionTexts, ShortChoiceReturnCode, Voter, VoterAnswers, VoteTexts,} from '@vp/util-types';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
@@ -23,14 +23,14 @@ export const StartVotingActions = createActionGroup({
 	events: {
 		'Start Clicked': props<{ voter: Voter }>(),
 		'Texts Loaded': props<{
-			voteTexts: VoteTexts[] | undefined,
-			electionTexts: ElectionTexts[] | undefined,
+			votesTexts: VoteTexts[] | undefined,
+			electionsTexts: ElectionTexts[] | undefined,
 			writeInAlphabet: string
 		}>(),
-		'Choice Return Codes Loaded': props<{
-			choiceReturnCodes: string[];
-			voteTexts: VoteTexts[] | undefined;
-			electionTexts: ElectionTexts[] | undefined;
+		'Short Choice Return Codes Loaded': props<{
+			shortChoiceReturnCodes: ShortChoiceReturnCode[];
+			votesTexts: VoteTexts[] | undefined;
+			electionsTexts: ElectionTexts[] | undefined;
 			writeInAlphabet: string;
 		}>(),
 		'Vote Cast Return Code Loaded': props<{ voteCastReturnCode: string }>(),
@@ -41,8 +41,7 @@ export const StartVotingActions = createActionGroup({
 export const ChooseActions = createActionGroup({
 	source: 'Choose Page',
 	events: {
-		'Voter Answers Changes': props<{ voterAnswers: VoterAnswers }>(),
-		'Review Clicked': emptyProps(),
+		'Review Clicked': props<{ voterAnswers: VoterAnswers }>(),
 	},
 });
 
@@ -51,7 +50,7 @@ export const ReviewActions = createActionGroup({
 	events: {
 		'Seal Vote Clicked': emptyProps(),
 		'Seal Vote Canceled': emptyProps(),
-		'Sealed Vote Loaded': props<{ choiceReturnCodes: string[] }>(),
+		'Sealed Vote Loaded': props<{ shortChoiceReturnCodes: ShortChoiceReturnCode[] }>(),
 		'Sealed Vote Load Failed': props<{ error: BackendError }>(),
 	},
 });

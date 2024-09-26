@@ -3,12 +3,13 @@
  */
 
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
+import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
 
 /**
- * @property {string[]} choiceReturnCodes - the short choice return codes.
+ * @property {ShortChoiceReturnCode[]} shortChoiceReturnCodes - the short choice return codes.
  */
 export interface SendVoteResponse {
-	choiceReturnCodes: string[];
+	shortChoiceReturnCodes: ShortChoiceReturnCode[];
 }
 
 /**

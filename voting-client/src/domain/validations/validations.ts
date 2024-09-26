@@ -7,9 +7,12 @@ import {VotingOptionType} from "../election/voting-option.type";
 import {FailedValidationError} from "./failed-validation-error";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {
-	ACTUAL_VOTING_OPTION_SEPARATOR,
+	ACTUAL_VOTING_OPTION_DELIMITER,
 	CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY,
 	CHARACTER_LENGTH_OF_UNIQUE_IDENTIFIER,
+	CORRECTNESS_INFORMATION_CANDIDATE_PREFIX,
+	CORRECTNESS_INFORMATION_DELIMITER,
+	CORRECTNESS_INFORMATION_LIST_PREFIX,
 	MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH
 } from "../voting-options-constants";
 import {TranslatableText} from "../electoral-model/texts.types";
@@ -86,9 +89,9 @@ export function validateActualVotingOptions(actualVotingOptions: ImmutableArray<
 export function validateActualVotingOption(actualVotingOption: string): string {
 	checkNotNull(actualVotingOption);
 
-	const identifications: string[] = actualVotingOption.split(ACTUAL_VOTING_OPTION_SEPARATOR);
+	const identifications: string[] = actualVotingOption.split(ACTUAL_VOTING_OPTION_DELIMITER);
 	checkArgument(identifications.length === 1 || identifications.length === 2 || identifications.length === 3,
-		`The actual voting option should be either one, two or three identifications concatenated using ${ACTUAL_VOTING_OPTION_SEPARATOR}.`);
+		`The actual voting option should be either one, two or three identifications concatenated using ${ACTUAL_VOTING_OPTION_DELIMITER}.`);
 
 	identifications.forEach(identification => {
 		checkArgument(0 < identification.length && identification.length <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH,
@@ -125,13 +128,14 @@ export function validateSemanticInformation(semanticInformation: string): string
 export function validateCorrectnessInformation(correctnessInformation: string): string {
 	checkNotNull(correctnessInformation);
 
-	const identifications: string[] = correctnessInformation.split("|");
+	const identifications: string[] = correctnessInformation.split(CORRECTNESS_INFORMATION_DELIMITER);
 	checkArgument(identifications.length === 1 || identifications.length === 2,
-		"The correctness information should be either one identification or one prefix and one identification concatenated using |.");
+		`The correctness information should be either one identification or one prefix and one identification concatenated using ${CORRECTNESS_INFORMATION_DELIMITER}.`);
 
 	if (identifications.length === 2) {
 		const prefix: string = identifications.at(0);
-		checkArgument(prefix === 'C' || prefix === 'L', "The correctness information must have either C or L as prefix.");
+		checkArgument(prefix === CORRECTNESS_INFORMATION_LIST_PREFIX || prefix === CORRECTNESS_INFORMATION_CANDIDATE_PREFIX,
+			`The correctness information must have either ${CORRECTNESS_INFORMATION_LIST_PREFIX} or ${CORRECTNESS_INFORMATION_CANDIDATE_PREFIX} as prefix.`);
 	}
 
 	identifications.forEach(identification => validateXsToken(identification));

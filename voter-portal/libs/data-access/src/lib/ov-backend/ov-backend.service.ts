@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
-import {AuthenticateVoterResponse, BackendConfig, BackendError, OvApi, Voter, VoterAnswers,} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendConfig, BackendError, OvApi, ShortChoiceReturnCode, Voter, VoterAnswers,} from '@vp/util-types';
 import {BackendService} from '@vp/data-access';
 
 declare global {
@@ -43,10 +43,10 @@ export class OvBackendService implements BackendService {
 
 	async sendVote(
 		answers: VoterAnswers
-	): Promise<string[]> {
+	): Promise<ShortChoiceReturnCode[]> {
 		try {
-			const {choiceReturnCodes} = await this.ovApi.sendVote(answers);
-			return choiceReturnCodes;
+			const {shortChoiceReturnCodes} = await this.ovApi.sendVote(answers);
+			return shortChoiceReturnCodes;
 		} catch (error) {
 			throw new BackendError(error);
 		}

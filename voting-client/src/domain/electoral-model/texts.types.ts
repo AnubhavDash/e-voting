@@ -3,8 +3,8 @@
  */
 
 export interface TextsTypes {
-	voteTexts?: VoteTexts[];
-	electionTexts?: ElectionTexts[];
+	votesTexts: VoteTexts[];
+	electionsTexts: ElectionTexts[];
 }
 
 export interface VoteTexts {
@@ -78,9 +78,9 @@ export interface ElectionTexts {
 export interface ElectionInformation {
 	election: Election;
 	candidates: Candidate[];
-	lists?: List[];
+	lists: List[];
 	emptyList: EmptyList;
-	writeInCandidates?: WriteInCandidate[];
+	writeInCandidates: WriteInCandidate[];
 }
 
 export interface Election {
@@ -97,13 +97,13 @@ export interface Election {
 
 export interface ReferencedElectionInformation {
 	referencedElection: string;
-	electionRelation: number;
+	electionRelation: ElectionRelation;
 }
 
 export interface Candidate {
 	candidateIdentification: string;
 	position?: number;
-	eligibility: string;
+	eligibility: Eligibility;
 	displayCandidateLine1: TranslatableText;
 	displayCandidateLine2: TranslatableText;
 	displayCandidateLine3?: TranslatableText;
@@ -152,6 +152,11 @@ export interface TranslatableText {
 	FR: string,
 	IT: string,
 	RM: string
+}
+
+export enum ElectionRelation {
+	PRIMARY = 1,
+	SECONDARY = 2,
 }
 
 export enum Eligibility {

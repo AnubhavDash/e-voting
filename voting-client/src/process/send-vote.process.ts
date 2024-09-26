@@ -23,6 +23,7 @@ import {VoterAnswers} from "../domain/electoral-model/voter-answers.types";
 import {getSelectedActualVotingOptions} from "../domain/election/selected-actual-voting-options-builder";
 import {PrimesMappingTable} from "../domain/election/primes-mapping-table";
 import {getSelectedWriteIns} from "../domain/election/selected-write-ins-builder";
+import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
 
 export class SendVoteProcess {
 	private sessionService: SessionService;
@@ -84,11 +85,11 @@ export class SendVoteProcess {
 		);
 
 		// Prepare and post payload to the Voting Server
-		const sendVoteRequestPayload: SendVoteRequestPayload = this.prepareSendVotePayload(createVoteOutput, authenticationChallenge);
+		const sendVoteRequestPayload: SendVoteRequestPayload = this.prepareSendVoteRequestPayload(createVoteOutput, authenticationChallenge);
 		const sendVoteResponsePayload: SendVoteResponsePayload = await this.votingServerService.sendVote(sendVoteRequestPayload);
 
 		return {
-			choiceReturnCodes: sendVoteResponsePayload.shortChoiceReturnCodes
+			shortChoiceReturnCodes: getShortChoiceReturnCodes(primesMappingTable, ImmutableArray.from(sendVoteResponsePayload.shortChoiceReturnCodes))
 		};
 	}
 
@@ -100,7 +101,7 @@ export class SendVoteProcess {
 	 *
 	 * @returns {SendVoteRequestPayload} - the sendVote request payload expected by the Voting-Server.
 	 */
-	private prepareSendVotePayload(createVoteOutput: Vote, authenticationChallenge: AuthenticationChallenge): SendVoteRequestPayload {
+	private prepareSendVoteRequestPayload(createVoteOutput: Vote, authenticationChallenge: AuthenticationChallenge): SendVoteRequestPayload {
 		// Serialize vote elements for payload
 		const serializedEncryptedVote: string = serializeElGamalCiphertext(createVoteOutput.encryptedVote);
 		const serializedExponentiatedEncryptedVote: string = serializeElGamalCiphertext(createVoteOutput.exponentiatedEncryptedVote);

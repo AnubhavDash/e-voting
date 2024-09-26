@@ -63,6 +63,7 @@
 		"@schematics/angular": "17.3.9",
 		"@swc-node/register": "1.10.9",
 		"@swc/core": "1.7.24",
+		"@swc/helpers": "0.5.13",
 		"@types/jest": "29.5.12",
 		"@types/lodash": "4.17.7",
 		"@types/node": "20.16.5",

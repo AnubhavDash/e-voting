@@ -3,7 +3,7 @@
  */
 import {ElectionInformationAnswers, VoterAnswers} from "../electoral-model/voter-answers.types";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
-import {ACTUAL_VOTING_OPTION_SEPARATOR} from "../voting-options-constants";
+import {ACTUAL_VOTING_OPTION_DELIMITER} from "../voting-options-constants";
 import {PrimesMappingTable} from "./primes-mapping-table";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
@@ -44,7 +44,7 @@ function getSelectedActualVotingOptionsAnswers(voterAnswers: VoterAnswers): Immu
 		voterAnswers.voteAnswers.flatMap(voteAnswer => {
 			return voteAnswer.chosenAnswers.map(chosenAnswer => {
 				return chosenAnswer.questionIdentification
-					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ ACTUAL_VOTING_OPTION_DELIMITER
 					+ chosenAnswer.answerIdentification;
 			});
 		})
@@ -62,10 +62,12 @@ function getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers: VoterAns
 	return ImmutableArray.from(
 		voterAnswers.electionAnswers.flatMap(electionAnswer => {
 			return electionAnswer.electionsInformation.flatMap(electionInformationAnswer => {
-				return [
-					...getSelectedActualVotingOptionsCandidates(electionInformationAnswer),
-					getSelectedActualVotingOptionList(electionInformationAnswer)
-				];
+				return electionInformationAnswer.chosenList ?
+					[
+						getSelectedActualVotingOptionList(electionInformationAnswer),
+						...getSelectedActualVotingOptionsCandidates(electionInformationAnswer)
+					]
+					: getSelectedActualVotingOptionsCandidates(electionInformationAnswer).elements();
 			});
 		})
 	);
@@ -96,19 +98,19 @@ function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: Ele
 			if (candidateChosen) {
 				const candidateAccumulation: number = candidateAccumulations[chosenCandidate.candidateIdentification] ?? 0;
 				const actualVotingOptionCandidate: string = electionInformationAnswer.electionIdentification
-					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ ACTUAL_VOTING_OPTION_DELIMITER
 					+ chosenCandidate.candidateIdentification
-					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ ACTUAL_VOTING_OPTION_DELIMITER
 					+ candidateAccumulation;
 				candidateAccumulations[chosenCandidate.candidateIdentification] = candidateAccumulation + 1;
 				return actualVotingOptionCandidate;
 			} else if (writeInCandidateChosen) {
 				return electionInformationAnswer.electionIdentification
-					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ ACTUAL_VOTING_OPTION_DELIMITER
 					+ electionInformationAnswer.chosenWriteInCandidates[index].writeInCandidateIdentification;
 			} else {
 				return electionInformationAnswer.electionIdentification
-					+ ACTUAL_VOTING_OPTION_SEPARATOR
+					+ ACTUAL_VOTING_OPTION_DELIMITER
 					+ electionInformationAnswer.emptyListIds.emptyPositionIds[index].emptyPositionIdentification;
 			}
 		})
@@ -127,7 +129,7 @@ function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: Ele
 function getSelectedActualVotingOptionList(electionInformationAnswer: ElectionInformationAnswers): string {
 	if (electionInformationAnswer.chosenList) {
 		return electionInformationAnswer.electionIdentification
-			+ ACTUAL_VOTING_OPTION_SEPARATOR
+			+ ACTUAL_VOTING_OPTION_DELIMITER
 			+ (electionInformationAnswer.chosenList.listIdentification ?? electionInformationAnswer.emptyListIds.listIdentification);
 	}
 	return '';

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AuthenticateVoterResponse, BackendConfig, Voter, VoterAnswers} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendConfig, ShortChoiceReturnCode, Voter, VoterAnswers} from '@vp/util-types';
 
 export abstract class BackendService {
 	/**
@@ -14,7 +14,7 @@ export abstract class BackendService {
 
 	abstract sendVote(
 		answers: VoterAnswers,
-	): Promise<string[]>;
+	): Promise<ShortChoiceReturnCode[]>;
 
 	abstract confirmVote(confirmationKey: string): Promise<string>;
 

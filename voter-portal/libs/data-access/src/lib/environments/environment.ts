@@ -10,12 +10,13 @@ import {Environment} from '@vp/util-types';
 export const environment: Environment = {
 	production: false,
 	voterPortalConfig: './assets/configuration/portalConfig-template.json',
+	defaultLang: 'de',
 	availableLanguages: [
-		{id: 'DE', label: 'Deutsch'},
-		{id: 'FR', label: 'Français'},
-		{id: 'IT', label: 'Italiano'},
-		{id: 'RM', label: 'Rumantsch'},
-		{id: 'EN', label: 'English'},
+		{id: 'de', label: 'Deutsch'},
+		{id: 'fr', label: 'Français'},
+		{id: 'it', label: 'Italiano'},
+		{id: 'rm', label: 'Rumantsch'},
+		{id: 'en', label: 'English'},
 	],
 	progressOverlayCloseDelay: 1000,
 	progressOverlayNavigateDelay: 1100, //a bit longer than progressOverlayCloseDelay
