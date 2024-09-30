@@ -6,7 +6,7 @@ import {getKey} from "../protocol/voting-phase/authenticate-voter/get-key.algori
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {SessionService} from "../session.service";
 import {PrimitivesParams} from "../domain/primitives-params.types";
-import {VotingServerService} from "../voting-server.service";
+import {VotingServerService} from "./voting-server.service";
 import {parsePrimitivesParams} from "../domain/primitives-params-parser";
 import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";

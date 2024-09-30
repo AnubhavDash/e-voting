@@ -8,7 +8,7 @@ import {validateUUID} from "../domain/validations/validations";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {SessionService} from "../session.service";
 import {PrimitivesParams} from "../domain/primitives-params.types";
-import {VotingServerService} from "../voting-server.service";
+import {VotingServerService} from "./voting-server.service";
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {VoterAuthenticationData} from "../domain/authenticate-voter.types";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";

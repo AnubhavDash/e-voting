@@ -5,7 +5,7 @@
 
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
 import {SessionService} from "../session.service";
-import {VotingServerService} from "../voting-server.service";
+import {VotingServerService} from "./voting-server.service";
 import {createConfirmMessage} from "../protocol/voting-phase/confirm-vote/create-confirm-message.algorithm";
 import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";

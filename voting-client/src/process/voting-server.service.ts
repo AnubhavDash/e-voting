@@ -3,13 +3,15 @@
  */
 
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {VotingServerResponseError} from "./domain/voting-server-response-error";
-import {SendVoteRequestPayload, SendVoteResponsePayload} from "./domain/send-vote.types";
-import {ConfirmVoteRequestPayload, ConfirmVoteResponsePayload} from "./domain/confirm-vote.types";
+import {VotingServerResponseError} from "../domain/voting-server-response-error";
+import {SendVoteRequestPayload, SendVoteResponsePayload} from "../domain/send-vote.types";
+import {ConfirmVoteRequestPayload, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
 import {
 	AuthenticateVoterRequestPayload,
 	AuthenticateVoterResponsePayload
-} from "./domain/authenticate-voter.types";
+} from "../domain/authenticate-voter.types";
+import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
+import {BASE16_ALPHABET} from "crypto-primitives-ts/lib/esm/math/base16-alphabet";
 
 export class VotingServerService {
 	private static readonly host: string = "/vs-ws-rest/api/v1/processor/voting";
@@ -118,13 +120,19 @@ export class VotingServerService {
 	 */
 	private async postRequest(endpoint: string, requestPayload: AuthenticateVoterRequestPayload | SendVoteRequestPayload | ConfirmVoteRequestPayload): Promise<any> {
 
+		// Generate an idempotency key.
+		const randomService: RandomService = new RandomService()
+		const idempotencyKey: string = randomService.genRandomString(32, BASE16_ALPHABET);
+
 		const response: Response = await fetch(endpoint,
 			{
 				method: "POST",
 				headers: {
 					"Accept": "application/json",
-					"Content-Type": "application/json;charset=UTF-8"
+					"Content-Type": "application/json;charset=UTF-8",
+					"Idempotency-Key": idempotencyKey // Unique key for each request.
 				},
+				cache: "no-store",  // Prevent browser from caching or prefetching the request.
 				body: JSON.stringify(requestPayload)
 			}
 		);
