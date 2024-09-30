@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -21,22 +22,37 @@ import java.security.cert.CertificateException;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
+import jakarta.annotation.PostConstruct;
+
 import javax.net.ssl.KeyManagerFactory;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
+import org.springframework.http.codec.cbor.Jackson2CborDecoder;
+import org.springframework.http.codec.cbor.Jackson2CborEncoder;
 import org.springframework.http.codec.json.Jackson2JsonDecoder;
 import org.springframework.http.codec.json.Jackson2JsonEncoder;
+import org.springframework.messaging.rsocket.RSocketRequester;
+import org.springframework.messaging.rsocket.RSocketStrategies;
+import org.springframework.messaging.rsocket.service.RSocketServiceProxyFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.pattern.PathPatternRouteMatcher;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.dataformat.cbor.databind.CBORMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArrayDeserializer;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArrayMixIn;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArraySerializer;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableListMixIn;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
 import io.netty.channel.ChannelOption;
@@ -44,6 +60,8 @@ import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.WriteTimeoutHandler;
+import io.rsocket.frame.decoder.PayloadDecoder;
+import io.rsocket.transport.netty.client.WebsocketClientTransport;
 import reactor.netty.http.client.HttpClient;
 
 @Component
@@ -57,14 +75,18 @@ public class WebClientFactory {
 	private final int maximumMessageSize;
 	private final String keystoreLocation;
 	private final String keystorePasswordLocation;
+	private final String rsocketPath;
 	private final int connectionTimeout;
 	private final boolean keepAlive;
 	private final boolean sslEnabled;
+	private RSocketServiceProxyFactory rSocketServiceProxyFactory;
 
 	public WebClientFactory(
 			final ObjectMapper objectMapper,
 			@Value("${voting-server.url}")
 			final String votingServerUrl,
+			@Value("${voting-server.rsocket.path}")
+			final String rsocketPath,
 			@Value("${voting-server.connection.timeout}")
 			final int connectionTimeout,
 			@Value("${voting-server.response.timeout}")
@@ -78,6 +100,7 @@ public class WebClientFactory {
 			@Value("${voting-server.connection.client-keystore-password-location:}")
 			final String keystorePasswordLocation) throws IOException {
 		this.objectMapper = objectMapper;
+		this.rsocketPath = rsocketPath;
 		this.connectionTimeout = connectionTimeout;
 		this.votingServerUrl = votingServerUrl;
 		this.responseTimeout = responseTimeout;
@@ -90,6 +113,44 @@ public class WebClientFactory {
 		if (sslEnabled) {
 			validateKeystoreLocations();
 		}
+	}
+
+	@PostConstruct
+	void postConstruct() {
+		final SimpleModule module = new SimpleModule();
+		module.addSerializer(ImmutableByteArray.class, new ImmutableByteArraySerializer());
+		module.addDeserializer(ImmutableByteArray.class, new ImmutableByteArrayDeserializer());
+
+		final CBORMapper cborMapper = CBORMapper.builder()
+				.addMixIn(ImmutableList.class, ImmutableListMixIn.class)
+				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
+				.addModule(module)
+				.build();
+
+		final MediaType supportedMediaType = MediaType.APPLICATION_CBOR;
+
+		final RSocketRequester.Builder builder = RSocketRequester.builder()
+				.rsocketConnector(connector -> connector
+						.fragment(10485760)
+						.payloadDecoder(PayloadDecoder.ZERO_COPY))
+				.rsocketStrategies(RSocketStrategies.builder()
+						.encoder(new Jackson2CborEncoder(cborMapper, supportedMediaType))
+						.decoder(new Jackson2CborDecoder(cborMapper, supportedMediaType))
+						.routeMatcher(new PathPatternRouteMatcher())
+						.build());
+
+		final URI uri = URI.create(votingServerUrl + rsocketPath);
+
+		final RSocketRequester rSocketRequester = sslEnabled ?
+				builder.transport(WebsocketClientTransport.create(HttpClient.create()
+						.secure(sslContextSpec -> sslContextSpec.sslContext(getSslContext()))
+						.host(uri.getHost())
+						.port(uri.getPort() != -1 ? uri.getPort() : 443), uri.getPath())) :
+				builder.websocket(uri);
+
+		this.rSocketServiceProxyFactory = RSocketServiceProxyFactory.builder(rSocketRequester)
+				.blockTimeout(Duration.ofMillis(5000))
+				.build();
 	}
 
 	public WebClient getWebClient() {
@@ -136,6 +197,10 @@ public class WebClientFactory {
 				.clientConnector(new ReactorClientHttpConnector(httpClient))
 				.exchangeStrategies(strategies)
 				.baseUrl(votingServerUrl).build();
+	}
+
+	public <T> T createRSocketClient(final Class<T> stubClazz) {
+		return this.rSocketServiceProxyFactory.createClient(stubClazz);
 	}
 
 	private SslContext getSslContext() {

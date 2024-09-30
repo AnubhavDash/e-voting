@@ -3,6 +3,11 @@
 #
 
 spring:
+  rsocket:
+    server:
+      mapping-path: /vs-ws-rest/rsocket
+      transport: websocket
+      fragment-size: 10MB
   webflux:
     base-path: /vs-ws-rest
   codec:

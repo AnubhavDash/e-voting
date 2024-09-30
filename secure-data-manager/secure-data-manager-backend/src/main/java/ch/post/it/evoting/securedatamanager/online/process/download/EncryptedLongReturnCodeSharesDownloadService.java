@@ -15,6 +15,7 @@ import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,13 +29,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.domain.configuration.setupvoting.DownloadRequestPayload;
 import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.securedatamanager.online.RSocketDownloadClient;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import reactor.core.publisher.ParallelFlux;
 import reactor.core.scheduler.Schedulers;
 
@@ -45,6 +49,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesDownloadService.class);
 
 	private final int splitConcurrency;
+	private final boolean downloadRSocket;
 	private final long maxRequestBodySize;
 	private final ObjectMapper objectMapper;
 	private final boolean deleteNodeContributions;
@@ -55,6 +60,8 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	public EncryptedLongReturnCodeSharesDownloadService(
 			@Value("${download-genenclongcodeshares.split-concurrency}")
 			final int splitConcurrency,
+			@Value("${download-genenclongcodeshares.rsocket}")
+			final boolean downloadRSocket,
 			@Value("${compute.max-request-size}")
 			final long maxRequestBodySize,
 			final ObjectMapper objectMapper,
@@ -64,6 +71,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.splitConcurrency = splitConcurrency;
+		this.downloadRSocket = downloadRSocket;
 		this.maxRequestBodySize = maxRequestBodySize;
 		this.objectMapper = objectMapper;
 		this.deleteNodeContributions = deleteNodeContributions;
@@ -77,24 +85,59 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	 */
 	public ParallelFlux<ImmutableList<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
 			final String verificationCardSetId, final int chunkCount) {
+
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkCount > 0);
 
-		final AtomicLong consumedBytes = new AtomicLong(0);
+		if (downloadRSocket) {
+			return downloadGenEncLongCodeSharesRSocket(electionEventId, verificationCardSetId, chunkCount);
+		} else {
+			final AtomicLong consumedBytes = new AtomicLong(0);
 
-		return Flux.range(0, chunkCount)
-				.filter(chunkId -> deleteNodeContributions ||
-						!nodeContributionsResponsesFileRepository.existsNodeContributions(electionEventId, verificationCardSetId, chunkId))
-				.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
-				.flatMap(chunkIds -> downloadControlComponentCodeSharesPayloads(electionEventId, verificationCardSetId, chunkIds), splitConcurrency)
+			return Flux.range(0, chunkCount)
+					.filter(chunkId -> deleteNodeContributions ||
+							!nodeContributionsResponsesFileRepository.existsNodeContributions(electionEventId, verificationCardSetId, chunkId))
+					.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
+					.flatMap(chunkIds -> downloadControlComponentCodeSharesPayloads(electionEventId, verificationCardSetId, chunkIds),
+							splitConcurrency)
+					.parallel()
+					.runOn(Schedulers.boundedElastic())
+					.map(controlComponentCodeSharesPayloadsBytes -> controlComponentCodeSharesPayloadsBytes.stream()
+							.map(this::deserializePayload)
+							.collect(toImmutableList()))
+					.map(controlComponentCodeSharesPayloads -> checkPayloadsConsistency(electionEventId, verificationCardSetId,
+							controlComponentCodeSharesPayloads));
+		}
+	}
+
+	public ParallelFlux<ImmutableList<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeSharesRSocket(final String electionEventId,
+			final String verificationCardSetId, final int chunkCount) {
+
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkArgument(chunkCount > 0);
+
+		final ImmutableList<Integer> chunkIds = IntStream.range(0, chunkCount)
+				.filter(chunkId ->
+						deleteNodeContributions || !nodeContributionsResponsesFileRepository.existsNodeContributions(electionEventId,
+								verificationCardSetId, chunkId))
+				.boxed()
+				.collect(toImmutableList());
+		final DownloadRequestPayload downloadRequestPayload = new DownloadRequestPayload(electionEventId, verificationCardSetId, chunkIds);
+
+		final RSocketDownloadClient rSocketClient = webClientFactory.createRSocketClient(RSocketDownloadClient.class);
+
+		return rSocketClient.downloadGenEncLongCodeShares(Mono.just(downloadRequestPayload))
+				.limitRate(1)
 				.parallel()
 				.runOn(Schedulers.boundedElastic())
-				.map(controlComponentCodeSharesPayloadsBytes -> controlComponentCodeSharesPayloadsBytes.stream()
-						.map(this::deserializePayload)
-						.collect(toImmutableList()))
-				.map(controlComponentCodeSharesPayloads -> checkPayloadsConsistency(electionEventId, verificationCardSetId,
-						controlComponentCodeSharesPayloads));
+				.map(controlComponentCodeSharesPayloadsBytes ->
+						controlComponentCodeSharesPayloadsBytes.stream()
+								.map(this::deserializePayload)
+								.collect(toImmutableList()))
+				.map(controlComponentCodeSharesPayloads ->
+						checkPayloadsConsistency(electionEventId, verificationCardSetId, controlComponentCodeSharesPayloads));
 	}
 
 	private ControlComponentCodeSharesPayload deserializePayload(final ImmutableByteArray bytes) {
