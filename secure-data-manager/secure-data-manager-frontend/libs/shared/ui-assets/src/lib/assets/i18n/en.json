@@ -416,7 +416,7 @@
 		},
 		"confirmation": {
 			"title": "Confirm mixing and downloading Ballot Boxes",
-			"body": "Please confirm mixing and downloading of Ballot Box(es):"
+			"body": "Please confirm mixing and downloading of {{productiveBallotBoxCount}} productive Ballot Box(es) and {{testBallotBoxCount}} test Ballot Box(es):"
 		}
 	},
 	"authoriseDecrypt": {

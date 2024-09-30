@@ -76,6 +76,10 @@ export class MixAndDownloadComponent {
 		return this.selectedBallotBoxes.length > 0;
 	}
 
+	selectedBallotBoxesCount(test: boolean): number {
+		return this.selectedBallotBoxes.filter(b => b.test === test).length;
+	}
+
 	openModal(modalTemplate: TemplateRef<null>) {
 		this.modalService
 			.open(modalTemplate, {

@@ -416,7 +416,7 @@
 		},
 		"confirmation": {
 			"title": "Confirmation du mélange et du téléchargement des urnes",
-			"body": "Veuiller s'il vous plaît confirmer le mélange et le téléchargement des urnes:"
+			"body": "Veuillez s'il vous plaît confirmer le mélange et le téléchargement de(s) {{productiveBallotBoxCount}} urne(s) productive(s) et de(s) {{testBallotBoxCount}} urne(s) de test:"
 		}
 	},
 	"authoriseDecrypt": {
