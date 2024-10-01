@@ -4,7 +4,6 @@
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -19,6 +18,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 /**
  * Regroups the input values needed for the SendVoteAgreement algorithm.
@@ -129,9 +129,10 @@ public class SendVoteAgreementInput {
 					"The size of the CCR's exponentiated gamma elements must be smaller or equal to the maximum supported number of selections. [psi: %s, psi_sup: %s]",
 					ccrExponentiatedGammaElements.getElementSize(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
-			checkArgument(ccrExponentiatedGammaElements.size() == NODE_IDS.size(),
+			checkArgument(ccrExponentiatedGammaElements.size() == ControlComponentNode.ids().size(),
 					"There must be as many CCR's exponentiated gamma elements as node ids.");
-			checkArgument(ccrExponentiationProofs.size() == NODE_IDS.size(), "There must be as many CCR's exponentiation proofs as node ids.");
+			checkArgument(ccrExponentiationProofs.size() == ControlComponentNode.ids().size(),
+					"There must be as many CCR's exponentiation proofs as node ids.");
 
 			checkArgument(encryptedVote.size() > 0, "The size of the encrypted vote must be at least one.");
 			checkArgument(encryptedVote.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,

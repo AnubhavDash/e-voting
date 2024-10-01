@@ -3,10 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -15,6 +14,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -68,8 +68,9 @@ public class VerifyVotingClientProofsService {
 
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 
-		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size()).boxed()
-				.collect(Collectors.toUnmodifiableMap(verificationCardIds::get, verificationCardPublicKeys::get));
+		final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size())
+				.boxed()
+				.collect(toImmutableMap(verificationCardIds::get, verificationCardPublicKeys::get));
 
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();

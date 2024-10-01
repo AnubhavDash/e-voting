@@ -8,13 +8,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Map;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -30,8 +29,8 @@ class GenSetupDataContextTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private Map<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformation;
-	private Map<String, ImmutableList<PrimesMappingTableEntrySubset>> invalidOptionsInformation;
+	private ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformation;
+	private ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> invalidOptionsInformation;
 
 	@BeforeEach
 	void setUp() {
@@ -42,7 +41,7 @@ class GenSetupDataContextTest {
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTableVcs0 = primesMappingTableGenerator.generate(4, 1).getPTable();
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTableVcs1 = primesMappingTableGenerator.generate(2, 2).getPTable();
-		optionsInformation = Map.of(
+		optionsInformation = ImmutableMap.of(
 				verificationCardSetIds.get(0), pTableVcs0.stream()
 						.map(entry -> new PrimesMappingTableEntrySubset(entry.actualVotingOption(), entry.semanticInformation(),
 								entry.correctnessInformation()))
@@ -52,7 +51,7 @@ class GenSetupDataContextTest {
 								entry.correctnessInformation()))
 						.collect(toImmutableList())
 		);
-		invalidOptionsInformation = Map.of(
+		invalidOptionsInformation = ImmutableMap.of(
 				verificationCardSetIds.get(0), pTableVcs0.stream()
 						.map(entry -> new PrimesMappingTableEntrySubset(entry.actualVotingOption(), entry.semanticInformation(),
 								entry.correctnessInformation()))

@@ -5,7 +5,6 @@ package ch.post.it.evoting.tools.disputeresolver.protocol;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
@@ -50,6 +49,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -93,7 +93,7 @@ class SendVoteAgreementAlgorithmTest {
 
 		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrChoiceReturnCodesEncryptionKeyPairs = NODE_IDS.stream()
+		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrChoiceReturnCodesEncryptionKeyPairs = ControlComponentNode.ids().stream()
 				.map(j -> elGamalGenerator.genRandomKeyPair(maximumNumberOfSelections))
 				.collect(ImmutableList.toImmutableList());
 		context = getSendVoteAgreementContext(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, ccrChoiceReturnCodesEncryptionKeyPairs);
@@ -236,7 +236,7 @@ class SendVoteAgreementAlgorithmTest {
 		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> ccrExponentiationProofs = validProofs
 				? getValidCcrExponentiationProofs(context, numberOfSelections, ccrChoiceReturnCodesEncryptionKeyPairs, encryptedVote,
 				exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes)
-				: NODE_IDS.stream().map(j -> IntStream.range(0, numberOfSelections)
+				: ControlComponentNode.ids().stream().map(j -> IntStream.range(0, numberOfSelections)
 						.mapToObj(i -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 								zqGroupGenerator.genRandomZqElementMember()))
 						.collect(GroupVector.toGroupVector()))
@@ -244,7 +244,7 @@ class SendVoteAgreementAlgorithmTest {
 
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> ccrExponentiatedGammaElements = validProofs
 				? getValidCcrExponentiatedGammaElements(numberOfSelections, ccrChoiceReturnCodesEncryptionKeyPairs, encryptedPartialChoiceReturnCodes)
-				: NODE_IDS.stream().map(j -> IntStream.range(0, numberOfSelections)
+				: ControlComponentNode.ids().stream().map(j -> IntStream.range(0, numberOfSelections)
 						.mapToObj(i -> gqGroupGenerator.genMember())
 						.collect(GroupVector.toGroupVector()))
 				.collect(GroupVector.toGroupVector());
@@ -263,7 +263,7 @@ class SendVoteAgreementAlgorithmTest {
 			final int numberOfSelections, final ImmutableList<ElGamalMultiRecipientKeyPair> ccrChoiceReturnCodesEncryptionKeyPairs,
 			final ElGamalMultiRecipientCiphertext encryptedVote, final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
-		return NODE_IDS.stream().map(j -> {
+		return ControlComponentNode.ids().stream().map(j -> {
 			final String hashContext = getHashContextAlgorithm.getHashContext(context.getEncryptionGroup(), context.getElectionEventId(),
 					context.getVerificationCardSetId(), context.getPrimesMappingTable(), context.getElectionPublicKey(),
 					context.getChoiceReturnCodesEncryptionPublicKey());
@@ -293,7 +293,7 @@ class SendVoteAgreementAlgorithmTest {
 	private static GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> getValidCcrExponentiatedGammaElements(final int numberOfSelections,
 			final ImmutableList<ElGamalMultiRecipientKeyPair> ccrChoiceReturnCodesEncryptionKeyPairs,
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
-		return NODE_IDS.stream()
+		return ControlComponentNode.ids().stream()
 				.map(j -> IntStream.range(0, numberOfSelections)
 						.mapToObj(i -> encryptedPartialChoiceReturnCodes.getGamma()
 								.exponentiate(ccrChoiceReturnCodesEncryptionKeyPairs.get(j - 1).getPrivateKey().get(i))

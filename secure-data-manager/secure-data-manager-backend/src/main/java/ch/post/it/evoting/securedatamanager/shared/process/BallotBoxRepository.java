@@ -5,17 +5,16 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
-import static java.util.Collections.singletonMap;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.json.JsonObject;
 
 import org.springframework.stereotype.Repository;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
@@ -125,7 +124,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	public String findByElectoralBoard(final String electoralBoardId) {
 		validateUUID(electoralBoardId);
 
-		final Map<String, Object> attributes = singletonMap(JsonConstants.ELECTORAL_BOARD_DOT_ID, electoralBoardId);
+		final ImmutableMap<String, Object> attributes = ImmutableMap.of(JsonConstants.ELECTORAL_BOARD_DOT_ID, electoralBoardId);
 		return list(attributes);
 	}
 
@@ -139,7 +138,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	public String listByElectionEvent(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return list(singletonMap("electionEvent.id", electionEventId));
+		return list(ImmutableMap.of("electionEvent.id", electionEventId));
 	}
 
 	@Override

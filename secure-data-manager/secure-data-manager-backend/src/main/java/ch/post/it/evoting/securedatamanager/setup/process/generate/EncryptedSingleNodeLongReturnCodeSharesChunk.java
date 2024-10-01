@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.stream.Collectors.toUnmodifiableSet;
@@ -11,6 +10,7 @@ import static java.util.stream.Stream.of;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -113,7 +113,7 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 		 *                                   </ul>
 		 */
 		public EncryptedSingleNodeLongReturnCodeSharesChunk build() {
-			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+			checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			checkArgument(chunkId >= 0, String.format("Control component chunk id must be positive. [chunkId: %s]", chunkId));
 			checkNotNull(verificationCardIds);
 			verificationCardIds.forEach(Validations::validateUUID);

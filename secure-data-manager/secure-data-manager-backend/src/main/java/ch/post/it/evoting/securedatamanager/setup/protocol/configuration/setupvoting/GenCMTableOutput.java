@@ -10,11 +10,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.SortedMap;
-
-import com.google.common.collect.ImmutableSortedMap;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 /**
  * Regroups the outputs produced by the GenCMTable algorithm.
@@ -26,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
  * </ul>
  */
 @SuppressWarnings("java:S115")
-public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable, ImmutableList<ImmutableList<String>> shortChoiceReturnCodes,
+public record GenCMTableOutput(ImmutableMap<String, String> returnCodesMappingTable, ImmutableList<ImmutableList<String>> shortChoiceReturnCodes,
 							   ImmutableList<String> shortVoteCastReturnCodes) {
 
 	private static final int l_HB64 = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
@@ -47,7 +44,7 @@ public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable
 	 *                                  </ul>
 	 */
 	public GenCMTableOutput {
-		returnCodesMappingTable = ImmutableSortedMap.copyOf(checkNotNull(returnCodesMappingTable));
+		checkNotNull(returnCodesMappingTable);
 
 		// Not empty lists check
 		checkArgument(!returnCodesMappingTable.isEmpty(), "Return Codes Mapping table must not be empty.");

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.metrics;
 
-import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @RestController
 @RequestMapping("/sdm-shared/metrics")
@@ -23,7 +24,7 @@ public class MetricsController {
 		try {
 			final String processorName = System.getProperty("os.arch");
 			if (!processorName.isEmpty()) {
-				return ResponseEntity.ok(Map.of("name", processorName));
+				return ResponseEntity.ok(ImmutableMap.of("name", processorName));
 			} else {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 			}

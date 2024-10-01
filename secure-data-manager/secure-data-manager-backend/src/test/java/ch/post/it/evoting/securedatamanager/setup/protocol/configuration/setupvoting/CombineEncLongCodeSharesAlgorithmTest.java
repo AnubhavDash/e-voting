@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -35,6 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -456,7 +456,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 			final String expectedMessage = String.format(
 					"The matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have the expected number of columns. [expected: %s, actual: %s]",
-					NODE_IDS.size(), exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2.numColumns());
+					ControlComponentNode.ids().size(), exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2.numColumns());
 			final String actualMessage = exception.getMessage();
 
 			assertEquals(expectedMessage, actualMessage);

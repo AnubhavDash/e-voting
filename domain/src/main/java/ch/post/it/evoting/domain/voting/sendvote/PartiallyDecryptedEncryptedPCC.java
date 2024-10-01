@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -20,6 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ExponentiationProofGroupVectorDeserializer;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.GqGroupVectorDeserializer;
@@ -32,7 +32,7 @@ public record PartiallyDecryptedEncryptedPCC(ContextIds contextIds,
 											 GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs) implements HashableList {
 
 	public PartiallyDecryptedEncryptedPCC {
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkNotNull(contextIds);
 		checkNotNull(exponentiatedGammas);
 		checkNotNull(exponentiationProofs);

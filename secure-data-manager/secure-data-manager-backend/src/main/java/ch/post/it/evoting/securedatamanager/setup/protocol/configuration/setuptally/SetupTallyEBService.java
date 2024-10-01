@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -18,6 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -57,8 +57,9 @@ public class SetupTallyEBService {
 		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least two passwords.");
 
 		checkNotNull(controlComponentPublicKeys);
-		checkArgument(controlComponentPublicKeys.size() == NODE_IDS.size(),
-				"Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS, controlComponentPublicKeys.size());
+		checkArgument(controlComponentPublicKeys.size() == ControlComponentNode.ids().size(),
+				"Wrong number of control component public keys. [expected: %s, actual: %s]", ControlComponentNode.ids(),
+				controlComponentPublicKeys.size());
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()

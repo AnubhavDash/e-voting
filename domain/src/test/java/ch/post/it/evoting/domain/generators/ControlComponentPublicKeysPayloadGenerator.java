@@ -6,7 +6,6 @@ package ch.post.it.evoting.domain.generators;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
@@ -25,6 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -63,7 +63,7 @@ public class ControlComponentPublicKeysPayloadGenerator {
 
 	public ImmutableList<ControlComponentPublicKeysPayload> generate(final String electionEventId, final int maximumNumberOfWriteInsPlusOne) {
 		final int maximumNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-		return NODE_IDS.stream()
+		return ControlComponentNode.ids().stream()
 				.map(nodeId -> generateControlComponentPublicKeysPayload(electionEventId, nodeId, maximumNumberOfSelections,
 						maximumNumberOfWriteInsPlusOne))
 				.collect(toImmutableList());

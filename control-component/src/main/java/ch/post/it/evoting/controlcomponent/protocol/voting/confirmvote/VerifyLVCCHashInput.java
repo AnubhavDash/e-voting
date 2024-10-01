@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -11,6 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.controlcomponent.domain.LongVoteCastReturnCodesAllowList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
@@ -75,7 +75,7 @@ public class VerifyLVCCHashInput {
 			checkNotNull(otherCCRsHashedLongVoteCastReturnCodes);
 
 			// Size checks.
-			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == NODE_IDS.size() - 1,
+			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == ControlComponentNode.ids().size() - 1,
 					"The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.");
 			final int l_HB64 = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 			checkArgument(ccrjHashedLongVoteCastReturnCode.length() == l_HB64,

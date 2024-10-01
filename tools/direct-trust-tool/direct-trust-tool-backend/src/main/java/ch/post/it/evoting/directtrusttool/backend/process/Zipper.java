@@ -6,11 +6,11 @@ package ch.post.it.evoting.directtrusttool.backend.process;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 public class Zipper {
 
@@ -18,7 +18,7 @@ public class Zipper {
 		// utility class
 	}
 
-	public static ImmutableByteArray zip(final Map<String, ImmutableByteArray> filesMap) {
+	public static ImmutableByteArray zip(final ImmutableMap<String, ImmutableByteArray> filesMap) {
 		final ByteArrayOutputStream baos = new ByteArrayOutputStream();
 		final ZipOutputStream zos = new ZipOutputStream(baos);
 

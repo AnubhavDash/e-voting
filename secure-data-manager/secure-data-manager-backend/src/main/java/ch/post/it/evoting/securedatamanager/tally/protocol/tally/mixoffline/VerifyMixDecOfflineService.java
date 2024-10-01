@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -22,6 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -112,7 +112,8 @@ public class VerifyMixDecOfflineService {
 		final ImmutableList<Integer> shufflePayloadsNodeIds = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(NODE_IDS.size() == shufflePayloadsNodeIds.size() && NODE_IDS.equals(shufflePayloadsNodeIds.toSet()),
+		checkState(ControlComponentNode.ids().size() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
+						.equals(shufflePayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component shuffle payloads.");
 
 		controlComponentShufflePayloads.stream().parallel()

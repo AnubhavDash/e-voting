@@ -6,7 +6,7 @@ package ch.post.it.evoting.controlcomponent.business.tally;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.io.IOException;
@@ -14,7 +14,6 @@ import java.math.BigInteger;
 import java.security.SignatureException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -33,6 +32,7 @@ import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysServi
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -48,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
@@ -150,13 +151,13 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 		final int l = 4;
 
 		// Generate key pairs for each control-component.
-		ccmjElectionKeyPairs = NODE_IDS.stream()
+		ccmjElectionKeyPairs = ControlComponentNode.ids().stream()
 				.map(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
 				.collect(toImmutableList());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = ccmjElectionKeyPairs.stream()
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = NODE_IDS.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = ControlComponentNode.ids().stream()
 				.map(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
@@ -202,8 +203,8 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 	private static void setUpGetMixnetInitialCiphertexts(final MixnetInitialCiphertextsService mixnetInitialCiphertextsService,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm, final String electionEventId) {
 
-		final Map<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = confirmedVotes.stream()
-				.collect(Collectors.toUnmodifiableMap(vote -> vote.contextIds().verificationCardId(), EncryptedVerifiableVote::encryptedVote));
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = confirmedVotes.stream()
+				.collect(toImmutableMap(vote -> vote.contextIds().verificationCardId(), EncryptedVerifiableVote::encryptedVote));
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup,
 				encryptedConfirmedVotes.size(), numberOfWriteInsPlusOne, setupComponentPublicKeys.electionPublicKey());
@@ -221,7 +222,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 	private static ImmutableList<ControlComponentVotesHashPayload> genControlComponentVotesHashPayloads(final String electionEventId,
 			final String ballotBoxId, final String encryptedConfirmedVotesHash) {
 
-		return NODE_IDS.stream()
+		return ControlComponentNode.ids().stream()
 				.map(nodeId -> {
 					final ControlComponentVotesHashPayload controlComponentVotesHashPayload = new ControlComponentVotesHashPayload(electionEventId,
 							ballotBoxIdToMix, nodeId, encryptedConfirmedVotesHash);

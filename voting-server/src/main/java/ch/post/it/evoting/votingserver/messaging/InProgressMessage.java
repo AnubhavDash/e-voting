@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.messaging;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -15,6 +14,7 @@ import jakarta.persistence.IdClass;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.converters.BooleanConverter;
 import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Entity
 @IdClass(InProgressMessageId.class)
@@ -44,7 +44,7 @@ public class InProgressMessage {
 
 	public InProgressMessage(final String correlationId, final int nodeId, final String requestMessageType, final String contextId) {
 		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.contains(nodeId));
+		checkArgument(ControlComponentNode.ids().contains(nodeId));
 		checkNotNull(requestMessageType);
 		checkNotNull(contextId);
 
@@ -61,7 +61,7 @@ public class InProgressMessage {
 		this.responsePayload = checkNotNull(responsePayload);
 		this.detectedForAggregation = false;
 
-		checkArgument(NODE_IDS.contains(nodeId));
+		checkArgument(ControlComponentNode.ids().contains(nodeId));
 	}
 
 	public ImmutableByteArray getResponsePayload() {

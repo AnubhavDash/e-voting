@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -20,6 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVectorElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -46,8 +46,9 @@ public class GenVerCardSetKeysService {
 			final ImmutableList<ControlComponentPublicKeys> controlComponentPublicKeys) {
 		checkNotNull(electionEventContextPayload);
 		checkNotNull(controlComponentPublicKeys);
-		checkArgument(controlComponentPublicKeys.size() == NODE_IDS.size(),
-				"Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS, controlComponentPublicKeys.size());
+		checkArgument(controlComponentPublicKeys.size() == ControlComponentNode.ids().size(),
+				"Wrong number of control component public keys. [expected: %s, actual: %s]", ControlComponentNode.ids(),
+				controlComponentPublicKeys.size());
 
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		checkArgument(encryptionGroup.equals(controlComponentPublicKeys.get(0).ccrjChoiceReturnCodesEncryptionPublicKey().getGroup()),

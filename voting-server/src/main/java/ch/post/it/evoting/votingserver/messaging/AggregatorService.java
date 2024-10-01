@@ -6,7 +6,6 @@ package ch.post.it.evoting.votingserver.messaging;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import jakarta.jms.JMSException;
@@ -22,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @Service
 public class AggregatorService {
@@ -44,9 +44,9 @@ public class AggregatorService {
 		this.jmsTemplate = jmsTemplate;
 	}
 
-	public Map<String, ImmutableList<InProgressMessage>> findMessagesForAggregationGroupedByCorrelationId() {
-		return inProgressMessageService.findAggregateReadyMessages().stream()
-				.collect(Collectors.groupingBy(InProgressMessage::getCorrelationId, toImmutableList()));
+	public ImmutableMap<String, ImmutableList<InProgressMessage>> findMessagesForAggregationGroupedByCorrelationId() {
+		return ImmutableMap.from(inProgressMessageService.findAggregateReadyMessages().stream()
+				.collect(Collectors.groupingBy(InProgressMessage::getCorrelationId, toImmutableList())));
 	}
 
 	@Transactional

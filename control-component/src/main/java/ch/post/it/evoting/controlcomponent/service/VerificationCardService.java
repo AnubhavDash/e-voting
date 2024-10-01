@@ -4,13 +4,12 @@
 package ch.post.it.evoting.controlcomponent.service;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +25,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardRepository;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
@@ -71,11 +71,11 @@ public class VerificationCardService {
 	}
 
 	public boolean existsNone(final ImmutableList<String> verificationCardIds) {
-		final Set<String> ids = checkNotNull(verificationCardIds).stream()
+		final ImmutableSet<String> ids = checkNotNull(verificationCardIds).stream()
 				.map(Validations::validateUUID)
-				.collect(Collectors.toUnmodifiableSet());
+				.collect(toImmutableSet());
 
-		return !verificationCardRepository.existsByVerificationCardIdIn(ids);
+		return !verificationCardRepository.existsByVerificationCardIdIn(ids.asSet());
 	}
 
 	public int countNumberOfVotingCards(final String electionEventId, final String verificationCardSetId) {

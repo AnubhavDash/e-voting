@@ -184,7 +184,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 					}
 				})
 				.collect(toImmutableList());
-		doReturn(encLongCodeShareEntities.elements()).when(encLongCodeShareRepository)
+		doReturn(encLongCodeShareEntities.asList()).when(encLongCodeShareRepository)
 				.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId);
 
 		final ImmutableList<ImmutableByteArray> controlComponentCodeSharesPayloadsBytes = assertDoesNotThrow(

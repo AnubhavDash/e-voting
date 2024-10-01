@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -16,6 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 public record LongVoteCastReturnCodesShare(String electionEventId,
 										   String verificationCardSetId,
@@ -27,7 +27,7 @@ public record LongVoteCastReturnCodesShare(String electionEventId,
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkNotNull(longVoteCastReturnCodeShare);
 	}
 

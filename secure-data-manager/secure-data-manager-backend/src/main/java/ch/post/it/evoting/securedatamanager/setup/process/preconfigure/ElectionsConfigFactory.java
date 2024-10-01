@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -13,9 +14,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import javax.xml.datatype.XMLGregorianCalendar;
 
@@ -29,6 +28,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -80,7 +80,7 @@ public class ElectionsConfigFactory {
 
 		final ObjectNode electionEventId = generateIdObjectFor(JsonConstants.ELECTION_EVENT);
 		final ObjectNode electoralBoardId = generateIdObjectFor(JsonConstants.ELECTORAL_BOARD);
-		final Map<String, AuthorizationTypeIds> authorizationTypeIdsMap = generateAuthorizationTypeIds(authorizationTypes);
+		final ImmutableMap<String, AuthorizationTypeIds> authorizationTypeIdsMap = generateAuthorizationTypeIds(authorizationTypes);
 
 		final ArrayNode electionEvents = createElectionEvents(configuration, electionEventId);
 		final ArrayNode settings = createSettings(electionEventId);
@@ -95,9 +95,10 @@ public class ElectionsConfigFactory {
 		return electionsConfig;
 	}
 
-	private static Map<String, AuthorizationTypeIds> generateAuthorizationTypeIds(final ImmutableList<AuthorizationType> authorizationTypes) {
+	private static ImmutableMap<String, AuthorizationTypeIds> generateAuthorizationTypeIds(
+			final ImmutableList<AuthorizationType> authorizationTypes) {
 		return authorizationTypes.stream()
-				.collect(Collectors.toUnmodifiableMap(
+				.collect(toImmutableMap(
 						AuthorizationType::getAuthorizationIdentification,
 						authorizationType -> {
 							final ObjectNode ballotBoxId = generateIdObjectFor(JsonConstants.BALLOT_BOX);
@@ -171,7 +172,7 @@ public class ElectionsConfigFactory {
 	}
 
 	private static ArrayNode createBallotBoxes(final ImmutableList<AuthorizationType> authorizationTypes, final ObjectNode electionEventId,
-			final Map<String, AuthorizationTypeIds> authorizationTypeIdsMap, final ObjectNode electoralBoardId) {
+			final ImmutableMap<String, AuthorizationTypeIds> authorizationTypeIdsMap, final ObjectNode electoralBoardId) {
 		return authorizationTypes.stream()
 				.map(authorizationType -> {
 					final AuthorizationTypeIds authorizationTypeIds = authorizationTypeIdsMap.get(authorizationType.getAuthorizationIdentification());
@@ -218,7 +219,7 @@ public class ElectionsConfigFactory {
 	}
 
 	private static ArrayNode createVerificationCardSets(final Configuration configuration, final ObjectNode electionEventId,
-			final Map<String, AuthorizationTypeIds> authorizationTypeIdsMap) {
+			final ImmutableMap<String, AuthorizationTypeIds> authorizationTypeIdsMap) {
 		return configuration.getAuthorizations().getAuthorization().stream()
 				.map(authorizationType -> {
 					final AuthorizationTypeIds authorizationTypeIds = authorizationTypeIdsMap.get(authorizationType.getAuthorizationIdentification());

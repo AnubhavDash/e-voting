@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystorePropertiesDto;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresgeneration.KeystoresGenerationService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
@@ -143,7 +144,7 @@ class KeystoresGenerationCommandTest {
 		then(keystoresGenerationService).should().generateKeystores("11111111111111111111111111111111", expected);
 	}
 
-	static String aliasSetToCliString(final Set<Alias> aliases) {
+	static String aliasSetToCliString(final ImmutableSet<Alias> aliases) {
 		return aliases.stream().map(Alias::get).reduce((a, b) -> a + "," + b).orElse("");
 	}
 
@@ -171,7 +172,7 @@ class KeystoresGenerationCommandTest {
 		}
 
 		public KeystorePropertiesDto build() {
-			return new KeystorePropertiesDto(date, country, state, locality, organization, aliases, platform);
+			return new KeystorePropertiesDto(date, country, state, locality, organization, ImmutableSet.from(aliases), platform);
 		}
 
 		public static KeystorePropertiesDtoBuilder builder() {

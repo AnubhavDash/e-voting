@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -16,7 +17,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Repository;
@@ -26,6 +26,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Repository
@@ -39,7 +40,7 @@ public class ComponentStorageRepository {
 		this.mapper = new ObjectMapper();
 	}
 
-	public void createNewStorage(final String sessionId, final Set<Alias> wantedComponents) {
+	public void createNewStorage(final String sessionId, final ImmutableSet<Alias> wantedComponents) {
 		validateUUID(sessionId);
 		checkNotNull(wantedComponents);
 		checkArgument(!wantedComponents.isEmpty());
@@ -96,7 +97,7 @@ public class ComponentStorageRepository {
 				.orElse(new HashMap<>());
 	}
 
-	public void writeGlobalMap(final String sessionId, final Map<String, String> map) {
+	private void writeGlobalMap(final String sessionId, final Map<String, String> map) {
 		final Path propertyFile = Path.of(sessionId).resolve(PROPERTY_FILE);
 		try {
 			fileRepository.writeFile(propertyFile, new ImmutableByteArray(mapper.writeValueAsBytes(map)));
@@ -105,12 +106,12 @@ public class ComponentStorageRepository {
 		}
 	}
 
-	public Set<Alias> selectedComponents(final String sessionId) {
+	public ImmutableSet<Alias> selectedComponents(final String sessionId) {
 		validateUUID(sessionId);
 		return Arrays.stream(getGlobalStorageKey(sessionId, "selected_component", "").split(","))
 				.filter(s -> !s.isBlank())
 				.map(Alias::getByComponentName)
-				.collect(Collectors.toUnmodifiableSet());
+				.collect(toImmutableSet());
 	}
 
 	public Optional<char[]> getCharArray(final Key key) {

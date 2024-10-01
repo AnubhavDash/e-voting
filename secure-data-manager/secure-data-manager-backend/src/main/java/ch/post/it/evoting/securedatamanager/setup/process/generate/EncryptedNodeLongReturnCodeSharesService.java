@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -18,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -116,12 +116,12 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				verificationCardSetId, chunkId);
 
 		// Missing node id
-		checkState(nodeContributionsChunk.contributions().size() == NODE_IDS.size(),
+		checkState(nodeContributionsChunk.contributions().size() == ControlComponentNode.ids().size(),
 				"The node ID sequence is incomplete. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);
 
 		// Node id order
-		checkState(IntStream.range(0, NODE_IDS.size() - 1)
+		checkState(IntStream.range(0, ControlComponentNode.ids().size() - 1)
 						.allMatch(i -> nodeContributionsChunk.contributions().get(i).getNodeId() == i + 1),
 				"The node ID sequence is not in the correct order. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);

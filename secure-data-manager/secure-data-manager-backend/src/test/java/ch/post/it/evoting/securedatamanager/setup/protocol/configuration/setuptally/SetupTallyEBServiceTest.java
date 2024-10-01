@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupt
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -112,7 +112,7 @@ class SetupTallyEBServiceTest {
 				() -> setupTallyEBService.setupTallyEB(electionEventContextPayload, electoralBoardMembersPasswords,
 						tooFewControlComponentPublicKeys));
 
-		final String expected = String.format("Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS,
+		final String expected = String.format("Wrong number of control component public keys. [expected: %s, actual: %s]", ControlComponentNode.ids(),
 				tooFewControlComponentPublicKeys.size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}

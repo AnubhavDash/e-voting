@@ -13,7 +13,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Set;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -27,6 +26,7 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -191,8 +191,8 @@ public class MixOfflineFacade {
 		checkState(hasNoDuplicates(ballotBoxIdsFromContext), "There are duplicate values. [electionEventId: %s, contextContent: %s]", electionEventId,
 				ballotBoxIdsFromContext);
 
-		final Set<String> uniqueBallotBoxIdsFromContext = ballotBoxIdsFromContext.toSet();
-		final Set<String> uniqueBallotBoxIdsFromDb = ballotBoxIdsFromDb.toSet();
+		final ImmutableSet<String> uniqueBallotBoxIdsFromContext = ballotBoxIdsFromContext.toImmutableSet();
+		final ImmutableSet<String> uniqueBallotBoxIdsFromDb = ballotBoxIdsFromDb.toImmutableSet();
 		final boolean isIdsStrictlyEqual = uniqueBallotBoxIdsFromContext.equals(uniqueBallotBoxIdsFromDb);
 		checkState(isIdsStrictlyEqual,
 				"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",

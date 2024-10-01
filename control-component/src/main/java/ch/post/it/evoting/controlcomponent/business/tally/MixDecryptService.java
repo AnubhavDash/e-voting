@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.business.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -11,9 +12,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.Set;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -35,6 +34,7 @@ import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteServic
 import ch.post.it.evoting.controlcomponent.service.MixnetInitialCiphertextsService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -185,10 +185,10 @@ class MixDecryptService {
 					payload.getEncryptionGroup());
 		});
 
-		final Set<Integer> actualPayloadNodeIds = shufflePayloads.stream()
+		final ImmutableSet<Integer> actualPayloadNodeIds = shufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getNodeId)
-				.collect(Collectors.toUnmodifiableSet());
-		final Set<Integer> expectedPayloadNodeIds = IntStream.range(1, nodeId).boxed().collect(Collectors.toUnmodifiableSet());
+				.collect(toImmutableSet());
+		final ImmutableSet<Integer> expectedPayloadNodeIds = IntStream.range(1, nodeId).boxed().collect(toImmutableSet());
 
 		checkState(actualPayloadNodeIds.containsAll(expectedPayloadNodeIds),
 				"Payloads must come from expected nodes. [expected: %s, actual: %s]", expectedPayloadNodeIds, actualPayloadNodeIds);

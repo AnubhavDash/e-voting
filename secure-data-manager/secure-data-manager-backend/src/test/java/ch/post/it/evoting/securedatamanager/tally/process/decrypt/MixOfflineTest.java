@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -44,6 +43,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -122,7 +122,7 @@ class MixOfflineTest {
 	@Test
 	@DisplayName("invalid control component ballot box payload throws IllegalStateException.")
 	void failedConsistencyOfPayloadsThrows() {
-		NODE_IDS.forEach(nodeId -> when(
+		ControlComponentNode.ids().forEach(nodeId -> when(
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId)).thenReturn(
 				invalidNodeIdsPayloads.get(nodeId - 1)));
 
@@ -139,7 +139,7 @@ class MixOfflineTest {
 	@Test
 	@DisplayName("invalid voting client proofs throws IllegalStateException.")
 	void failedVerifyVotingClientProofsThrows() {
-		NODE_IDS.forEach(nodeId -> when(
+		ControlComponentNode.ids().forEach(nodeId -> when(
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId)).thenReturn(
 				invalidVotingClientProofsPayloads.get(nodeId - 1)));
 
@@ -248,13 +248,13 @@ class MixOfflineTest {
 	}
 
 	void setUpVerifyMixOffline() {
-		NODE_IDS.forEach(nodeId -> when(
+		ControlComponentNode.ids().forEach(nodeId -> when(
 				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId))
 				.thenReturn(controlComponentBallotBoxPayloads.get(nodeId - 1)));
 
 		final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository = mock(
 				ControlComponentShufflePayloadFileRepository.class);
-		NODE_IDS.forEach(
+		ControlComponentNode.ids().forEach(
 				nodeId -> when(
 						controlComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId))
 						.thenReturn(controlComponentShufflePayloads.get(nodeId - 1)));

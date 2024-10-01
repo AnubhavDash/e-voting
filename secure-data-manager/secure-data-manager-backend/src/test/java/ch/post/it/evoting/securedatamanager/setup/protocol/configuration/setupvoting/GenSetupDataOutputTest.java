@@ -12,8 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Map;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -49,7 +48,7 @@ class GenSetupDataOutputTest {
 		);
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(group, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(group);
-		final Map<String, PrimesMappingTable> primesMappingTables = Map.of(
+		final ImmutableMap<String, PrimesMappingTable> primesMappingTables = ImmutableMap.of(
 				verificationCardSetIds.get(0), primesMappingTableGenerator.generate(4, 1),
 				verificationCardSetIds.get(1), primesMappingTableGenerator.generate(2, 2)
 		);

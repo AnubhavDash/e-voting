@@ -6,9 +6,6 @@ package ch.post.it.evoting.securedatamanager.online.process.upload;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
@@ -19,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.process.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.process.Status;
@@ -61,10 +59,11 @@ public class VerificationCardSetUploadService {
 	public void uploadVerificationCardSets(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Map<String, Object> verificationCardSetsParams = new HashMap<>();
-		addSigned(verificationCardSetsParams);
-		addPendingToSynchronize(verificationCardSetsParams);
-		verificationCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
+		final ImmutableMap<String, Object> verificationCardSetsParams = ImmutableMap.of(
+				JsonConstants.STATUS, Status.SIGNED.name(),
+				JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString(),
+				JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId
+		);
 
 		final String verificationCardSetDocuments = verificationCardSetRepository.list(verificationCardSetsParams);
 		final JsonArray verificationCardSets = JsonUtils.getJsonObject(verificationCardSetDocuments).getJsonArray(JsonConstants.RESULT);
@@ -99,14 +98,6 @@ public class VerificationCardSetUploadService {
 			verificationCardSetRepository.update(builder.build().toString());
 			LOGGER.info("Changed the state of the verification card set. [verificationCardSetId: {}]", verificationCardSetId);
 		}
-	}
-
-	private void addSigned(final Map<String, Object> verificationCardSetsParams) {
-		verificationCardSetsParams.put(JsonConstants.STATUS, Status.SIGNED.name());
-	}
-
-	private void addPendingToSynchronize(final Map<String, Object> verificationCardSetsParams) {
-		verificationCardSetsParams.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
 	}
 
 }

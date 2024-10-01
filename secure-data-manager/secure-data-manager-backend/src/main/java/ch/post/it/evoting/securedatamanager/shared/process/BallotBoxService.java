@@ -10,8 +10,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
 
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
@@ -28,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -93,11 +92,12 @@ public class BallotBoxService {
 	 * @return JsonArray with ballot boxes to upload
 	 */
 	private JsonArray getBallotBoxesReadyToSynchronize(final String electionEventId) {
-		final Map<String, Object> params = new HashMap<>();
+		final ImmutableMap<String, Object> params = ImmutableMap.of(
+				JsonConstants.STATUS, BallotBoxStatus.READY.name(),
+				JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString(),
+				JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId
+		);
 
-		params.put(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
-		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-		params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		final String serializedBallotBoxes = ballotBoxRepository.list(params);
 
 		return JsonUtils.getJsonObject(serializedBallotBoxes).getJsonArray(JsonConstants.RESULT);
@@ -259,15 +259,17 @@ public class BallotBoxService {
 	public String getBallotBoxesAsString(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Map<String, Object> attributeValueMap = new HashMap<>();
-		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
+		final ImmutableMap<String, Object> attributeValueMap = ImmutableMap.of(
+				JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId
+		);
 
 		return ballotBoxRepository.list(attributeValueMap);
 	}
 
 	public ImmutableList<BallotBox> getBallotBoxes(final String electionEventId) {
-		final Map<String, Object> criteria = new HashMap<>();
-		criteria.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
+		final ImmutableMap<String, Object> criteria = ImmutableMap.of(
+				JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId
+		);
 
 		final String ballotBoxDocuments = ballotBoxRepository.list(criteria);
 

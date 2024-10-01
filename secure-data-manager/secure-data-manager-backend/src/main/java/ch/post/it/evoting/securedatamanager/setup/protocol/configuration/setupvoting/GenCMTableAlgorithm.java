@@ -13,7 +13,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Map;
-import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
@@ -23,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -170,7 +170,7 @@ public class GenCMTableAlgorithm {
 		final ImmutableList<String> VCC = returnCodes.stream().map(ReturnCodes::VCC).collect(toImmutableList());
 
 		// Order(CMtable, 1). The TreeMap reorders the entries by their key to ensure that the original order of insertion is completely lost.
-		final SortedMap<String, String> ordered_CMtable = new TreeMap<>(CMtable);
+		final ImmutableMap<String, String> ordered_CMtable = ImmutableMap.from(CMtable, TreeMap::new);
 
 		return new GenCMTableOutput(ordered_CMtable, CC, VCC);
 	}

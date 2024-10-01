@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -22,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
@@ -55,7 +55,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 			final ImmutableList<ControlComponentPublicKeysPayload> publicKeys = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
 					ELECTION_EVENT_ID);
 
-			assertEquals(publicKeys.size(), NODE_IDS.size());
+			assertEquals(publicKeys.size(), ControlComponentNode.ids().size());
 		}
 
 		@Test

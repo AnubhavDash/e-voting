@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -17,6 +16,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
@@ -67,7 +67,7 @@ public class LongVoteCastReturnCodesAllowListService {
 			final ImmutableList<LongVoteCastReturnCodesAllowListResponsePayload> longVoteCastReturnCodesAllowListResponsePayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(longVoteCastReturnCodesAllowListResponsePayloads);
-		checkArgument(longVoteCastReturnCodesAllowListResponsePayloads.size() == NODE_IDS.size());
+		checkArgument(longVoteCastReturnCodesAllowListResponsePayloads.size() == ControlComponentNode.ids().size());
 
 		final String contextId = ContextIdExtractor.extract(longVoteCastReturnCodesAllowListResponsePayloads.get(0));
 

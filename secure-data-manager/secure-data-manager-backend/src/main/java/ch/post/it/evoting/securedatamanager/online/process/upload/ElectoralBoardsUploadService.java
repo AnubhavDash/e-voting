@@ -7,9 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
@@ -21,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
@@ -72,10 +70,11 @@ public class ElectoralBoardsUploadService {
 	public void uploadSignedAuthenticationContextConfiguration(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Map<String, Object> params = new HashMap<>();
-		params.put(JsonConstants.STATUS, Status.SIGNED.name());
-		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-		params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
+		final ImmutableMap<String, Object> params = ImmutableMap.of(
+				JsonConstants.STATUS, Status.SIGNED.name(),
+				JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString(),
+				JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId
+		);
 
 		final String documents = electoralBoardRepository.list(params);
 		final JsonArray electoralBoards = JsonUtils.getJsonObject(documents).getJsonArray(JsonConstants.RESULT);

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -30,7 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
@@ -132,14 +131,14 @@ public class SetupComponentPublicKeysService {
 	 * @param setupComponentPublicKeysResponsePayloads the response from the Control Components. Must be non-null.
 	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if the size of the list of setup component public keys is not the size of
-	 *                                  {@link ControlComponentConstants#NODE_IDS}.
+	 *                                  {@link ControlComponentNode#ids}.
 	 */
 	public void onResponse(final String correlationId,
 			final ImmutableList<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(setupComponentPublicKeysResponsePayloads);
 
-		checkArgument(setupComponentPublicKeysResponsePayloads.size() == NODE_IDS.size());
+		checkArgument(setupComponentPublicKeysResponsePayloads.size() == ControlComponentNode.ids().size());
 
 		responseCompletionService.notifyResponseCompleted(correlationId, setupComponentPublicKeysResponsePayloads);
 

@@ -4,11 +4,9 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.emptyMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
-import static java.util.Collections.emptyMap;
-
-import java.util.Map;
 
 import jakarta.annotation.PostConstruct;
 
@@ -18,6 +16,7 @@ import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
@@ -48,7 +47,7 @@ public class ElectionEventRepository extends AbstractEntityRepository {
 	 */
 	public ImmutableList<String> listIds() {
 		final String sql = "select id from " + entityName();
-		final Map<String, Object> parameters = emptyMap();
+		final ImmutableMap<String, Object> parameters = emptyMap();
 		final ImmutableList<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, -1);

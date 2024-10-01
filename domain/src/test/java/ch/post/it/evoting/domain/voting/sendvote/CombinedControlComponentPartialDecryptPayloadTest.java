@@ -4,7 +4,6 @@
 package ch.post.it.evoting.domain.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,6 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.MapperSetUp;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -73,8 +73,8 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 				.limit(2)
 				.collect(GroupVector.toGroupVector());
 
-		final ImmutableList<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 4)
-				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
+		final ImmutableList<ControlComponentPartialDecryptPayload> payloads = ControlComponentNode.ids().stream()
+				.map(i -> buildPayload(contextIds, i, exponentiatedGammas, exponentiationProofs, gqGroup))
 				.collect(toImmutableList());
 
 		// Create combined payloads.
@@ -156,7 +156,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final IllegalArgumentException exceptionTooSmallList = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
-		assertEquals(String.format("There must be exactly %s %ss.", NODE_IDS.size(), payloads.get(0).getClass().getSimpleName()),
+		assertEquals(String.format("There must be exactly %s %ss.", ControlComponentNode.ids().size(), payloads.get(0).getClass().getSimpleName()),
 				Throwables.getRootCause(exceptionTooSmallList).getMessage());
 	}
 

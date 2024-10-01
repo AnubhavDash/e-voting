@@ -7,7 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
@@ -53,7 +53,7 @@ class BallotBoxServiceTest {
 	@Test
 	void getBallotBoxesId() {
 		// given
-		when(ballotBoxRepositoryMock.list(anyMap())).thenReturn(BALLOT_BOX_READY);
+		when(ballotBoxRepositoryMock.list(any())).thenReturn(BALLOT_BOX_READY);
 		when(statusServiceMock.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), BALLOT_BOX_ID, ballotBoxRepositoryMock,
 				SynchronizeStatus.PENDING))
 				.thenReturn("");
@@ -69,7 +69,7 @@ class BallotBoxServiceTest {
 
 	@Test
 	void sign() {
-		when(ballotBoxRepositoryMock.list(anyMap())).thenReturn(BALLOT_BOX_READY);
+		when(ballotBoxRepositoryMock.list(any())).thenReturn(BALLOT_BOX_READY);
 		when(statusServiceMock.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), BALLOT_BOX_ID, ballotBoxRepositoryMock,
 				SynchronizeStatus.PENDING))
 				.thenReturn("");

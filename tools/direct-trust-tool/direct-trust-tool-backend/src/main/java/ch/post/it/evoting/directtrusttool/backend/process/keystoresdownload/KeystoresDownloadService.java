@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.KEYSTORE;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PASSWORD;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PUBLIC_KEY;
@@ -17,9 +18,7 @@ import java.security.cert.CertificateEncodingException;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Locale;
-import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +26,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
@@ -59,10 +59,10 @@ public class KeystoresDownloadService {
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD));
 
 		final String platform = componentStorageRepository.getGlobalStorageKey(sessionId, "platform");
-		final Map<String, ImmutableByteArray> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
+		final ImmutableMap<String, ImmutableByteArray> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
 				.flatMap(
 						component -> {
-							ImmutableList<Map.Entry<String, ImmutableByteArray>> element = ImmutableList.of(
+							ImmutableList<ImmutableMap.Entry<String, ImmutableByteArray>> element = ImmutableList.of(
 									createDownloableEntry(sessionId, component, KEYSTORE),
 									createDownloableEntry(sessionId, component, PASSWORD));
 
@@ -71,7 +71,7 @@ public class KeystoresDownloadService {
 							}
 							return element.stream();
 						})
-				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+				.collect(toImmutableMap());
 
 		LOGGER.info("Files created successfully. Ready to create zip and download keystore. [sessionId: {}, platform: {}]", sessionId, platform);
 
@@ -83,31 +83,31 @@ public class KeystoresDownloadService {
 	 *
 	 * @return a map with the alias as keys and fingerprints as values.
 	 */
-	public Map<String, String> extractFingerprints(final String sessionId) {
+	public ImmutableMap<String, String> extractFingerprints(final String sessionId) {
 		validateUUID(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.KEYSTORES_DOWNLOAD));
 
-		final Map<String, String> fingerprints = Arrays.stream(Alias.values())
+		final ImmutableMap<String, String> fingerprints = Arrays.stream(Alias.values())
 				.map(alias -> {
 					if (alias.hasPrivateKey()) {
-						return Map.entry(alias.get(), extractFingerprintForComponent(sessionId, alias));
+						return ImmutableMap.entry(alias.get(), extractFingerprintForComponent(sessionId, alias));
 					} else {
-						return Map.entry(alias.get(), "-");
+						return ImmutableMap.entry(alias.get(), "-");
 					}
 				})
-				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+				.collect(toImmutableMap());
 
 		LOGGER.info("Fingerprints extracted successfully. [sessionId: {}]", sessionId);
 
 		return fingerprints;
 	}
 
-	private Map.Entry<String, ImmutableByteArray> createDownloableEntry(final String sessionId, final Alias component,
+	private ImmutableMap.Entry<String, ImmutableByteArray> createDownloableEntry(final String sessionId, final Alias component,
 			final ComponentStorageRepository.Type type) {
 		final String folderName = component.get() + ZIP_PATH_SEPARATOR;
 		final ImmutableByteArray data = componentStorageRepository.getBytes(new ComponentStorageRepository.Key(sessionId, component, type))
 				.orElseThrow();
-		return Map.entry(folderName + nameService.getFileName(sessionId, component, type), data);
+		return ImmutableMap.entry(folderName + nameService.getFileName(sessionId, component, type), data);
 	}
 
 	private String extractFingerprintForComponent(final String sessionId, final Alias component) {

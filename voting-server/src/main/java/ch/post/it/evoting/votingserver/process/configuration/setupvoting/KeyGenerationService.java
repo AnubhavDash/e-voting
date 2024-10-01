@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -15,7 +14,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
@@ -83,13 +82,13 @@ public class KeyGenerationService {
 	 * @param controlComponentPublicKeysPayloads the response from the Control Components. Must be non-null.
 	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if the size of the list of control component public keys is not the size of
-	 *                                  {@link ControlComponentConstants#NODE_IDS}.
+	 *                                  {@link ControlComponentNode#ids()}.
 	 */
 	public void onResponse(final String correlationId, final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads) {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentPublicKeysPayloads);
 
-		checkArgument(controlComponentPublicKeysPayloads.size() == NODE_IDS.size());
+		checkArgument(controlComponentPublicKeysPayloads.size() == ControlComponentNode.ids().size());
 
 		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloads);
 

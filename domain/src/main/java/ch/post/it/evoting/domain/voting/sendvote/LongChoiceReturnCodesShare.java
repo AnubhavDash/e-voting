@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -20,6 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.GqGroupVectorDeserializer;
 
 public record LongChoiceReturnCodesShare(String electionEventId,
@@ -30,7 +30,7 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 										 GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare) implements HashableList {
 
 	public LongChoiceReturnCodesShare {
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);

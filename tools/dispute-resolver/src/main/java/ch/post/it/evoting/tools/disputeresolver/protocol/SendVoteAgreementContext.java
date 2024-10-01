@@ -4,7 +4,6 @@
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -18,6 +17,7 @@ import java.util.stream.Stream;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -190,7 +190,7 @@ public class SendVoteAgreementContext {
 					choiceReturnCodesEncryptionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 			checkArgument(choiceReturnCodesEncryptionPublicKey.size() == ccrChoiceReturnCodesEncryptionKeys.getElementSize(),
 					"The size of the CCR encryption public key must be equal to the size of each CCR's Choice Return Codes encryption key.");
-			checkArgument(ccrChoiceReturnCodesEncryptionKeys.size() == NODE_IDS.size(),
+			checkArgument(ccrChoiceReturnCodesEncryptionKeys.size() == ControlComponentNode.ids().size(),
 					"There must be as many CCR's Choice Return Codes encryption keys as node ids.");
 
 			return new SendVoteAgreementContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardId, primesMappingTable,

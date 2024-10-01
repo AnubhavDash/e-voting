@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static java.util.Collections.singletonMap;
 
 import java.util.stream.IntStream;
 
@@ -18,6 +17,7 @@ import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralBoard;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.database.DatabaseException;
@@ -54,7 +54,7 @@ public class ElectoralBoardRepository extends AbstractEntityRepository {
 			for (final String id : electoralBoardsIds) {
 				final ODocument board = getDocument(id);
 				final ImmutableList<String> aliases = getBallotBoxAliases(id);
-				board.field(JsonConstants.BALLOT_BOX_ALIAS, aliases.elements());
+				board.field(JsonConstants.BALLOT_BOX_ALIAS, aliases.asList());
 				saveDocument(board);
 			}
 		} catch (final OException e) {
@@ -71,7 +71,7 @@ public class ElectoralBoardRepository extends AbstractEntityRepository {
 	 */
 	public String listByElectionEvent(final String electionEventId) {
 		validateUUID(electionEventId);
-		return list(singletonMap("electionEvent.id", electionEventId));
+		return list(ImmutableMap.of("electionEvent.id", electionEventId));
 	}
 
 	@Override

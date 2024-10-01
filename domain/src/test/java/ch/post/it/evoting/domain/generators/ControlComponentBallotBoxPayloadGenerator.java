@@ -6,7 +6,6 @@ package ch.post.it.evoting.domain.generators;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.util.stream.IntStream;
@@ -24,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -76,7 +76,7 @@ public class ControlComponentBallotBoxPayloadGenerator {
 				})
 				.collect(toImmutableList());
 
-		return NODE_IDS.stream()
+		return ControlComponentNode.ids().stream()
 				.map(nodeId -> generateControlComponentBallotBoxPayload(electionEventId, ballotBoxId, nodeId, encryptedVerifiableVote))
 				.collect(toImmutableList());
 	}

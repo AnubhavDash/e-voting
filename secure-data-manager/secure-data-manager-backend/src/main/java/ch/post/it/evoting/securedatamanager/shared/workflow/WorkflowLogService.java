@@ -7,8 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
@@ -17,6 +15,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -60,9 +59,9 @@ public class WorkflowLogService {
 	}
 
 	private ImmutableList<WorkflowLog> findLogList(final WorkflowStep workflowStep) {
-		final Map<String, Object> criteria = new HashMap<>();
+		ImmutableMap<String, Object> criteria = ImmutableMap.emptyMap();
 		if (workflowStep != null) {
-			criteria.put("workflowStep", workflowStep.toString());
+			criteria = ImmutableMap.of("workflowStep", workflowStep.toString());
 		}
 		final String workflowLogDocuments = workflowLogRepository.list(criteria);
 

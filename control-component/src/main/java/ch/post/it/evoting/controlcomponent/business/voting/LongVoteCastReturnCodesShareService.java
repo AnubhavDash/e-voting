@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.business.voting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -39,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @Service
@@ -109,12 +108,12 @@ public class LongVoteCastReturnCodesShareService {
 	 * @param nodeId          the corresponding node id. Must be a known node id.
 	 * @return the long Vote Cast Return Code share.
 	 * @throws NullPointerException     if {@code confirmationKey} is null.
-	 * @throws IllegalArgumentException if {@code nodeId} is not part of {@link ControlComponentConstants#NODE_IDS}.
+	 * @throws IllegalArgumentException if {@code nodeId} is not part of {@link ControlComponentNode#ids()}.
 	 * @throws IllegalStateException    if no long Vote Cast Return Code Share is found for the given confirmation key.
 	 */
 	public LongVoteCastReturnCodesShare load(final ConfirmationKey confirmationKey, final int nodeId) {
 		checkNotNull(confirmationKey);
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = confirmationKey.contextIds().electionEventId();

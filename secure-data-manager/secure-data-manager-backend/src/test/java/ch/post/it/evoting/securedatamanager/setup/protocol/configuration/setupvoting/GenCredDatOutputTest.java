@@ -42,7 +42,7 @@ class GenCredDatOutputTest {
 
 		final GenCredDatOutput output = refOutput.get();
 
-		assertTrue(output.verificationCardKeystores().containsAll(verificationCardKeystores.elements()),
+		assertTrue(output.verificationCardKeystores().containsAll(verificationCardKeystores),
 				"Input verificationCardKeystores does not contains all elements");
 	}
 

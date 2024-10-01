@@ -7,7 +7,6 @@ package ch.post.it.evoting.domain.generators;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -21,6 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptionGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -52,7 +52,7 @@ public class ControlComponentShufflePayloadGenerator {
 	public ImmutableList<ControlComponentShufflePayload> generate(final String electionEventId, final String ballotBoxId,
 			final int numberOfMixedVotes,
 			final int numberOfWriteInsPlusOne) {
-		return NODE_IDS.stream()
+		return ControlComponentNode.ids().stream()
 				.map(nodeId -> generate(electionEventId, ballotBoxId, nodeId, numberOfMixedVotes, numberOfWriteInsPlusOne))
 				.collect(toImmutableList());
 	}

@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
-import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -22,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -62,9 +62,8 @@ class GenSetupDataAlgorithmTest {
 
 	@BeforeEach
 	void setUp() {
-		final Map<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationMap = Map.of(
-				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
-				primesMappingTableEntrySubsets
+		final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationMap = ImmutableMap.of(
+				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()), primesMappingTableEntrySubsets
 		);
 
 		context = new GenSetupDataContext(optionsInformationMap);

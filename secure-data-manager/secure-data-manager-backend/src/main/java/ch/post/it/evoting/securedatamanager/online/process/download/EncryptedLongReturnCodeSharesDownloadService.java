@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.online.process.download;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DOWNLOAD_UNSUCCESSFUL_MESSAGE;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -31,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.DownloadRequestPayload;
 import ch.post.it.evoting.domain.reactor.Box;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.online.RSocketDownloadClient;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -160,7 +160,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 		return flux.bufferUntil(payload -> {
 					final long requestPayloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(electionEventId,
 							verificationCardSetId);
-					final long responsePayloadSize = NODE_IDS.size() * requestPayloadSize;
+					final long responsePayloadSize = ControlComponentNode.ids().size() * requestPayloadSize;
 					final long actualConsumption = consumedBytes.addAndGet(responsePayloadSize);
 					if (actualConsumption > maxSize) {
 						LOGGER.debug("size limit reached, cutting the flux after this element [actualConsumption: {}, limit: {}]", actualConsumption,
@@ -200,7 +200,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 		checkState(controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getChunkId).distinct().count() == 1,
 				"All node contributions must have the same chunkId");
 
-		checkState(NODE_IDS.equals(result.stream().parallel()
+		checkState(ControlComponentNode.ids().equals(result.stream().parallel()
 						.map(controlComponentCodeSharesPayload -> {
 
 							checkState(controlComponentCodeSharesPayload.getElectionEventId().equals(electionEventId),
@@ -211,7 +211,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 
 							return controlComponentCodeSharesPayload.getNodeId();
 						})
-						.collect(Collectors.toUnmodifiableSet())),
+						.collect(toImmutableSet())),
 				"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
 		return result;
 	}

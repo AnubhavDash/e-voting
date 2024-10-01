@@ -8,8 +8,6 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.NONE;
 
-import java.util.Collections;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -18,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
 
@@ -46,7 +45,7 @@ class PublicKeysFingerprintCommandTest {
 		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
 		final String expectedSessionId = "00000000000000000000000000000000";
 
-		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(Collections.emptyMap());
+		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(ImmutableMap.emptyMap());
 
 		// when
 		final int exitCode = new CommandLine(publicKeysFingerprintCommand, factory).execute();
@@ -62,7 +61,7 @@ class PublicKeysFingerprintCommandTest {
 		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
 		final String expectedSessionId = "11111111111111111111111111111111";
 
-		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(Collections.emptyMap());
+		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(ImmutableMap.emptyMap());
 
 		// when
 		final int exitCode = new CommandLine(publicKeysFingerprintCommand, factory)

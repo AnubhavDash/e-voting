@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -34,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -91,7 +91,7 @@ class GenVerCardSetKeysServiceTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genVerCardSetKeysService.genVerCardSetKeys(electionEventContextPayload, tooFewControlComponentPublicKeys));
 
-		final String expected = String.format("Wrong number of control component public keys. [expected: %s, actual: %s]", NODE_IDS,
+		final String expected = String.format("Wrong number of control component public keys. [expected: %s, actual: %s]", ControlComponentNode.ids(),
 				tooFewControlComponentPublicKeys.size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}

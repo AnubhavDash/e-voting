@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("EncryptedSingleNodeLongReturnCodeSharesChunk")
@@ -47,7 +47,7 @@ class EncryptedSingleNodeLongReturnCodeSharesChunkTest {
 		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder_0 = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
 				.setNodeId(0);
 		final EncryptedSingleNodeLongReturnCodeSharesChunk.Builder builder_N_plus_1 = new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
-				.setNodeId(NODE_IDS.size() + 1);
+				.setNodeId(ControlComponentNode.ids().size() + 1);
 		assertAll(
 				() -> assertThrows(IllegalArgumentException.class, builder_0::build),
 				() -> assertThrows(IllegalArgumentException.class, builder_N_plus_1::build)

@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.protocol.voting.confirmvote;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
@@ -40,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -72,7 +72,7 @@ class ExtractVCCServiceTest {
 				random.genRandomString(ID_LENGTH, base16Alphabet)
 		);
 		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
-		controlComponentlVCCSharePayloads = NODE_IDS.stream()
+		controlComponentlVCCSharePayloads = ControlComponentNode.ids().stream()
 				.map(nodeId -> {
 					final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
 					final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(contextIds.electionEventId(),

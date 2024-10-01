@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -16,6 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 /**
  * Regroups the input values needed by the MixDecOnline algorithm.
@@ -103,8 +103,9 @@ public class MixDecOnlineInput {
 			checkNotNull(encryptedConfirmedVotesHashes);
 
 			// Size checks.
-			checkArgument(encryptedConfirmedVotesHashes.size() == NODE_IDS.size(), "The must be exactly %s encrypted confirmed votes hashes.",
-					NODE_IDS.size());
+			checkArgument(encryptedConfirmedVotesHashes.size() == ControlComponentNode.ids().size(),
+					"The must be exactly %s encrypted confirmed votes hashes.",
+					ControlComponentNode.ids().size());
 
 			// Cross group checks.
 			checkArgument(partiallyDecryptedVotes.getGroup().hasSameOrderAs(ccmjElectionSecretKey.getGroup()),

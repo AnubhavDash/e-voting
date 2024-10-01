@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
@@ -11,10 +12,8 @@ import static com.google.common.base.Preconditions.checkState;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.SortedMap;
+import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -25,6 +24,8 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -146,8 +147,9 @@ public class VerificationCardSetDataGenerationService {
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
 				.map(VerificationCardSetContext::getNumberOfVotingCards)
 				.collect(MoreCollectors.onlyElement());
-		final Set<String> treatedVerificationCardIds = returnCodesGenerationOutputChunks.stream()
-				.flatMap(chunk -> chunk.verificationCardIds().stream()).collect(Collectors.toUnmodifiableSet());
+		final ImmutableSet<String> treatedVerificationCardIds = returnCodesGenerationOutputChunks.stream()
+				.flatMap(chunk -> chunk.verificationCardIds().stream())
+				.collect(toImmutableSet());
 		checkState(numberOfEligibleVoters == treatedVerificationCardIds.size());
 
 		LOGGER.info("Return codes generation finished. [electionEventId: {}, verificationCardSetId: {}, verificationCardSetId: {}]", electionEventId,
@@ -157,13 +159,13 @@ public class VerificationCardSetDataGenerationService {
 		final List<String> longVoteCastReturnCodesAllowList = new ArrayList<>();
 		final List<String> shortVoteCastReturnCodes = new ArrayList<>();
 		final List<ImmutableList<String>> shortChoiceReturnCodes = new ArrayList<>();
-		final SortedMap<String, String> returnCodesMappingTable = new TreeMap<>();
+		final Map<String, String> returnCodesMappingTable = new TreeMap<>();
 		returnCodesGenerationOutputChunks.forEach(returnCodesGenerationOutputChunk -> {
-			verificationCardIds.addAll(returnCodesGenerationOutputChunk.verificationCardIds().elements());
-			longVoteCastReturnCodesAllowList.addAll(returnCodesGenerationOutputChunk.longVoteCastReturnCodesAllowList().elements());
-			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortChoiceReturnCodes().elements());
-			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortVoteCastReturnCodes().elements());
-			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().returnCodesMappingTable());
+			verificationCardIds.addAll(returnCodesGenerationOutputChunk.verificationCardIds().asList());
+			longVoteCastReturnCodesAllowList.addAll(returnCodesGenerationOutputChunk.longVoteCastReturnCodesAllowList().asList());
+			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortChoiceReturnCodes().asList());
+			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortVoteCastReturnCodes().asList());
+			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().returnCodesMappingTable().asMap());
 		});
 
 		return new ReturnCodesGenerationOutput.Builder()
@@ -172,7 +174,7 @@ public class VerificationCardSetDataGenerationService {
 				.setVerificationCardIds(ImmutableList.from(verificationCardIds))
 				.setShortVoteCastReturnCodes(ImmutableList.from(shortVoteCastReturnCodes))
 				.setLongVoteCastReturnCodesAllowList(ImmutableList.from(longVoteCastReturnCodesAllowList))
-				.setReturnCodesMappingTable(returnCodesMappingTable)
+				.setReturnCodesMappingTable(ImmutableMap.from(returnCodesMappingTable, TreeMap::new))
 				.setShortChoiceReturnCodes(ImmutableList.from(shortChoiceReturnCodes))
 				.build();
 	}

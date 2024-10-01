@@ -59,7 +59,7 @@ public class KeystoresGenerationService {
 		componentStorageRepository.putGlobalStorageKey(sessionId, "platform", properties.platform());
 		componentStorageRepository.putGlobalStorageKey(sessionId, "seed", properties.organisation());
 
-		componentStorageRepository.selectedComponents(sessionId).parallelStream()
+		componentStorageRepository.selectedComponents(sessionId).stream().parallel()
 				.forEach(component -> {
 					final KeystoreCreator.Output output = keystoreCreator.generateKeystore(component);
 					componentStorageRepository.putCharArray(

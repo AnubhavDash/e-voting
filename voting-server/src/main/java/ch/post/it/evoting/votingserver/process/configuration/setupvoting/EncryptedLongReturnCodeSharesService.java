@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -18,6 +17,7 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
@@ -59,7 +59,7 @@ public class EncryptedLongReturnCodeSharesService {
 				encLongCodeShareRepository.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId));
 
 		final int numberOfEncLongCodeShares = encLongCodeShareEntities.size();
-		final int numberOfControlComponents = NODE_IDS.size();
+		final int numberOfControlComponents = ControlComponentNode.ids().size();
 
 		if (numberOfEncLongCodeShares != numberOfControlComponents) {
 			throw new IllegalStateException(String.format(
@@ -78,7 +78,7 @@ public class EncryptedLongReturnCodeSharesService {
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkCount >= 0);
 
-		final int expectedCount = NODE_IDS.size() * chunkCount;
+		final int expectedCount = ControlComponentNode.ids().size() * chunkCount;
 		final long actualCount = encLongCodeShareRepository.countByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
 
 		LOGGER.debug("Asked for computing status. [electionEventId: {}, verificationCardSetId: {}, expectedCount: {}, actualCount: {}]",

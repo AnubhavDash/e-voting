@@ -8,15 +8,15 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Date;
-import java.util.Map;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure.PreconfigureSummary;
 
 public class ConfigurationSummary {
 
 	private final String contestId;
-	private final Map<String, String> contestDescription;
+	private final ImmutableMap<String, String> contestDescription;
 	private final Date contestDate;
 	private final String electionEventSeed;
 	private final Date evotingFromDate;
@@ -47,7 +47,7 @@ public class ConfigurationSummary {
 	 * @param configurationSignature the signature of the configuration file.
 	 */
 	private ConfigurationSummary(final String contestId,
-			final Map<String, String> contestDescription,
+			final ImmutableMap<String, String> contestDescription,
 			final Date contestDate,
 			final String electionEventSeed,
 			final Date evotingFromDate,
@@ -83,7 +83,7 @@ public class ConfigurationSummary {
 		return contestId;
 	}
 
-	public Map<String, String> getContestDescription() {
+	public ImmutableMap<String, String> getContestDescription() {
 		return contestDescription;
 	}
 
@@ -141,7 +141,7 @@ public class ConfigurationSummary {
 
 	public static class Builder {
 		private String contestId;
-		private Map<String, String> contestDescription;
+		private ImmutableMap<String, String> contestDescription;
 		private Date contestDate;
 		private String electionEventSeed;
 		private Date evotingFromDate;
@@ -161,7 +161,7 @@ public class ConfigurationSummary {
 			return this;
 		}
 
-		public Builder withContestDescription(final Map<String, String> contest) {
+		public Builder withContestDescription(final ImmutableMap<String, String> contest) {
 			this.contestDescription = contest;
 			return this;
 		}

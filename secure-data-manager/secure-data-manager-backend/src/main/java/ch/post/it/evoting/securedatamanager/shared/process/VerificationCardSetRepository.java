@@ -6,11 +6,8 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static java.util.Collections.singletonMap;
 
 import java.io.UncheckedIOException;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.stream.StreamSupport;
 
 import jakarta.annotation.PostConstruct;
@@ -27,6 +24,7 @@ import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSet;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -110,7 +108,7 @@ public class VerificationCardSetRepository extends AbstractEntityRepository {
 	public String listByElectionEvent(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return list(singletonMap("electionEvent.id", electionEventId));
+		return list(ImmutableMap.of("electionEvent.id", electionEventId));
 	}
 
 	/**
@@ -190,9 +188,10 @@ public class VerificationCardSetRepository extends AbstractEntityRepository {
 		validateUUID(verificationCardSetId);
 
 		final JsonObject verificationCardSet;
-		final Map<String, Object> attributeValueMap = new HashMap<>();
-		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
-		attributeValueMap.put(JsonConstants.ID, verificationCardSetId);
+		final ImmutableMap<String, Object> attributeValueMap = ImmutableMap.of(
+				JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId,
+				JsonConstants.ID, verificationCardSetId
+		);
 		final String verificationCardSetResultListAsJson = list(attributeValueMap);
 		if (verificationCardSetResultListAsJson == null || verificationCardSetResultListAsJson.isEmpty()) {
 			throw new ResourceNotFoundException("verification card set not found");
@@ -222,7 +221,7 @@ public class VerificationCardSetRepository extends AbstractEntityRepository {
 		validateUUID(verificationCardSetId);
 
 		final String sql = String.format("select alias from %s where id = :id", entityName());
-		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, verificationCardSetId);
+		final ImmutableMap<String, Object> parameters = ImmutableMap.of(JsonConstants.ID, verificationCardSetId);
 		final ImmutableList<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, 1);
@@ -236,7 +235,7 @@ public class VerificationCardSetRepository extends AbstractEntityRepository {
 		validateUUID(verificationCardSetId);
 
 		final String sql = String.format("select domainsOfInfluence from %s where id = :id", entityName());
-		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, verificationCardSetId);
+		final ImmutableMap<String, Object> parameters = ImmutableMap.of(JsonConstants.ID, verificationCardSetId);
 		final ImmutableList<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, 1);
@@ -265,7 +264,7 @@ public class VerificationCardSetRepository extends AbstractEntityRepository {
 		validateUUID(verificationCardSetId);
 
 		final String sql = String.format("select defaultDescription from %s where id = :id", entityName());
-		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, verificationCardSetId);
+		final ImmutableMap<String, Object> parameters = ImmutableMap.of(JsonConstants.ID, verificationCardSetId);
 		final ImmutableList<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, 1);

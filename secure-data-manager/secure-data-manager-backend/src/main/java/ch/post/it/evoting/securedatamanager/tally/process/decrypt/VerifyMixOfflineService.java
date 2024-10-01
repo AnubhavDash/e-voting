@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,6 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
@@ -167,7 +167,8 @@ public class VerifyMixOfflineService {
 		final ImmutableList<Integer> ballotBoxPayloadsNodeIds = controlComponentBallotBoxPayloads.stream()
 				.map(ControlComponentBallotBoxPayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(NODE_IDS.size() == ballotBoxPayloadsNodeIds.size() && NODE_IDS.equals(ballotBoxPayloadsNodeIds.toSet()),
+		checkState(ControlComponentNode.ids().size() == ballotBoxPayloadsNodeIds.size() && ControlComponentNode.ids()
+						.equals(ballotBoxPayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component ballot box payloads.");
 
 		checkState(allEqual(controlComponentShufflePayloads.stream(), ControlComponentShufflePayload::getEncryptionGroup),
@@ -180,7 +181,8 @@ public class VerifyMixOfflineService {
 		final ImmutableList<Integer> shufflePayloadsNodeIds = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getNodeId)
 				.collect(toImmutableList());
-		checkState(NODE_IDS.size() == shufflePayloadsNodeIds.size() && NODE_IDS.equals(shufflePayloadsNodeIds.toSet()),
+		checkState(ControlComponentNode.ids().size() == shufflePayloadsNodeIds.size() && ControlComponentNode.ids()
+						.equals(shufflePayloadsNodeIds.toImmutableSet()),
 				"Wrong number of control component shuffle payloads.");
 
 		// Cross-checks.
@@ -255,7 +257,7 @@ public class VerifyMixOfflineService {
 
 	private ImmutableList<ControlComponentBallotBoxPayload> loadControlComponentBallotBoxPayloads(final String electionEventId,
 			final String ballotBoxId) {
-		final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = NODE_IDS.stream()
+		final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = ControlComponentNode.ids().stream()
 				.map(nodeId -> controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId))
 				.collect(toImmutableList());
 
@@ -269,7 +271,7 @@ public class VerifyMixOfflineService {
 
 	private ImmutableList<ControlComponentShufflePayload> loadControlComponentShufflePayloads(final String electionEventId,
 			final String ballotBoxId) {
-		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = NODE_IDS.stream()
+		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = ControlComponentNode.ids().stream()
 				.map(nodeId -> controlComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotBoxId, nodeId))
 				.collect(toImmutableList());
 

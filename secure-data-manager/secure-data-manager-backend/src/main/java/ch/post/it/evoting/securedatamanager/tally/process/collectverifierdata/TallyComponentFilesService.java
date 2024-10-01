@@ -3,11 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.Map;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
@@ -20,6 +19,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -65,7 +65,7 @@ public class TallyComponentFilesService {
 
 		LOGGER.debug("Generating tally files... [electionEventId: {}]", electionEventId);
 
-		final Map<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap =
+		final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap =
 				getAuthorizationNameToTallyComponentVotesPayloadMap(electionEventId);
 
 		tallyComponentEch0222Service.generate(electionEventId, authorizationNameToTallyComponentVotesPayloadMap);
@@ -77,7 +77,7 @@ public class TallyComponentFilesService {
 	 * @return the map of configuration authorizations to corresponding tally component votes payload for all ballot boxes that are decrypted and
 	 * synchronized. The mapping is done through the field {@link AuthorizationType#getAuthorizationName()}.
 	 */
-	private Map<String, TallyComponentVotesPayload> getAuthorizationNameToTallyComponentVotesPayloadMap(final String electionEventId) {
+	private ImmutableMap<String, TallyComponentVotesPayload> getAuthorizationNameToTallyComponentVotesPayloadMap(final String electionEventId) {
 
 		final Configuration configuration = evotingConfigService.load();
 		final ImmutableList<AuthorizationType> allAuthorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
@@ -109,7 +109,7 @@ public class TallyComponentFilesService {
 
 					return new TallyComponentVotesTuple(authorizationName, tallyComponentVotesService.load(electionEventId, ballotBoxId));
 				})
-				.collect(Collectors.toUnmodifiableMap(TallyComponentVotesTuple::authorizationName, TallyComponentVotesTuple::tallyComponentVotesPayload));
+				.collect(toImmutableMap(TallyComponentVotesTuple::authorizationName, TallyComponentVotesTuple::tallyComponentVotesPayload));
 	}
 
 }

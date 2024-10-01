@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 
@@ -23,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -129,15 +129,15 @@ public class ReturnCodesPayloadsGenerateService {
 			final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
 
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
-		final SortedMap<String, String> returnCodesMappingTable = returnCodesGenerationOutput.getReturnCodesMappingTable();
-		final Iterator<Map.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
+		final ImmutableMap<String, String> returnCodesMappingTable = returnCodesGenerationOutput.getReturnCodesMappingTable();
+		final Iterator<ImmutableMap.Entry<String, String>> iterator = returnCodesMappingTable.entrySet().iterator();
 
 		final List<SetupComponentCMTablePayload> payloadChunks = new ArrayList<>();
-		SortedMap<String, String> returnCodesMappingTableChunk = new TreeMap<>();
+		Map<String, String> returnCodesMappingTableChunk = new TreeMap<>();
 		for (int i = 0; i < returnCodesMappingTable.size(); i++) {
 
-			final Map.Entry<String, String> entry = iterator.next();
-			returnCodesMappingTableChunk.put(entry.getKey(), entry.getValue());
+			final ImmutableMap.Entry<String, String> entry = iterator.next();
+			returnCodesMappingTableChunk.put(entry.key(), entry.value());
 
 			// If the chunked CMTable is full then we create the payload, sign it and add it to the list of payloads.
 			if (returnCodesMappingTableChunk.size() == chunkSize || !iterator.hasNext()) {
@@ -145,7 +145,7 @@ public class ReturnCodesPayloadsGenerateService {
 						.setElectionEventId(electionEventId)
 						.setVerificationCardSetId(verificationCardSetId)
 						.setChunkId(i / chunkSize)
-						.setReturnCodesMappingTable(returnCodesMappingTableChunk)
+						.setReturnCodesMappingTable(ImmutableMap.from(returnCodesMappingTableChunk, TreeMap::new))
 						.build();
 
 				final Hashable additionalContextData = ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId);

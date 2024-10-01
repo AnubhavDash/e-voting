@@ -105,7 +105,7 @@ public class VerifyLVCCHashAlgorithm {
 	 * Orders by node id the list containing all the hashed Long Vote Cast Return Codes.
 	 */
 	private ImmutableList<String> getOrderedhlVCC(final int j, final String h_lVCC_id_j, final ImmutableList<String> h_lVCC_id_j_hat) {
-		final List<String> hlVCC = new ArrayList<>(h_lVCC_id_j_hat.elements());
+		final List<String> hlVCC = new ArrayList<>(h_lVCC_id_j_hat.asList());
 		if (j > hlVCC.size()) {
 			hlVCC.add(h_lVCC_id_j);
 		} else {

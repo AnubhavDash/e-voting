@@ -3,17 +3,17 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.PrimesMappingTableEntrySubsetBuilder;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
@@ -49,9 +49,9 @@ public class GenSetupDataService {
 		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId);
 		final Configuration configuration = evotingConfigService.load();
 
-		final Map<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = verificationCardSetIds.stream()
+		final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = verificationCardSetIds.stream()
 				.parallel()
-				.collect(Collectors.toUnmodifiableMap(
+				.collect(toImmutableMap(
 						Function.identity(),
 						verificationCardSetId -> {
 							final ImmutableList<String> domainsOfInfluence = verificationCardSetRepository.getVerificationCardSetDomainsOfInfluence(

@@ -4,13 +4,13 @@
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Base64;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -63,7 +63,7 @@ public final class SetupComponentLVCCAllowListPayload implements SignedPayload {
 		this.longVoteCastReturnCodesAllowList = checkNotNull(longVoteCastReturnCodesAllowList);
 
 		checkArgument(!this.longVoteCastReturnCodesAllowList.isEmpty(), "The long Vote Cast Return Codes Allow List must not be empty.");
-		checkArgument(this.longVoteCastReturnCodesAllowList.stream().map(String::length).collect(Collectors.toUnmodifiableSet()).size() == 1,
+		checkArgument(allEqual(this.longVoteCastReturnCodesAllowList.stream(), String::length),
 				"The length of all long Vote Cast Return Codes allow list entries must be equal.");
 		checkArgument(this.longVoteCastReturnCodesAllowList.stream().allMatch(Objects::nonNull),
 				"The long Vote Cast Return Codes Allow List must not contain null elements.");

@@ -8,14 +8,12 @@ import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static org.apache.activemq.artemis.api.core.Message.HDR_DUPLICATE_DETECTION_ID;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -38,6 +36,8 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Component
 public class MessageHandler {
@@ -84,7 +84,7 @@ public class MessageHandler {
 	@Transactional
 	public <T> String sendMessage(final T msg, final String correlationId) {
 		checkNotNull(correlationId);
-		return sendMessage(msg, correlationId, NODE_IDS);
+		return sendMessage(msg, correlationId, ControlComponentNode.ids());
 	}
 
 	/**
@@ -93,7 +93,7 @@ public class MessageHandler {
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg) {
-		return sendMessage(msg, generateCorrelationId(), NODE_IDS);
+		return sendMessage(msg, generateCorrelationId(), ControlComponentNode.ids());
 	}
 
 	/**
@@ -102,7 +102,7 @@ public class MessageHandler {
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final Integer nodeId) {
-		return sendMessage(msg, generateCorrelationId(), Set.of(nodeId));
+		return sendMessage(msg, generateCorrelationId(), ImmutableSet.of(nodeId));
 	}
 
 	/**
@@ -111,11 +111,11 @@ public class MessageHandler {
 	 */
 	@Transactional
 	public <T> String sendMessage(final T msg, final String correlationId, final Integer nodeId) {
-		return sendMessage(msg, correlationId, Set.of(nodeId));
+		return sendMessage(msg, correlationId, ImmutableSet.of(nodeId));
 	}
 
 	@SuppressWarnings("unchecked")
-	protected <T, U> String sendMessage(final T msg, final String correlationId, final Set<Integer> nodes) {
+	protected <T, U> String sendMessage(final T msg, final String correlationId, final ImmutableSet<Integer> nodes) {
 		checkNotNull(msg);
 		checkNotNull(nodes);
 
@@ -124,7 +124,7 @@ public class MessageHandler {
 				.collect(MoreCollectors.onlyElement());
 
 		if (configuration.broadcastRequest()) {
-			checkState(nodes.containsAll(NODE_IDS) && nodes.size() == NODE_IDS.size());
+			checkState(nodes.containsAll(ControlComponentNode.ids()) && nodes.size() == ControlComponentNode.ids().size());
 		} else {
 			checkState(nodes.size() == 1);
 		}
@@ -183,7 +183,7 @@ public class MessageHandler {
 		if (aggregateResults) {
 			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
 			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-			if (enableAggregationCheck && count == NODE_IDS.size()) {
+			if (enableAggregationCheck && count == ControlComponentNode.ids().size()) {
 				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
 				inProgressMessageService.setDetectedForAggregation(correlationId);
 				self.handleResponseForAggregatedMessages(correlationId, messageType);
@@ -216,7 +216,7 @@ public class MessageHandler {
 				.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
 				.collect(toImmutableList());
 
-		checkState(payloads.size() == NODE_IDS.size(),
+		checkState(payloads.size() == ControlComponentNode.ids().size(),
 				"The number of payloads does not correspond to the number of control component nodes");
 
 		self.handleResponse(correlationId, responseHandler, payloads);

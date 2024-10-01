@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PUBLIC_KEY;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -11,16 +12,15 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.security.cert.Certificate;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Key;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
@@ -52,32 +52,32 @@ public class PublicKeysSharingService {
 		validateUUID(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.PUBLIC_KEYS_SHARING));
 
-		final Map<String, ImmutableByteArray> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
+		final ImmutableMap<String, ImmutableByteArray> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
 				.flatMap(component -> {
 					final Key key = new Key(sessionId, component, PUBLIC_KEY);
 					final String fileName = nameService.getFileName(sessionId, component, PUBLIC_KEY);
-					return componentStorageRepository.getBytes(key).map(bytes -> Map.entry(fileName, bytes)).stream();
+					return componentStorageRepository.getBytes(key).map(bytes -> ImmutableMap.entry(fileName, bytes)).stream();
 				})
-				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+				.collect(toImmutableMap());
 
 		LOGGER.info("Files created successfully. Ready to create zip and download public keys. [sessionId: {}]", sessionId);
 
 		return Zipper.zip(filesMap);
 	}
 
-	public void importPublicKeys(final String sessionId, final Map<String, String> componentKeysAsPem) {
+	public void importPublicKeys(final String sessionId, final ImmutableMap<String, String> componentKeysAsPem) {
 		validateUUID(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.PUBLIC_KEYS_SHARING));
 		checkNotNull(componentKeysAsPem);
 		checkArgument(componentKeysAsPem.size() == Alias.values().length - 1);
 
 		// Convert the PEM map to X509 map
-		final Map<Alias, Certificate> componentKeys = componentKeysAsPem.entrySet().stream()
-				.collect(Collectors.toUnmodifiableMap(
-						e -> nameService.getAliasFromFileName(e.getKey()),
-						e -> pemConverterService.fromPem(e.getValue())));
+		final ImmutableMap<Alias, Certificate> componentKeys = componentKeysAsPem.entrySet().stream()
+				.collect(toImmutableMap(
+						e -> nameService.getAliasFromFileName(e.key()),
+						e -> pemConverterService.fromPem(e.value())));
 
-		final Set<Alias> selectedComponents = componentStorageRepository.selectedComponents(sessionId);
+		final ImmutableSet<Alias> selectedComponents = componentStorageRepository.selectedComponents(sessionId);
 		selectedComponents.forEach(component -> {
 			final ImmutableByteArray keystore = componentStorageRepository.getBytes(
 							new Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE))

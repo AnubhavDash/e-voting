@@ -4,7 +4,6 @@
 package ch.post.it.evoting.domain.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -13,6 +12,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 
@@ -29,7 +29,7 @@ public record MixDecryptOnlineRequestPayload(String electionEventId,
 		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
 		checkNotNull(controlComponentShufflePayloads);
 
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		checkArgument(controlComponentShufflePayloads.size() == nodeId - 1,
 				"The must be exactly (nodeId-1) control component shuffle payloads.");

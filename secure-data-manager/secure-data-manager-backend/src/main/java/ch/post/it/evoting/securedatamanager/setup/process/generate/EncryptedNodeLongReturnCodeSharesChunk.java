@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -13,6 +12,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -124,9 +124,10 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 			final ImmutableList<Integer> nodeReturnCodesValuesNodeIds = nodeReturnCodesValues.stream()
 					.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getNodeId)
 					.collect(toImmutableList());
-			checkArgument(NODE_IDS.size() == nodeReturnCodesValuesNodeIds.size() && nodeReturnCodesValuesNodeIds.containsAll(NODE_IDS),
+			checkArgument(ControlComponentNode.ids().size() == nodeReturnCodesValuesNodeIds.size() && nodeReturnCodesValuesNodeIds.containsAll(
+							ControlComponentNode.ids()),
 					"Wrong number or invalid values of return codes contributions node ids. [required node ids: %s, found: %s]",
-					NODE_IDS, nodeReturnCodesValuesNodeIds);
+					ControlComponentNode.ids(), nodeReturnCodesValuesNodeIds);
 
 			checkArgument(nodeReturnCodesValues.stream().map(nrc -> nrc.getVerificationCardIds().size()).distinct().count() == 1,
 					"All nodes must return the same number of verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
@@ -134,13 +135,12 @@ public class EncryptedNodeLongReturnCodeSharesChunk {
 
 			checkArgument(nodeReturnCodesValues.stream().map(EncryptedSingleNodeLongReturnCodeSharesChunk::getVerificationCardIds)
 							.collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).values().stream()
-							.allMatch(i -> i == NODE_IDS.size()),
+							.allMatch(i -> i == ControlComponentNode.ids().size()),
 					"All nodes must return the same verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 					verificationCardSetId);
 
 			final ImmutableList<String> nodeVerificationCardIds = nodeReturnCodesValues.get(0).getVerificationCardIds();
-			checkArgument(verificationCardIds.size() == nodeVerificationCardIds.size() && verificationCardIds.containsAll(
-							nodeVerificationCardIds.elements()),
+			checkArgument(verificationCardIds.size() == nodeVerificationCardIds.size() && verificationCardIds.containsAll(nodeVerificationCardIds),
 					"The verificationCardIds must match the verificationCardIds in the nodeReturnCodesValues. [electionEventId: %s, verificationCardSetId: %s]",
 					electionEventId, verificationCardSetId);
 

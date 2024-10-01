@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,9 +16,6 @@ import static org.mockito.Mockito.mock;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +29,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -262,7 +261,7 @@ class ElectionEventContextPayloadServiceTest {
 		@Test
 		@DisplayName("with existing election event returns expected encryption group")
 		void loadAllPrimesMappingTablesExistingElectionEvent() {
-			final Map<String, PrimesMappingTable> allPrimesMappingTables = electionEventContextPayloadService.loadAllPrimesMappingTables(
+			final ImmutableMap<String, PrimesMappingTable> allPrimesMappingTables = electionEventContextPayloadService.loadAllPrimesMappingTables(
 					electionEventId);
 
 			final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
@@ -273,8 +272,8 @@ class ElectionEventContextPayloadServiceTest {
 					.allMatch(allPrimesMappingTables::containsKey));
 			assertEquals(verificationCardSetContexts.stream()
 							.map(VerificationCardSetContext::getPrimesMappingTable)
-							.collect(Collectors.toUnmodifiableSet()),
-					new HashSet<>(allPrimesMappingTables.values()));
+							.collect(toImmutableSet()),
+					allPrimesMappingTables.values().stream().collect(toImmutableSet()));
 		}
 
 		@Test

@@ -57,7 +57,7 @@ class GenCredDatInputTest {
 		assertTrue(input.verificationCardSecretKeys().stream()
 						.allMatch(elt1 -> verificationCardSecretKeys.stream().anyMatch(elt2 -> elt2.equals(elt1))),
 				"Input verificationCardSecretKeys does not contains all elements");
-		assertTrue(input.startVotingKeys().containsAll(startVotingKeys.elements()), "Input startVotingKeys does not contains all elements");
+		assertTrue(input.startVotingKeys().containsAll(startVotingKeys), "Input startVotingKeys does not contains all elements");
 	}
 
 	@Nested

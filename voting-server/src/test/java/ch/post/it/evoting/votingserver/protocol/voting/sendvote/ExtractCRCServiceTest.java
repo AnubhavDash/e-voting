@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
@@ -38,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -79,7 +79,7 @@ class ExtractCRCServiceTest {
 		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(1);
 		final int numberOfSelections = primesMappingTableAlgorithms.getPsi(primesMappingTable);
-		controlComponentLCCSharePayloads = NODE_IDS.stream()
+		controlComponentLCCSharePayloads = ControlComponentNode.ids().stream()
 				.map(nodeId -> {
 					final GroupVector<GqElement, GqGroup> longChoiceCodes = SerializationUtils.getLongChoiceCodes(numberOfSelections);
 					final LongChoiceReturnCodesShare longChoiceReturnCodesShare = new LongChoiceReturnCodesShare(contextIds.electionEventId(),

@@ -4,6 +4,8 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.entry;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
@@ -14,15 +16,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
-import java.util.SortedMap;
+import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -37,24 +41,26 @@ class GenCMTableOutputTest {
 
 	private ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
 	private ImmutableList<String> shortVoteCastReturnCodes;
-	private SortedMap<String, String> returnCodesMappingTable;
+	private ImmutableMap<String, String> returnCodesMappingTable;
 
 	@BeforeEach
 	void setUp() {
 		final int N_e = secureRandom.nextInt(1, 10);
 		final int n = secureRandom.nextInt(1, 5);
 
-		returnCodesMappingTable = new TreeMap<>();
+		final Map<String, String> returnCodesMappingTableTemp = new TreeMap<>();
 		// Encoded Choice Return Codes.
 		for (int i = 0; i < N_e * n; i++) {
-			returnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+			returnCodesMappingTableTemp.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
 					random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
 		}
 		// Encode Vote Cast Return Codes.
 		for (int i = 0; i < N_e; i++) {
-			returnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+			returnCodesMappingTableTemp.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
 					random.genRandomString(BASE64_ENCODED_CAST_RETURN_CODE_LENGTH, base64Alphabet));
 		}
+
+		returnCodesMappingTable = ImmutableMap.from(returnCodesMappingTableTemp, TreeMap::new);
 
 		shortChoiceReturnCodes = IntStream.range(0, N_e)
 				.mapToObj(i -> random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, n))
@@ -78,7 +84,7 @@ class GenCMTableOutputTest {
 	void emptyValuesThrows() {
 		assertAll(
 				() -> {
-					final SortedMap<String, String> emptyReturnCodesMappingTable = new TreeMap<>();
+					final ImmutableMap<String, String> emptyReturnCodesMappingTable = ImmutableMap.emptyMap();
 
 					final IllegalArgumentException returnCodesMappingTableException = assertThrows(IllegalArgumentException.class,
 							() -> new GenCMTableOutput(emptyReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes));
@@ -111,11 +117,12 @@ class GenCMTableOutputTest {
 	@Test
 	@DisplayName("invalid key length throws IllegalArgumentException")
 	void invalidKeyLengthThrows() {
-		final SortedMap<String, String> invalidReturnCodesMappingTable = new TreeMap<>();
-		invalidReturnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
-				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
-		invalidReturnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet),
-				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
+		final ImmutableMap<String, String> invalidReturnCodesMappingTable = ImmutableMap.of(
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)
+		);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenCMTableOutput(invalidReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes));
@@ -164,9 +171,13 @@ class GenCMTableOutputTest {
 	@Test
 	@DisplayName("invalid code mapping table size throws IllegalArgumentException")
 	void invalidCodeMappingTableSizeThrows() {
-		final SortedMap<String, String> invalidReturnCodesMappingTable = new TreeMap<>(returnCodesMappingTable);
-		invalidReturnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
-				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
+		final ImmutableMap<String, String> invalidReturnCodesMappingTable = Stream.concat(
+						returnCodesMappingTable.asMap().entrySet().stream()
+								.map(kv -> entry(kv.getKey(), kv.getValue())),
+						Stream.of(entry(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+								random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))))
+				.collect(toImmutableMap(TreeMap::new));
+
 		final int expectedReturnCodesMappingTableSize = shortChoiceReturnCodes.size() * (shortChoiceReturnCodes.get(0).size() + 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

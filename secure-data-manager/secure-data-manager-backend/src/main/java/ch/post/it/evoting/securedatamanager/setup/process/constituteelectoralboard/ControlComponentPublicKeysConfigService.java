@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -20,6 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
@@ -73,8 +73,8 @@ public class ControlComponentPublicKeysConfigService {
 				.map(ControlComponentPublicKeys::nodeId)
 				.collect(toImmutableList());
 
-		checkState(NODE_IDS.size() == payloadsNodeIds.size() && payloadsNodeIds.containsAll(NODE_IDS),
-				"Wrong number of control component public keys payloads. [required node ids: %s, found: %s]", NODE_IDS,
+		checkState(ControlComponentNode.ids().size() == payloadsNodeIds.size() && payloadsNodeIds.containsAll(ControlComponentNode.ids()),
+				"Wrong number of control component public keys payloads. [required node ids: %s, found: %s]", ControlComponentNode.ids(),
 				payloadsNodeIds);
 
 		// Check signatures of payloads.

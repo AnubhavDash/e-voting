@@ -3,10 +3,11 @@
  */
 package ch.post.it.evoting.directtrusttool.cli.command;
 
-import java.util.Map;
+import java.util.Comparator;
 
 import org.springframework.stereotype.Component;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 
 import picocli.CommandLine;
@@ -33,7 +34,7 @@ public class PublicKeysFingerprintCommand implements Runnable {
 
 	@Override
 	public void run() {
-		final Map<String, String> fingerprints = keystoresDownloadService.extractFingerprints(sessionId);
+		final ImmutableMap<String, String> fingerprints = keystoresDownloadService.extractFingerprints(sessionId);
 		System.out.println();
 		System.out.println("FINGERPRINTS");
 		System.out.println("============");
@@ -47,8 +48,8 @@ public class PublicKeysFingerprintCommand implements Runnable {
 					.reduce(Integer::max)
 					.orElse(0);
 
-			fingerprints.entrySet().stream().sorted((o1, o2) -> o1.getKey().compareTo(o2.getKey())).forEach(entry -> {
-				System.out.printf("%-" + componentNameMaxLength + "s | %s%n", entry.getKey(), entry.getValue());
+			fingerprints.entrySet().stream().sorted(Comparator.comparing(ImmutableMap.Entry::key)).forEach(entry -> {
+				System.out.printf("%-" + componentNameMaxLength + "s | %s%n", entry.key(), entry.value());
 			});
 		}
 		System.out.println();

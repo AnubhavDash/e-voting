@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -23,6 +22,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
@@ -125,7 +125,7 @@ public class MixnetPayloadService {
 						.sorted(Comparator.comparingInt(ControlComponentBallotBoxPayloadEntity::getNodeId))
 						.collect(toImmutableList());
 
-		if (controlComponentBallotBoxPayloadEntities.size() != NODE_IDS.size()) {
+		if (controlComponentBallotBoxPayloadEntities.size() != ControlComponentNode.ids().size()) {
 			return Optional.empty();
 		}
 
@@ -133,7 +133,7 @@ public class MixnetPayloadService {
 				shufflePayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId).stream()
 						.collect(toImmutableList());
 
-		if (shufflePayloadEntities.size() != NODE_IDS.size()) {
+		if (shufflePayloadEntities.size() != ControlComponentNode.ids().size()) {
 			return Optional.empty();
 		}
 

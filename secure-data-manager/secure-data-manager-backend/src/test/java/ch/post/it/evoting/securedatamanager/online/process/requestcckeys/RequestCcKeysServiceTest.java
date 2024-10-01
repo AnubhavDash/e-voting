@@ -38,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -89,7 +89,7 @@ class RequestCcKeysServiceTest {
 
 		when(electionEventContextPayloadService.load(anyString())).thenReturn(electionEventContextPayload);
 
-		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentNode.ids().stream()
 				.skip(1) // skips the first element to have an invalid number of returned payloads.
 				.map(this::createControlComponentPayload)
 				.collect(toImmutableList());
@@ -114,7 +114,7 @@ class RequestCcKeysServiceTest {
 
 		final String expectedMessage = String.format(
 				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
-				controlComponentPublicKeysPayloads.size(), ControlComponentConstants.NODE_IDS.size(), electionEventId);
+				controlComponentPublicKeysPayloads.size(), ControlComponentNode.ids().size(), electionEventId);
 
 		assertEquals(expectedMessage, Throwables.getRootCause(illegalStateException).getMessage());
 	}
@@ -127,8 +127,8 @@ class RequestCcKeysServiceTest {
 		when(electionEventContextPayloadService.load(anyString())).thenReturn(electionEventContextPayload);
 
 		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = Stream.concat(
-						ControlComponentConstants.NODE_IDS.stream().skip(1).map(this::createControlComponentPayload),
-						Stream.of(createControlComponentPayload(ControlComponentConstants.NODE_IDS.last())))
+						ControlComponentNode.ids().stream().skip(1).map(this::createControlComponentPayload),
+						Stream.of(createControlComponentPayload(ControlComponentNode.last().id())))
 				.collect(toImmutableList());
 
 		final WebClient webClient = mock(WebClient.class);
@@ -161,7 +161,7 @@ class RequestCcKeysServiceTest {
 
 		when(electionEventContextPayloadService.load(anyString())).thenReturn(electionEventContextPayload);
 
-		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
+		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentNode.ids().stream()
 				.map(this::createControlComponentPayload)
 				.collect(toImmutableList());
 
@@ -182,7 +182,7 @@ class RequestCcKeysServiceTest {
 
 		assertDoesNotThrow(() -> requestCcKeysService.performRequestCCKeys(electionEventId));
 
-		verify(controlComponentPublicKeysService, times(ControlComponentConstants.NODE_IDS.size())).save(any());
+		verify(controlComponentPublicKeysService, times(ControlComponentNode.ids().size())).save(any());
 	}
 
 	private ControlComponentPublicKeysPayload createControlComponentPayload(final int nodeId) {

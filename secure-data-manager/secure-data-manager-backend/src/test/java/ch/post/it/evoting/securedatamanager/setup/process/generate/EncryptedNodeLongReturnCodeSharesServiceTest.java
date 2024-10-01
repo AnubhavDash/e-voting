@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.generate;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -34,6 +33,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -225,7 +225,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 					controlComponentCodeSharesPayloadList.get(0).getControlComponentCodeShares().get(1)
 			);
 
-			final ImmutableList<ControlComponentCodeSharesPayload> differentVcListLengthPayloads = NODE_IDS.stream()
+			final ImmutableList<ControlComponentCodeSharesPayload> differentVcListLengthPayloads = ControlComponentNode.ids().stream()
 					.map(nodeId -> new ControlComponentCodeSharesPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0, encryptionGroup,
 							differentChunkCountControlComponentCodeShareList, nodeId))
 					.collect(toImmutableList());

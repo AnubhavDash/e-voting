@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -19,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
@@ -38,7 +38,7 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 	public ControlComponentBallotBoxPayload getPayload(final String electionEventId, final String ballotBoxId, final int nodeId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final Path payloadPath = payloadPath(electionEventId, ballotBoxId, nodeId);
 
@@ -63,7 +63,7 @@ public class ControlComponentBallotBoxPayloadFileRepository {
 		checkNotNull(controlComponentBallotBoxPayloads);
 
 		final int numberOfPayloads = controlComponentBallotBoxPayloads.size();
-		final int expectedNumberOfPayloads = NODE_IDS.size();
+		final int expectedNumberOfPayloads = ControlComponentNode.ids().size();
 		checkArgument(numberOfPayloads == expectedNumberOfPayloads, "Wrong number of payload to save. [actual: %s, expected: %s]", numberOfPayloads,
 				expectedNumberOfPayloads);
 

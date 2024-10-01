@@ -14,7 +14,6 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -26,6 +25,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -68,7 +68,7 @@ class VerifyAuthenticationChallengeServiceTest {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
 		electionEventId = electionEventContext.electionEventId();
-		final Map<AuthenticationStep, ImmutableList<VerificationCardState>> validVerificationCardStatesMap = Map.of(
+		final ImmutableMap<AuthenticationStep, ImmutableList<VerificationCardState>> validVerificationCardStatesMap = ImmutableMap.of(
 				AuthenticationStep.AUTHENTICATE_VOTER, ImmutableList.of(VerificationCardState.INITIAL, VerificationCardState.SENT,
 						VerificationCardState.CONFIRMING, VerificationCardState.CONFIRMED),
 				AuthenticationStep.SEND_VOTE, ImmutableList.of(VerificationCardState.INITIAL),

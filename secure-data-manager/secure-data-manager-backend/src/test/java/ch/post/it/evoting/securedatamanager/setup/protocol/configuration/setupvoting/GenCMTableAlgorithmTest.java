@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -20,6 +20,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -143,9 +144,11 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("valid parameters correctly orders the CMTable by keys")
 	void genCMTableOrdersCMTable() {
-		final Set<String> keySetCMTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).returnCodesMappingTable().keySet();
-		final ImmutableList<String> sortedKeyListCMTable = keySetCMTable.stream().sorted().collect(toImmutableList());
+		final ImmutableMap<String, String> cmTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).returnCodesMappingTable();
+		final Set<Map.Entry<String, String>> cmTableEntrySet = cmTable.asMap().entrySet();
+		final ImmutableList<String> cmTableKeys = cmTableEntrySet.stream().map(Map.Entry::getKey).collect(toImmutableList());
+		final ImmutableList<String> sortedCmTableKeys = cmTableEntrySet.stream().map(Map.Entry::getKey).sorted().collect(toImmutableList());
 
-		assertEquals(sortedKeyListCMTable.elements(), new ArrayList<>(keySetCMTable));
+		assertEquals(sortedCmTableKeys, cmTableKeys);
 	}
 }

@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
@@ -45,6 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -108,7 +108,7 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 	private SetupComponentPublicKeysPayload createSetupComponentPublicKeysPayload() {
 		final int keySize = 3;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = NODE_IDS.stream()
+		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = ControlComponentNode.ids().stream()
 				.map(nodeId -> new ControlComponentPublicKeys(nodeId, elGamalGenerator.genRandomPublicKey(keySize), getSchnorrProofs(),
 						elGamalGenerator.genRandomPublicKey(keySize), getSchnorrProofs()))
 				.collect(toImmutableList());

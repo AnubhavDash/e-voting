@@ -4,13 +4,11 @@
 package ch.post.it.evoting.securedatamanager.online.process.requestcckeys;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.REQUEST_CC_KEYS;
 import static com.google.common.base.Preconditions.checkState;
-
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,8 +17,9 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -94,18 +93,18 @@ public class RequestCcKeysService {
 				electionEventId);
 
 		// Check the consistency of the Control component public keys
-		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentConstants.NODE_IDS.size(),
+		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentNode.ids().size(),
 				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
-				controlComponentPublicKeysPayloads.size(), ControlComponentConstants.NODE_IDS.size(), electionEventId);
+				controlComponentPublicKeysPayloads.size(), ControlComponentNode.ids().size(), electionEventId);
 
-		final Set<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
+		final ImmutableSet<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.map(ControlComponentPublicKeys::nodeId)
-				.collect(Collectors.toUnmodifiableSet());
+				.collect(toImmutableSet());
 
-		checkState(payloadNodeIds.equals(ControlComponentConstants.NODE_IDS),
+		checkState(payloadNodeIds.equals(ControlComponentNode.ids()),
 				"The control component public keys payloads node ids do not match the expected node ids. [received: %s, expected: %s, electionEventId: %s]",
-				payloadNodeIds, ControlComponentConstants.NODE_IDS, electionEventId);
+				payloadNodeIds, ControlComponentNode.ids(), electionEventId);
 
 		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getElectionEventId().equals(electionEventId),
 				"The controlComponentPublicKeysPayload's election event id must correspond to the election event id of the request"));

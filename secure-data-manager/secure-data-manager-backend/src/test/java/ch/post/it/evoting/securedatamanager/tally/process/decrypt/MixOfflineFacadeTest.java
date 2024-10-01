@@ -15,7 +15,6 @@ import static org.mockito.Mockito.when;
 
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Set;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +30,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -290,7 +290,7 @@ class MixOfflineFacadeTest {
 
 			final String errorMessage = String.format(
 					"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",
-					electionEventId, Set.of(ID_1, ID_3, ID_0), Set.of(ID_1, ID_3, ID_2));
+					electionEventId, ImmutableSet.of(ID_1, ID_3, ID_0), ImmutableSet.of(ID_1, ID_3, ID_2));
 			assertEquals(errorMessage, Throwables.getRootCause(illegalStateException).getMessage());
 		}
 

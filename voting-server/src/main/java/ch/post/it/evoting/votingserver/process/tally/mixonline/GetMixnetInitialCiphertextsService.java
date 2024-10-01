@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -17,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
@@ -55,9 +55,9 @@ public class GetMixnetInitialCiphertextsService {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentVotesHashPayloads);
 
-		checkArgument(controlComponentVotesHashPayloads.size() == NODE_IDS.size(),
+		checkArgument(controlComponentVotesHashPayloads.size() == ControlComponentNode.ids().size(),
 				"The Control Component Votes Hash Payloads must have %s elements.",
-				NODE_IDS.size());
+				ControlComponentNode.ids().size());
 
 		final ControlComponentVotesHashPayload controlComponentVotesHashPayload = controlComponentVotesHashPayloads.get(0);
 		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();

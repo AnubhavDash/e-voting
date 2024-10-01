@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory.createMixnet;
 import static ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory.createZeroKnowledgeProof;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -37,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -153,8 +153,8 @@ class VerifyMixDecOfflineServiceTest {
 								controlComponentShufflePayload.getEncryptionGroup(),
 								controlComponentShufflePayload.getElectionEventId(),
 								controlComponentShufflePayload.getBallotBoxId(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
-										NODE_IDS.first() :
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
+										ControlComponentNode.first().id() :
 										controlComponentShufflePayload.getNodeId(),
 								controlComponentShufflePayload.getVerifiableShuffle(),
 								controlComponentShufflePayload.getVerifiableDecryptions()))
@@ -178,16 +178,16 @@ class VerifyMixDecOfflineServiceTest {
 		final ImmutableList<ControlComponentShufflePayload> differentGroupControlComponentShufflePayloads = controlComponentShufflePayloads.stream()
 				.map(controlComponentShufflePayload ->
 						new ControlComponentShufflePayload(
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
 										differentGroupPayload.getEncryptionGroup() :
 										controlComponentShufflePayload.getEncryptionGroup(),
 								controlComponentShufflePayload.getElectionEventId(),
 								controlComponentShufflePayload.getBallotBoxId(),
 								controlComponentShufflePayload.getNodeId(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
 										differentGroupPayload.getVerifiableShuffle() :
 										controlComponentShufflePayload.getVerifiableShuffle(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
 										differentGroupPayload.getVerifiableDecryptions() :
 										controlComponentShufflePayload.getVerifiableDecryptions()))
 				.collect(toImmutableList());
@@ -207,7 +207,7 @@ class VerifyMixDecOfflineServiceTest {
 				.map(controlComponentShufflePayload ->
 						new ControlComponentShufflePayload(
 								controlComponentShufflePayload.getEncryptionGroup(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
 										random.genRandomString(ID_LENGTH, base16Alphabet) :
 										controlComponentShufflePayload.getElectionEventId(),
 								controlComponentShufflePayload.getBallotBoxId(),
@@ -232,7 +232,7 @@ class VerifyMixDecOfflineServiceTest {
 						new ControlComponentShufflePayload(
 								controlComponentShufflePayload.getEncryptionGroup(),
 								controlComponentShufflePayload.getElectionEventId(),
-								controlComponentShufflePayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentShufflePayload.getNodeId() == ControlComponentNode.last().id() ?
 										random.genRandomString(ID_LENGTH, base16Alphabet) :
 										controlComponentShufflePayload.getBallotBoxId(),
 								controlComponentShufflePayload.getNodeId(),

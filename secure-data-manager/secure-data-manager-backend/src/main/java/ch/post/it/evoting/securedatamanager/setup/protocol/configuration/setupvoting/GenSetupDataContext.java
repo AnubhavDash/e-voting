@@ -9,11 +9,10 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
@@ -35,16 +34,13 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 public class GenSetupDataContext {
 
 	private final ImmutableList<String> verificationsCardSetIds;
-	private final Map<String, ImmutableList<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId;
+	private final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId;
 	private final int maximumSupportedNumberOfVotingOptions;
 	private final int maximumSupportedNumberOfSelections;
 	private final int maximumSupportedNumberOfWriteInsPlusOne;
 
-	public GenSetupDataContext(final Map<String, ImmutableList<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId) {
-		checkNotNull(pTableEntrySubsetPerVerificationCardSetId);
-		this.pTableEntrySubsetPerVerificationCardSetId = pTableEntrySubsetPerVerificationCardSetId.entrySet().stream()
-				.map(kv -> Map.entry(kv.getKey(), kv.getValue()))
-				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+	public GenSetupDataContext(final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId) {
+		this.pTableEntrySubsetPerVerificationCardSetId = checkNotNull(pTableEntrySubsetPerVerificationCardSetId);
 		this.verificationsCardSetIds = this.pTableEntrySubsetPerVerificationCardSetId.keySet().stream()
 				.map(Validations::validateUUID)
 				.sorted(String::compareTo)
@@ -61,7 +57,7 @@ public class GenSetupDataContext {
 		return verificationsCardSetIds;
 	}
 
-	public Map<String, ImmutableList<PrimesMappingTableEntrySubset>> getpTableEntrySubsetPerVerificationCardSetId() {
+	public ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> getpTableEntrySubsetPerVerificationCardSetId() {
 		return pTableEntrySubsetPerVerificationCardSetId;
 	}
 

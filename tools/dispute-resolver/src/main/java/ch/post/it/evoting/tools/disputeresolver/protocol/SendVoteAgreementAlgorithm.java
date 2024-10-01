@@ -5,7 +5,6 @@ package ch.post.it.evoting.tools.disputeresolver.protocol;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -28,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 
@@ -92,7 +92,7 @@ public class SendVoteAgreementAlgorithm {
 				delta, delta_max);
 
 		// Operation.
-		return IntStream.range(0, NODE_IDS.size())
+		return IntStream.range(0, ControlComponentNode.ids().size())
 				.parallel()
 				.mapToObj(j -> {
 					// The For-loop is equivalent to the system specification's j ∈ [1, 4]. However, since we have zero-indexing in Java, the above

@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -136,8 +136,8 @@ class GetMixnetInitialCiphertextsServiceTest {
 								controlComponentBallotBoxPayload.getEncryptionGroup(),
 								controlComponentBallotBoxPayload.getElectionEventId(),
 								controlComponentBallotBoxPayload.getBallotBoxId(),
-								controlComponentBallotBoxPayload.getNodeId() == NODE_IDS.last() ?
-										NODE_IDS.first() :
+								controlComponentBallotBoxPayload.getNodeId() == ControlComponentNode.last().id() ?
+										ControlComponentNode.first().id() :
 										controlComponentBallotBoxPayload.getNodeId(),
 								controlComponentBallotBoxPayload.getConfirmedEncryptedVotes()))
 				.collect(toImmutableList());
@@ -156,7 +156,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 		final ImmutableList<ControlComponentBallotBoxPayload> differentGroupControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
 				.map(controlComponentBallotBoxPayload ->
 						new ControlComponentBallotBoxPayload(
-								controlComponentBallotBoxPayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentBallotBoxPayload.getNodeId() == ControlComponentNode.last().id() ?
 										GroupTestData.getDifferentGqGroup(controlComponentBallotBoxPayload.getEncryptionGroup()) :
 										controlComponentBallotBoxPayload.getEncryptionGroup(),
 								controlComponentBallotBoxPayload.getElectionEventId(),
@@ -182,7 +182,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 
 		final ImmutableList<ControlComponentBallotBoxPayload> differentElectionEventIdControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
 				.map(controlComponentBallotBoxPayload ->
-						controlComponentBallotBoxPayload.getNodeId() == NODE_IDS.last() ?
+						controlComponentBallotBoxPayload.getNodeId() == ControlComponentNode.last().id() ?
 								otherElectionEventIdPayload :
 								controlComponentBallotBoxPayload
 				).collect(toImmutableList());
@@ -203,7 +203,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 						new ControlComponentBallotBoxPayload(
 								controlComponentBallotBoxPayload.getEncryptionGroup(),
 								controlComponentBallotBoxPayload.getElectionEventId(),
-								controlComponentBallotBoxPayload.getNodeId() == NODE_IDS.last() ?
+								controlComponentBallotBoxPayload.getNodeId() == ControlComponentNode.last().id() ?
 										random.genRandomString(ID_LENGTH, base16Alphabet) :
 										controlComponentBallotBoxPayload.getBallotBoxId(),
 								controlComponentBallotBoxPayload.getNodeId(),

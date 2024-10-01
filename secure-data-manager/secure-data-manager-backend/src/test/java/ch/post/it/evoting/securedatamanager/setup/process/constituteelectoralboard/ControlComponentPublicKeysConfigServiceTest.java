@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,6 +31,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -86,8 +86,8 @@ class ControlComponentPublicKeysConfigServiceTest {
 					.map(ControlComponentPublicKeys::nodeId)
 					.collect(toImmutableList());
 
-			assertEquals(NODE_IDS.size(), controlComponentPublicKeys.size());
-			assertTrue(payloadsNodeIds.containsAll(NODE_IDS));
+			assertEquals(ControlComponentNode.ids().size(), controlComponentPublicKeys.size());
+			assertTrue(payloadsNodeIds.containsAll(ControlComponentNode.ids()));
 		}
 
 		@Test
@@ -103,7 +103,7 @@ class ControlComponentPublicKeysConfigServiceTest {
 					() -> controlComponentPublicKeysConfigService.loadOrderByNodeId(NOT_ENOUGH_ELECTION_EVENT_ID));
 
 			final String errorMessage = String.format("Wrong number of control component public keys payloads. [required node ids: %s, found: %s]",
-					NODE_IDS, ImmutableList.of(1));
+					ControlComponentNode.ids(), ImmutableList.of(1));
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 		}
 
@@ -114,7 +114,7 @@ class ControlComponentPublicKeysConfigServiceTest {
 					() -> controlComponentPublicKeysConfigService.loadOrderByNodeId(TOO_MANY_ELECTION_EVENT_ID));
 
 			final String errorMessage = String.format("Wrong number of control component public keys payloads. [required node ids: %s, found: %s]",
-					NODE_IDS, ImmutableList.of(1, 2, 3, 4, 4));
+					ControlComponentNode.ids(), ImmutableList.of(1, 2, 3, 4, 4));
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 		}
 

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -64,9 +64,9 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 		final int N = 2;
 		final int l = 5;
-		final int nodeId = NODE_IDS.last();
 		final ControlComponentShufflePayloadGenerator controlComponentShufflePayloadGenerator = new ControlComponentShufflePayloadGenerator(gqGroup);
-		controlComponentShufflePayload = controlComponentShufflePayloadGenerator.generate(electionEventId, ballotBoxId, nodeId, N, l);
+		controlComponentShufflePayload = controlComponentShufflePayloadGenerator.generate(electionEventId, ballotBoxId,
+				ControlComponentNode.last().id(), N, l);
 	}
 
 	@BeforeEach

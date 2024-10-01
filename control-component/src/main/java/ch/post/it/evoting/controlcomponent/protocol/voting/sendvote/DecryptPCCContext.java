@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -17,6 +16,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -168,7 +168,7 @@ public class DecryptPCCContext {
 
 		public DecryptPCCContext build() {
 			checkNotNull(encryptionGroup);
-			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+			checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
 			validateUUID(verificationCardId);
@@ -187,8 +187,8 @@ public class DecryptPCCContext {
 					"The choice return codes encryption public key size must be smaller than or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
 					choiceReturnCodesEncryptionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
-			final ImmutableList<Integer> otherNodeIds = NODE_IDS.stream().filter(j -> !j.equals(nodeId)).collect(toImmutableList());
-			checkArgument(otherNodeIds.size() == NODE_IDS.size() - 1,
+			final ImmutableList<Integer> otherNodeIds = ControlComponentNode.ids().stream().filter(j -> !j.equals(nodeId)).collect(toImmutableList());
+			checkArgument(otherNodeIds.size() == ControlComponentNode.ids().size() - 1,
 					"The size of the other node ids must be equal to the number of known node ids - 1.");
 
 			checkArgument(otherCcrChoiceReturnCodesEncryptionKeys == null || otherCcrChoiceReturnCodesEncryptionKeys.size() == 3,

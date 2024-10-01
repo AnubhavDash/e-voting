@@ -34,6 +34,7 @@ import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGene
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -230,7 +231,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId);
 
 			verify(ballotBoxService).hasStatus(any(), any());
-			final int n_NODE_IDS = 4;
+			final int n_NODE_IDS = ControlComponentNode.ids().size();
 			verify(controlComponentShufflePayloadFileRepository, times(n_NODE_IDS)).savePayload(any());
 			verify(ballotBoxService).updateBallotBoxStatus(any(), any());
 		}

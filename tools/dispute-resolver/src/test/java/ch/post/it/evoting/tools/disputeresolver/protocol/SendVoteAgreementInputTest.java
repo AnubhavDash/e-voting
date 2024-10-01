@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -28,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @DisplayName("SendVoteAgreementInput with")
 class SendVoteAgreementInputTest extends TestGroupSetup {
@@ -45,9 +45,10 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 		final Random random = RandomFactory.createRandom();
 		final int maximumNumberOfSelections = random.genRandomInteger(MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 
-		ccrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(maximumNumberOfSelections, NODE_IDS.size()).columnStream()
+		ccrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(maximumNumberOfSelections, ControlComponentNode.ids().size())
+				.columnStream()
 				.collect(GroupVector.toGroupVector());
-		ccrExponentiationProofs = NODE_IDS.stream().map(ignored ->
+		ccrExponentiationProofs = ControlComponentNode.ids().stream().map(ignored ->
 						Stream.generate(
 										() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 												zqGroupGenerator.genRandomZqElementMember()))
@@ -117,7 +118,8 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("different group order throws an IllegalArgumentException.")
 	void differentGroupOrderThrows() {
-		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherGroupOrderCcrExponentiationProofs = NODE_IDS.stream()
+		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherGroupOrderCcrExponentiationProofs = ControlComponentNode.ids()
+				.stream()
 				.map(ignored ->
 						Stream.generate(
 										() -> new ExponentiationProof(otherZqGroupGenerator.genRandomZqElementMember(),
@@ -151,9 +153,10 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 	void tooBigMaximumNumberOfSelectionsThrows() {
 		final int tooBigMaximumNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1;
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> ccrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
-						tooBigMaximumNumberOfSelections, NODE_IDS.size()).columnStream()
+						tooBigMaximumNumberOfSelections, ControlComponentNode.ids().size()).columnStream()
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> ccrExponentiationProofs = NODE_IDS.stream().map(ignored ->
+		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> ccrExponentiationProofs = ControlComponentNode.ids().stream()
+				.map(ignored ->
 						Stream.generate(
 										() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 												zqGroupGenerator.genRandomZqElementMember()))
@@ -179,7 +182,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 	@DisplayName("too many ccrExponentiatedGammaElements throws an IllegalArgumentException.")
 	void tooManyCcrExponentiatedGammaElementsThrows() {
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> tooManyCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
-						ccrExponentiatedGammaElements.getElementSize(), NODE_IDS.size() + 1).columnStream()
+						ccrExponentiatedGammaElements.getElementSize(), ControlComponentNode.ids().size() + 1).columnStream()
 				.collect(GroupVector.toGroupVector());
 		final SendVoteAgreementInput.Builder builder = inputBuilder.setCcrExponentiatedGammaElements(tooManyCcrExponentiatedGammaElements);
 
@@ -193,7 +196,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 	@DisplayName("too few ccrExponentiatedGammaElements throws an IllegalArgumentException.")
 	void tooFewCcrExponentiatedGammaElementsThrows() {
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> tooFewCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
-						ccrExponentiatedGammaElements.getElementSize(), NODE_IDS.size() - 1).columnStream()
+						ccrExponentiatedGammaElements.getElementSize(), ControlComponentNode.ids().size() - 1).columnStream()
 				.collect(GroupVector.toGroupVector());
 		final SendVoteAgreementInput.Builder builder = inputBuilder.setCcrExponentiatedGammaElements(tooFewCcrExponentiatedGammaElements);
 
@@ -212,7 +215,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 												zqGroupGenerator.genRandomZqElementMember()))
 								.limit(ccrExponentiationProofs.getElementSize())
 								.collect(GroupVector.toGroupVector()))
-				.limit(NODE_IDS.size() + 1)
+				.limit(ControlComponentNode.ids().size() + 1)
 				.collect(GroupVector.toGroupVector());
 		final SendVoteAgreementInput.Builder builder = inputBuilder.setCcrExponentiationProofs(tooManyCcrExponentiationProofs);
 
@@ -231,7 +234,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 												zqGroupGenerator.genRandomZqElementMember()))
 								.limit(ccrExponentiationProofs.getElementSize())
 								.collect(GroupVector.toGroupVector()))
-				.limit(NODE_IDS.size() - 1)
+				.limit(ControlComponentNode.ids().size() - 1)
 				.collect(GroupVector.toGroupVector());
 		final SendVoteAgreementInput.Builder builder = inputBuilder.setCcrExponentiationProofs(tooFewCcrExponentiationProofs);
 

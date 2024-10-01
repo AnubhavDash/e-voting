@@ -117,7 +117,7 @@ class GetVoterAuthenticationDataServiceTest {
 	@DisplayName("multiple extended authentication factors throws IllegalStateException")
 	void getVoterAuthenticationDataWithMultipleExtendedAuthenticationFactorsThrows() {
 		final ExtendedAuthenticationKeysDefinitionType multipleExtendedAuthenticationFactors = new ExtendedAuthenticationKeysDefinitionType()
-				.withKeyName(EXTENDED_AUTHENTICATION_FACTORS.keySet());
+				.withKeyName(EXTENDED_AUTHENTICATION_FACTORS.keySet().asSet());
 		final Configuration invalidConfiguration = new Configuration();
 		invalidConfiguration.setContest(new ContestType().withExtendedAuthenticationKeys(multipleExtendedAuthenticationFactors));
 

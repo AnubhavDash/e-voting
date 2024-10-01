@@ -14,9 +14,9 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.util.Arrays;
-import java.util.Map;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -28,7 +28,7 @@ public class KeystoreKeysImporter {
 	}
 
 	public static ImmutableByteArray importPublicKeys(final ImmutableByteArray keyStoreBytes, final char[] password, final Alias component,
-			final Map<Alias, Certificate> componentKeys) {
+			final ImmutableMap<Alias, Certificate> componentKeys) {
 		try {
 			final KeyStore keystore = KeyStore.getInstance("PKCS12");
 
@@ -39,14 +39,14 @@ public class KeystoreKeysImporter {
 			componentKeys.entrySet().stream()
 					.filter(componentAndPublicKey -> {
 						try {
-							return !keystore.containsAlias(componentAndPublicKey.getKey().get());
+							return !keystore.containsAlias(componentAndPublicKey.key().get());
 						} catch (final KeyStoreException e) {
 							throw new KeystoreImportException(e);
 						}
 					})
 					.forEach(componentAndPublicKey -> saveCertificateInKeystore(
-							componentAndPublicKey.getKey(),
-							componentAndPublicKey.getValue(),
+							componentAndPublicKey.key(),
+							componentAndPublicKey.value(),
 							keystore));
 
 			final Alias signingAlias = component.hasPrivateKey() ? component : null;

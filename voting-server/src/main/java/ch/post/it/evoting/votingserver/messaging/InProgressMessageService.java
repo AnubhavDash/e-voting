@@ -4,18 +4,18 @@
 package ch.post.it.evoting.votingserver.messaging;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
-import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Service
 public class InProgressMessageService {
@@ -25,9 +25,10 @@ public class InProgressMessageService {
 		this.inProgressMessageRepository = inProgressMessageRepository;
 	}
 
-	public void storeRequests(final String correlationId, final Set<Integer> nodes, final String requestMessageType, final String contextId) {
+	public void storeRequests(final String correlationId, final ImmutableSet<Integer> nodes, final String requestMessageType,
+			final String contextId) {
 		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.containsAll(nodes));
+		checkArgument(ControlComponentNode.ids().containsAll(nodes));
 		checkNotNull(requestMessageType);
 		checkNotNull(contextId);
 
@@ -40,7 +41,7 @@ public class InProgressMessageService {
 
 	public void storeResponse(final String correlationId, final int nodeId, final ImmutableByteArray payload, final String responseMessageType) {
 		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.contains(nodeId));
+		checkArgument(ControlComponentNode.ids().contains(nodeId));
 		checkNotNull(payload);
 		checkNotNull(responseMessageType);
 
@@ -65,7 +66,7 @@ public class InProgressMessageService {
 
 	public void removeInProgressMessage(final String correlationId, final int nodeId) {
 		checkNotNull(correlationId);
-		checkArgument(NODE_IDS.contains(nodeId));
+		checkArgument(ControlComponentNode.ids().contains(nodeId));
 
 		final InProgressMessageId inProgressMessageId = new InProgressMessageId(correlationId, nodeId);
 		inProgressMessageRepository.deleteById(inProgressMessageId);
@@ -89,6 +90,6 @@ public class InProgressMessageService {
 	}
 
 	public ImmutableList<InProgressMessage> findAggregateReadyMessages() {
-		return ImmutableList.from(inProgressMessageRepository.findAggregateReadyMessages(NODE_IDS.size()));
+		return ImmutableList.from(inProgressMessageRepository.findAggregateReadyMessages(ControlComponentNode.ids().size()));
 	}
 }

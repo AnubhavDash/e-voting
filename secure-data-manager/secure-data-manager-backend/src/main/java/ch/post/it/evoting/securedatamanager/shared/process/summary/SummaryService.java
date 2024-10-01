@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -12,8 +13,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import javax.xml.datatype.XMLGregorianCalendar;
 
@@ -21,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -105,8 +105,9 @@ public class SummaryService {
 	private ConfigurationSummary buildConfigurationSummary(final Configuration configuration) {
 		final ContestType contest = configuration.getContest();
 		final String contestIdentification = contest.getContestIdentification();
-		final Map<String, String> contestDescription = contest.getContestDescription().getContestDescriptionInfo().stream()
-				.collect(Collectors.toUnmodifiableMap(contestDescriptionInfo -> contestDescriptionInfo.getLanguage().value(),
+		final ImmutableMap<String, String> contestDescription = contest.getContestDescription().getContestDescriptionInfo().stream()
+				.collect(toImmutableMap(
+						contestDescriptionInfo -> contestDescriptionInfo.getLanguage().value(),
 						ContestDescriptionInformationType.ContestDescriptionInfo::getContestDescription));
 		final XMLGregorianCalendar contestDate = contest.getContestDate();
 		final XMLGregorianCalendar evotingFromDate = contest.getEvotingFromDate();
@@ -280,8 +281,9 @@ public class SummaryService {
 
 	private VoteSummary getVoteSummary(final VoteInformationType voteInformationType, final ImmutableList<AuthorizationSummary> authorizations) {
 		final VoteType vote = voteInformationType.getVote();
-		final Map<String, String> voteDescription = vote.getVoteDescription().getVoteDescriptionInfo().stream()
-				.collect(Collectors.toUnmodifiableMap(descriptionInfo -> descriptionInfo.getLanguage().value(),
+		final ImmutableMap<String, String> voteDescription = vote.getVoteDescription().getVoteDescriptionInfo().stream()
+				.collect(toImmutableMap(
+						descriptionInfo -> descriptionInfo.getLanguage().value(),
 						VoteDescriptionInformationType.VoteDescriptionInfo::getVoteDescription));
 
 		final String domainOfInfluence = vote.getDomainOfInfluence();
@@ -325,8 +327,9 @@ public class SummaryService {
 				final ImmutableList<Description> questionInfo = getQuestionInfo(tieBreakQuestionType.getBallotQuestion());
 				final ImmutableList<AnswerSummary> answerList = tieBreakQuestionType.getAnswer().stream()
 						.map(tiebreakAnswerType -> {
-							final Map<String, String> answers = tiebreakAnswerType.getAnswerInfo().stream()
-									.collect(Collectors.toUnmodifiableMap(answerInfo -> answerInfo.getLanguage().value(),
+							final ImmutableMap<String, String> answers = tiebreakAnswerType.getAnswerInfo().stream()
+									.collect(toImmutableMap(
+											answerInfo -> answerInfo.getLanguage().value(),
 											AnswerInformationType::getAnswer));
 							return new AnswerSummary(tiebreakAnswerType.getAnswerPosition(), answers);
 
@@ -350,8 +353,8 @@ public class SummaryService {
 	private ImmutableList<AnswerSummary> getAnswerSummaries(final List<StandardAnswerType> standardAnswers) {
 		return standardAnswers.stream()
 				.map(standardAnswerType -> {
-					final Map<String, String> answers = standardAnswerType.getAnswerInfo().stream()
-							.collect(Collectors.toUnmodifiableMap(answerInfo -> answerInfo.getLanguage().value(), AnswerInformationType::getAnswer));
+					final ImmutableMap<String, String> answers = standardAnswerType.getAnswerInfo().stream()
+							.collect(toImmutableMap(answerInfo -> answerInfo.getLanguage().value(), AnswerInformationType::getAnswer));
 					return new AnswerSummary(standardAnswerType.getAnswerPosition(), answers);
 				})
 				.collect(toImmutableList());

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -20,6 +19,7 @@ import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Entity
 @Table(name = "CONTROL_COMPONENT_VOTES_HASH_PAYLOAD")
@@ -54,7 +54,7 @@ public class ControlComponentVotesHashPayloadEntity {
 		this.nodeId = nodeId;
 		this.controlComponentVotesHashPayload = checkNotNull(controlComponentVotesHashPayload);
 
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 	}
 
 	public String getElectionEventId() {
