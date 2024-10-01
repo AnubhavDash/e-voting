@@ -35,7 +35,7 @@ following [HTTP Response Headers](https://owasp.org/www-project-secure-headers) 
 |------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Cache-Control                | no-cache; no-store; must-revalidate;max-age=0                                                                                                                                                                                                                      |
 | Content-Disposition          | Inline                                                                                                                                                                                                                                                             |
-| Content-Security-Policy      | default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'none'; font-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'none' |
+| Content-Security-Policy      | default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'none'; font-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'none' |
 | Content-Type                 | Always add charset=utf-8 for HTML, JSON, Javascript and CSS resources                                                                                                                                                                                              |
 | Cross-Origin-Embedder-Policy | require-corp                                                                                                                                                                                                                                                       |
 | Cross-Origin-Opener-Policy   | same-origin                                                                                                                                                                                                                                                        |
@@ -47,15 +47,11 @@ following [HTTP Response Headers](https://owasp.org/www-project-secure-headers) 
 | X-Content-Type-Options       | nosniff                                                                                                                                                                                                                                                            |
 | X-Frame-Options              | DENY                                                                                                                                                                                                                                                               |
 
-Our content security policy (CSP) differs from a more strict policy in three parameters: we allow unsafe-eval and
-unsafe-inline for script-src, as
-well as unsafe-inline for style-src.
+Our content security policy (CSP) differs from a more strict policy in the following parameters: we allow wasm-unsafe-eval and unsafe-inline for style-src.
 While CSP is designed to disable certain features, we need to integrate a customizable voter portal and load WebAssembly
-code, which depend on these
-features.
+code, which depend on these features.
 It's important to note that for the Swiss Post Voting System, the CSP headers serve as a defense-in-depth mechanism.
-However, verifiability and
-privacy are not reliant on them.
+However, verifiability and privacy are not reliant on them.
 
 Moreover, our productive infrastructure enforces best practices in server configuration such
 as [DNSSEC](https://www.nic.ch/security/dnssec/)
