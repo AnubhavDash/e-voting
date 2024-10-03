@@ -132,9 +132,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 		@Test
 		@DisplayName("existing election event returns expected election event context payload")
 		void loadExistingElectionEvent() {
-			final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadService.load(electionEventId);
-
-			assertNotNull(setupComponentPublicKeysPayload);
+			assertNotNull(setupComponentPublicKeysPayloadService.load(electionEventId));
 		}
 
 		@Test

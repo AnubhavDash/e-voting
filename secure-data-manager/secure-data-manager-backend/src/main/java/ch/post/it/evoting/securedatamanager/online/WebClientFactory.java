@@ -141,11 +141,13 @@ public class WebClientFactory {
 
 		final URI uri = URI.create(votingServerUrl + rsocketPath);
 
+		final int port = uri.getPort() != -1 ? uri.getPort() : 443;
+
 		final RSocketRequester rSocketRequester = sslEnabled ?
 				builder.transport(WebsocketClientTransport.create(HttpClient.create()
 						.secure(sslContextSpec -> sslContextSpec.sslContext(getSslContext()))
 						.host(uri.getHost())
-						.port(uri.getPort() != -1 ? uri.getPort() : 443), uri.getPath())) :
+						.port(port), uri.getPath())) :
 				builder.websocket(uri);
 
 		this.rSocketServiceProxyFactory = RSocketServiceProxyFactory.builder(rSocketRequester)

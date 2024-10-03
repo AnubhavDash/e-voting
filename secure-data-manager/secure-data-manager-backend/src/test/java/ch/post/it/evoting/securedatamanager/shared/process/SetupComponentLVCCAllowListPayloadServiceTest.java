@@ -150,11 +150,7 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 		@Test
 		@DisplayName("existing verification card set returns expected setup component LVCC allow list payload")
 		void loadExistingVerificationCardSet() {
-
-			final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
-					setupComponentLVCCAllowListPayloadService.load(electionEventId, verificationCardSetId);
-
-			assertNotNull(setupComponentLVCCAllowListPayload);
+			assertNotNull(setupComponentLVCCAllowListPayloadService.load(electionEventId, verificationCardSetId));
 		}
 
 		@Test

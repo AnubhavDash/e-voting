@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.directtrusttool.backend.process.keystoresdownload.KeystoresDownloadService;
 import ch.post.it.evoting.directtrusttool.cli.DirectTrustToolCliApplication;
@@ -42,7 +41,6 @@ class PublicKeysFingerprintCommandTest {
 	@Test
 	void testPublicKeysFingerprintWithDefaultSession() {
 		// given
-		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
 		final String expectedSessionId = "00000000000000000000000000000000";
 
 		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(ImmutableMap.emptyMap());
@@ -58,7 +56,6 @@ class PublicKeysFingerprintCommandTest {
 	@Test
 	void testPublicKeysFingerprintWithCustomSession() {
 		// given
-		final ImmutableByteArray expectedZip = ImmutableByteArray.EMPTY;
 		final String expectedSessionId = "11111111111111111111111111111111";
 
 		given(keystoresDownloadService.extractFingerprints(expectedSessionId)).willReturn(ImmutableMap.emptyMap());

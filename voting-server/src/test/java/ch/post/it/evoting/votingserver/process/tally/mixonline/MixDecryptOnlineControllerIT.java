@@ -103,7 +103,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 	private JmsTemplate jmsTemplate;
 
 	@BeforeAll
-	public static void setup() throws IOException {
+	public static void setup() {
 		domainMapper = DomainObjectMapper.getNewInstance();
 
 		// Responses for each node

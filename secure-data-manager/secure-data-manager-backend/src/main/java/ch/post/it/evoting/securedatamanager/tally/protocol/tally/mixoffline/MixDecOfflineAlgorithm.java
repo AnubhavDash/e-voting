@@ -80,7 +80,7 @@ public class MixDecOfflineAlgorithm {
 	 *                                      <li>there is less than 2 electoral board members.</li>
 	 *                                  </ul>
 	 */
-	@SuppressWarnings("java:S117")
+	@SuppressWarnings({ "java:S117", "java:S1488" }) // This is intended in order to have a better alignment with the specification.
 	public MixDecOfflineOutput mixDecOffline(final MixDecOfflineContext context, final MixDecOfflineInput input) {
 		checkNotNull(context);
 		checkNotNull(input);

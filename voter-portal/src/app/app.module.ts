@@ -72,7 +72,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 			defaultLanguage:
 				environment.availableLanguages
 					.map((l) => l.id)
-					.find((l) => navigator.language.includes(l)) || environment.defaultLang,
+					.find((l) => navigator.language.includes(l)) ?? environment.defaultLang,
 			loader: {
 				provide: TranslateLoader,
 				useFactory: HttpLoaderFactory,

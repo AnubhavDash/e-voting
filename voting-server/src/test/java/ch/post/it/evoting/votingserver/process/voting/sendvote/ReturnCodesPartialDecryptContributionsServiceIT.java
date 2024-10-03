@@ -42,7 +42,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
-import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -112,11 +111,9 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		doReturn(new ExtractCRCOutput(ImmutableList.of("1234", "4567"))).when(extractCRCService).extractCRC(any(), any());
 		doNothing().when(verificationCardService).saveSentState(anyString(), any());
 
-		//Send the HTTP request in a separate thread and wait for the results.
+		// Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			final ResponseCompletionCompletableFuture<ImmutableList<String>> future = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds,
-					credentialId,
-					requestPayload.getEncryptedVerifiableVote());
+			choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, requestPayload.getEncryptedVerifiableVote());
 			webClientCountDownLatch.countDown();
 		});
 

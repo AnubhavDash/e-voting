@@ -9,7 +9,6 @@ import {
 	Election,
 	ElectionInformation,
 	ElectionTexts,
-	Eligibility,
 	EmptyList,
 	EmptyPosition,
 	List,
@@ -75,7 +74,7 @@ function validateCandidate(candidate: Candidate): Candidate {
 	checkNotNull(candidate);
 	validateXsToken(candidate.candidateIdentification);
 	checkArgument(candidate.position === undefined || candidate.position >= 0, "The position must be positive.");
-	checkArgument(candidate.eligibility as Eligibility !== undefined, "The eligibility must be valid.");
+	checkArgument(candidate.eligibility !== undefined, "The eligibility must be valid.");
 	validateTranslatableText(candidate.displayCandidateLine1);
 	validateTranslatableText(candidate.displayCandidateLine2);
 	if (candidate.displayCandidateLine3) {

@@ -4,9 +4,6 @@
 
 export class CompatibilityCheckProcess {
 
-	constructor() {
-	}
-
 	/**
 	 * Checks if the browser is compatible with the voting system.
 	 */

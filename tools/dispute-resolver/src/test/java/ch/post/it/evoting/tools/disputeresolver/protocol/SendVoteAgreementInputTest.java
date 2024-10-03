@@ -152,10 +152,10 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 	@DisplayName("too big maximum number of selections throws an IllegalArgumentException.")
 	void tooBigMaximumNumberOfSelectionsThrows() {
 		final int tooBigMaximumNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1;
-		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> ccrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
+		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> anotherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
 						tooBigMaximumNumberOfSelections, ControlComponentNode.ids().size()).columnStream()
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> ccrExponentiationProofs = ControlComponentNode.ids().stream()
+		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> anotherCcrExponentiationProofs = ControlComponentNode.ids().stream()
 				.map(ignored ->
 						Stream.generate(
 										() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
@@ -163,12 +163,12 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 								.limit(tooBigMaximumNumberOfSelections)
 								.collect(GroupVector.toGroupVector()))
 				.collect(GroupVector.toGroupVector());
-		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(
+		final ElGamalMultiRecipientCiphertext anotherEncryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(
 				tooBigMaximumNumberOfSelections);
 		final SendVoteAgreementInput.Builder builder = inputBuilder
-				.setCcrExponentiatedGammaElements(ccrExponentiatedGammaElements)
-				.setCcrExponentiationProofs(ccrExponentiationProofs)
-				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes);
+				.setCcrExponentiatedGammaElements(anotherCcrExponentiatedGammaElements)
+				.setCcrExponentiationProofs(anotherCcrExponentiationProofs)
+				.setEncryptedPartialChoiceReturnCodes(anotherEncryptedPartialChoiceReturnCodes);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 

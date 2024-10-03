@@ -48,9 +48,8 @@ public class PublicKeysFingerprintCommand implements Runnable {
 					.reduce(Integer::max)
 					.orElse(0);
 
-			fingerprints.entrySet().stream().sorted(Comparator.comparing(ImmutableMap.Entry::key)).forEach(entry -> {
-				System.out.printf("%-" + componentNameMaxLength + "s | %s%n", entry.key(), entry.value());
-			});
+			fingerprints.entrySet().stream().sorted(Comparator.comparing(ImmutableMap.Entry::key))
+					.forEach(entry -> System.out.printf("%-" + componentNameMaxLength + "s | %s%n", entry.key(), entry.value()));
 		}
 		System.out.println();
 	}

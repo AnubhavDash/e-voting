@@ -46,6 +46,7 @@ public class OnlineWorkflowResumeService {
 		this.electionEventService = electionEventService;
 	}
 
+	@SuppressWarnings("java:S3626") // Having a redundant return statement is the desired pattern in this case.
 	public void resumeWorkflow() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
