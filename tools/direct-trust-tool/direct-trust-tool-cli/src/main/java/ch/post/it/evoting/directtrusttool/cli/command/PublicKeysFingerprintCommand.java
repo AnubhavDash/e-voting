@@ -33,8 +33,13 @@ public class PublicKeysFingerprintCommand implements Runnable {
 	}
 
 	@Override
+	@SuppressWarnings({
+			"java:S106", // As it is a CLI tool, this is its interface and it is not wanted to use a logger.
+			"java:S3457" // Because of the formating of the printf, we do not want to use String.format
+	})
 	public void run() {
 		final ImmutableMap<String, String> fingerprints = keystoresDownloadService.extractFingerprints(sessionId);
+
 		System.out.println();
 		System.out.println("FINGERPRINTS");
 		System.out.println("============");
