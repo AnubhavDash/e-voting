@@ -15,15 +15,20 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKey
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Repository
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 
-	public SetupComponentVerificationCardKeystoresPayloadUploadRepository(final WebClientFactory webClientFactory) {
+	public SetupComponentVerificationCardKeystoresPayloadUploadRepository(
+			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec) {
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 	}
 
 	/**
@@ -50,6 +55,7 @@ public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 				.body(Mono.just(setupComponentVerificationCardKeystoresPayload), SetupComponentVerificationCardKeystoresPayload.class)
 				.retrieve()
 				.toBodilessEntity()
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());

@@ -19,6 +19,7 @@ import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVoterAuthenticationPayloadFileRepository;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -27,12 +28,15 @@ public class SetupComponentVoterAuthenticationPayloadUploadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVoterAuthenticationPayloadUploadService.class);
 
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 	private final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository;
 
 	public SetupComponentVoterAuthenticationPayloadUploadService(
 			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec,
 			final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository) {
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 		this.setupComponentVoterAuthenticationPayloadFileRepository = setupComponentVoterAuthenticationPayloadFileRepository;
 	}
 
@@ -63,6 +67,7 @@ public class SetupComponentVoterAuthenticationPayloadUploadService {
 				.body(Mono.just(setupComponentVoterAuthenticationDataPayload), setupComponentVoterAuthenticationDataPayload.getClass())
 				.retrieve()
 				.toBodilessEntity()
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());

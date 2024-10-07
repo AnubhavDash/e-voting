@@ -7,6 +7,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -74,6 +75,9 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.ServerMode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowLogService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
+
+import reactor.util.retry.Retry;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -338,6 +342,16 @@ public class SecureDataManagerConfig {
 			final WorkflowLogService workflowLogService,
 			final ElectionEventService electionEventService) {
 		return new WorkflowService(ballotBoxService, workflowLogService, electionEventService, ServerMode.SERVER_MODE_ONLINE);
+	}
+
+	@Bean
+	@ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
+	public RetryBackoffSpec retryBackoffSpec(
+			@Value("${spring.webflux.retry.backoff.max-attempts}")
+			final int maxAttempts,
+			@Value("${spring.webflux.retry.backoff.min-backoff}")
+			final int minBackoff) {
+		return Retry.backoff(maxAttempts, Duration.ofMillis(minBackoff));
 	}
 
 	@Bean

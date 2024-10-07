@@ -15,6 +15,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 /**
  * Implements the repository for electoral board uploadDataInContext.
@@ -24,9 +25,13 @@ import reactor.core.publisher.Mono;
 public class ElectoralBoardUploadRepository {
 
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 
-	public ElectoralBoardUploadRepository(final WebClientFactory webClientFactory) {
+	public ElectoralBoardUploadRepository(
+			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec) {
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 	}
 
 	/**
@@ -48,6 +53,7 @@ public class ElectoralBoardUploadRepository {
 				.body(Mono.just(setupComponentPublicKeysPayload), SetupComponentPublicKeysPayload.class)
 				.retrieve()
 				.toBodilessEntity()
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());

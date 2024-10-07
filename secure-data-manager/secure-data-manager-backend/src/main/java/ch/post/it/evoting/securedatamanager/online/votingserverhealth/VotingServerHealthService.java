@@ -91,7 +91,12 @@ public class VotingServerHealthService {
 					.map(up -> new VotingServerHealth(up, votingServerHost))
 					.block(Duration.ofMillis(readTimeout));
 		} catch (final Exception e) {
-			LOGGER.warn("Unable to get the voting server healthiness. Assuming it's not healthy.", e);
+			final String log = "Unable to get the voting server healthiness. Assuming it's not healthy.";
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug(log, e);
+			} else {
+				LOGGER.warn(log);
+			}
 		}
 		return new VotingServerHealth(false, votingServerHost);
 	}

@@ -27,6 +27,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRe
 
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
+import reactor.util.retry.RetryBackoffSpec;
 
 /**
  * This is an application service that deals with the computation of verification card data.
@@ -39,6 +40,7 @@ public class VerificationCardSetComputeService {
 
 	private final long maxRequestBodySize;
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptedLongReturnCodeSharesComputeService encryptedLongReturnCodeSharesComputeService;
@@ -48,11 +50,13 @@ public class VerificationCardSetComputeService {
 			@Value("${compute.max-request-size}")
 			final long maxRequestBodySize,
 			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec,
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final EncryptedLongReturnCodeSharesComputeService encryptedLongReturnCodeSharesComputeService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.maxRequestBodySize = maxRequestBodySize;
+		this.retryBackoffSpec = retryBackoffSpec;
 		this.webClientFactory = webClientFactory;
 		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
@@ -124,6 +128,7 @@ public class VerificationCardSetComputeService {
 				.retrieve()
 				.bodyToFlux(Integer.class)
 				.collect(toImmutableList())
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkState(Objects.nonNull(queuedComputeChunkIds),

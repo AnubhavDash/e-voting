@@ -43,6 +43,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallo
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Use MixDecryptOnlineService to ")
@@ -62,7 +63,8 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			ControlComponentBallotBoxPayloadFileRepository.class);
 
 	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);
-	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
+	private final RetryBackoffSpec retryBackoffSpecMock = mock(RetryBackoffSpec.class);
+	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, webClientFactory, retryBackoffSpecMock,
 			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository);
 
 	@Nested
@@ -92,6 +94,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			when(requestBodyUriSpec.accept(any())).thenReturn(requestBodyUriSpec);
 			when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
 			when(responseSpec.toBodilessEntity()).thenReturn(mono);
+			when(mono.retryWhen(any())).thenReturn(mono);
 			when(mono.block()).thenThrow(IllegalStateException.class);
 
 			assertThrows(IllegalStateException.class, () -> sut.startOnlineMixing(electionEventId, ballotBoxId));
@@ -115,6 +118,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			when(requestBodyUriSpec.accept(any())).thenReturn(requestBodyUriSpec);
 			when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
 			when(responseSpec.toBodilessEntity()).thenReturn(mono);
+			when(mono.retryWhen(any())).thenReturn(mono);
 			when(mono.block()).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
 			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.MIXING);
@@ -222,6 +226,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			when(requestHeadersUriSpec.accept(any())).thenReturn(requestHeadersUriSpec);
 			when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
 			when(responseSpec.bodyToMono(MixDecryptOnlinePayload.class)).thenReturn(mono);
+			when(mono.retryWhen(any())).thenReturn(mono);
 			when(mono.block()).thenReturn(mixDecryptOnlinePayload);
 
 			when(controlComponentShufflePayloadFileRepository.savePayload(any())).thenReturn(Path.of("/controlComponentShufflePayloadFile"));

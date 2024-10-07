@@ -37,6 +37,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAll
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentLVCCAllowListPayloadService;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @DisplayName("A LongVoteCastReturnCodesAllowListUploadService")
 @ExtendWith(MockitoExtension.class)
@@ -46,6 +47,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	private static String verificationCardSetId;
 	private static SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);
+	private final RetryBackoffSpec retryBackoffSpecMock = mock(RetryBackoffSpec.class);
 
 	@BeforeAll
 	static void setUpAll(
@@ -84,10 +86,11 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(requestHeadersSpec.accept(any())).thenReturn(requestHeadersSpec);
 		when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
 		when(responseSpec.toBodilessEntity()).thenReturn(mono);
+		when(mono.retryWhen(any())).thenReturn(mono);
 		when(mono.block()).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, webClientFactory);
+				setupComponentLVCCAllowListPayloadService, webClientFactory, retryBackoffSpecMock);
 
 		assertDoesNotThrow(() -> longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, verificationCardSetId));
 	}
@@ -109,10 +112,11 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(requestHeadersSpec.accept(any())).thenReturn(requestHeadersSpec);
 		when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
 		when(responseSpec.toBodilessEntity()).thenReturn(mono);
+		when(mono.retryWhen(any())).thenReturn(mono);
 		when(mono.block()).thenThrow(IllegalStateException.class);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, webClientFactory);
+				setupComponentLVCCAllowListPayloadService, webClientFactory, retryBackoffSpecMock);
 
 		assertThrows(IllegalStateException.class,
 				() -> longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, verificationCardSetId));
@@ -123,7 +127,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	void differentInputsThrowing() {
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				mock(SetupComponentLVCCAllowListPayloadService.class), webClientFactory);
+				mock(SetupComponentLVCCAllowListPayloadService.class), webClientFactory, retryBackoffSpecMock);
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,

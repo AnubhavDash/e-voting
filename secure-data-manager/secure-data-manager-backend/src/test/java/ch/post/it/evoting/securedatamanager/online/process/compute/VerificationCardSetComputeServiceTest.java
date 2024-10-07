@@ -46,6 +46,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRe
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @ExtendWith(MockitoExtension.class)
 class VerificationCardSetComputeServiceTest {
@@ -75,6 +76,9 @@ class VerificationCardSetComputeServiceTest {
 	@Mock
 	private WebClientFactory webClientFactoryMock;
 
+	@Mock
+	private RetryBackoffSpec retryBackoffSpecMock;
+
 	private VerificationCardSetComputeService verificationCardSetComputeService;
 	private String electionEventId;
 
@@ -82,8 +86,8 @@ class VerificationCardSetComputeServiceTest {
 	void beforeEach() {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		verificationCardSetComputeService = new VerificationCardSetComputeService(26214400, webClientFactoryMock, verificationCardSetRepositoryMock,
-				configurationEntityStatusServiceMock, encryptedLongReturnCodeSharesComputeServiceMock,
+		verificationCardSetComputeService = new VerificationCardSetComputeService(26214400, webClientFactoryMock, retryBackoffSpecMock,
+				verificationCardSetRepositoryMock, configurationEntityStatusServiceMock, encryptedLongReturnCodeSharesComputeServiceMock,
 				setupComponentVerificationDataPayloadFileRepositoryMock);
 	}
 
@@ -129,6 +133,7 @@ class VerificationCardSetComputeServiceTest {
 		when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
 		when(responseSpec.bodyToFlux(Integer.class)).thenReturn(flux);
 		when(flux.collect(any(Collector.class))).thenReturn(mono);
+		when(mono.retryWhen(any())).thenReturn(mono);
 		when(mono.block()).thenReturn(broadcastChunkIds);
 	}
 }

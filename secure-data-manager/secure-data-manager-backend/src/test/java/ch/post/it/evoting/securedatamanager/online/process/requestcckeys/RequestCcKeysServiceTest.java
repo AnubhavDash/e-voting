@@ -49,6 +49,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @DisplayName("An RequestCcKeysService")
 @ExtendWith(MockitoExtension.class)
@@ -62,6 +63,8 @@ class RequestCcKeysServiceTest {
 	@Mock
 	private WebClientFactory webClientFactory;
 	@Mock
+	private RetryBackoffSpec retryBackoffSpecMock;
+	@Mock
 	private ControlComponentPublicKeysService controlComponentPublicKeysService;
 	@Mock
 	private ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -70,7 +73,7 @@ class RequestCcKeysServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		requestCcKeysService = new RequestCcKeysService(webClientFactory, workflowStepRunner, controlComponentPublicKeysService,
+		requestCcKeysService = new RequestCcKeysService(webClientFactory, retryBackoffSpecMock, workflowStepRunner, controlComponentPublicKeysService,
 				electionEventContextPayloadService);
 	}
 
@@ -106,6 +109,7 @@ class RequestCcKeysServiceTest {
 		when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
 		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
 		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
+		when(flux.retryWhen(any())).thenReturn(flux);
 		when(flux.collect(any(Collector.class))).thenReturn(mono);
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
@@ -143,6 +147,7 @@ class RequestCcKeysServiceTest {
 		when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
 		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
 		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
+		when(flux.retryWhen(any())).thenReturn(flux);
 		when(flux.collect(any(Collector.class))).thenReturn(mono);
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
@@ -177,6 +182,7 @@ class RequestCcKeysServiceTest {
 		when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
 		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
 		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
+		when(flux.retryWhen(any())).thenReturn(flux);
 		when(flux.collect(any(Collector.class))).thenReturn(mono);
 		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 

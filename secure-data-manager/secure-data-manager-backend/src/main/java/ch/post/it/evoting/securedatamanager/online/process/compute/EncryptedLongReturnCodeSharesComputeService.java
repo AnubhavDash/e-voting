@@ -18,15 +18,20 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
 import reactor.core.publisher.Flux;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class EncryptedLongReturnCodeSharesComputeService {
 
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 
-	public EncryptedLongReturnCodeSharesComputeService(final WebClientFactory webClientFactory) {
+	public EncryptedLongReturnCodeSharesComputeService(
+			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec) {
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 	}
 
 	/**
@@ -56,6 +61,7 @@ public class EncryptedLongReturnCodeSharesComputeService {
 				.body(Flux.fromIterable(setupComponentVerificationDataPayloads), SetupComponentVerificationDataPayload.class)
 				.retrieve()
 				.toBodilessEntity()
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());

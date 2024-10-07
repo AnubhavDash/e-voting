@@ -41,6 +41,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.ParallelFlux;
 import reactor.core.scheduler.Schedulers;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -54,6 +55,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	private final ObjectMapper objectMapper;
 	private final boolean deleteNodeContributions;
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 	private final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
@@ -68,6 +70,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 			@Value("${download-genenclongcodeshares.delete}")
 			final boolean deleteNodeContributions,
 			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec,
 			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.splitConcurrency = splitConcurrency;
@@ -76,6 +79,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 		this.objectMapper = objectMapper;
 		this.deleteNodeContributions = deleteNodeContributions;
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.nodeContributionsResponsesFileRepository = nodeContributionsResponsesFileRepository;
 	}
@@ -188,6 +192,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 				.retrieve()
 				.bodyToFlux(new ParameterizedTypeReference<Box<ImmutableList<ImmutableByteArray>>>() {
 				})
+				.retryWhen(retryBackoffSpec)
 				.map(Box::boxed);
 	}
 

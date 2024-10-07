@@ -31,6 +31,8 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentShufflePayloadFileRepository;
 
+import reactor.util.retry.RetryBackoffSpec;
+
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class MixDecryptOnlineService {
@@ -38,16 +40,19 @@ public class MixDecryptOnlineService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineService.class);
 	private final BallotBoxService ballotBoxService;
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 
 	public MixDecryptOnlineService(
 			final BallotBoxService ballotBoxService,
 			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 	}
@@ -85,6 +90,7 @@ public class MixDecryptOnlineService {
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
 				.toBodilessEntity()
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
@@ -151,6 +157,7 @@ public class MixDecryptOnlineService {
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
 				.bodyToMono(MixDecryptOnlinePayload.class)
+				.retryWhen(retryBackoffSpec)
 				.block();
 
 		checkNotNull(mixDecryptOnlinePayload, "Downloaded content is null. [ballotBoxId: %s]", ballotBoxId);

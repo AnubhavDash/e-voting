@@ -29,6 +29,7 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 import reactor.core.publisher.Mono;
+import reactor.util.retry.RetryBackoffSpec;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -37,16 +38,19 @@ public class RequestCcKeysService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RequestCcKeysService.class);
 
 	private final WebClientFactory webClientFactory;
+	private final RetryBackoffSpec retryBackoffSpec;
 	private final WorkflowStepRunner workflowStepRunner;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public RequestCcKeysService(
 			final WebClientFactory webClientFactory,
+			final RetryBackoffSpec retryBackoffSpec,
 			final WorkflowStepRunner workflowStepRunner,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.webClientFactory = webClientFactory;
+		this.retryBackoffSpec = retryBackoffSpec;
 		this.workflowStepRunner = workflowStepRunner;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -70,7 +74,7 @@ public class RequestCcKeysService {
 	}
 
 	void performRequestCCKeys(final String electionEventId) {
-		// Upload the Election Event Context
+		// Upload the Election Event Context and get the Control Component Public Keys
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final ImmutableList<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
 						String.format(UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE + "[electionEventId: %s]",
@@ -82,6 +86,7 @@ public class RequestCcKeysService {
 				.body(Mono.just(electionEventContextPayload), ElectionEventContextPayload.class)
 				.retrieve()
 				.bodyToFlux(ControlComponentPublicKeysPayload.class)
+				.retryWhen(retryBackoffSpec)
 				.collect(toImmutableList())
 				.block();
 
