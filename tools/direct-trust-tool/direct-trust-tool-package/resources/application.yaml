@@ -7,7 +7,7 @@
 # See the class ch.post.it.evoting.evotinglibraries.domain.signature.Alias
 app:
   component:
-    available: printing_component, canton, sdm_config, sdm_tally, verifier
+    available: printing_component, canton, sdm_config, sdm_tally, verifier, dispute_resolver
 
   # Prefill the certificate parameters
   certificate:
