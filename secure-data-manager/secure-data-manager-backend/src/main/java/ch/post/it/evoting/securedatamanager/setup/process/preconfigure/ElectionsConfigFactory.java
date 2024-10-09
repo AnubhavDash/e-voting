@@ -246,7 +246,7 @@ public class ElectionsConfigFactory {
 		final VerificationCardSet verificationCardSet = new VerificationCardSet.VerificationCardSetBuilder()
 				.setId(verificationCardSetId)
 				.setDefaultTitle(VerificationCardSet.PREFIX + authorizationType.getAuthorizationName())
-				.setDefaultDescription(VerificationCardSet.PREFIX + authorizationType.getAuthorizationAlias())
+				.setDefaultDescription(authorizationType.getAuthorizationName())
 				.setAlias(VerificationCardSet.PREFIX + authorizationType.getAuthorizationIdentification())
 				.setNumberOfVotingCardsToGenerate(numberOfVotingCardsToGenerate)
 				.setStatus(STATUS_LOCKED)
