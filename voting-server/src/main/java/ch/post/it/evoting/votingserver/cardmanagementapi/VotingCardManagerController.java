@@ -21,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VotingCardDto;
 
@@ -28,10 +29,14 @@ import ch.post.it.evoting.votingserver.process.VotingCardDto;
 @RequestMapping("api/v1/votingcardmanager")
 public class VotingCardManagerController {
 
+	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
 
-	public VotingCardManagerController(final VerificationCardService verificationCardService) {
+	public VotingCardManagerController(
+			final ElectionEventService electionEventService,
+			final VerificationCardService verificationCardService) {
 		this.verificationCardService = verificationCardService;
+		this.electionEventService = electionEventService;
 	}
 
 	/**
@@ -119,10 +124,14 @@ public class VotingCardManagerController {
 
 		try {
 			validateUUID(electionEventId);
-
 		} catch (final NullPointerException | FailedValidationException exception) {
 			throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED,
-					"The election event UUID is invalid.");
+					String.format("The election event id is invalid. [electionEventId: %s]", electionEventId));
+		}
+
+		if (!electionEventService.exists(electionEventId)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					String.format("The election event id does not correspond to any existing event. [electionEventId: %s]", electionEventId));
 		}
 
 		return verificationCardService.getUsedVotingCardsByElectionEventId(electionEventId);

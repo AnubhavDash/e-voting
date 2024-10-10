@@ -5,19 +5,23 @@ package ch.post.it.evoting.votingserver.cardmanagementapi;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -26,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.VotingCardDto;
@@ -40,6 +45,9 @@ class VotingCardManagerControllerIT {
 
 	@Autowired
 	private ObjectMapper objectMapper;
+
+	@MockBean
+	private ElectionEventService electionEventService;
 
 	@MockBean
 	private VerificationCardService verificationCardService;
@@ -102,6 +110,74 @@ class VotingCardManagerControllerIT {
 
 		// then
 		assertEquals(expectedVotingCards, actualVotingCards);
+	}
+
+	@Nested
+	class getUsedVotingCards {
+		final String targetUrl = "/api/v1/votingcardmanager/electionevents/%s/votingcards/used";
+
+		@Test
+		void happyPath() throws JsonProcessingException {
+			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+
+			// Make sure the service knows the event exists.
+			when(electionEventService.exists(electionEventId)).thenReturn(true);
+
+			// Make sure a used voting card exists.
+			final ImmutableList<UsedVotingCardDTO> usedVotingCards = ImmutableList.of(
+					new UsedVotingCardDTO(
+							electionEventId,
+							RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet),
+							RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet),
+							RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet),
+							VerificationCardState.CONFIRMED,
+							LocalDateTime.now())
+			);
+			when(verificationCardService.getUsedVotingCardsByElectionEventId(electionEventId)).thenReturn(usedVotingCards);
+
+			final String URL = String.format(targetUrl, electionEventId);
+
+			final String retrievedJson = webTestClient.get()
+					.uri(URL)
+					.exchange()
+					.expectStatus().isOk()
+					.returnResult(String.class)
+					.getResponseBody()
+					.blockFirst();
+
+			final ImmutableList<UsedVotingCardDTO> retrievedUsedVotingCards = objectMapper.readValue(retrievedJson, new TypeReference<>() {
+			});
+
+			assertEquals(usedVotingCards, retrievedUsedVotingCards);
+		}
+
+		@Test
+		void electionEventNotfound() {
+			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+
+			// Make sure the service knows the event exists.
+			when(electionEventService.exists(electionEventId)).thenReturn(false);
+
+			final String URL = String.format(targetUrl, electionEventId);
+
+			assertNotNull(webTestClient.get()
+					.uri(URL)
+					.exchange()
+					.expectStatus()
+					.isNotFound());
+		}
+
+		@Test
+		void electionEventIdInvalid() {
+			final String invalidElectionEventId = "invalidElectionEventId";
+
+			final String URL = String.format(targetUrl, invalidElectionEventId);
+
+			assertNotNull(webTestClient.get()
+					.uri(URL)
+					.exchange()
+					.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED));
+		}
 	}
 
 	@TestConfiguration

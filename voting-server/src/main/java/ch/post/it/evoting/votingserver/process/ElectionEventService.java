@@ -57,6 +57,16 @@ public class ElectionEventService {
 	}
 
 	/**
+	 * @param electionEventId the election event id of the election event entity to look for. Must be non-null and a valid UUID.
+	 * @return true of the corresponding election event entity exists, false otherwise.
+	 */
+	public boolean exists(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return electionEventRepository.existsById(electionEventId);
+	}
+
+	/**
 	 * Gets the encryption group for the given {@code electionEventId}. The result of this method is cached.
 	 *
 	 * @param electionEventId the election event id for which to get the encryption group.
