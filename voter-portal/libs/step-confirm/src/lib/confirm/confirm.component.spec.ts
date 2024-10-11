@@ -13,6 +13,7 @@ import {MockModule, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ConfirmComponent} from './confirm.component';
 import {MockStoreProvider, setState} from "@vp/util-testing";
+import {ConfirmActions} from "@vp/ui-state";
 
 class MockState {
 	voteCastReturnCode = '12345678';
@@ -67,11 +68,9 @@ describe('ConfirmComponent', () => {
 			messageDiv = fixture.debugElement.query(By.css('#message-vote-casted'));
 		};
 
-		it('should show message "confirm.main.thx" if user did not already cast vote in previous session', () => {
+		it('should not show message "confirm.main.votecasted" if user did not cast vote in previous session', () => {
 			setCastFlag(false);
-			expect(messageDiv.nativeElement.textContent).toContain(
-				'confirm.main.thx'
-			);
+			expect(messageDiv).toBeNull();
 		});
 
 		it('should show message "confirm.main.votecasted" if user did cast vote in previous session', () => {
@@ -84,7 +83,7 @@ describe('ConfirmComponent', () => {
 
 	describe('quit button', () => {
 		it('should call quit on click on quit-button', () => {
-			jest.spyOn(cancelProcessService, 'quit');
+			jest.spyOn(store, 'dispatch');
 
 			const quitButtonElement = fixture.debugElement.query(
 				By.css('#quit-button')
@@ -92,7 +91,7 @@ describe('ConfirmComponent', () => {
 
 			quitButtonElement.click();
 
-			expect(cancelProcessService.quit).toBeCalled();
+			expect(store.dispatch).toHaveBeenCalledWith(ConfirmActions.endClicked());
 		});
 	});
 

@@ -147,15 +147,12 @@
 	"verify.confirmationkey.clear": "Cancellare completamente il codice di conferma",
 	"verify.leaveprocess": "Interrompere la procedura di voto",
 	"confirm.main.votecast": "Votato",
-	"confirm.main.thx": "Grazie per aver votato.",
 	"confirm.main.matchcodes": "La preghiamo di confrontare il codice di finalizzazione con quello iscritto sul Suo certificato elettorale.",
 	"confirm.main.votecasted": "Il Suo voto è stato espresso.",
 	"confirm.main.finalizationcode": "Codice di finalizzazione",
 	"confirm.main.finalizationcode.help": "Cosa è il codice di finalizzazione?",
 	"confirm.main.dogeneratedcodesmatch": "Il codice di finalizzazione indicato qui sotto corrisponde a quello sul Suo certificato elettorale? Se corrisponde, Lei ha votato con successo.",
 	"confirm.main.help.codesdonotmatch": "Cosa succede se i codici non corrispondono?",
-	"confirm.main.process.completed": "<b>La procedura di voto è terminata con successo</b>. Puoi chiudere il tuo browser.",
-	"confirm.main.securityinfo": "Consigliamo di vuotare la cache del browser dopo ogni procedura di voto, per far sì che non si possa in alcun modo risalire ai dati del Suo voto. Le istruzioni sono disponibili <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/it/readme.md\">qui</a>.",
 	"confirm.main.quit": "Terminare",
 	"listandcandidates.selection": "Scelta {{position}}",
 	"listandcandidates.list": "Lista",
@@ -294,5 +291,8 @@
 	"faq.howtousewritins.listitem.2": "Caratteri maiuscoli dalla A alla Z",
 	"faq.howtousewritins.listitem.3": "Caratteri minuscoli dalla A alla Z",
 	"faq.howtousewritins.listitem.4": "Spazio bianco",
-	"faq.howtousewritins.listitem.specialchar": "I seguenti caratteri speciali:"
+	"faq.howtousewritins.listitem.specialchar": "I seguenti caratteri speciali:",
+	"finalization.thankyou": "Grazie per aver votato.",
+	"finalization.votingprocesssuccessful": "La procedura di voto è terminata con successo. Puoi chiudere il tuo browser.",
+	"finalization.clearbrowsercacherecommanded": "Consigliamo di vuotare la cache del browser dopo ogni procedura di voto, per far sì che non si possa in alcun modo risalire ai dati del Suo voto. Le istruzioni sono disponibili <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/it/readme.md\">qui</a>."
 }

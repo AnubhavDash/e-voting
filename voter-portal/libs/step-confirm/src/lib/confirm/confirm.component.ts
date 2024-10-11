@@ -4,8 +4,7 @@
 import {Component, inject} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/feature-faq';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {getDefinedVoteCastReturnCode, getVoteCastedInPreviousSession,} from '@vp/ui-state';
+import {ConfirmActions, getDefinedVoteCastReturnCode, getVoteCastedInPreviousSession,} from '@vp/ui-state';
 import {FAQSection} from '@vp/util-types';
 import {map} from 'rxjs/operators';
 
@@ -16,7 +15,6 @@ import {map} from 'rxjs/operators';
 export class ConfirmComponent {
 	private readonly store = inject(Store);
 	private readonly faqService = inject(FAQService);
-	private readonly cancelProcessService = inject(ProcessCancellationService);
 
 	readonly FAQSection = FAQSection;
 
@@ -40,6 +38,6 @@ export class ConfirmComponent {
 	}
 
 	quit() {
-		this.cancelProcessService.quit();
+		this.store.dispatch(ConfirmActions.endClicked());
 	}
 }

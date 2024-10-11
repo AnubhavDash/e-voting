@@ -64,6 +64,13 @@ export const VerifyActions = createActionGroup({
 	},
 });
 
+export const ConfirmActions = createActionGroup({
+	source: 'Confirm Page',
+	events: {
+		'End Clicked': emptyProps(),
+	},
+});
+
 export const SharedActions = createActionGroup({
 	source: 'Generic',
 	events: {

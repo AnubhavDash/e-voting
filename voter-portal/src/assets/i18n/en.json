@@ -147,15 +147,12 @@
 	"verify.confirmationkey.clear": "Clean in one go the confirmation key",
 	"verify.leaveprocess": "Leave the Process",
 	"confirm.main.votecast": "Vote Cast",
-	"confirm.main.thx": "Thanks for voting",
 	"confirm.main.matchcodes": "Please match the code carefully with the one you can find in your Voting Card.",
 	"confirm.main.votecasted": "Your vote was cast.",
 	"confirm.main.finalizationcode": "Vote Cast Return Code",
 	"confirm.main.finalizationcode.help": "What is the Vote Cast Return Code?",
 	"confirm.main.dogeneratedcodesmatch": "Do the generated codes above match the ones on your Voting Card? If so, your vote has been correctly cast.",
 	"confirm.main.help.codesdonotmatch": "What if codes do not match?",
-	"confirm.main.process.completed": "The voting process has been completed.",
-	"confirm.main.securityinfo": "For additional security, we recommend you to clear your browser cache to remove any data related to your vote. You can find an instruction <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md\">here</a>",
 	"confirm.main.quit": "Quit",
 	"listandcandidates.selection": "Selection {{position}}",
 	"listandcandidates.list": "List",
@@ -295,5 +292,8 @@
 	"faq.howtousewritins.listitem.2": "Uppercase characters from A to Z",
 	"faq.howtousewritins.listitem.3": "Lowercase characters from a to z",
 	"faq.howtousewritins.listitem.4": "White space character",
-	"faq.howtousewritins.listitem.specialchar": "The following special characters:"
+	"faq.howtousewritins.listitem.specialchar": "The following special characters:",
+	"finalization.thankyou": "Thanks for voting",
+	"finalization.votingprocesssuccessful": "The voting process has been successfully completed. You may now close your browser.",
+	"finalization.clearbrowsercacherecommanded": "For additional security, we recommend you to clear your browser cache to remove any data related to your vote. You can find an instruction <a href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md\">here</a>"
 }

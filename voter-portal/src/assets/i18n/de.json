@@ -147,15 +147,12 @@
 	"verify.confirmationkey.clear": "Bestätigungscode in einem Schritt löschen",
 	"verify.leaveprocess": "Stimmabgabe abbrechen",
 	"confirm.main.votecast": "Stimme abgegeben",
-	"confirm.main.thx": "Vielen Dank für Ihre Stimmabgabe.",
 	"confirm.main.matchcodes": "Bitte vergleichen Sie den Finalisierungscode mit demjenigen auf {{config:voting_card_2}}.",
 	"confirm.main.votecasted": "Ihre Stimme wurde abgegeben.",
 	"confirm.main.finalizationcode": "Finalisierungscode",
 	"confirm.main.finalizationcode.help": "Was ist der Finalisierungscode?",
 	"confirm.main.dogeneratedcodesmatch": "Stimmt der angezeigte Finalisierungscode mit demjenigen auf {{config:voting_card_2}} überein? Falls ja, wurde Ihre Stimme in die elektronische Urne abgegeben.",
 	"confirm.main.help.codesdonotmatch": "Wie gehe ich vor, wenn die Codes nicht übereinstimmen?",
-	"confirm.main.process.completed": "<b>Die Stimmabgabe wurde erfolgreich abgeschlossen</b>. Sie können Ihren Browser schliessen.",
-	"confirm.main.securityinfo": "Als zusätzliche Sicherheitsmassnahme empfehlen wir Ihnen, den Browsercache zu löschen, damit keine Rückschlüsse auf Ihre Stimmabgabe möglich sind. Eine Anleitung dafür finden Sie <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md\">hier</a>.",
 	"confirm.main.quit": "Beenden",
 	"listandcandidates.selection": "Auswahl {{position}}",
 	"listandcandidates.list": "Liste",
@@ -295,5 +292,8 @@
 	"faq.howtousewritins.listitem.2": "Grossbuchstaben von A bis Z",
 	"faq.howtousewritins.listitem.3": "Kleinbuchstaben von a bis z",
 	"faq.howtousewritins.listitem.4": "Leerzeichen",
-	"faq.howtousewritins.listitem.specialchar": "Die folgenden Sonderzeichen:"
+	"faq.howtousewritins.listitem.specialchar": "Die folgenden Sonderzeichen:",
+	"finalization.thankyou": "Vielen Dank für Ihre Stimmabgabe.",
+	"finalization.votingprocesssuccessful": "Die Stimmabgabe wurde erfolgreich abgeschlossen. Sie können Ihren Browser schliessen.",
+	"finalization.clearbrowsercacherecommanded": "Als zusätzliche Sicherheitsmassnahme empfehlen wir Ihnen, den Browsercache zu löschen, damit keine Rückschlüsse auf Ihre Stimmabgabe möglich sind. Eine Anleitung dafür finden Sie <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md\">hier</a>."
 }

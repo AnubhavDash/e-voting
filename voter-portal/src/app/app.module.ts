@@ -31,6 +31,7 @@ import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
 import {HeaderComponent} from './header/header.component';
 import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
+import {FinalizationPageComponent} from "./finalization-page/finalization-page.component";
 import {StepperComponent} from './stepper/stepper.component';
 import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
 import {UiPipesModule} from "@vp/ui-pipes";
@@ -52,6 +53,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 		StepperComponent,
 		CompatibilityCheckComponent,
 		PageNotFoundComponent,
+		FinalizationPageComponent,
 	],
 	imports: [
 		BrowserModule,

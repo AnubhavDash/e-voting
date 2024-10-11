@@ -147,15 +147,12 @@
 	"verify.confirmationkey.clear": "Effacer complètement le code de confirmation",
 	"verify.leaveprocess": "Interrompre la procédure de vote",
 	"confirm.main.votecast": "A voté!",
-	"confirm.main.thx": "Merci d’avoir voté.",
 	"confirm.main.matchcodes": "Veuillez comparer le code de finalisation avec celui qui figure sur {{config:voting_card_2}}.",
 	"confirm.main.votecasted": "Votre vote a été enregistré.",
 	"confirm.main.finalizationcode": "Code de finalisation",
 	"confirm.main.finalizationcode.help": "Qu’est-ce que le code de finalisation?",
 	"confirm.main.dogeneratedcodesmatch": "Le code de finalisation affiché ci-dessus correspond-il à celui qui figure sur {{config:voting_card_2}}? Si tel est le cas, vous venez de voter avec succès.",
 	"confirm.main.help.codesdonotmatch": "Que se passe-t-il si les codes ne correspondent pas?",
-	"confirm.main.process.completed": "<b>La procédure de vote est terminée</b>. Vous pouvez fermer votre navigateur.",
-	"confirm.main.securityinfo": "Comme mesure de sécurité complémentaire, nous vous recommandons de vider le cache de votre navigateur pour empêcher que toutes déductions de données relatives à votre vote soient possibles. Vous trouverez des instructions à ce sujet <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/fr/readme.md\">ici</a>.",
 	"confirm.main.quit": "Terminer",
 	"listandcandidates.selection": "Sélection {{position}}",
 	"listandcandidates.list": "Liste",
@@ -295,5 +292,8 @@
 	"faq.howtousewritins.listitem.2": "Caractères en majuscule de A à Z",
 	"faq.howtousewritins.listitem.3": "Caractères en minuscule de a à z",
 	"faq.howtousewritins.listitem.4": "Caractère espace blanc",
-	"faq.howtousewritins.listitem.specialchar": "Les caractères spéciaux suivants:"
+	"faq.howtousewritins.listitem.specialchar": "Les caractères spéciaux suivants:",
+	"finalization.thankyou": "Merci d’avoir voté.",
+	"finalization.votingprocesssuccessful": "La procédure de vote est terminée. Vous pouvez fermer votre navigateur.",
+	"finalization.clearbrowsercacherecommanded": "Comme mesure de sécurité complémentaire, nous vous recommandons de vider le cache de votre navigateur pour empêcher que toutes déductions de données relatives à votre vote soient possibles. Vous trouverez des instructions à ce sujet <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/fr/readme.md\">ici</a>."
 }
