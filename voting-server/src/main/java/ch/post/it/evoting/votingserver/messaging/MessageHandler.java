@@ -25,7 +25,6 @@ import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
@@ -47,7 +46,6 @@ public class MessageHandler {
 	private final List<Configuration<?, ?>> configurations;
 	private final InProgressMessageService inProgressMessageService;
 	private final EntityManager entityManager;
-	private final boolean enableAggregationCheck;
 	private final MessageHandler self;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
@@ -60,8 +58,6 @@ public class MessageHandler {
 			final List<Configuration<?, ?>> configurations,
 			final InProgressMessageService inProgressMessageService,
 			final EntityManager entityManager,
-			@Value("${message-handler.enable-aggregation-check}")
-			final boolean enableAggregationCheck,
 			@Lazy
 			final MessageHandler messageHandler) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
@@ -69,7 +65,6 @@ public class MessageHandler {
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
 		this.entityManager = entityManager;
-		this.enableAggregationCheck = enableAggregationCheck;
 		this.self = messageHandler;
 	}
 
@@ -181,12 +176,12 @@ public class MessageHandler {
 	public <U> void processMessage(final boolean aggregateResults, final String correlationId, final int nodeId, final ImmutableByteArray messageBody,
 			final String messageType, final BiConsumer<String, ImmutableList<U>> responseHandler, final U payload) {
 		if (aggregateResults) {
+			//Lock all inProgressMessages with the same correlationId to avoid concurrent modifications and having an incorrect count
 			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody, messageType);
 			final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
-			if (enableAggregationCheck && count == ControlComponentNode.ids().size()) {
+			if (count == ControlComponentNode.ids().size()) {
 				LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
-				inProgressMessageService.setDetectedForAggregation(correlationId);
-				self.handleResponseForAggregatedMessages(correlationId, messageType);
+				handleResponseForAggregatedMessages(correlationId, messageType);
 			} else {
 				LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
 			}
@@ -197,7 +192,7 @@ public class MessageHandler {
 		}
 	}
 
-	public <T, U> void handleResponseForAggregatedMessages(final String correlationId, final String messageType) {
+	private <T, U> void handleResponseForAggregatedMessages(final String correlationId, final String messageType) {
 		checkNotNull(correlationId);
 		checkNotNull(messageType);
 
@@ -206,9 +201,6 @@ public class MessageHandler {
 		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
 
 		final ImmutableList<InProgressMessage> allNodesResponses = inProgressMessageService.getAllNodesResponses(correlationId);
-
-		checkState(allNodesResponses.stream().allMatch(InProgressMessage::isDetectedForAggregation),
-				"Not all nodes have completed their aggregation");
 
 		final ImmutableList<U> payloads = allNodesResponses.stream()
 				.map(InProgressMessage::getResponsePayload)
@@ -219,16 +211,10 @@ public class MessageHandler {
 		checkState(payloads.size() == ControlComponentNode.ids().size(),
 				"The number of payloads does not correspond to the number of control component nodes");
 
-		self.handleResponse(correlationId, responseHandler, payloads);
-
-		LOGGER.info("Response for aggregated messages handled. [correlationId: {}]", correlationId);
-	}
-
-	@Transactional
-	public <U> void handleResponse(final String correlationId, final BiConsumer<String, ImmutableList<U>> responseHandler,
-			final ImmutableList<U> payloads) {
 		inProgressMessageService.removeInProgressMessages(correlationId);
 		responseHandler.accept(correlationId, payloads);
+
+		LOGGER.info("Response for aggregated messages handled. [correlationId: {}]", correlationId);
 	}
 
 	private Configuration<?, ?> getConfiguration(final String responseMessageType) {

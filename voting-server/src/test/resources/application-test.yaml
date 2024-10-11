@@ -16,9 +16,3 @@ spring:
   jms:
     template:
       receive-timeout: 5000
-  quartz:
-    properties:
-      org:
-        quartz:
-          jobStore:
-            driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate

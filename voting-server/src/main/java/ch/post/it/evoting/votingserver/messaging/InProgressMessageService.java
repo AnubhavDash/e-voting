@@ -10,7 +10,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -45,9 +46,11 @@ public class InProgressMessageService {
 		checkNotNull(payload);
 		checkNotNull(responseMessageType);
 
-		final InProgressMessage inProgressMessage = inProgressMessageRepository.findById(new InProgressMessageId(correlationId, nodeId))
-				.orElseThrow(() -> new IllegalArgumentException(
-						String.format("Unable to find the InProgressMessage. [correlationId: %s, nodeId: %s]", correlationId, nodeId)));
+		//Lock all for lines with the same correlationId to avoid concurrent modifications within the same correlationId
+		final List<InProgressMessage> inProgressMessages = inProgressMessageRepository.findAllByCorrelationIdOrderByNodeId(correlationId);
+
+		final InProgressMessage inProgressMessage = inProgressMessages.stream().filter(ipm -> ipm.getNodeId() == nodeId)
+				.collect(MoreCollectors.onlyElement());
 
 		inProgressMessage.setResponsePayload(payload);
 		inProgressMessage.setResponseMessageType(responseMessageType);
@@ -75,21 +78,5 @@ public class InProgressMessageService {
 	public void removeInProgressMessages(final String correlationId) {
 		checkNotNull(correlationId);
 		inProgressMessageRepository.deleteAllByCorrelationId(correlationId);
-	}
-
-	@Transactional // Required otherwise foreign entity is detached during the save operation.
-	public void setDetectedForAggregation(final String correlationId) {
-		checkNotNull(correlationId);
-
-		final List<InProgressMessage> inProgressMessages = inProgressMessageRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(
-				correlationId);
-
-		inProgressMessages.forEach(InProgressMessage::setDetectedForAggregation);
-
-		inProgressMessageRepository.saveAll(inProgressMessages);
-	}
-
-	public ImmutableList<InProgressMessage> findAggregateReadyMessages() {
-		return ImmutableList.from(inProgressMessageRepository.findAggregateReadyMessages(ControlComponentNode.ids().size()));
 	}
 }

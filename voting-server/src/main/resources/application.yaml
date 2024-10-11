@@ -34,23 +34,6 @@ spring:
           batch_size: 1000
           batch_versioned_data: true
 
-  # Quartz scheduler configuration
-  quartz:
-    job-store-type: jdbc
-    jdbc:
-      initialize-schema: never
-    properties:
-      org:
-        quartz:
-          jobStore:
-            isClustered: true
-            driverDelegateClass: ${SPRING_QUARTZ_PROPERTIES_ORG_QUARTZ_JOBSTORE_DRIVERDELEGATECLASS}
-          scheduler:
-            instanceName: voting-server-scheduler-cluster
-            instanceId: AUTO
-          threadPool:
-            threadCount: 1
-
 # Direct trust
 direct:
   trust:
@@ -76,11 +59,3 @@ management:
 voting-card:
   limit:
     number: 5
-
-# Messages aggregation
-message-handler:
-  enable-aggregation-check: true
-
-# The interval in ms between two executions of the aggregator job. Default is 10000.
-aggregator-job:
-  interval: 10000

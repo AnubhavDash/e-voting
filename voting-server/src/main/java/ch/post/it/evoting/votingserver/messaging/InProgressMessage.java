@@ -33,9 +33,6 @@ public class InProgressMessage {
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray responsePayload;
 
-	@Convert(converter = BooleanConverter.class)
-	private boolean detectedForAggregation;
-
 	private String responseMessageType;
 
 	public InProgressMessage() {
@@ -52,14 +49,12 @@ public class InProgressMessage {
 		this.nodeId = nodeId;
 		this.requestMessageType = requestMessageType;
 		this.contextId = contextId;
-		this.detectedForAggregation = false;
 	}
 
 	public InProgressMessage(final String correlationId, final int nodeId, final ImmutableByteArray responsePayload) {
 		this.correlationId = checkNotNull(correlationId);
 		this.nodeId = nodeId;
 		this.responsePayload = checkNotNull(responsePayload);
-		this.detectedForAggregation = false;
 
 		checkArgument(ControlComponentNode.ids().contains(nodeId));
 	}
@@ -78,14 +73,6 @@ public class InProgressMessage {
 
 	public int getNodeId() {
 		return nodeId;
-	}
-
-	public boolean isDetectedForAggregation() {
-		return detectedForAggregation;
-	}
-
-	public void setDetectedForAggregation() {
-		this.detectedForAggregation = true;
 	}
 
 	public String getResponseMessageType() {
