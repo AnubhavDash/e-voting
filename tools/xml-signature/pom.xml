@@ -17,7 +17,7 @@
 	<artifactId>xml-signature</artifactId>
 
 	<properties>
-		<logback.version>1.5.6</logback.version>
+		<logback.version>1.5.8</logback.version>
 	</properties>
 
 	<dependencies>
