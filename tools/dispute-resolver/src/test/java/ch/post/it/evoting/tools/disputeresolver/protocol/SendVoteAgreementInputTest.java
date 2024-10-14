@@ -88,7 +88,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 	@ParameterizedTest
 	@MethodSource("nullArgumentsProvider")
 	@DisplayName("null arguments throws a NullPointerException.")
-	void buildWithNullObjectsThrows(final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> ccrExponentiatedGammaElements,
+	void nullArgumentsThrowsNullPointerException(final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> ccrExponentiatedGammaElements,
 			final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> ccrExponentiationProofs,
 			final ElGamalMultiRecipientCiphertext encryptedVote, final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
@@ -105,7 +105,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("different groups throws an IllegalArgumentException.")
-	void differentGroupsThrows() {
+	void differentGroupsThrowsIllegalArgumentException() {
 		final ElGamalMultiRecipientCiphertext otherGroupEncryptedVote = otherGroupElGamalGenerator.genRandomCiphertext(1);
 		final SendVoteAgreementInput.Builder builder = inputBuilder.setEncryptedVote(otherGroupEncryptedVote);
 
@@ -117,7 +117,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("different group order throws an IllegalArgumentException.")
-	void differentGroupOrderThrows() {
+	void differentGroupOrderThrowsIllegalArgumentException() {
 		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherGroupOrderCcrExponentiationProofs = ControlComponentNode.ids()
 				.stream()
 				.map(ignored ->
@@ -137,7 +137,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("different size encryptedPartialChoiceReturnCodes throws an IllegalArgumentException.")
-	void differentSizesThrows() {
+	void differentSizesThrowsIllegalArgumentException() {
 		final ElGamalMultiRecipientCiphertext otherSizeEncryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(
 				ccrExponentiationProofs.getElementSize() + 1);
 		final SendVoteAgreementInput.Builder builder = inputBuilder.setEncryptedPartialChoiceReturnCodes(otherSizeEncryptedPartialChoiceReturnCodes);
@@ -150,7 +150,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("too big maximum number of selections throws an IllegalArgumentException.")
-	void tooBigMaximumNumberOfSelectionsThrows() {
+	void tooBigMaximumNumberOfSelectionsThrowsIllegalArgumentException() {
 		final int tooBigMaximumNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1;
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> anotherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
 						tooBigMaximumNumberOfSelections, ControlComponentNode.ids().size()).columnStream()
@@ -180,7 +180,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("too many ccrExponentiatedGammaElements throws an IllegalArgumentException.")
-	void tooManyCcrExponentiatedGammaElementsThrows() {
+	void tooManyCcrExponentiatedGammaElementsThrowsIllegalArgumentException() {
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> tooManyCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
 						ccrExponentiatedGammaElements.getElementSize(), ControlComponentNode.ids().size() + 1).columnStream()
 				.collect(GroupVector.toGroupVector());
@@ -194,7 +194,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("too few ccrExponentiatedGammaElements throws an IllegalArgumentException.")
-	void tooFewCcrExponentiatedGammaElementsThrows() {
+	void tooFewCcrExponentiatedGammaElementsThrowsIllegalArgumentException() {
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> tooFewCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
 						ccrExponentiatedGammaElements.getElementSize(), ControlComponentNode.ids().size() - 1).columnStream()
 				.collect(GroupVector.toGroupVector());
@@ -208,7 +208,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("too many ccrExponentiationProofs throws an IllegalArgumentException.")
-	void tooManyCcrExponentiationProofsThrows() {
+	void tooManyCcrExponentiationProofsThrowsIllegalArgumentException() {
 		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> tooManyCcrExponentiationProofs = Stream.generate(() ->
 						Stream.generate(
 										() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
@@ -227,7 +227,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("too few ccrExponentiationProofs throws an IllegalArgumentException.")
-	void tooFewCcrExponentiationProofsThrows() {
+	void tooFewCcrExponentiationProofsThrowsIllegalArgumentException() {
 		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> tooFewCcrExponentiationProofs = Stream.generate(() ->
 						Stream.generate(
 										() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
@@ -246,7 +246,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("too many encryptedVote throws an IllegalArgumentException.")
-	void tooManyEncryptedVoteThrows() {
+	void tooManyEncryptedVoteThrowsIllegalArgumentException() {
 		final ElGamalMultiRecipientCiphertext tooManyEncryptedVote = elGamalGenerator.genRandomCiphertext(MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2);
 		final SendVoteAgreementInput.Builder builder = inputBuilder.setEncryptedVote(tooManyEncryptedVote);
 
@@ -260,7 +260,7 @@ class SendVoteAgreementInputTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("too many exponentiatedEncryptedVote throws an IllegalArgumentException.")
-	void tooManyExponentiatedEncryptedVoteThrows() {
+	void tooManyExponentiatedEncryptedVoteThrowsIllegalArgumentException() {
 		final ElGamalMultiRecipientCiphertext tooManyExponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(2);
 		final SendVoteAgreementInput.Builder builder = inputBuilder.setExponentiatedEncryptedVote(tooManyExponentiatedEncryptedVote);
 
