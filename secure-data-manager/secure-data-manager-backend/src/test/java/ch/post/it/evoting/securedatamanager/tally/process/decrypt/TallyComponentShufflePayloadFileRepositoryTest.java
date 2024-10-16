@@ -34,8 +34,8 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 class TallyComponentShufflePayloadFileRepositoryTest {
 
 	private static final String FILE_NAME = "tallyComponentShufflePayload_4";
-	private static final String electionEventId = "f28493b098604663b6a6969f53f51b56";
-	private static final String ballotBoxId = "672b1b49ed0341a3baa953d611b90b74";
+	private static final String electionEventId = "F28493B098604663B6A6969F53F51B56";
+	private static final String ballotBoxId = "672B1B49ED0341A3BAA953D611B90B74";
 
 	private static TallyComponentShufflePayload expectedTallyComponentShufflePayload;
 	private static TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;

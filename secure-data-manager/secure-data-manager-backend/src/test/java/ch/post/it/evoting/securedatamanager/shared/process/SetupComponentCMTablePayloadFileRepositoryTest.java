@@ -39,11 +39,11 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("SetupComponentCMTablePayloadFileRepository")
 class SetupComponentCMTablePayloadFileRepositoryTest {
 
-	private static final String ELECTION_EVENT_ID = "8b733b29be224c01b4d1f82fe2a5fbea";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "1b733b29be224c01b4d1f82fe2a5fbea";
-	private static final String VERIFICATION_CARD_SET_ID = "0b5bf763c0d44d66b775399d08ae4811";
-	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = "1b5bf763c0d44d66b775399d08ae4811";
-	private static final String NON_EXISTING_ID = "abcdef0123456789abcdef0123456789";
+	private static final String ELECTION_EVENT_ID = "8B733B29BE224C01B4D1F82FE2A5FBEA";
+	private static final String CORRUPTED_ELECTION_EVENT_ID = "1B733B29BE224C01B4D1F82FE2A5FBEA";
+	private static final String VERIFICATION_CARD_SET_ID = "0B5BF763C0D44D66B775399D08AE4811";
+	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = "1B5BF763C0D44D66B775399D08AE4811";
+	private static final String NON_EXISTING_ID = "ABCDEF0123456789ABCDEF0123456789";
 
 	private static ObjectMapper objectMapper;
 

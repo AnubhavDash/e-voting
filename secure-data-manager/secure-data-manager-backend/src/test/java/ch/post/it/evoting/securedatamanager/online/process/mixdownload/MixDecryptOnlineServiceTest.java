@@ -52,8 +52,8 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	private static final int N = 2;
 	private static final SecureRandom RANDOM = new SecureRandom();
 
-	private final String electionEventId = "426b2de832ac4cf384af0f68bb2b5d20";
-	private final String ballotBoxId = "64ea41b3881e4bef81a2cddab7597ecb";
+	private final String electionEventId = "426B2DE832AC4CF384AF0F68BB2B5D20";
+	private final String ballotBoxId = "64EA41B3881E4BEF81A2CDDAB7597ECB";
 	private final int l = RANDOM.nextInt(5) + 1;
 
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
@@ -196,7 +196,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final IllegalArgumentException uncheckedIOException =
 					assertThrows(IllegalArgumentException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
-			assertEquals("Ballot box is not mixed [ballotBoxId : 64ea41b3881e4bef81a2cddab7597ecb]", uncheckedIOException.getMessage());
+			assertEquals("Ballot box is not mixed [ballotBoxId : %s]".formatted(ballotBoxId), uncheckedIOException.getMessage());
 		}
 
 		@Test
@@ -205,7 +205,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final IllegalArgumentException uncheckedIOException =
 					assertThrows(IllegalArgumentException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
-			assertEquals("Ballot box is not mixed [ballotBoxId : 64ea41b3881e4bef81a2cddab7597ecb]", uncheckedIOException.getMessage());
+			assertEquals("Ballot box is not mixed [ballotBoxId : %s]".formatted(ballotBoxId), uncheckedIOException.getMessage());
 		}
 
 		@Test

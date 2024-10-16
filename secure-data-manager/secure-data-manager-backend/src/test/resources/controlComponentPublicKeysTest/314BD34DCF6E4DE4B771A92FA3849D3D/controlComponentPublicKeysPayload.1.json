@@ -1,12 +1,12 @@
 {
 	"encryptionGroup": {
-		"p": "Og==",
+		"p": "Ow==",
 		"q": "HQ==",
 		"g": "Aw=="
 	},
-	"electionEventId": "314bd34dcf6e4de4b771a92fa3849d3d",
+	"electionEventId": "314BD34DCF6E4DE4B771A92FA3849D3D",
 	"controlComponentPublicKeys": {
-		"nodeId": 0,
+		"nodeId": 1,
 		"ccrjChoiceReturnCodesEncryptionPublicKey": [
 			"BQ==",
 			"Gw==",

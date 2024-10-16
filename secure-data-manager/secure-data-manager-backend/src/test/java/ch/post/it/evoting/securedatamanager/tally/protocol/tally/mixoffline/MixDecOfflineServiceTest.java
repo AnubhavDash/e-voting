@@ -135,7 +135,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("non existent election event id throws IllegalArgumentException")
 	void mixDecryptWhenNonExistingElectionEventIdThrowsIllegalArgumentException() {
-		final String nonExistingElectionEventId = "0123456789abcdef0123456789abcdef";
+		final String nonExistingElectionEventId = "0123456789ABCDEF0123456789ABCDEF";
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOfflineService.mixDecOffline(nonExistingElectionEventId, ballotBoxId, primesMappingTable, controlComponentShufflePayload,
@@ -148,7 +148,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("non existent ballot box id throws IllegalArgumentException")
 	void mixDecryptWhenNonExistingBallotBoxIdThrowsIllegalArgumentException() {
-		final String nonExistingBallotBoxId = "0123456789abcdef0123456789abcdef";
+		final String nonExistingBallotBoxId = "0123456789ABCDEF0123456789ABCDEF";
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOfflineService.mixDecOffline(electionEventId, nonExistingBallotBoxId, primesMappingTable, controlComponentShufflePayload,

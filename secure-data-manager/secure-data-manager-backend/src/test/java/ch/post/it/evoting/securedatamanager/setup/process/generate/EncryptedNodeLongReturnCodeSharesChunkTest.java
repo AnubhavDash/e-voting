@@ -27,9 +27,9 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("EncryptedNodeLongReturnCodeSharesChunk")
 class EncryptedNodeLongReturnCodeSharesChunkTest {
 
-	private static final String VALID_ID = "1de81acb944d4161a7148a2240edea47";
+	private static final String VALID_ID = "1DE81ACB944D4161A7148A2240EDEA47";
 	private static final int VALID_CHUNK_ID = 0;
-	private static final String ANOTHER_VALID_ID = "2de81acb944d4161a7148a2240edea47";
+	private static final String ANOTHER_VALID_ID = "2DE81ACB944D4161A7148A2240EDEA47";
 	private static final String INVALID_ID = "invalid id";
 	private static ElGamalMultiRecipientCiphertext ciphertext;
 	private static EncryptedSingleNodeLongReturnCodeSharesChunk encryptedSingleNodeLongReturnCodeSharesChunk;
@@ -219,7 +219,7 @@ class EncryptedNodeLongReturnCodeSharesChunkTest {
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
 				encryptedSingleNodeLongReturnCodeSharesBuilder
-						.setVerificationCardIds(ImmutableList.of(VALID_ID, "3de81acb944d4161a7148a2240edea47"))
+						.setVerificationCardIds(ImmutableList.of(VALID_ID, "3DE81ACB944D4161A7148A2240EDEA47"))
 						.setNodeId(4).build()
 		);
 		final EncryptedNodeLongReturnCodeSharesChunk.Builder builder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()

@@ -91,7 +91,7 @@ class GenCredDatServiceTest {
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.collect(toImmutableList());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = IntStream.range(0, verificationCardIds.size())
-				.mapToObj(i -> elGamalGenerator.genRandomPublicKey(3))
+				.mapToObj(i -> elGamalGenerator.genRandomPublicKey(1))
 				.collect(GroupVector.toGroupVector());
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();

@@ -124,7 +124,7 @@ class ElectionContextServiceTest {
 	@Test
 	@DisplayName("loading non existing ElectionEventContext throws IllegalStateException")
 	void loadNonExistingThrows() {
-		final String nonExistingElectionId = "e77dbe3c70874ea584c490a0c6ac0ca4";
+		final String nonExistingElectionId = "E77DBE3C70874EA584C490A0C6AC0CA4";
 		final IllegalStateException exceptionCcm = assertThrows(IllegalStateException.class,
 				() -> electionContextService.getElectionEventStartTime(nonExistingElectionId));
 		assertEquals(String.format("Election context entity not found. [electionEventId: %s]", nonExistingElectionId),

@@ -31,7 +31,7 @@ import ch.post.it.evoting.securedatamanager.tally.process.VerifyElectoralBoardPa
 @ExtendWith(MockitoExtension.class)
 class VerifyElectoralBoardPasswordServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "0b149cfdaad04b04b990c3b1d4ca7639";
+	private static final String ELECTION_EVENT_ID = "0B149CFDAAD04B04B990C3B1D4CA7639";
 	private static final SafePasswordHolder ELECTORAL_BOARD_1_PASSWORD = new SafePasswordHolder("Password_ElectoralBoard1_2".toCharArray());
 	private static final SafePasswordHolder ELECTORAL_BOARD_2_PASSWORD = new SafePasswordHolder("Password_ElectoralBoard2_2".toCharArray());
 	private static final ImmutableList<SafePasswordHolder> ELECTORAL_BOARD_PASSWORDS = ImmutableList.of(ELECTORAL_BOARD_1_PASSWORD,

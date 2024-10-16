@@ -59,7 +59,7 @@ class BallotBoxServiceTest {
 				.thenReturn("");
 
 		// when
-		final ImmutableList<String> ballotBoxes = ballotBoxService.getBallotBoxesId("12e590cc85ad49af96b15ca761dfe49d");
+		final ImmutableList<String> ballotBoxes = ballotBoxService.getBallotBoxesId("12E590CC85AD49AF96B15CA761DFE49D");
 
 		// then
 		assertNotNull(ballotBoxes);

@@ -62,7 +62,7 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testFindByElectoralBoard() {
-		final String json = repository.findByElectoralBoard("331279febbb0423298d44ee58702d581");
+		final String json = repository.findByElectoralBoard("331279FEBBB0423298D44EE58702D581");
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(2, array.size());
 
@@ -70,7 +70,7 @@ class BallotBoxRepositoryTest {
 		for (final JsonValue value : array) {
 			ids.add(((JsonObject) value).getString(JsonConstants.ID));
 		}
-		assertTrue(ids.containsAll(asList("03bbc588d0b04d9bbfe60df81b94943e", "eb6ed778b44c463f8b54c95e846dfe49")));
+		assertTrue(ids.containsAll(asList("03BBC588D0B04D9BBFE60DF81B94943E", "EB6ED778B44C463F8B54C95E846DFE49")));
 	}
 
 	@Test
@@ -83,13 +83,13 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testGetGracePeriod() {
-		final int gracePeriod = repository.getGracePeriod("03bbc588d0b04d9bbfe60df81b94943e");
+		final int gracePeriod = repository.getGracePeriod("03BBC588D0B04D9BBFE60DF81B94943E");
 		assertEquals(600, gracePeriod);
 	}
 
 	@Test
 	void testListByElectionEvent() {
-		final String json = repository.listByElectionEvent("101549c5a4a04c7b88a0cb9be8ab3df6");
+		final String json = repository.listByElectionEvent("101549C5A4A04C7B88A0CB9BE8AB3DF6");
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(2, array.size());
 
@@ -97,7 +97,7 @@ class BallotBoxRepositoryTest {
 		for (final JsonValue value : array) {
 			ids.add(((JsonObject) value).getString(JsonConstants.ID));
 		}
-		assertTrue(ids.containsAll(asList("03bbc588d0b04d9bbfe60df81b94943e", "eb6ed778b44c463f8b54c95e846dfe49")));
+		assertTrue(ids.containsAll(asList("03BBC588D0B04D9BBFE60DF81B94943E", "EB6ED778B44C463F8B54C95E846DFE49")));
 	}
 
 	@Test
@@ -110,6 +110,6 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testIsTestBallotBox() {
-		assertTrue(repository.isTestBallotBox("03bbc588d0b04d9bbfe60df81b94943e"));
+		assertTrue(repository.isTestBallotBox("03BBC588D0B04D9BBFE60DF81B94943E"));
 	}
 }

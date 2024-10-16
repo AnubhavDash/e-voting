@@ -37,9 +37,9 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("An ElectoralBoardHashesPayloadFileRepository")
 class ElectoralBoardHashesPayloadFileRepositoryTest {
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String EXISTING_ELECTION_EVENT_ID = "DF384F4747A0819718C22CC57ED8183D";
+	private static final String CORRUPTED_ELECTION_EVENT_ID = "514BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final ImmutableList<ImmutableByteArray> ELECTORAL_BOARD_HASHES = ImmutableList.of(
 			new ImmutableByteArray("Password_ElectoralBoard1_2".getBytes(StandardCharsets.UTF_8)),
 			new ImmutableByteArray("Password_ElectoralBoard2_2".getBytes(StandardCharsets.UTF_8)));

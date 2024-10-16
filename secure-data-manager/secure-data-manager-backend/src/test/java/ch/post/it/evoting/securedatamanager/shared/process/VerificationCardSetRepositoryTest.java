@@ -37,10 +37,10 @@ import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
  */
 class VerificationCardSetRepositoryTest {
 
-	private static final String VERIFICATION_CARD_SET_ID = "1d9bf23fecd24f899c30b11fe1a6cb5f";
-	private static final String BALLOT_BOX_ID = "268872255b9b44f39c5404f3ebd85c07";
-	private static final String ELECTION_EVENT_ID = "101549c5a4a04c7b88a0cb9be8ab3df6";
-	private static final String INVALID_VERIFICATION_CARD_SET_ID = "1d9";
+	private static final String VERIFICATION_CARD_SET_ID = "1D9BF23FECD24F899C30B11FE1A6CB5F";
+	private static final String BALLOT_BOX_ID = "268872255B9B44F39C5404F3EBD85C07";
+	private static final String ELECTION_EVENT_ID = "101549C5A4A04C7B88A0CB9BE8AB3DF6";
+	private static final String INVALID_VERIFICATION_CARD_SET_ID = "1D9";
 	private static final int NUMBER_OF_VOTING_CARDS = 3;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
@@ -73,7 +73,7 @@ class VerificationCardSetRepositoryTest {
 
 	@Test
 	void testGetBallotBoxIdNotFound() {
-		final String ballotBoxId = "101549c5a4a04c7b88a0cb9be8ab3df6";
+		final String ballotBoxId = "101549C5A4A04C7B88A0CB9BE8AB3DF6";
 		assertTrue(repository.getBallotBoxId(ballotBoxId).isEmpty());
 	}
 

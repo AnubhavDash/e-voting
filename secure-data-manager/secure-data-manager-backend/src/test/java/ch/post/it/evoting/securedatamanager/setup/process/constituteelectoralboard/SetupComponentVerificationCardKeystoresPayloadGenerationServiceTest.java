@@ -109,7 +109,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		@Test
 		@DisplayName("an election event id not in the database throws an IllegalArgumentException")
 		void nonExistingElectionEventIdArgument() {
-			final String nonExistingElectionEventId = "0123456789abcdef0123456789abcdef";
+			final String nonExistingElectionEventId = "0123456789ABCDEF0123456789ABCDEF";
 			assertThrows(IllegalArgumentException.class,
 					() -> generationService.generate(nonExistingElectionEventId, choiceReturnCodesEncryptionPublicKey, electionPublicKey));
 		}
@@ -170,7 +170,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 					.collect(toImmutableList());
 
 			final ImmutableList<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
-					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE))
+					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(1))
 							.limit(SIZE)
 							.collect(toImmutableList());
 

@@ -159,7 +159,7 @@ class VerificationCardSetPreComputeServiceTest {
 				      "dateFrom": "12/12/2012",
 				      "dateTo": "14/12/2012",
 				      "electionEvent": {
-				        "id": "314bd34dcf6e4de4b771a92fa3849d3d"
+				        "id": "314BD34DCF6E4DE4B771A92FA3849D3D"
 				      },
 				      "electoralBoard": {
 				        "id": "hhhbd34dcf6e4de4b771a92fa38abhhh"

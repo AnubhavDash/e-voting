@@ -71,12 +71,12 @@ class ElectoralBoardRepositoryTest {
 		JsonObject ballotBoxes = Json.createObjectBuilder().add(JsonConstants.RESULT,
 				Json.createArrayBuilder().add(Json.createObjectBuilder().add(JsonConstants.ALIAS, "4"))
 						.add(Json.createObjectBuilder().add(JsonConstants.ALIAS, "5"))).build();
-		when(ballotBoxRepository.findByElectoralBoard("331279febbb0423298d44ee58702d581")).thenReturn(ballotBoxes.toString());
+		when(ballotBoxRepository.findByElectoralBoard("331279FEBBB0423298D44EE58702D581")).thenReturn(ballotBoxes.toString());
 		ballotBoxes = Json.createObjectBuilder().add(JsonConstants.RESULT,
 				Json.createArrayBuilder().add(Json.createObjectBuilder().add(JsonConstants.ALIAS, "6"))
 						.add(Json.createObjectBuilder().add(JsonConstants.ALIAS, "7"))).build();
-		when(ballotBoxRepository.findByElectoralBoard("331279febbb0423298d44ee58702d582")).thenReturn(ballotBoxes.toString());
-		repository.updateRelatedBallotBox(ImmutableList.of("331279febbb0423298d44ee58702d581", "331279febbb0423298d44ee58702d582"));
+		when(ballotBoxRepository.findByElectoralBoard("331279FEBBB0423298D44EE58702D582")).thenReturn(ballotBoxes.toString());
+		repository.updateRelatedBallotBox(ImmutableList.of("331279FEBBB0423298D44EE58702D581", "331279FEBBB0423298D44EE58702D582"));
 		try (final ODatabaseDocument database = fixture.databaseManager().openDatabase()) {
 			final ORecordIteratorClass<ODocument> iterator = database.browseClass(repository.entityName());
 			while (iterator.hasNext()) {
@@ -84,12 +84,12 @@ class ElectoralBoardRepositoryTest {
 				final String id = document.field(JsonConstants.ID, String.class);
 				final ImmutableList<String> aliases = ImmutableList.from(document.field(JsonConstants.BALLOT_BOX_ALIAS, List.class));
 				switch (id) {
-				case "331279febbb0423298d44ee58702d581":
+				case "331279FEBBB0423298D44EE58702D581":
 					assertEquals(2, aliases.size());
 					assertEquals("4", aliases.get(0));
 					assertEquals("5", aliases.get(1));
 					break;
-				case "331279febbb0423298d44ee58702d582":
+				case "331279FEBBB0423298D44EE58702D582":
 					assertEquals(2, aliases.size());
 					assertEquals("6", aliases.get(0));
 					assertEquals("7", aliases.get(1));
@@ -111,15 +111,15 @@ class ElectoralBoardRepositoryTest {
 
 	@Test
 	void testListByElectionEvent() {
-		final String json = repository.listByElectionEvent("101549c5a4a04c7b88a0cb9be8ab3df6");
+		final String json = repository.listByElectionEvent("101549C5A4A04C7B88A0CB9BE8AB3DF6");
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(2, array.size());
 		final Set<String> ids = new HashSet<>();
 		for (final JsonValue value : array) {
 			ids.add(((JsonObject) value).getString(JsonConstants.ID));
 		}
-		assertTrue(ids.contains("331279febbb0423298d44ee58702d581"));
-		assertTrue(ids.contains("331279febbb0423298d44ee58702d582"));
+		assertTrue(ids.contains("331279FEBBB0423298D44EE58702D581"));
+		assertTrue(ids.contains("331279FEBBB0423298D44EE58702D582"));
 	}
 
 	@Test

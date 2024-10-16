@@ -99,7 +99,7 @@ class SetupComponentPublicKeysServiceTest {
 	@Test
 	@DisplayName("loading non existing SetupComponentPublicKeys throws IllegalStateException")
 	void loadNonExistingThrows() {
-		final String nonExistingElectionId = "e77dbe3c70874ea584c490a0c6ac0ca4";
+		final String nonExistingElectionId = "E77DBE3C70874EA584C490A0C6AC0CA4";
 		final IllegalStateException exceptionCcm = assertThrows(IllegalStateException.class,
 				() -> setupComponentPublicKeysService.getSetupComponentPublicKeysEntity(nonExistingElectionId));
 		assertEquals(String.format("Setup component public keys entity not found. [electionEventId: %s]", nonExistingElectionId),

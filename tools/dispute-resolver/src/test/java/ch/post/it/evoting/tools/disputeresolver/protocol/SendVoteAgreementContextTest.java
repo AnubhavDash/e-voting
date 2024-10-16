@@ -153,7 +153,7 @@ class SendVoteAgreementContextTest {
 		final FailedValidationException exception = assertThrows(FailedValidationException.class, contextBuilderWithInvalidId::build);
 
 		final String expectedMessage =
-				String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+				String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 						invalidId);
 		assertEquals(expectedMessage, exception.getMessage());
 	}

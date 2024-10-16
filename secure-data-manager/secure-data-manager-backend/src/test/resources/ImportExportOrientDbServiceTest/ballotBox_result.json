@@ -1,11 +1,11 @@
 {
 	"result": [
 		{
-			"id": "a070f8c0dbfd4155aeeeaa3f039f2c7d",
+			"id": "A070F8C0DBFD4155AEEEAA3F039F2C7D",
 			"electionEvent": {
-				"id": "bc80c09dc13642a294754387f601a325"
+				"id": "BC80C09DC13642A294754387F601A325"
 			},
-			"electoralAuthorityId": "c3392a654d974d36ae505fd668891935",
+			"electoralAuthorityId": "C3392A654D974D36AE505FD668891935",
 			"defaultTitle": "Default Ballot Box Title",
 			"defaultDescription": "Default Ballot Box Description",
 			"alias": "Default Ballot Box Alias",

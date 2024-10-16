@@ -33,8 +33,8 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("An SetupComponentPublicKeysPayloadService")
 class SetupComponentPublicKeysPayloadServiceTest {
 
-	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String WRONG_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final String INVALID_ID = "invalidId";
 
 	private static String electionEventId;

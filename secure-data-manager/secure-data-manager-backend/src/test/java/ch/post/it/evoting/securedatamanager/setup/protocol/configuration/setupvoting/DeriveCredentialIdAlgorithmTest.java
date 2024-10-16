@@ -70,8 +70,8 @@ class DeriveCredentialIdAlgorithmTest {
 	@Test
 	@DisplayName("calling deriveCredentialId gives expected output.")
 	void deriveCredentialIdExpectedOutput() {
-		final String expectedCredentialId = "D82843687647805B09E514C46C776FAD";
-		final String givenElectionEventId = "0ad226bdfbe84a32bc8808234d83e7b4";
+		final String expectedCredentialId = "9EF993547C912D099A13F5F9B55B81F5";
+		final String givenElectionEventId = "0AD226BDFBE84A32BC8808234D83E7B4";
 		final String givenStartVotingKey = "fsfkkn4x7js5xbzeyfyd3qpu";
 
 		assertEquals(expectedCredentialId, deriveCredentialIdAlgorithm.deriveCredentialId(givenElectionEventId, givenStartVotingKey));

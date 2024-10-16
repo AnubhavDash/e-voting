@@ -1,8 +1,8 @@
 [
   {
-    "id": "1d9bf23fecd24f899c30b11fe1a6cb5f",
+    "id": "1D9BF23FECD24F899C30B11FE1A6CB5F",
     "electionEvent": {
-      "id": "101549c5a4a04c7b88a0cb9be8ab3df6"
+      "id": "101549C5A4A04C7B88A0CB9BE8AB3DF6"
     },
     "status": "SIGNED",
     "synchronized": "true",
@@ -11,16 +11,16 @@
     "alias": "vcs_133",
     "numberOfVotingCardsToGenerate": 3,
     "ballotBox": {
-      "id": "268872255b9b44f39c5404f3ebd85c07"
+      "id": "268872255B9B44F39C5404F3EBD85C07"
     },
     "details": "Synchronized",
     "ballotAlias": "343",
     "ballotBoxAlias": "133"
   },
   {
-    "id": "478079602b3d4ea8a07129146a8f15f2",
+    "id": "478079602B3d4EA8A07129146A8F15F2",
     "electionEvent": {
-      "id": "101549c5a4a04c7b88a0cb9be8ab3df7"
+      "id": "101549C5A4A04C7B88A0CB9BE8AB3DF7"
     },
     "status": "SIGNED",
     "synchronized": "true",
@@ -29,7 +29,7 @@
     "alias": "vcs_139",
     "numberOfVotingCardsToGenerate": 13,
     "ballotBox": {
-      "id": "fd3517d051ad469eab7920fcc4a68ec3"
+      "id": "FD3517D051AD469EAB7920FCC4A68EC3"
     },
     "details": "Synchronized",
     "ballotAlias": "343",

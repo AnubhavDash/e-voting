@@ -28,8 +28,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("EncryptedSingleNodeLongReturnCodeSharesChunk")
 class EncryptedSingleNodeLongReturnCodeSharesChunkTest {
 
-	private static final String VERIFICATION_CARD_ID = "1de81acb944d4161a7148a2240edea47";
-	private static final String VALID_ID = "2de81acb944d4161a7148a2240edea47";
+	private static final String VERIFICATION_CARD_ID = "1DE81ACB944D4161A7148A2240EDEA47";
+	private static final String VALID_ID = "2DE81ACB944D4161A7148A2240EDEA47";
 
 	private static final int VALID_CHUNK_ID = 1;
 	private static ElGamalMultiRecipientCiphertext ciphertext;

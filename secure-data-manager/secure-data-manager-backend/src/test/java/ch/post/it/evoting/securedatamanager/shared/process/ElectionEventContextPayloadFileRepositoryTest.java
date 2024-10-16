@@ -157,7 +157,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for corrupted election event context payload throws NullPointerException")
 		void corruptedElectionEventContext() {
-			assertThrows(NullPointerException.class, () -> electionEventContextPayloadFileRepository.findById(unsignedElectionEventId));
+			assertThrows(FailedValidationException.class, () -> electionEventContextPayloadFileRepository.findById(unsignedElectionEventId));
 		}
 
 	}

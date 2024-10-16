@@ -44,7 +44,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerific
 @DisplayName("EncryptedNodeLongCodeSharesService")
 class EncryptedNodeLongReturnCodeSharesServiceTest {
 
-	private static final String INVALID_UUID = "0123456789abcdef0123456789abcdef";
+	private static final String INVALID_UUID = "0123456789ABCDEF0123456789ABCDEF";
 	private static final String ELECTION_EVENT_ID = "7E6225DF3A10F4A5D63D76EA7E0E7916";
 	private static final String VERIFICATION_CARD_SET_ID = "5B78F34995FAE5EA69DBD3A7608F5397";
 

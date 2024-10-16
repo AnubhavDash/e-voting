@@ -47,8 +47,8 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextP
 @DisplayName("An ElectionEventContextPayloadService")
 class ElectionEventContextPayloadServiceTest {
 
-	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String WRONG_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final String INVALID_ID = "invalidId";
 	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE = "Requested election event context payload is not present. [electionEventId: %s]";
 	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
@@ -340,7 +340,7 @@ class ElectionEventContextPayloadServiceTest {
 		@Test
 		@DisplayName("with missing verification card set throws IllegalStateException")
 		void loadPrimesMappingTableMissingVerificationCardSet() {
-			final String verificationCardSetId = "b77134dcf6e4de43849da92fa414bd3d";
+			final String verificationCardSetId = "B77134DCF6E4DE43849DA92FA414BD3D";
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventContextPayloadService.loadPrimesMappingTable(electionEventId, verificationCardSetId));
 

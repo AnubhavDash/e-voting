@@ -42,9 +42,9 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("A ControlComponentPublicKeysConfigService")
 class ControlComponentPublicKeysConfigServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String NOT_ENOUGH_ELECTION_EVENT_ID = "614bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String TOO_MANY_ELECTION_EVENT_ID = "714bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "314BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String NOT_ENOUGH_ELECTION_EVENT_ID = "614BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final String TOO_MANY_ELECTION_EVENT_ID = "714BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final String INVALID_ID = "invalidId";
 
 	private static ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;

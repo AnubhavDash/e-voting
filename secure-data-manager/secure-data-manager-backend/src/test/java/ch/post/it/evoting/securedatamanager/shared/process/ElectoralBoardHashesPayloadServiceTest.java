@@ -37,8 +37,8 @@ import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
 @DisplayName("An ElectoralBoardHashesPayloadService")
 class ElectoralBoardHashesPayloadServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
-	private static final String MISSING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "DF384F4747A0819718C22CC57ED8183D";
+	private static final String MISSING_ELECTION_EVENT_ID = "414BD34DCF6E4DE4B771A92FA3849D3D";
 	private static final String INVALID_ID = "invalidId";
 
 	private static ObjectMapper objectMapper;

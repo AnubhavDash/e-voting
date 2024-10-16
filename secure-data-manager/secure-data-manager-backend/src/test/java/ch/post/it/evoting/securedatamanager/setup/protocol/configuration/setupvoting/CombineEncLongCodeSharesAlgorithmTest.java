@@ -45,10 +45,10 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 	private static final int NUMBER_OF_VOTING_OPTIONS = 5;
 	private static final ImmutableList<String> VERIFICATION_CARD_IDS = ImmutableList.of(
-			"e3318008e47d439a92577fcb2c738192",
-			"4f51188102c2421385d250bf48b8b8dd",
-			"9b5be5f5068a499d9998d48cb394aee1",
-			"f51188102c2421385d250bf48b845b8a");
+			"E3318008E47D439A92577FCB2C738192",
+			"4F51188102C2421385D250BF48B8B8DD",
+			"9B5BE5F5068A499D9998D48CB394AEE1",
+			"F51188102C2421385D250BF48B845B8A");
 	private final int MAXIMUM_NUMBER_OF_VOTING_OPTIONS = 10;
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 
@@ -64,8 +64,8 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		private final int NUM_COLS = 4;
 		private final ImmutableList<String> verificationCardIds_3 = VERIFICATION_CARD_IDS.subList(0, 2);
 		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGenerator.genRandomPrivateKey(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
-		private final String electionEventId = "0123456789abcdef0123456789abcdef";
-		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
+		private final String electionEventId = "0123456789ABCDEF0123456789ABCDEF";
+		private final String verificationCardSetId = "ABCDEF0123456789ABCDEF0123456789";
 		private final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix =
 				elGamalGenerator.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, NUMBER_OF_VOTING_OPTIONS);
 		private final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedConfirmationKeysMatrix =
@@ -141,8 +141,8 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 	@DisplayName("CombineEncLongCodeSharesContext with")
 	class CombineEncLongCodeSharesContextTest {
 
-		private final String electionEventId = "0123456789abcdef0123456789abcdef";
-		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
+		private final String electionEventId = "0123456789ABCDEF0123456789ABCDEF";
+		private final String verificationCardSetId = "ABCDEF0123456789ABCDEF0123456789";
 
 		@Test
 		@DisplayName("The encryptionParameters null")
@@ -216,7 +216,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage = String.format(
-					"The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					"The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 					invalidElectionEventId);
 			final String actualMessage = exception.getMessage();
 
@@ -239,7 +239,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage = String.format(
-					"The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					"The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 					invalidVerificationCardSetId);
 			final String actualMessage = exception.getMessage();
 
@@ -287,7 +287,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("Constructor with Vector of Verification Card Ids of invalid UUID format")
 		void contextWithInvalidVerificationCardIds() {
-			final String verificationCardId_invalid = "f51188102c2421385zS";
+			final String verificationCardId_invalid = "F51188102C2421385zS";
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
@@ -299,7 +299,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage = String.format(
-					"The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					"The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 					verificationCardId_invalid);
 			final String actualMessage = exception.getMessage();
 
