@@ -38,6 +38,7 @@ public final class Constants {
 	public static final String CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD = "setupComponentElectoralBoardHashesPayload" + JSON;
 	public static final String DBDUMP_FILE_NAME = "db_dump" + JSON;
 	public static final String IMPORT_EXPORT_MANIFEST = "manifest" + JSON;
+	public static final String VERIFIER_DATASET_MANIFEST = "manifest" + JSON;
 	public static final String SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG = "elections_config" + JSON;
 	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s" + XML; // evoting-print_{seed}.xml
 	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair" + JSON;

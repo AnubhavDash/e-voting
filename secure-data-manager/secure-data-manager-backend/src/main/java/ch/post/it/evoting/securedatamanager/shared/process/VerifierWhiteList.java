@@ -8,6 +8,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
+import static ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType.CONTEXT;
+import static ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType.SETUP;
+import static ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType.TALLY;
 
 import java.nio.file.Path;
 import java.util.function.UnaryOperator;
@@ -17,10 +20,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 
 public final class VerifierWhiteList {
-
-	private static final String CONTEXT = "context";
-	private static final String SETUP = "setup";
-	private static final String TALLY = "tally";
 
 	private VerifierWhiteList() {
 		// static usage only
@@ -41,12 +40,12 @@ public final class VerifierWhiteList {
 		final String verificationCardSetsDirectory = join(electionEventId, Constants.VERIFICATION_CARD_SETS, folderRegex);
 		final String ballotBoxesDirectory = join(electionEventId, Constants.BALLOT_BOXES, folderRegex);
 
-		final Path contextPath = Path.of(CONTEXT);
+		final Path contextPath = Path.of(CONTEXT.rootPath());
 
-		final Path setupPath = Path.of(SETUP);
+		final Path setupPath = Path.of(SETUP.rootPath());
 		final UnaryOperator<Path> verificationCardSetsPath = basePath -> basePath.resolve(Constants.VERIFICATION_CARD_SETS);
 
-		final Path tallyPath = Path.of(TALLY);
+		final Path tallyPath = Path.of(TALLY.rootPath());
 		final Path ballotBoxesPath = tallyPath.resolve(Constants.BALLOT_BOXES);
 
 		switch (verifierExportType) {
