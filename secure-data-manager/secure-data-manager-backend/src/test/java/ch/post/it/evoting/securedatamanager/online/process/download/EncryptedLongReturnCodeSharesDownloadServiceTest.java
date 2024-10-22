@@ -113,7 +113,7 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest {
 				  "defaultTitle": "Default Verification Card Set Title",
 				  "defaultDescription": "Default Verification Card Set Description",
 				  "alias": "Default VCS Alias",
-				  "numberOfVotingCardsToGenerate": 10,
+				  "numberOfEligibleVoters": 10,
 				  "electionEvent": {
 				    "id": "%s"
 				  },

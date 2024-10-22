@@ -76,7 +76,7 @@ class VerifyVotingClientProofsServiceTest {
 				.getConfirmedEncryptedVotes();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = IntStream.range(0,
-						verificationCardSetContext.getNumberOfVotingCards())
+						verificationCardSetContext.getNumberOfEligibleVoters())
 				.mapToObj(i -> elGamalGenerator.genRandomPublicKey(1))
 				.collect(GroupVector.toGroupVector());
 		final ImmutableList<String> verificationCardIds = confirmedEncryptedVotes.stream()

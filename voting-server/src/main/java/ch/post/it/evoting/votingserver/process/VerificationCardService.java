@@ -29,20 +29,22 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 @Service
 public class VerificationCardService {
 
+	public static final int MIN_PARTIAL_UUID_LENGTH = 3;
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
 	private static final String UPDATED_STATE_MESSAGE = "Updated state. [verificationCardId: {}, state: {}]";
-	public static final int MIN_PARTIAL_UUID_LENGTH = 3;
-
 	private final VerificationCardRepository verificationCardRepository;
+	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 	private final int votingCardLimitNumber;
 
 	public VerificationCardService(
 			final VerificationCardRepository verificationCardRepository,
+			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService,
 			@Value("${voting-card.limit.number}")
 			final int votingCardLimitNumber) {
 		this.verificationCardRepository = verificationCardRepository;
+		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
 		this.votingCardLimitNumber = votingCardLimitNumber;
 	}
@@ -357,7 +359,8 @@ public class VerificationCardService {
 	public PrimesMappingTable getPrimesMappingTable(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		return getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity().getPrimesMappingTable();
+		final VerificationCardSetEntity verificationCardSetEntity = getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity();
+		return verificationCardSetService.getPrimesMappingTable(verificationCardSetEntity.getVerificationCardSetId());
 	}
 
 	private String getVerificationCardIdByCredentialId(final String credentialId) {

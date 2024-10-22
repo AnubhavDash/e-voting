@@ -68,7 +68,7 @@ describe("GetEncodedVotingOptions algorithm", (): void => {
 			const actualVotingOptions: ImmutableArray<string> = ImmutableArray.of(
 				primitivesParams.primesMappingTable.pTable.elements[0].actualVotingOption,
 				primitivesParams.primesMappingTable.pTable.elements[1].actualVotingOption,
-				"not-in-pTable"
+				"question-id|not-in-pTable"
 			);
 
 			expect(() => getEncodedVotingOptions(primitivesParams.primesMappingTable, actualVotingOptions))

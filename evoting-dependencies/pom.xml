@@ -25,7 +25,7 @@
 		<crypto-primitives-ts.version>1.5.0.0-b10</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.0-b46</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.0.0-b50</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
@@ -659,7 +659,7 @@
 				<!-- OpenJDK -->
 				<openjdk-jre.version>jdk-21.0.4+7-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-                    https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.4%2B7/OpenJDK21U-jre_x64_windows_hotspot_21.0.4_7.zip
+					https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.4%2B7/OpenJDK21U-jre_x64_windows_hotspot_21.0.4_7.zip
 				</openjdk-jre.win64.url>
 				<openjdk-jre.win64.sha256>b58f6117d26a138da4cb962b974efc4be4b88b65093366146965d16ad3c45e75</openjdk-jre.win64.sha256>
 

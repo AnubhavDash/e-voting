@@ -75,7 +75,7 @@ public class GetMixnetInitialCiphertextsService {
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		verifyConsistency(encryptionGroup, electionEventId, ballotBoxId, controlComponentBallotBoxPayloads);
 
-		final int numberOfEligibleVoters = verificationCardSetContext.getNumberOfVotingCards();
+		final int numberOfEligibleVoters = verificationCardSetContext.getNumberOfEligibleVoters();
 		final int numberOfWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();

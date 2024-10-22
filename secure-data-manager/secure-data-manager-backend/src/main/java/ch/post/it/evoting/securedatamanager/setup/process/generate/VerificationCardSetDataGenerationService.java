@@ -145,7 +145,7 @@ public class VerificationCardSetDataGenerationService {
 
 		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream().parallel()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
-				.map(VerificationCardSetContext::getNumberOfVotingCards)
+				.map(VerificationCardSetContext::getNumberOfEligibleVoters)
 				.collect(MoreCollectors.onlyElement());
 		final ImmutableSet<String> treatedVerificationCardIds = returnCodesGenerationOutputChunks.stream()
 				.flatMap(chunk -> chunk.verificationCardIds().stream())

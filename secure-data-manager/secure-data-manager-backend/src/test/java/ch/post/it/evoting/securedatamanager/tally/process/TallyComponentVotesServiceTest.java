@@ -60,7 +60,7 @@ class TallyComponentVotesServiceTest {
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
 		actualSelectedVotingOptions = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
-						.map(v -> "124124aa-154153")
+						.map(v -> "124124aa|154153")
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 		decodedWriteInVotes = votes.stream()

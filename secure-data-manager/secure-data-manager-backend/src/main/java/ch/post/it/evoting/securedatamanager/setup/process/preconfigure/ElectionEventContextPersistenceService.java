@@ -157,12 +157,13 @@ public class ElectionEventContextPersistenceService {
 					final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
 					final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
 
-					final int numberOfVotingCards;
+					final int numberOfEligibleVoters;
 					try {
-						numberOfVotingCards = verificationCardSetRepository.getNumberOfVotingCards(electionEventId, verificationCardSetId);
+						numberOfEligibleVoters = verificationCardSetRepository.getNumberOfEligibleVoters(electionEventId, verificationCardSetId);
 					} catch (final ResourceNotFoundException e) {
 						throw new IllegalStateException(
-								String.format("Number of voting cards not found. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+								String.format("Number of eligible voters not found. [electionEventId: %s, verificationCardSetId: %s]",
+										electionEventId,
 										verificationCardSetId));
 					}
 
@@ -177,7 +178,7 @@ public class ElectionEventContextPersistenceService {
 							.setBallotBoxStartTime(ballotBoxDateFrom)
 							.setBallotBoxFinishTime(ballotBoxDateTo)
 							.setTestBallotBox(testBallotBox)
-							.setNumberOfVotingCards(numberOfVotingCards)
+							.setNumberOfEligibleVoters(numberOfEligibleVoters)
 							.setGracePeriod(gracePeriod)
 							.setPrimesMappingTable(primesMappingTable)
 							.setDomainsOfInfluence(domainsOfInfluence)

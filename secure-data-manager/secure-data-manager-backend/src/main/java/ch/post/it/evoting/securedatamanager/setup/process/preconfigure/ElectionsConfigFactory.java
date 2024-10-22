@@ -233,7 +233,7 @@ public class ElectionsConfigFactory {
 
 	private static JsonNode createVerificationCardSet(final Configuration configuration, final AuthorizationType authorizationType,
 			final ObjectNode electionEventId, final ObjectNode ballotBoxId, final String verificationCardSetId) {
-		final int numberOfVotingCardsToGenerate = (int) configuration.getRegister().getVoter().stream()
+		final int numberOfEligibleVoters = (int) configuration.getRegister().getVoter().stream()
 				.filter(voterType -> voterType.getAuthorization().equals(authorizationType.getAuthorizationIdentification()))
 				.count();
 		final Identifier electionEvent = new Identifier(electionEventId.get(JsonConstants.ELECTION_EVENT).get(JsonConstants.ID).asText());
@@ -248,7 +248,7 @@ public class ElectionsConfigFactory {
 				.setDefaultTitle(VerificationCardSet.PREFIX + authorizationType.getAuthorizationName())
 				.setDefaultDescription(authorizationType.getAuthorizationName())
 				.setAlias(VerificationCardSet.PREFIX + authorizationType.getAuthorizationIdentification())
-				.setNumberOfVotingCardsToGenerate(numberOfVotingCardsToGenerate)
+				.setNumberOfEligibleVoters(numberOfEligibleVoters)
 				.setStatus(STATUS_LOCKED)
 				.setElectionEvent(electionEvent)
 				.setBallotBox(ballotBox)

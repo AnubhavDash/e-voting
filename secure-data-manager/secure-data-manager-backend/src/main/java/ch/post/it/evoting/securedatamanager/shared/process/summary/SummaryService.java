@@ -236,14 +236,14 @@ public class SummaryService {
 				.collect(toImmutableList());
 		final ImmutableList<ListSummary> lists = electionInformationType.getList().stream()
 				.map(listInformationType -> {
-					final ImmutableList<Description> descriptionList = listInformationType.getListDescription().getListDescriptionInfo().stream()
+							final ImmutableList<Description> descriptionList = listInformationType.getListDescription().getListDescriptionInfo().stream()
 									.map(listDescriptionInfo -> new Description(listDescriptionInfo.getLanguage().value(),
 											listDescriptionInfo.getListDescriptionShort(), listDescriptionInfo.getListDescription()))
 									.collect(toImmutableList());
-					final ImmutableList<String> candidateIdentifications = listInformationType.getCandidatePosition().stream()
+							final ImmutableList<String> candidateIdentifications = listInformationType.getCandidatePosition().stream()
 									.map(CandidatePositionType::getCandidateIdentification)
 									.collect(toImmutableList());
-					final ImmutableList<CandidateSummary> listCandidates = candidateList.stream()
+							final ImmutableList<CandidateSummary> listCandidates = candidateList.stream()
 									.filter(candidate -> candidateIdentifications.contains(candidate.getCandidateId())).collect(toImmutableList());
 
 							return new ListSummary(listInformationType.getListIdentification(), listInformationType.getListIndentureNumber(), descriptionList,
@@ -364,7 +364,7 @@ public class SummaryService {
 		return new VerificationCardSetSummary.Builder()
 				.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
 				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-				.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
+				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 				.setNumberOfVotingOptions(verificationCardSetContext.getNumberOfVotingOptions())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())
 				.build();

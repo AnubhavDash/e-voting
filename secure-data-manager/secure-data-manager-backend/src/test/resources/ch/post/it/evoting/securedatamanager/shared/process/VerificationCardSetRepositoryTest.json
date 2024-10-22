@@ -9,7 +9,7 @@
     "defaultTitle": "vcs_133",
     "defaultDescription": "vcs_133",
     "alias": "vcs_133",
-    "numberOfVotingCardsToGenerate": 3,
+    "numberOfEligibleVoters": 3,
     "ballotBox": {
       "id": "268872255B9B44F39C5404F3EBD85C07"
     },
@@ -27,7 +27,7 @@
     "defaultTitle": "vcs_139",
     "defaultDescription": "vcs_139",
     "alias": "vcs_139",
-    "numberOfVotingCardsToGenerate": 13,
+    "numberOfEligibleVoters": 13,
     "ballotBox": {
       "id": "FD3517D051AD469EAB7920FCC4A68EC3"
     },

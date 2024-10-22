@@ -119,7 +119,7 @@ public class GenSetupDataAlgorithm {
 				v_p_tilde_sigma_tau.add(new PrimesMappingTableEntry(v_i, p_i_tilde, sigma_i, tau_i));
 			}
 
-			final PrimesMappingTable pTable_vcs = new PrimesMappingTable(p_q_g, GroupVector.from(v_p_tilde_sigma_tau));
+			final PrimesMappingTable pTable_vcs = new PrimesMappingTable(GroupVector.from(v_p_tilde_sigma_tau));
 
 			final int psi = primesMappingTableAlgorithms.getPsi(pTable_vcs);
 			final int delta = primesMappingTableAlgorithms.getDelta(pTable_vcs);

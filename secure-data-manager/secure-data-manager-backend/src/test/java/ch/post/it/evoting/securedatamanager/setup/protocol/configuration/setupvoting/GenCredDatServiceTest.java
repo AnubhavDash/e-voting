@@ -87,7 +87,7 @@ class GenCredDatServiceTest {
 		choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		final ImmutableList<String> verificationCardIds = IntStream.range(0, verificationCardSetContext.getNumberOfVotingCards())
+		final ImmutableList<String> verificationCardIds = IntStream.range(0, verificationCardSetContext.getNumberOfEligibleVoters())
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.collect(toImmutableList());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = IntStream.range(0, verificationCardIds.size())

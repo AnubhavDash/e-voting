@@ -79,17 +79,16 @@ public class VerificationCardSetPreComputeService {
 		LOGGER.debug("Starting pre-computation of verification card set... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 
-		final int numberOfVotingCardsToGenerate = verificationCardSetRepository.getNumberOfVotingCards(electionEventId, verificationCardSetId);
+		final int numberOfEligibleVoters = verificationCardSetRepository.getNumberOfEligibleVoters(electionEventId, verificationCardSetId);
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final ElGamalMultiRecipientPublicKey setupPublicKey = setupKeyPairService.load(electionEventId).getPublicKey();
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 				verificationCardSetId);
 
-		LOGGER.debug(
-				"Generating voting cards... [numberOfVotingCardsToGenerate: {}, electionEventId: {}, verificationCardSetId: {}]",
-				numberOfVotingCardsToGenerate, electionEventId, verificationCardSetId);
+		LOGGER.debug("Generating the verification data... [numberOfEligibleVoters: {}, electionEventId: {}, verificationCardSetId: {}]",
+				numberOfEligibleVoters, electionEventId, verificationCardSetId);
 
-		final ImmutableList<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfVotingCardsToGenerate,
+		final ImmutableList<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfEligibleVoters,
 				chunkSize,
 				electionEventContextPayload, setupPublicKey, primesMappingTable);
 
@@ -103,8 +102,8 @@ public class VerificationCardSetPreComputeService {
 		verificationCardSetPrecomputationPersistenceService.persistPreComputationPayloads(precomputeContext, genVerDatOutputs,
 				ballotBoxesByElectionEvent);
 
-		LOGGER.info("Successfully generated voting cards. [numberGenerated: {}, electionEventId: {}, verificationCardSetId: {}]",
-				numberOfVotingCardsToGenerate, electionEventId, verificationCardSetId);
+		LOGGER.info("Successfully generated the verification data. [numberOfEligibleVoters: {}, electionEventId: {}, verificationCardSetId: {}]",
+				numberOfEligibleVoters, electionEventId, verificationCardSetId);
 
 		// Update the verification card set status to 'pre-computed'.
 		configurationEntityStatusService.update(Status.PRECOMPUTED.name(), verificationCardSetId, verificationCardSetRepository);

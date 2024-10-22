@@ -170,7 +170,7 @@ class VerificationCardSetPreComputeServiceTest {
 				""".formatted(JsonConstants.RESULT, BALLOT_BOX_ID, BALLOT_ALIAS_LIST.get(0));
 
 		when(ballotBoxService.listByElectionEvent(any())).thenReturn(ballotBox);
-		when(verificationCardSetRepository.getNumberOfVotingCards(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(10);
+		when(verificationCardSetRepository.getNumberOfEligibleVoters(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(10);
 	}
 
 	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {

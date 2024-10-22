@@ -257,7 +257,7 @@ public class VerificationCardSetRepository extends AbstractEntityRepository {
 	 * Returns the verification card set default description related to the given verification card set id.
 	 *
 	 * @param verificationCardSetId identifies the verification card set where to search. Must be non-null and a valid UUID.
-	 * @return the verification card set default description
+	 * @return the verification card set default description.
 	 * @throws FailedValidationException if {@code verificationCardSetId} is null or not a valid UUID.
 	 */
 	public String getVerificationCardSetDefaultDescription(final String verificationCardSetId) {
@@ -275,19 +275,18 @@ public class VerificationCardSetRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * Returns the number of voting cards in the specified verification card set for an election event id.
+	 * Returns the number of eligible voters for the specified verification card set id of the election event id.
 	 *
-	 * @param electionEventId       the election event identifier
-	 * @param verificationCardSetId identifies the verification card set where to search.
-	 * @return the number of voting cards in the set
+	 * @param electionEventId       the election event identifier. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId identifies the verification card set where to search. Must be non-null and a valid UUID.
+	 * @return the number of eligible voters for the verification card set.
 	 */
-	public int getNumberOfVotingCards(final String electionEventId, final String verificationCardSetId) throws ResourceNotFoundException {
+	public int getNumberOfEligibleVoters(final String electionEventId, final String verificationCardSetId) throws ResourceNotFoundException {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
 		final JsonObject verificationCardSet = this.getVerificationCardSetJson(electionEventId, verificationCardSetId);
-		// Extract the number of voting cards in the set, which corresponds to the number of eligible voters for that verification card set.
-		return verificationCardSet.getInt(JsonConstants.NUMBER_OF_VOTING_CARDS_TO_GENERATE);
+		return verificationCardSet.getInt(JsonConstants.NUMBER_OF_ELIGIBLE_VOTERS);
 	}
 
 }

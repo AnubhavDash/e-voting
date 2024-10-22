@@ -24,6 +24,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -33,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
@@ -48,6 +53,7 @@ import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChalle
 class VerifyAuthenticationChallengeServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final VerificationCardService verificationCardService = mock(VerificationCardService.class);
 	private static final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm = mock(
 			VerifyAuthenticationChallengeAlgorithm.class);
@@ -100,7 +106,7 @@ class VerifyAuthenticationChallengeServiceTest {
 	}
 
 	@BeforeEach
-	void setUp() {
+	void setUp() throws JsonProcessingException {
 		when(verifyAuthenticationChallengeAlgorithm.verifyAuthenticationChallenge(any(), any()))
 				.thenReturn(VerifyAuthenticationChallengeOutput.success());
 
@@ -109,7 +115,7 @@ class VerifyAuthenticationChallengeServiceTest {
 				.setElectionEventEntity(new ElectionEventEntity())
 				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())
-				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
+				.setPrimesMappingTable(new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCardSetContext.getPrimesMappingTable())))
 				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())

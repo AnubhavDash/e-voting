@@ -160,7 +160,7 @@ class ConcurrentDatabaseAccessIT {
 		assertTrue(updateSecond.isCompletedExceptionally());
 
 		final BallotBoxEntity ballotBoxEntity = assertDoesNotThrow(
-				() -> ballotBoxService.getBallotBox(ballotBoxId));
+				() -> ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId));
 		assertTrue(ballotBoxEntity.isMixed());
 
 		final Throwable cause = getCause(updateSecond);
@@ -171,7 +171,7 @@ class ConcurrentDatabaseAccessIT {
 
 		return () -> {
 			try {
-				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(ballotBoxId);
+				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId);
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
@@ -187,7 +187,7 @@ class ConcurrentDatabaseAccessIT {
 	Runnable getTogetherThenUpdateSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
 			try {
-				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(ballotBoxId);
+				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId);
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);

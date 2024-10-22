@@ -52,7 +52,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private static final int bound = 12;
 	private static final int maxSize = 4;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
@@ -73,10 +73,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(gqGroupGenerator::genSmallPrimeMember).limit(maxSize)
 			.distinct()
 			.collect(GroupVector.toGroupVector());
-	private final ImmutableList<String> actualVotingOptions = Stream.generate(() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
-			.limit(encodedVotingOptions.size())
-			.collect(toImmutableList());
-	private final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(actualVotingOptions, encodedVotingOptions);
+	private final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(encodedVotingOptions);
 	private final String electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 	private final String verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 	private final Hash hash = HashFactory.createHash();

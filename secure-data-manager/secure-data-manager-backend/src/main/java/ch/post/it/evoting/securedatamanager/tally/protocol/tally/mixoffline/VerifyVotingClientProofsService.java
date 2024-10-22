@@ -79,7 +79,7 @@ public class VerifyVotingClientProofsService {
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setPrimesMappingTable(primesMappingTable)
-				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfVotingCards())
+				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 				.setElectionPublicKey(setupComponentPublicKeys.electionPublicKey())
 				.setChoiceReturnCodesEncryptionPublicKey(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey())
 				.build();

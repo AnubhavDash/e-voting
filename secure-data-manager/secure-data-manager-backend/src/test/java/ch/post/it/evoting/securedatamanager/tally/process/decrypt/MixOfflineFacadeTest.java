@@ -234,7 +234,7 @@ class MixOfflineFacadeTest {
 					.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 					.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 					.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-					.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
+					.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 					.setGracePeriod(verificationCardSetContext.getGracePeriod())
 					.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
 					.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence());
@@ -260,10 +260,10 @@ class MixOfflineFacadeTest {
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(ImmutableList.of(ID_1, ID_2, ID_3, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(
 					ImmutableList.of(
-					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
-			));
+							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
+					));
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixFacade.validateBallotBoxConsistency(electionEventId));
@@ -280,10 +280,10 @@ class MixOfflineFacadeTest {
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(ImmutableList.of(ID_1, ID_0, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(
 					ImmutableList.of(
-					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
-			));
+							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
+					));
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixFacade.validateBallotBoxConsistency(electionEventId));
@@ -300,11 +300,11 @@ class MixOfflineFacadeTest {
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(ImmutableList.of(ID_1, ID_3, ID_3, ID_2));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(
 					ImmutableList.of(
-					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_0).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
-			));
+							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_0).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
+					));
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixFacade.validateBallotBoxConsistency(electionEventId));
@@ -320,11 +320,11 @@ class MixOfflineFacadeTest {
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(ImmutableList.of(ID_1, ID_3, ID_0, ID_2));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(
 					ImmutableList.of(
-					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
-					verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
-			));
+							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_1).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_3).build(),
+							verificationCardSetContextBuilder.setBallotBoxId(ID_2).build()
+					));
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> mixFacade.validateBallotBoxConsistency(electionEventId));

@@ -12,14 +12,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.CreateLCCShareOutput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.CreateLCCShareService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCService;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -40,7 +38,6 @@ public class LongChoiceReturnCodesShareService {
 	private final DecryptPCCService decryptPCCService;
 	private final CreateLCCShareService createLCCShareService;
 	private final ElectionEventService electionEventService;
-	private final VerificationCardSetService verificationCardSetService;
 	private final IdentifierValidationService identifierValidationService;
 	private final BallotBoxService ballotBoxService;
 
@@ -51,13 +48,11 @@ public class LongChoiceReturnCodesShareService {
 			final DecryptPCCService decryptPCCService,
 			final CreateLCCShareService createLCCShareService,
 			final ElectionEventService electionEventService,
-			final VerificationCardSetService verificationCardSetService,
 			final IdentifierValidationService identifierValidationService,
 			final BallotBoxService ballotBoxService) {
 		this.decryptPCCService = decryptPCCService;
 		this.createLCCShareService = createLCCShareService;
 		this.electionEventService = electionEventService;
-		this.verificationCardSetService = verificationCardSetService;
 		this.identifierValidationService = identifierValidationService;
 		this.ballotBoxService = ballotBoxService;
 	}
@@ -87,8 +82,7 @@ public class LongChoiceReturnCodesShareService {
 
 		LOGGER.debug("Starting decryption of the partially decrypted encrypted Choice Return Codes. [contextIds: {}]", contextIds);
 
-		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final PrimesMappingTable primesMappingTable = ballotBoxService.getBallotBoxPrimesMappingTable(verificationCardSetEntity);
+		final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
 
 		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCService.decryptPCC(encryptionGroup, primesMappingTable,
 				controlComponentPartialDecryptPayloads);

@@ -5,12 +5,12 @@ package ch.post.it.evoting.controlcomponent.repository;
 
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 
 @Repository
 @Transactional(readOnly = true)
@@ -20,6 +20,7 @@ public interface BallotBoxRepository extends CrudRepository<BallotBoxEntity, Lon
 
 	boolean existsByBallotBoxId(final String ballotBoxId);
 
-	Optional<BallotBoxEntity> findByVerificationCardSetEntity(final VerificationCardSetEntity verificationCardSetEntity);
+	@Query("select e from BallotBoxEntity e where e.verificationCardSetEntity.verificationCardSetId = ?1")
+	Optional<BallotBoxEntity> findByVerificationCardSetId(final String verificationCardSetId);
 
 }

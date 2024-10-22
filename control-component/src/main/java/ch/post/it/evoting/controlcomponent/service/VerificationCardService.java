@@ -78,7 +78,7 @@ public class VerificationCardService {
 		return !verificationCardRepository.existsByVerificationCardIdIn(ids.asSet());
 	}
 
-	public int countNumberOfVotingCards(final String electionEventId, final String verificationCardSetId) {
+	public int countNumberOfVerificationCards(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 		validateUUID(electionEventId);
 

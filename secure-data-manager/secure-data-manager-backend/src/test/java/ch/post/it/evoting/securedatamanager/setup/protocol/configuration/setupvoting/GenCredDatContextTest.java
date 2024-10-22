@@ -83,7 +83,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 				"Input electionPublicKey has different GqGroup");
 		assertTrue(context.electionPublicKey().stream().allMatch(elt -> electionPublicKey.stream().anyMatch(elt2 -> elt2.equals(elt))),
 				"Input electionPublicKey does not contains all elements");
-		assertTrue(context.primesMappingTable().getPTable().containsAll(primesMappingTable.getPTable()),
+		assertTrue(context.primesMappingTable().pTable().containsAll(primesMappingTable.pTable()),
 				"Input primes mapping table does not contains all elements");
 	}
 

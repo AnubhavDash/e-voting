@@ -370,7 +370,7 @@ public class VotingCardListMapper {
 			final ElectionInformationType configurationElectionInformationType) {
 
 		// find all write-in aliases of this election
-		final ImmutableSet<String> allWriteInAliases = primesMappingTable.getPTable().stream().parallel()
+		final ImmutableSet<String> allWriteInAliases = primesMappingTable.pTable().stream().parallel()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 				.map(PrimesMappingTableEntry::actualVotingOption)
 				.filter(actualVotingOption -> actualVotingOption.startsWith(electionIdentification))
@@ -448,7 +448,7 @@ public class VotingCardListMapper {
 
 	private static Optional<String> getChoiceCodeFromActualVotingOption(final String actualVotingOption, final PrimesMappingTable primesMappingTable,
 			final ImmutableMap<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
-		final List<String> choiceCodes = primesMappingTable.getPTable()
+		final List<String> choiceCodes = primesMappingTable.pTable()
 				.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.actualVotingOption().equals(actualVotingOption))
 				.map(PrimesMappingTableEntry::encodedVotingOption)
@@ -471,7 +471,7 @@ public class VotingCardListMapper {
 	private static List<String> getChoiceCodeListFromActualVotingOption(final String actualVotingOption,
 			final PrimesMappingTable primesMappingTable, final ImmutableMap<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 
-		return primesMappingTable.getPTable()
+		return primesMappingTable.pTable()
 				.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.actualVotingOption().equals(actualVotingOption))
 				.map(PrimesMappingTableEntry::encodedVotingOption)

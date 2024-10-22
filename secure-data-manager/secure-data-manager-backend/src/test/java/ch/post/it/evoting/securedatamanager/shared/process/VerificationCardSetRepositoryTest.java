@@ -41,7 +41,7 @@ class VerificationCardSetRepositoryTest {
 	private static final String BALLOT_BOX_ID = "268872255B9B44F39C5404F3EBD85C07";
 	private static final String ELECTION_EVENT_ID = "101549C5A4A04C7B88A0CB9BE8AB3DF6";
 	private static final String INVALID_VERIFICATION_CARD_SET_ID = "1D9";
-	private static final int NUMBER_OF_VOTING_CARDS = 3;
+	private static final int NUMBER_OF_ELIGIBLE_VOTERS = 3;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private DatabaseFixture fixture;
@@ -118,15 +118,15 @@ class VerificationCardSetRepositoryTest {
 	}
 
 	@Test
-	void testGetNumberOfVotingCards() throws ResourceNotFoundException {
-		final int numberOfVotingCards = repository.getNumberOfVotingCards(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-		assertEquals(NUMBER_OF_VOTING_CARDS, numberOfVotingCards);
+	void testGetNumberOfEligibleVoters() throws ResourceNotFoundException {
+		final int numberOfEligibleVoters = repository.getNumberOfEligibleVoters(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
+		assertEquals(NUMBER_OF_ELIGIBLE_VOTERS, numberOfEligibleVoters);
 	}
 
 	@Test
-	void testGetNumberOfVotingCardsWithInvalidParametersThrows() {
-		assertThrows(FailedValidationException.class, () -> repository.getNumberOfVotingCards("", VERIFICATION_CARD_SET_ID));
-		assertThrows(FailedValidationException.class, () -> repository.getNumberOfVotingCards(ELECTION_EVENT_ID, ""));
+	void testGetNumberOfEligibleVotersWithInvalidParametersThrows() {
+		assertThrows(FailedValidationException.class, () -> repository.getNumberOfEligibleVoters("", VERIFICATION_CARD_SET_ID));
+		assertThrows(FailedValidationException.class, () -> repository.getNumberOfEligibleVoters(ELECTION_EVENT_ID, ""));
 	}
 
 	@Test

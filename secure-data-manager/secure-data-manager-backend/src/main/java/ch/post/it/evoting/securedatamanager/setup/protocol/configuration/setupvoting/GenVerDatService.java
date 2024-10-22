@@ -40,18 +40,18 @@ public class GenVerDatService {
 	/**
 	 * Invokes the GenVerDat algorithm.
 	 *
-	 * @param precomputeContext             the context identifiers. Must be non-null.
-	 * @param numberOfVotingCardsToGenerate the number of voting cards to generate. Must be positive.
-	 * @param chunkSize                     the size of the chunks. Must be positive.
-	 * @param electionEventContextPayload   the election event context payload. Must be non-null.
-	 * @param setupPublicKey                the setup public key. Must be non-null.
-	 * @param primesMappingTable            the primes mapping table. Must be non-null.
+	 * @param precomputeContext           the context identifiers. Must be non-null.
+	 * @param numberOfEligibleVoters      the number of eligible voters. Must be positive.
+	 * @param chunkSize                   the size of the chunks. Must be positive.
+	 * @param electionEventContextPayload the election event context payload. Must be non-null.
+	 * @param setupPublicKey              the setup public key. Must be non-null.
+	 * @param primesMappingTable          the primes mapping table. Must be non-null.
 	 */
-	public ImmutableList<GenVerDatOutput> genVerDat(final VerificationCardSet precomputeContext, final int numberOfVotingCardsToGenerate,
+	public ImmutableList<GenVerDatOutput> genVerDat(final VerificationCardSet precomputeContext, final int numberOfEligibleVoters,
 			final int chunkSize, final ElectionEventContextPayload electionEventContextPayload, final ElGamalMultiRecipientPublicKey setupPublicKey,
 			final PrimesMappingTable primesMappingTable) {
 		checkNotNull(precomputeContext);
-		checkArgument(numberOfVotingCardsToGenerate >= 0, "The number of voting cards to generate must be positive.");
+		checkArgument(numberOfEligibleVoters >= 0, "The number of eligible voters must be positive.");
 		checkArgument(chunkSize > 0, TOO_SMALL_CHUNK_SIZE_MESSAGE);
 		checkNotNull(electionEventContextPayload);
 		checkNotNull(setupPublicKey);
@@ -71,7 +71,7 @@ public class GenVerDatService {
 				"The election event identifier must be equal to the election event identifier in the election event context payload.");
 
 		// Build full-sized chunks (i.e. with `chunkSize` elements)
-		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
+		final int fullChunkCount = numberOfEligibleVoters / chunkSize;
 		ImmutableList<GenVerDatOutput> genVerDatOutputs = IntStream.range(0, fullChunkCount).parallel()
 				.mapToObj(chunkId -> {
 
@@ -92,7 +92,7 @@ public class GenVerDatService {
 				.collect(toImmutableList());
 
 		// Build an eventual last chunk with the remaining elements.
-		final int lastChunkSize = numberOfVotingCardsToGenerate % chunkSize;
+		final int lastChunkSize = numberOfEligibleVoters % chunkSize;
 		if (lastChunkSize > 0) {
 			LOGGER.debug("Generating verification data... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 					verificationCardSetId, fullChunkCount);

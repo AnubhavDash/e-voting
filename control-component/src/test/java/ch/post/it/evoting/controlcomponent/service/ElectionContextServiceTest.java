@@ -21,6 +21,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
@@ -28,11 +30,13 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 
 @DisplayName("ElectionContextServiceTest")
@@ -85,18 +89,26 @@ class ElectionContextServiceTest {
 
 		final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 		doNothing().when(ballotBoxService).saveFromContexts(any());
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		verificationCardSets.forEach((key, value) -> {
-			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity.Builder()
-					.setBallotBoxId(key.getBallotBoxId())
-					.setVerificationCardSetEntity(value)
-					.setBallotBoxStartTime(key.getBallotBoxStartTime())
-					.setBallotBoxFinishTime(key.getBallotBoxFinishTime())
-					.setTestBallotBox(key.isTestBallotBox())
-					.setNumberOfVotingCards(key.getNumberOfVotingCards())
-					.setGracePeriod(key.getGracePeriod())
-					.setPrimesMappingTable(key.getPrimesMappingTable())
-					.build();
-			when(ballotBoxService.getBallotBox(value)).thenReturn(ballotBoxEntity);
+			final BallotBoxEntity ballotBoxEntity;
+			try {
+				ballotBoxEntity = new BallotBoxEntity.Builder()
+						.setBallotBoxId(key.getBallotBoxId())
+						.setVerificationCardSetEntity(value)
+						.setBallotBoxStartTime(key.getBallotBoxStartTime())
+						.setBallotBoxFinishTime(key.getBallotBoxFinishTime())
+						.setTestBallotBox(key.isTestBallotBox())
+						.setNumberOfEligibleVoters(key.getNumberOfEligibleVoters())
+						.setGracePeriod(key.getGracePeriod())
+						.setPrimesMappingTable(new ImmutableByteArray(objectMapper.writeValueAsBytes(key.getPrimesMappingTable())))
+						.build();
+			} catch (final JsonProcessingException e) {
+				throw new RuntimeException(e);
+			}
+			when(ballotBoxService.getBallotBoxByVerificationCardSetId(value.getVerificationCardSetId())).thenReturn(ballotBoxEntity);
+			when(ballotBoxService.getPrimesMappingTableByVerificationCardSetId(value.getVerificationCardSetId())).thenReturn(
+					key.getPrimesMappingTable());
 		});
 
 		when(electionContextRepository.save(any())).thenReturn(electionContextEntity);

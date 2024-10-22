@@ -51,7 +51,7 @@ class GenVerDatServiceTest {
 
 	private static GenVerDatService genVerDatService;
 	private static VerificationCardSet verificationCardSet;
-	private static int numberOfVotingCardsToGenerate;
+	private static int numberOfEligibleVoters;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static GqGroup encryptionGroup;
 	private static PrimesMappingTable primesMappingTable;
@@ -73,7 +73,7 @@ class GenVerDatServiceTest {
 		primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		verificationCardSet = new VerificationCardSet(electionEventId, verificationCardSetContext.getBallotBoxId(),
 				verificationCardSetContext.getVerificationCardSetId());
-		numberOfVotingCardsToGenerate = verificationCardSetContext.getNumberOfVotingCards();
+		numberOfEligibleVoters = verificationCardSetContext.getNumberOfEligibleVoters();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		setupPublicKey = elGamalGenerator.genRandomKeyPair(electionEventContextPayload.getElectionEventContext().maximumNumberOfVotingOptions())
@@ -82,21 +82,21 @@ class GenVerDatServiceTest {
 
 	private static Stream<Arguments> provideNullParameters() {
 		return Stream.of(
-				Arguments.of(null, numberOfVotingCardsToGenerate, chunkSize, electionEventContextPayload, setupPublicKey, primesMappingTable),
-				Arguments.of(verificationCardSet, numberOfVotingCardsToGenerate, chunkSize, null, setupPublicKey, primesMappingTable),
-				Arguments.of(verificationCardSet, numberOfVotingCardsToGenerate, chunkSize, electionEventContextPayload, null, primesMappingTable),
-				Arguments.of(verificationCardSet, numberOfVotingCardsToGenerate, chunkSize, electionEventContextPayload, setupPublicKey, null)
+				Arguments.of(null, numberOfEligibleVoters, chunkSize, electionEventContextPayload, setupPublicKey, primesMappingTable),
+				Arguments.of(verificationCardSet, numberOfEligibleVoters, chunkSize, null, setupPublicKey, primesMappingTable),
+				Arguments.of(verificationCardSet, numberOfEligibleVoters, chunkSize, electionEventContextPayload, null, primesMappingTable),
+				Arguments.of(verificationCardSet, numberOfEligibleVoters, chunkSize, electionEventContextPayload, setupPublicKey, null)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
-	void genVerDatWithNullParametersThrows(final VerificationCardSet verificationCardSet, final int numberOfVotingCardsToGenerate,
+	void genVerDatWithNullParametersThrows(final VerificationCardSet verificationCardSet, final int numberOfEligibleVoters,
 			final int chunkSize,
 			final ElectionEventContextPayload electionEventContextPayload, final ElGamalMultiRecipientPublicKey setupPublicKey,
 			final PrimesMappingTable primesMappingTable) {
-		assertThrows(NullPointerException.class, () -> genVerDatService.genVerDat(verificationCardSet, numberOfVotingCardsToGenerate, chunkSize,
+		assertThrows(NullPointerException.class, () -> genVerDatService.genVerDat(verificationCardSet, numberOfEligibleVoters, chunkSize,
 				electionEventContextPayload, setupPublicKey, primesMappingTable));
 	}
 
@@ -104,14 +104,14 @@ class GenVerDatServiceTest {
 	@ValueSource(
 			ints = { -1 }
 	)
-	@DisplayName("invalid number of voting cards to generate throws IllegalArgumentException")
-	void genVerDatWithInvalidNumberOfVotingCardsToGenerateThrows(final int invalidNumberOfVotingCardsToGenerate) {
+	@DisplayName("invalid number of eligible voters throws IllegalArgumentException")
+	void genVerDatWithInvalidNumberOfEligibleVotersThrows(final int invalidNumberOfEligibleVoters) {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(verificationCardSet, invalidNumberOfVotingCardsToGenerate, chunkSize, electionEventContextPayload,
+				() -> genVerDatService.genVerDat(verificationCardSet, invalidNumberOfEligibleVoters, chunkSize, electionEventContextPayload,
 						setupPublicKey,
 						primesMappingTable));
 
-		final String expected = "The number of voting cards to generate must be positive.";
+		final String expected = "The number of eligible voters must be positive.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -122,7 +122,7 @@ class GenVerDatServiceTest {
 	@DisplayName("invalid chunk size throws IllegalArgumentException")
 	void genVerDatWithInvalidChunkSizeThrows(final int invalidChunkSize) {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(verificationCardSet, numberOfVotingCardsToGenerate, invalidChunkSize,
+				() -> genVerDatService.genVerDat(verificationCardSet, numberOfEligibleVoters, invalidChunkSize,
 						electionEventContextPayload, setupPublicKey, primesMappingTable));
 
 		assertEquals(TOO_SMALL_CHUNK_SIZE_MESSAGE, Throwables.getRootCause(exception).getMessage());
@@ -135,7 +135,7 @@ class GenVerDatServiceTest {
 		when(anotherSetupPublicKey.getGroup()).thenReturn(GroupTestData.getDifferentGqGroup(encryptionGroup));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(verificationCardSet, numberOfVotingCardsToGenerate, chunkSize, electionEventContextPayload,
+				() -> genVerDatService.genVerDat(verificationCardSet, numberOfEligibleVoters, chunkSize, electionEventContextPayload,
 						anotherSetupPublicKey, primesMappingTable));
 
 		assertEquals("The group of the setup public key must be equal to the encryption group.", Throwables.getRootCause(exception).getMessage());
@@ -148,7 +148,7 @@ class GenVerDatServiceTest {
 		when(anotherPrimesMappingTable.getEncryptionGroup()).thenReturn(GroupTestData.getDifferentGqGroup(encryptionGroup));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(verificationCardSet, numberOfVotingCardsToGenerate, chunkSize, electionEventContextPayload,
+				() -> genVerDatService.genVerDat(verificationCardSet, numberOfEligibleVoters, chunkSize, electionEventContextPayload,
 						setupPublicKey, anotherPrimesMappingTable));
 
 		assertEquals("The group of the primes mapping table must be equal to the encryption group.", Throwables.getRootCause(exception).getMessage());
@@ -163,7 +163,7 @@ class GenVerDatServiceTest {
 		when(anotherElectionEventContextPayload.getEncryptionGroup()).thenReturn(encryptionGroup);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(verificationCardSet, numberOfVotingCardsToGenerate, chunkSize, anotherElectionEventContextPayload,
+				() -> genVerDatService.genVerDat(verificationCardSet, numberOfEligibleVoters, chunkSize, anotherElectionEventContextPayload,
 						setupPublicKey, primesMappingTable));
 
 		assertEquals("The election event identifier must be equal to the election event identifier in the election event context payload.",
@@ -173,7 +173,7 @@ class GenVerDatServiceTest {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void genVerDatWithValidParametersDoesNotThrow() {
-		assertDoesNotThrow(() -> genVerDatService.genVerDat(verificationCardSet, numberOfVotingCardsToGenerate, chunkSize,
+		assertDoesNotThrow(() -> genVerDatService.genVerDat(verificationCardSet, numberOfEligibleVoters, chunkSize,
 				electionEventContextPayload, setupPublicKey, primesMappingTable));
 	}
 

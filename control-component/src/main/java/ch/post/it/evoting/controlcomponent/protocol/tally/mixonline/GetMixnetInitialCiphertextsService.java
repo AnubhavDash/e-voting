@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -23,6 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
@@ -35,14 +37,17 @@ public class GetMixnetInitialCiphertextsService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GetMixnetInitialCiphertextsService.class);
 
+	private final BallotBoxService ballotBoxService;
 	private final ElectionContextService electionContextService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 
 	public GetMixnetInitialCiphertextsService(
+			final BallotBoxService ballotBoxService,
 			final ElectionContextService electionContextService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm) {
+		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
@@ -69,8 +74,9 @@ public class GetMixnetInitialCiphertextsService {
 		validateGetMixnetInitialCiphertextsIsAllowed(electionEventId, ballotBoxEntity, LocalDateTime::now);
 
 		final String ballotBoxId = ballotBoxEntity.getBallotBoxId();
-		final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfVotingCards();
-		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(ballotBoxEntity.getPrimesMappingTable());
+		final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfEligibleVoters();
+		final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByBallotBoxId(ballotBoxId);
+		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
 
 		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotesMap = confirmedVotes.stream()
 				.collect(toImmutableMap(

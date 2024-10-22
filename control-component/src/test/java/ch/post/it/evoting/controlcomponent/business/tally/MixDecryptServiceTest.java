@@ -79,7 +79,7 @@ class MixDecryptServiceTest {
 			ballotBoxEntity = mock(BallotBoxEntity.class);
 
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
-			when(ballotBoxService.getBallotBox(anyString())).thenReturn(ballotBoxEntity);
+			when(ballotBoxService.getBallotBoxByBallotBoxId(anyString())).thenReturn(ballotBoxEntity);
 			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
 		}
 

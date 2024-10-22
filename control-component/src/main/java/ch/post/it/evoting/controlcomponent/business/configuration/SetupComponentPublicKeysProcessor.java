@@ -88,15 +88,15 @@ public class SetupComponentPublicKeysProcessor {
 				.parallel()
 				.forEach(verificationCardSetEntity -> {
 					final String verificationCardSetId = verificationCardSetEntity.getVerificationCardSetId();
-					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
-					final int numberOfVerificationCards = ballotBoxEntity.getNumberOfVotingCards();
-					final int savedNumberOfVerificationCards = verificationCardService.countNumberOfVotingCards(electionEventId,
+					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId);
+					final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfEligibleVoters();
+					final int savedNumberOfVerificationCards = verificationCardService.countNumberOfVerificationCards(electionEventId,
 							verificationCardSetId);
 
-					checkArgument(numberOfVerificationCards == savedNumberOfVerificationCards,
-							"The number of verification cards should be equal to the one saved for the given election event and verification card set id. "
-									+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfVerificationCards: %s, savedNumberOfVerificationCards: %s]",
-							electionEventId, nodeId, verificationCardSetId, numberOfVerificationCards, savedNumberOfVerificationCards);
+					checkArgument(numberOfEligibleVoters == savedNumberOfVerificationCards,
+							"The number of eligible voters should be equal to the number of verification cards saved for the given election event and verification card set id. "
+									+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfEligibleVoters: %s, savedNumberOfVerificationCards: %s]",
+							electionEventId, nodeId, verificationCardSetId, numberOfEligibleVoters, savedNumberOfVerificationCards);
 				});
 
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();

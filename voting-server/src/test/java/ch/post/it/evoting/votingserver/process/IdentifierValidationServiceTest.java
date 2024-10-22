@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -29,10 +30,9 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.voting.CredentialIdNotFoundException;
 
@@ -53,9 +53,10 @@ class IdentifierValidationServiceTest {
 	static void setupAll() {
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
+		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
-		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
-				5);
+		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService,
+				verificationCardStateService, 5);
 		identifierValidationService = new IdentifierValidationService(verificationCardService);
 	}
 
@@ -227,9 +228,7 @@ class IdentifierValidationServiceTest {
 		final String randomVerificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String randomBallotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String randomVotingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
-		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(2);
-		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
+		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
@@ -239,7 +238,7 @@ class IdentifierValidationServiceTest {
 				.setElectionEventEntity(electionEventEntity)
 				.setBallotBoxId(randomBallotBoxId)
 				.setGracePeriod(900)
-				.setPrimesMappingTable(primesMappingTable)
+				.setPrimesMappingTable(new ImmutableByteArray(new byte[] { 0, 1 }))
 				.setBallotBoxStartTime(ballotBoxStartTime)
 				.setBallotBoxFinishTime(ballotBoxFinishTime)
 				.setTestBallotBox(true)

@@ -56,32 +56,32 @@ public class SetupComponentVerificationDataPayloadGenerator {
 	public SetupComponentVerificationDataPayload generate(final String electionEventId, final String verificationCardSetId,
 			final int totalNumberOfVotingOptions) {
 		final int chunkId = 0;
-		final int numberOfVotingCards = 2;
-		return generate(electionEventId, verificationCardSetId, chunkId, totalNumberOfVotingOptions, numberOfVotingCards);
+		final int numberOfEligibleVoters = 2;
+		return generate(electionEventId, verificationCardSetId, chunkId, totalNumberOfVotingOptions, numberOfEligibleVoters);
 	}
 
-	public SetupComponentVerificationDataPayload generate(final int chunkId, final int numberOfVotingOptions, final int numberOfVotingCards) {
+	public SetupComponentVerificationDataPayload generate(final int chunkId, final int numberOfVotingOptions, final int numberOfEligibleVoters) {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		return generate(electionEventId, verificationCardSetId, chunkId, numberOfVotingOptions, numberOfVotingCards);
+		return generate(electionEventId, verificationCardSetId, chunkId, numberOfVotingOptions, numberOfEligibleVoters);
 	}
 
 	public SetupComponentVerificationDataPayload generate(final String electionEventId, final int chunkId, final int numberOfVotingOptions,
-			final int numberOfVotingCards) {
+			final int numberOfEligibleVoters) {
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		return generate(electionEventId, verificationCardSetId, chunkId, numberOfVotingOptions, numberOfVotingCards);
+		return generate(electionEventId, verificationCardSetId, chunkId, numberOfVotingOptions, numberOfEligibleVoters);
 	}
 
 	public SetupComponentVerificationDataPayload generate(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final int numberOfVotingOptions, final int numberOfVotingCards) {
+			final int numberOfVotingOptions, final int numberOfEligibleVoters) {
 		final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData = Stream.generate(
 						() -> generateSetupComponentVerificationData(numberOfVotingOptions))
-				.limit(numberOfVotingCards)
+				.limit(numberOfEligibleVoters)
 				.collect(toImmutableList());
 
 		final ImmutableList<String> partialChoiceReturnCodesAllowList = Stream.generate(
 						() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit((long) numberOfVotingOptions * numberOfVotingCards)
+				.limit((long) numberOfVotingOptions * numberOfEligibleVoters)
 				.sorted()
 				.collect(toImmutableList());
 

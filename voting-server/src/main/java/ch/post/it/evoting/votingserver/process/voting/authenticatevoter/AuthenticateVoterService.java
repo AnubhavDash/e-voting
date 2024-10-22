@@ -87,8 +87,7 @@ public class AuthenticateVoterService {
 
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
-				final PrimesMappingTable primesMappingTable = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId)
-						.getPrimesMappingTable();
+				final PrimesMappingTable primesMappingTable = verificationCardSetService.getPrimesMappingTable(verificationCardSetId);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardKeystore,
 						votingClientPublicKeys, primesMappingTable);
@@ -105,8 +104,7 @@ public class AuthenticateVoterService {
 
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
-				final PrimesMappingTable primesMappingTable = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId)
-						.getPrimesMappingTable();
+				final PrimesMappingTable primesMappingTable = verificationCardSetService.getPrimesMappingTable(verificationCardSetId);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardKeystore,
 						votingClientPublicKeys, primesMappingTable);

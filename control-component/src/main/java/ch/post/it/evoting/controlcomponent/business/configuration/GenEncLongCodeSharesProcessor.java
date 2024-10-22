@@ -135,21 +135,23 @@ public class GenEncLongCodeSharesProcessor {
 		LOGGER.info("AllowList saved chunk. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]", electionEventId,
 				verificationCardSetId, nodeId, chunkId);
 
-		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
-		final int numberOfVerificationCards = ballotBoxEntity.getNumberOfVotingCards();
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId);
+		final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfEligibleVoters();
 
-		final int savedNumberOfVerificationCards = verificationCardService.countNumberOfVotingCards(electionEventId, verificationCardSetId);
+		final int savedNumberOfVerificationCards = verificationCardService.countNumberOfVerificationCards(electionEventId, verificationCardSetId);
 		final ImmutableList<String> verificationCardIdsToSave = getVerificationCardIds(setupComponentVerificationDataPayload);
-		checkArgument(numberOfVerificationCards >= savedNumberOfVerificationCards + verificationCardIdsToSave.size(),
-				"The number of verification cards saved + the number of verification cards to save must not exceed the number of verification cards for the given election event and verification card set id. "
-						+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfVerificationCards: %s, savedNumberOfVerificationCards: %s, numberOfVerificationCardIdsToSave: %s]",
-				electionEventId, nodeId, verificationCardSetId, numberOfVerificationCards, savedNumberOfVerificationCards,
+		checkArgument(numberOfEligibleVoters >= savedNumberOfVerificationCards + verificationCardIdsToSave.size(),
+				"The number of verification cards saved + the number of verification cards to save must not exceed the number of eligible voters for the given election event and verification card set id. "
+						+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfEligibleVoters: %s, savedNumberOfVerificationCards: %s, numberOfVerificationCardIdsToSave: %s]",
+				electionEventId, nodeId, verificationCardSetId, numberOfEligibleVoters, savedNumberOfVerificationCards,
 				verificationCardIdsToSave.size());
 
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 
+		final int numberOfVotingOptions = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId)
+				.getNumberOfVotingOptions();
 		final GenEncLongCodeSharesOutput genEncLongCodeSharesOutput = genEncLongCodeSharesService.genEncLongCodeShares(
-				setupComponentVerificationDataPayload, ccrjReturnCodesKeys, ballotBoxEntity.getPrimesMappingTable().getNumberOfVotingOptions());
+				setupComponentVerificationDataPayload, ccrjReturnCodesKeys, numberOfVotingOptions);
 		LOGGER.info("GenEnLongCodeShares algorithm successfully performed. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]",
 				electionEventId, verificationCardSetId, nodeId, chunkId);
 

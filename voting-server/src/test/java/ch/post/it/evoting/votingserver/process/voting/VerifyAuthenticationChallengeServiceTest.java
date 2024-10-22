@@ -27,6 +27,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
@@ -47,6 +50,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
@@ -68,7 +72,8 @@ import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyA
 @DisplayName("VerifyAuthenticationChallengeService calling")
 class VerifyAuthenticationChallengeServiceTest {
 
-	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static Hash hash;
@@ -85,15 +90,15 @@ class VerifyAuthenticationChallengeServiceTest {
 	static void setupAll() {
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		verificationCardStateRepository = mock(VerificationCardStateRepository.class);
-		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
-		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
-				5);
-
 		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
 		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
-		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
+		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(objectMapper, electionEventService,
 				verificationCardSetRepository);
+		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
+		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService,
+				verificationCardStateService, 5);
+
 		final VoterAuthenticationDataService voterAuthenticationDataService = new VoterAuthenticationDataService(verificationCardService,
 				verificationCardSetService);
 		hash = HashFactory.createHash();
@@ -106,11 +111,11 @@ class VerifyAuthenticationChallengeServiceTest {
 	}
 
 	@BeforeEach
-	void setup() {
+	void setup() throws JsonProcessingException {
 		Mockito.reset(verificationCardRepository, verificationCardStateRepository);
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		authenticationStep = Arrays.stream(AuthenticationStep.values()).findAny().orElseThrow();
-		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
+		final String baseAuthenticationChallenge = random.genRandomString(44, base64Alphabet);
 		authenticationChallenge = getAuthenticationChallenge(electionEventId, authenticationStep, baseAuthenticationChallenge);
 
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(baseAuthenticationChallenge);
@@ -148,7 +153,7 @@ class VerifyAuthenticationChallengeServiceTest {
 	@Test
 	@DisplayName("verifyAuthenticationChallenge with invalid authentication challenge throws a VerifyAuthenticationChallengeException")
 	void verifyAuthenticationChallengeWithInvalidAuthenticationChallengeThrows() {
-		final BigInteger differentAuthenticationNonce = RANDOM.genRandomInteger(TWO_POW_256);
+		final BigInteger differentAuthenticationNonce = random.genRandomInteger(TWO_POW_256);
 		final AuthenticationChallenge badAuthenticationChallenge = new AuthenticationChallenge(authenticationChallenge.derivedVoterIdentifier(),
 				authenticationChallenge.derivedAuthenticationChallenge(), differentAuthenticationNonce);
 		final VerifyAuthenticationChallengeException exception = assertThrows(VerifyAuthenticationChallengeException.class,
@@ -158,12 +163,12 @@ class VerifyAuthenticationChallengeServiceTest {
 		assertEquals(4, exception.getRemainingAttempts().orElseThrow());
 	}
 
-	private VerificationCardEntity genVerificationCardEntity(final String baseAuthenticationChallenge) {
-		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+	private VerificationCardEntity genVerificationCardEntity(final String baseAuthenticationChallenge) throws JsonProcessingException {
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
-		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate(2);
 		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
@@ -175,7 +180,7 @@ class VerifyAuthenticationChallengeServiceTest {
 				.setElectionEventEntity(electionEventEntity)
 				.setBallotBoxId(ballotBoxId)
 				.setGracePeriod(900)
-				.setPrimesMappingTable(primesMappingTable)
+				.setPrimesMappingTable(new ImmutableByteArray(objectMapper.writeValueAsBytes(primesMappingTable)))
 				.setBallotBoxStartTime(ballotBoxStartTime)
 				.setBallotBoxFinishTime(ballotBoxFinishTime)
 				.setTestBallotBox(true)
@@ -191,8 +196,8 @@ class VerifyAuthenticationChallengeServiceTest {
 
 	private AuthenticationChallenge getAuthenticationChallenge(final String electionEventId, final AuthenticationStep authenticationStep,
 			final String baseAuthenticationChallenge) {
-		final String derivedVoterIdentifier = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final BigInteger authenticationNonce = RANDOM.genRandomInteger(TWO_POW_256);
+		final String derivedVoterIdentifier = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final BigInteger authenticationNonce = random.genRandomInteger(TWO_POW_256);
 		final ImmutableByteArray salt = cutToBitLength(
 				hash.recursiveHash(HashableString.from(electionEventId), HashableString.from(derivedVoterIdentifier), HashableString.from("dAuth"),
 						HashableString.from(authenticationStep.getName()), HashableBigInteger.from(authenticationNonce)), 128);

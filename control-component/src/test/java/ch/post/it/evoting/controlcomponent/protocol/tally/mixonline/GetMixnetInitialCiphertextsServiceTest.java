@@ -23,17 +23,22 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
@@ -45,39 +50,42 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.G
 class GetMixnetInitialCiphertextsServiceTest {
 
 	private static final ElectionContextService electionContextService = mock(ElectionContextService.class);
+	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 	private static GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
 	private static GqGroup encryptionGroup;
 	private static String electionEventId;
 	private static BallotBoxEntity.Builder ballotBoxEntityBuilder;
 	private static BallotBoxEntity ballotBoxEntity;
+	private static VerificationCardSetContext verificationCardSetContext;
 	private static ElGamalMultiRecipientPublicKey electionPublicKey;
 	private static ImmutableList<EncryptedVerifiableVote> confirmedVotes;
 
 	@BeforeAll
-	static void setUpAll() {
+	static void setUpAll() throws JsonProcessingException {
 		final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(createHash(),
 				createBase64(), createElGamal());
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
-		getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(electionContextService, primesMappingTableAlgorithms,
-				getMixnetInitialCiphertextsAlgorithm);
+		getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(ballotBoxService, electionContextService,
+				primesMappingTableAlgorithms, getMixnetInitialCiphertextsAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadGenerator.generate();
 		encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
+		verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts()
 				.get(0);
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		ballotBoxEntityBuilder = new BallotBoxEntity.Builder()
 				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
 				.setVerificationCardSetEntity(new VerificationCardSetEntity())
 				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-				.setNumberOfVotingCards(verificationCardSetContext.getNumberOfVotingCards())
+				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())
-				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable());
+				.setPrimesMappingTable(new ImmutableByteArray(objectMapper.writeValueAsBytes(verificationCardSetContext.getPrimesMappingTable())));
 		ballotBoxEntity = ballotBoxEntityBuilder.build();
 
 		final int psi = primesMappingTableAlgorithms.getPsi(verificationCardSetContext.getPrimesMappingTable());
@@ -148,6 +156,8 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void getMixnetInitialCiphertextsWithValidParametersDoesNotThrow() {
+		when(ballotBoxService.getPrimesMappingTableByBallotBoxId(ballotBoxEntity.getBallotBoxId()))
+				.thenReturn(verificationCardSetContext.getPrimesMappingTable());
 		assertDoesNotThrow(() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(encryptionGroup, electionEventId, ballotBoxEntity,
 				electionPublicKey, confirmedVotes));
 	}

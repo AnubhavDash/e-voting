@@ -68,7 +68,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 @DisplayName("GenEncLongCodeSharesProcessor consuming")
 class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 
-	private static final int NUMBER_OF_VOTING_CARDS = 3;
+	private static final int NUMBER_OF_ELIGIBLE_VOTERS = 3;
 	private static final int NUMBER_OF_VOTING_OPTIONS = 25;
 
 	private static String electionEventId;
@@ -113,7 +113,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		setupComponentVerificationDataPayloadGenerator = new SetupComponentVerificationDataPayloadGenerator();
 		final int chunkId = 2;
 		setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadGenerator.generate(chunkId, NUMBER_OF_VOTING_OPTIONS,
-				NUMBER_OF_VOTING_CARDS);
+				NUMBER_OF_ELIGIBLE_VOTERS);
 
 		requestPayloadBytes = objectMapper.writeValueAsBytes(setupComponentVerificationDataPayload);
 
@@ -191,12 +191,12 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
 
 		final SetupComponentVerificationDataPayload payload0 = setupComponentVerificationDataPayloadGenerator.generate(electionEventId, 0,
-				NUMBER_OF_VOTING_OPTIONS, NUMBER_OF_VOTING_CARDS);
+				NUMBER_OF_VOTING_OPTIONS, NUMBER_OF_ELIGIBLE_VOTERS);
 		final byte[] requestPayloadBytes0 = objectMapper.writeValueAsBytes(payload0);
 
 		final String verificationCardSetId = payload0.getVerificationCardSetId();
 		final SetupComponentVerificationDataPayload payload1 = setupComponentVerificationDataPayloadGenerator.generate(electionEventId,
-				verificationCardSetId, 1, NUMBER_OF_VOTING_OPTIONS, NUMBER_OF_VOTING_CARDS);
+				verificationCardSetId, 1, NUMBER_OF_VOTING_OPTIONS, NUMBER_OF_ELIGIBLE_VOTERS);
 		final byte[] requestPayloadBytes1 = objectMapper.writeValueAsBytes(payload1);
 
 		// Save verification card set.

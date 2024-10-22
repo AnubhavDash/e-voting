@@ -43,6 +43,7 @@ class VerificationCardServiceTest {
 
 	private static VerificationCardRepository verificationCardRepository;
 	private static VerificationCardStateRepository verificationCardStateRepository;
+	private static VerificationCardSetService verificationCardSetService;
 	private static VerificationCardService verificationCardService;
 
 	private String verificationCardId;
@@ -52,9 +53,11 @@ class VerificationCardServiceTest {
 	@BeforeAll
 	static void setupAll() {
 		verificationCardRepository = mock(VerificationCardRepository.class);
+		verificationCardSetService = mock(VerificationCardSetService.class);
 		verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
-		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, VOTING_CARD_LIMIT);
+		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService, verificationCardStateService,
+				VOTING_CARD_LIMIT);
 	}
 
 	@BeforeEach

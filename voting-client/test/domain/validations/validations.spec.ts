@@ -71,7 +71,7 @@ describe('Validations methods', function (): void {
 
 	describe('validateActualVotingOptions', function (): void {
 		test('should fail with invalid XML xs:token actual voting option', function (): void {
-			const invalidXMLTokens = ['aposidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ', ' spacestart', 'space between', 'spaceend ', 'pk23]', 'asdacà!32', ' a p2o3m', '<xyz>'];
+			const invalidXMLTokens = ['aposidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ|other-token', ' spacestart|other-token', 'space between|other-token', 'spaceend|other-token ', 'pk23]|other-token', 'asdacà!32|other-token', ' a p2o3m|other-token', '<xyz>|other-token'];
 
 			invalidXMLTokens.forEach(invalidXMLToken => {
 				expect(() => validateActualVotingOptions(ImmutableArray.of(invalidXMLToken)))
@@ -80,7 +80,7 @@ describe('Validations methods', function (): void {
 		});
 
 		test('should accept actual voting option when valid XML xs:token', function (): void {
-			const validXMLTokens = ['123-456', 'abc123', '789xyz', 'xyz', 'a_token', 'another-token', 'another|token'];
+			const validXMLTokens = ['123-456|other-token', 'abc123|other-token', '789xyz|other-token', 'xyz|other-token', 'a_token|other-token', 'another|token|0'];
 
 			validXMLTokens.forEach(validXMLToken => {
 				expect(() => validateActualVotingOptions(ImmutableArray.of(validXMLToken)))
@@ -152,7 +152,7 @@ describe('Validations methods', function (): void {
 		});
 
 		test('with an invalid token should throw a FailedValidationError', function (): void {
-			const invalidXMLTokens = ['aposidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ', ' spacestart', 'space between', 'spaceend ', 'pk23]', 'asdacà!32', ' a p2o3m', '<xyz>'];
+			const invalidXMLTokens = [' a  b', 'abc  ', 'aposidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ', ' spacestart', 'space between', 'spaceend ', 'pk23]', 'asdacà!32', ' a p2o3m', '<xyz>'];
 
 			invalidXMLTokens.forEach(invalidXMLToken => {
 				expect(() => validateXsToken(invalidXMLToken))
@@ -161,7 +161,7 @@ describe('Validations methods', function (): void {
 		});
 
 		test('with a valid xs:token should return that token', function (): void {
-			const validXMLTokens = ['123-456', 'abc123', '789xyz', 'xyz', 'a_token', 'another-token'];
+			const validXMLTokens = ['123-456', 'abc123', '789xyz', 'xyz', 'a_token', 'another-token', 'aposidvnbq13458z'];
 
 			validXMLTokens.forEach(validXMLToken => {
 				expect(validateXsToken(validXMLToken)).toBe(validXMLToken);

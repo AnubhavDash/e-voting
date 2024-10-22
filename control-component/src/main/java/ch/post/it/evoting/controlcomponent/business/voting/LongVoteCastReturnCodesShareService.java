@@ -159,19 +159,21 @@ public class LongVoteCastReturnCodesShareService {
 		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
 		final LocalDateTime currentTime = now.get();
 
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(
-				verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity());
+		final String verificationCardSetId = verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity()
+				.getVerificationCardSetId();
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId);
 		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
-		final boolean beforeEndTime = currentTime.isBefore(electionEndTime.plusSeconds(ballotBox.getGracePeriod())) || currentTime
-				.isEqual(electionEndTime.plusSeconds(ballotBox.getGracePeriod()));
+		final boolean beforeEndTime = currentTime.isBefore(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod())) || currentTime
+				.isEqual(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
 
 		checkState(afterStartTime && beforeEndTime,
 				"Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
 						+ "startTime: %s, finishTime: %s, gracePeriod: %s]",
-				electionEventId, ballotBox.getBallotBoxId(), verificationCardId, electionStartTime, electionEndTime, ballotBox.getGracePeriod());
-		checkState(!ballotBox.isMixed(),
+				electionEventId, ballotBoxEntity.getBallotBoxId(), verificationCardId, electionStartTime, electionEndTime,
+				ballotBoxEntity.getGracePeriod());
+		checkState(!ballotBoxEntity.isMixed(),
 				"Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
-				electionEventId, ballotBox.getBallotBoxId(), verificationCardId);
+				electionEventId, ballotBoxEntity.getBallotBoxId(), verificationCardId);
 	}
 
 	private GqElement deserializeLongVoteCastReturnCodeShare(final ImmutableByteArray longVoteCastReturnCodeShareBytes, final ContextIds contextIds,

@@ -21,6 +21,7 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
 @Service
@@ -80,20 +81,24 @@ public class ElectionContextService {
 		final ElectionContextEntity electionContextEntity = getElectionContextEntity(electionEventId);
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = verificationCardSetService.findAllByElectionEventId(
 						electionEventId)
-				.stream().parallel()
+				.stream()
+				.parallel()
 				.map(verificationCardSetEntity -> {
-					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
+					final String verificationCardSetId = verificationCardSetEntity.getVerificationCardSetId();
+					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId);
+					final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(
+							verificationCardSetId);
 					return new VerificationCardSetContext.Builder()
-							.setVerificationCardSetId(verificationCardSetEntity.getVerificationCardSetId())
+							.setVerificationCardSetId(verificationCardSetId)
 							.setVerificationCardSetAlias(verificationCardSetEntity.getVerificationCardSetAlias())
 							.setVerificationCardSetDescription(verificationCardSetEntity.getVerificationCardSetDescription())
 							.setBallotBoxId(ballotBoxEntity.getBallotBoxId())
 							.setBallotBoxStartTime(ballotBoxEntity.getBallotBoxStartTime())
 							.setBallotBoxFinishTime(ballotBoxEntity.getBallotBoxFinishTime())
 							.setTestBallotBox(ballotBoxEntity.isTestBallotBox())
-							.setNumberOfVotingCards(ballotBoxEntity.getNumberOfVotingCards())
+							.setNumberOfEligibleVoters(ballotBoxEntity.getNumberOfEligibleVoters())
 							.setGracePeriod(ballotBoxEntity.getGracePeriod())
-							.setPrimesMappingTable(ballotBoxEntity.getPrimesMappingTable())
+							.setPrimesMappingTable(primesMappingTable)
 							.setDomainsOfInfluence(verificationCardSetEntity.getDomainsOfInfluence())
 							.build();
 				})

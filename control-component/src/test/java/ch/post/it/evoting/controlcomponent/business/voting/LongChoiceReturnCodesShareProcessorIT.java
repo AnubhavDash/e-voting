@@ -352,11 +352,10 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		final String election1 = "election1";
 		final ImmutableList<String> correctnessInformation = ImmutableList.of(question1, question1, question1, question2, question2, question2,
 				election1, election1, election1, election1);
-		final ImmutableList<String> actualVotingOptions = ImmutableList.of("Q1_YES", "Q1_NO", "Q1_EMPTY", "Q2_YES", "Q2_NO", "Q2_EMPTY", "A", "B",
-				"C", "D");
+		final ImmutableList<String> actualVotingOptions = ImmutableList.of("Q1|YES", "Q1|NO", "Q1|EMPTY", "Q2|YES", "Q2|NO", "Q2|EMPTY", "E1|A",
+				"E2|B", "E1|C", "E1|D");
 		final ImmutableList<String> semanticInformation = ImmutableList.of("NON_BLANK|Q1|YES", "NON_BLANK|Q1|NO", "BLANK|Q1|EMPTY",
-				"NON_BLANK|Q2|YES",
-				"NON_BLANK|Q2|NO", "BLANK|Q2|EMPTY", "NON_BLANK|A", "NON_BLANK|B", "NON_BLANK|C", "BLANK|D");
+				"NON_BLANK|Q2|YES", "NON_BLANK|Q2|NO", "BLANK|Q2|EMPTY", "NON_BLANK|A", "NON_BLANK|B", "NON_BLANK|C", "BLANK|D");
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getSmallPrimeGroupMembers(gqGroup, correctnessInformation.size());
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(gqGroup).generate(actualVotingOptions, encodedVotingOptions,
 				semanticInformation, correctnessInformation);
@@ -563,7 +562,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 
 		final GqElement publicKId = gqGroup.getGenerator().exponentiate(verificationCardSetSecretKey);
 
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
 		final ImmutableList<String> sigma = pTable.stream()
 				.map(PrimesMappingTableEntry::semanticInformation)
 				.collect(toImmutableList());

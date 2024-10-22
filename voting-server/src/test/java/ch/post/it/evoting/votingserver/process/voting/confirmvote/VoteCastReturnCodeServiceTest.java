@@ -84,7 +84,8 @@ class VoteCastReturnCodeServiceTest {
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private static final Serializer serializer = new Serializer(DomainObjectMapper.getNewInstance());
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final Serializer serializer = new Serializer(objectMapper);
 	private static final String FIRST_CORRELATION_ID = "1234567788990";
 	private static final String SECOND_CORRELATION_ID = "9876543210";
 	private static VoteCastReturnCodeService voteCastReturnCodeService;
@@ -108,11 +109,12 @@ class VoteCastReturnCodeServiceTest {
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));
-		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, 5);
-		signatureKeystoreService = mock(SignatureKeystore.class);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
-		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
+		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(objectMapper, electionEventService,
 				verificationCardSetRepository);
+		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService, verificationCardStateService,
+				5);
+		signatureKeystoreService = mock(SignatureKeystore.class);
 
 		returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);
 		final ReturnCodesMappingTableService returnCodesMappingTableService = new ReturnCodesMappingTableService(verificationCardSetService,
@@ -378,8 +380,6 @@ class VoteCastReturnCodeServiceTest {
 
 	@Test
 	void testExceptionSerializationDeserialization() throws IOException {
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-
 		final ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException("blabla", 23);
 
 		final byte[] bytes = objectMapper.writeValueAsBytes(exception);

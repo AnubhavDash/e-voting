@@ -18,11 +18,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.converters.BooleanConverter;
+import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 import ch.post.it.evoting.domain.converters.ImmutableListConverter;
-import ch.post.it.evoting.domain.converters.PrimesMappingTableConverter;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 @Entity
@@ -42,8 +42,8 @@ public class VerificationCardSetEntity {
 
 	private int gracePeriod;
 
-	@Convert(converter = PrimesMappingTableConverter.class)
-	private PrimesMappingTable primesMappingTable;
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray primesMappingTable;
 
 	private LocalDateTime ballotBoxStartTime;
 
@@ -62,7 +62,7 @@ public class VerificationCardSetEntity {
 	}
 
 	private VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity, final String ballotBoxId,
-			final int gracePeriod, final PrimesMappingTable primesMappingTable, final LocalDateTime ballotBoxStartTime,
+			final int gracePeriod, final ImmutableByteArray primesMappingTable, final LocalDateTime ballotBoxStartTime,
 			final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox, final ImmutableList<String> domainsOfInfluence) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
@@ -104,7 +104,7 @@ public class VerificationCardSetEntity {
 		return ballotBoxFinishTime;
 	}
 
-	public PrimesMappingTable getPrimesMappingTable() {
+	public ImmutableByteArray getPrimesMappingTable() {
 		return primesMappingTable;
 	}
 
@@ -117,7 +117,7 @@ public class VerificationCardSetEntity {
 		private ElectionEventEntity electionEventEntity;
 		private String ballotBoxId;
 		private int gracePeriod;
-		private PrimesMappingTable primesMappingTable;
+		private ImmutableByteArray primesMappingTable;
 		private LocalDateTime ballotBoxStartTime;
 		private LocalDateTime ballotBoxFinishTime;
 		private boolean testBallotBox;
@@ -143,7 +143,7 @@ public class VerificationCardSetEntity {
 			return this;
 		}
 
-		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
+		public Builder setPrimesMappingTable(final ImmutableByteArray primesMappingTable) {
 			this.primesMappingTable = primesMappingTable;
 			return this;
 		}

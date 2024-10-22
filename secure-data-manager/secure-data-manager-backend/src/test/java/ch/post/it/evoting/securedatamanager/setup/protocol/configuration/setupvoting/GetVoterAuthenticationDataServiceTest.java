@@ -69,7 +69,7 @@ class GetVoterAuthenticationDataServiceTest {
 		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts().stream()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
-				.map(VerificationCardSetContext::getNumberOfVotingCards)
+				.map(VerificationCardSetContext::getNumberOfEligibleVoters)
 				.collect(MoreCollectors.onlyElement());
 		startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
 				.mapToObj(ignored -> ElectionSetupUtils.genStartVotingKey())

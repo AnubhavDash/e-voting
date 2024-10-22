@@ -90,12 +90,12 @@ export function validateActualVotingOption(actualVotingOption: string): string {
 	checkNotNull(actualVotingOption);
 
 	const identifications: string[] = actualVotingOption.split(ACTUAL_VOTING_OPTION_DELIMITER);
-	checkArgument(identifications.length === 1 || identifications.length === 2 || identifications.length === 3,
-		`The actual voting option should be either one, two or three identifications concatenated using ${ACTUAL_VOTING_OPTION_DELIMITER}.`);
+	checkArgument(identifications.length === 2 || identifications.length === 3,
+		`The actual voting option should be either two or three identifications concatenated using ${ACTUAL_VOTING_OPTION_DELIMITER}.`);
 
 	identifications.forEach(identification => {
 		checkArgument(0 < identification.length && identification.length <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH,
-			"The length of each actual voting option must be in between 1 and 50.");
+			`The length of each actual voting option must be in between 1 and ${MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}.`);
 		validateXsToken(identification);
 	});
 

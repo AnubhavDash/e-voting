@@ -169,7 +169,7 @@ public class ReturnCodesPayloadsGenerateService {
 
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
 				verificationCardSetId);
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = primesMappingTable.getPTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = primesMappingTable.pTable().stream()
 				.parallel()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
