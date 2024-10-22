@@ -78,6 +78,9 @@ class ExactlyOnceCommandExecutorIT {
 	private String contextId;
 	private String context;
 
+	private static final Runnable PRE_VALIDATION_NO_OP_TASK = () -> {};
+	private static final int TRANSACTION_TIMEOUT = 60;
+
 	@BeforeEach
 	void setup() {
 		correlationId = random.genRandomString(ID_LENGTH, base64Alphabet);
@@ -112,9 +115,11 @@ class ExactlyOnceCommandExecutorIT {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
+				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
 				.setRequestContent(payloadBytes)
 				.setSerializer(Function.identity())
+				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
@@ -135,9 +140,11 @@ class ExactlyOnceCommandExecutorIT {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
+				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
 				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
+				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final CommandId commandId = CommandId.builder()
@@ -176,9 +183,11 @@ class ExactlyOnceCommandExecutorIT {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
+				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
 				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
+				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 		final ImmutableByteArray responseBytes1 = assertDoesNotThrow(() -> processor.process(task));
 
@@ -191,11 +200,13 @@ class ExactlyOnceCommandExecutorIT {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
+				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(() -> {
 					throw new NullPointerException("This should not be thrown.");
 				})
 				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
+				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final ImmutableByteArray responseBytes2 = assertDoesNotThrow(() -> processor.process(throwingTask));
@@ -242,9 +253,11 @@ class ExactlyOnceCommandExecutorIT {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
+				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(firstTask)
 				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
+				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 		final Runnable firstProcess = () -> processor.process(firstExactlyOnceCommand);
 
@@ -258,9 +271,11 @@ class ExactlyOnceCommandExecutorIT {
 				.setCorrelationId(differentCorrelationId)
 				.setContextId(contextId)
 				.setContext(context)
+				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(secondTask)
 				.setRequestContent(testPayloadBytes)
 				.setSerializer(Function.identity())
+				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 		final Runnable secondProcess = () -> processor.process(secondExactlyOnceCommand);
 
@@ -300,9 +315,11 @@ class ExactlyOnceCommandExecutorIT {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
+				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
 				.setRequestContent(payloadBytes)
 				.setSerializer(Function.identity())
+				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final CommandId commandId = CommandId.builder()
@@ -325,9 +342,11 @@ class ExactlyOnceCommandExecutorIT {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
+				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(differentCallable)
 				.setRequestContent(differentMessageBytes)
 				.setSerializer(Function.identity())
+				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> processor.process(differentProcessingInput));

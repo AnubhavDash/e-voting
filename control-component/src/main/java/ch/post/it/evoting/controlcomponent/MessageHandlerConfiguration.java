@@ -160,11 +160,13 @@ public class MessageHandlerConfiguration {
 				MixDecryptOnlineRequestPayload.class,
 				mixDecryptMessagingService::verifySignature,
 				Context.MIXING_TALLY_MIX_DEC_ONLINE,
+				mixDecryptMessagingService::preValidateRequest,
 				mixDecryptMessagingService::generateMixDecryptOnlineResponsePayload,
 				ContextIdExtractor::extract,
 				mixDecryptMessagingService::deserializeRequest,
 				MixDecryptOnlineResponsePayload.class,
-				mixDecryptMessagingService::serializeResponse);
+				mixDecryptMessagingService::serializeResponse,
+				mixDecryptMessagingService.getTransactionTimeout());
 	}
 
 	private MessageHandler.Configuration<ElectionEventContextPayload, ControlComponentPublicKeysPayload> keyGenerationConfiguration() {

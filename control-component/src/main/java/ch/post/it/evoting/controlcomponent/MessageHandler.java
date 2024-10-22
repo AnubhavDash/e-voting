@@ -10,6 +10,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import jakarta.jms.JMSException;
@@ -35,6 +37,7 @@ public class MessageHandler {
 	private final List<Configuration<?, ?>> configurations;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final JmsTemplate jmsTemplate;
+	private final int defaultTransactionTimeout;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -42,10 +45,13 @@ public class MessageHandler {
 	MessageHandler(
 			final List<Configuration<?, ?>> configurations,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final JmsTemplate jmsTemplate) {
+			final JmsTemplate jmsTemplate,
+			@Value("${spring.transaction.default-timeout}")
+			final int defaultTransactionTimeout) {
 		this.configurations = configurations;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.jmsTemplate = jmsTemplate;
+		this.defaultTransactionTimeout = defaultTransactionTimeout;
 	}
 
 	@JmsListener(
@@ -70,17 +76,21 @@ public class MessageHandler {
 
 		final String contextId = configuration.contextIdExtractor().apply(payload);
 		final Context context = configuration.context();
+		final Consumer<T> preValidationTask = configuration.preValidationTask();
 		final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
 		final Function<U, ImmutableByteArray> responseSerializer = configuration.responseSerializer();
+		final int transactionTimeout = configuration.transactionTimeout().orElse(defaultTransactionTimeout);
 
 		// Exactly once process the payload.
 		final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context.toString())
+				.setPreValidationTask(() -> preValidationTask.accept(payload))
 				.setTask(() -> exactlyOnceTask.apply(payload))
 				.setSerializer(responseSerializer)
 				.setRequestContent(messageBody)
+				.setTransactionTimeout(transactionTimeout)
 				.build();
 
 		final ImmutableByteArray responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
@@ -114,11 +124,21 @@ public class MessageHandler {
 			Class<T> requestType,
 			Function<T, Boolean> signatureValidator,
 			Context context,
+			Consumer<T> preValidationTask,
 			Function<T, U> exactlyOnceTask,
 			Function<T, String> contextIdExtractor,
 			Function<ImmutableByteArray, T> requestDeserializer,
 			Class<U> responseType,
-			Function<U, ImmutableByteArray> responseSerializer) {
+			Function<U, ImmutableByteArray> responseSerializer,
+			Optional<Integer> transactionTimeout) {
+
+		public Configuration(final Class<T> requestType, final Function<T, Boolean> signatureValidator, final Context context,
+				final Function<T, U> exactlyOnceTask,
+				final Function<T, String> contextIdExtractor, final Function<ImmutableByteArray, T> requestDeserializer, final Class<U> responseType,
+				final Function<U, ImmutableByteArray> responseSerializer) {
+			this(requestType, signatureValidator, context, ignored -> {}, exactlyOnceTask, contextIdExtractor, requestDeserializer, responseType,
+					responseSerializer, Optional.empty());
+		}
 	}
 
 }

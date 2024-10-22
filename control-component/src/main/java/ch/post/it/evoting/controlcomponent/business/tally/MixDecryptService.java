@@ -86,8 +86,7 @@ class MixDecryptService {
 		this.mixnetInitialCiphertextsService = mixnetInitialCiphertextsService;
 	}
 
-	@Transactional
-	public MixDecryptServiceOutput performMixDecrypt(final String electionEventId, final String ballotBoxId,
+	public void performVerifyMixDecrypt(final String electionEventId, final String ballotBoxId,
 			final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads,
 			final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads) {
 
@@ -124,6 +123,34 @@ class MixDecryptService {
 							+ "The preceding control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotBoxId: {}]",
 					electionEventId, ballotBoxId);
 		}
+	}
+
+	@Transactional
+	public MixDecryptServiceOutput performMixDecrypt(final String electionEventId, final String ballotBoxId,
+			final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads,
+			final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads) {
+
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+		validateIdsCorrectness(electionEventId, ballotBoxId);
+		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
+		checkNotNull(controlComponentShufflePayloads);
+
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		validateConsistency(encryptionGroup, electionEventId, ballotBoxId, controlComponentShufflePayloads);
+
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
+		final PrimesMappingTable primesMappingTable = ballotBoxEntity.getPrimesMappingTable();
+		final int numberOfWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
+
+		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = mixnetInitialCiphertextsService.getMixnetInitialCiphertextsOutput(
+				electionEventId, ballotBoxId);
+
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeysService.getCcmElectionPublicKeys(
+				electionEventId);
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeysService.getElectoralBoardPublicKey(electionEventId);
+
 
 		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptions = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)

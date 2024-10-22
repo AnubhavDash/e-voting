@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.concurrent.Callable;
 import java.util.function.Function;
@@ -15,18 +16,23 @@ public class ExactlyOnceCommand<U> {
 	private final String correlationId;
 	private final String contextId;
 	private final String context;
+	private final Runnable preTask;
 	private final Callable<U> task;
 	private final Function<U, ImmutableByteArray> serializer;
 	private final ImmutableByteArray requestContent;
+	private final int transactionTimeout;
 
-	private ExactlyOnceCommand(final String correlationId, final String contextId, final String context, final Callable<U> task,
-			final Function<U, ImmutableByteArray> serializer, final ImmutableByteArray requestContent) {
+	private ExactlyOnceCommand(final String correlationId, final String contextId, final String context, final Runnable preTask,
+			final Callable<U> task, final Function<U, ImmutableByteArray> serializer, final ImmutableByteArray requestContent,
+			final int transactionTimeout) {
 		this.correlationId = correlationId;
 		this.contextId = contextId;
 		this.context = context;
+		this.preTask = preTask;
 		this.task = task;
 		this.serializer = serializer;
 		this.requestContent = requestContent;
+		this.transactionTimeout = transactionTimeout;
 	}
 
 	public String getCorrelationId() {
@@ -53,14 +59,25 @@ public class ExactlyOnceCommand<U> {
 		return serializer;
 	}
 
+	public Runnable getPreTask() {
+		return preTask;
+	}
+
+	public int getTransactionTimeout() {
+		return transactionTimeout;
+	}
+
 	public static class Builder<U> {
 		private String correlationId;
 		private String contextId;
 		private String context;
+		private Runnable preValidationTask;
 		private Callable<U> task;
 
 		private Function<U, ImmutableByteArray> serializer;
 		private ImmutableByteArray requestContent;
+
+		private int transactionTimeout;
 
 		/**
 		 * Sets the correlation id which is identical for all subtask of a business operation execution.
@@ -105,6 +122,21 @@ public class ExactlyOnceCommand<U> {
 		}
 
 		/**
+		 * Sets the preValidationTask that should be executed before the task to validation it's input.
+		 * <p>
+		 * The preValidationTask is executed before the task and before the creation of the transaction. If the preValidationTask fails, the task will
+		 * not be executed.
+		 * </p>
+		 *
+		 * @param preValidationTask The task to be executed in the ExactlyOnceCommand.
+		 * @return the Builder with the task set.
+		 */
+		public Builder<U> setPreValidationTask(final Runnable preValidationTask) {
+			this.preValidationTask = preValidationTask;
+			return this;
+		}
+
+		/**
 		 * Sets the task that is guaranteed to be successfully processed exactly once. If the task fails, it is guaranteed not to be persisted.
 		 *
 		 * @param task The task to be executed in the ExactlyOnceCommand.
@@ -131,6 +163,11 @@ public class ExactlyOnceCommand<U> {
 			return this;
 		}
 
+		public Builder<U> setTransactionTimeout(final int transactionTimeout) {
+			this.transactionTimeout = transactionTimeout;
+			return this;
+		}
+
 		/**
 		 * Instantiates an ExactlyOnceCommand with the fields set according to the Builder's fields.
 		 *
@@ -141,11 +178,14 @@ public class ExactlyOnceCommand<U> {
 			checkNotNull(correlationId);
 			checkNotNull(contextId);
 			checkNotNull(context);
+			checkNotNull(preValidationTask);
 			checkNotNull(task);
 			checkNotNull(requestContent);
 			checkNotNull(serializer);
+			checkState(transactionTimeout >= -1, "Transaction Timeout must be a non-negative integer or TIMEOUT_DEFAULT");
 
-			return new ExactlyOnceCommand<>(correlationId, contextId, context, task, serializer, requestContent);
+			return new ExactlyOnceCommand<>(correlationId, contextId, context, preValidationTask, task, serializer, requestContent,
+					transactionTimeout);
 		}
 	}
 }

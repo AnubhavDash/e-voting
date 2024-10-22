@@ -68,20 +68,26 @@ class ExactlyOnceCommandTest {
 		final String contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
 		final String context = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final Callable<ImmutableByteArray> callable = () -> ImmutableByteArray.of((byte) 0b0000001);
+		final Runnable preValidationTask = () -> {};
 		final ImmutableByteArray requestContent = ImmutableByteArray.of((byte) 0b0110111);
+		final int transactionTimeout = 60;
 
 		final ExactlyOnceCommand.Builder<ImmutableByteArray> builder = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
+				.setPreValidationTask(preValidationTask)
 				.setRequestContent(requestContent)
-				.setSerializer(Function.identity());
+				.setSerializer(Function.identity())
+				.setTransactionTimeout(transactionTimeout);
 		final ExactlyOnceCommand<ImmutableByteArray> exactlyOnceCommand = assertDoesNotThrow(builder::build);
 		assertEquals(correlationId, exactlyOnceCommand.getCorrelationId());
 		assertEquals(contextId, exactlyOnceCommand.getContextId());
 		assertEquals(context, exactlyOnceCommand.getContext());
 		assertEquals(callable, exactlyOnceCommand.getTask());
+		assertEquals(preValidationTask, exactlyOnceCommand.getPreTask());
 		assertEquals(requestContent, exactlyOnceCommand.getRequestContent());
+		assertEquals(transactionTimeout, exactlyOnceCommand.getTransactionTimeout());
 	}
 }

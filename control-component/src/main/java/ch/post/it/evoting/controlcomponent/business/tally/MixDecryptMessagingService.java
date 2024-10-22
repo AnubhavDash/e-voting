@@ -10,6 +10,7 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,7 @@ public class MixDecryptMessagingService {
 	private final ObjectMapper objectMapper;
 	private final MixDecryptService mixDecryptService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final int mixDecryptTransactionTimeout;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -44,10 +46,29 @@ public class MixDecryptMessagingService {
 	MixDecryptMessagingService(
 			final ObjectMapper objectMapper,
 			final MixDecryptService mixDecryptService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			@Value("${spring.transaction.mixDecrypt-timeout}")
+			final int mixDecryptTransactionTimeout) {
 		this.objectMapper = objectMapper;
 		this.mixDecryptService = mixDecryptService;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.mixDecryptTransactionTimeout = mixDecryptTransactionTimeout;
+	}
+
+	public void preValidateRequest(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
+		checkNotNull(mixDecryptOnlineRequestPayload);
+
+		checkState(mixDecryptOnlineRequestPayload.nodeId() == nodeId,
+				"The payload is not intended for the current control component. [nodeId: {}, payloadNodeId: {}]", nodeId,
+				mixDecryptOnlineRequestPayload.nodeId());
+
+		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
+		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
+
+		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixDecryptOnlineRequestPayload.controlComponentVotesHashPayloads();
+		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
+
+		mixDecryptService.performVerifyMixDecrypt(electionEventId, ballotBoxId, controlComponentVotesHashPayloads, controlComponentShufflePayloads);
 	}
 
 	@Transactional
@@ -160,6 +181,13 @@ public class MixDecryptMessagingService {
 		});
 
 		return true;
+	}
+
+	/**
+	 * @return the transaction timeout for the mix decrypt transaction.
+	 */
+	public Optional<Integer> getTransactionTimeout() {
+		return Optional.of(mixDecryptTransactionTimeout);
 	}
 
 	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {

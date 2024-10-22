@@ -25,7 +25,8 @@ spring:
           batch_size: 1000
           batch_versioned_data: true
   transaction:
-    default-timeout: 600
+    default-timeout: 600 # 10 minutes
+    mixDecrypt-timeout: 10800 # 3 hours
 
   # ActiveMQ Artemis
   jms:
