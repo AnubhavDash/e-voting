@@ -21,6 +21,7 @@ import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -125,7 +126,7 @@ public class GenEncLongCodeSharesAlgorithm {
 					final ElGamalMultiRecipientCiphertext c_pCC_id = c_pCC.get(id);
 					final ElGamalMultiRecipientCiphertext c_expPCC_j_id = c_pCC_id.getCiphertextExponentiation(k_j_id);
 
-					final ImmutableList<String> i_aux = ImmutableList.of(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
+					final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
 
 					final GroupVector<GqElement, GqGroup> g_c_pCC_id = Streams.concat(Stream.of(g), c_pCC_id.stream()).collect(toGroupVector());
 					final GroupVector<GqElement, GqGroup> k_j_id_c_expPCC_j_id = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream())

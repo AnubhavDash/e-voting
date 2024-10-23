@@ -23,6 +23,7 @@ import org.junit.jupiter.api.TestInstance;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -203,7 +204,7 @@ class SetupTallyEBAlgorithmTest {
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = elGamalMultiRecipientKeyPair.getPrivateKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = elGamalMultiRecipientKeyPair.getPublicKey();
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
-		final ImmutableList<String> i_aux = ImmutableList.of(hContext, SETUP_TALLY_CCM, integerToString(nodeId));
+		final AuxiliaryInformation i_aux = AuxiliaryInformation.of(hContext, SETUP_TALLY_CCM, integerToString(nodeId));
 
 		return IntStream.range(0, deltaMax).mapToObj(i -> {
 			final ZqElement EL_sk_j_i = EL_sk_j.get(i);

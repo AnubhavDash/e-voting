@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -36,14 +37,16 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 public class DecryptPCCAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final GetHashContextAlgorithm getHashContextAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
-	public DecryptPCCAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof, final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
-			final GetHashContextAlgorithm getHashContextAlgorithm) {
+	public DecryptPCCAlgorithm(
+			final ZeroKnowledgeProof zeroKnowledgeProof,
+			final GetHashContextAlgorithm getHashContextAlgorithm,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.getHashContextAlgorithm = getHashContextAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
@@ -111,13 +114,13 @@ public class DecryptPCCAlgorithm {
 			final GqElement Phi_1_0_k_id = E1_tilde.get(0);
 			final GqElement gamma_1 = E1.getGamma();
 			final GqElement gamma_2 = E2.getGamma();
-			final ImmutableList<String> i_aux = Streams.concat(
+			final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
 					Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 					Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
 					Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 					Stream.of(integerToString(BigInteger.valueOf(k)))
-			).collect(toImmutableList());
+			).collect(toImmutableList()));
 
 			final ElGamalMultiRecipientPublicKey pk_CCR_k = pk_CCR_j_hat.get(index);
 

@@ -69,6 +69,7 @@ import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysServi
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -573,7 +574,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
-		final ImmutableList<String> iAux = Streams.concat(
+		final AuxiliaryInformation iAux = AuxiliaryInformation.from(Streams.concat(
 				Stream.of("CreateVote"),
 				Stream.of(electionEventId),
 				Stream.of(verificationCardId),
@@ -585,7 +586,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 				v_tilde.stream(),
 				Stream.of("SemanticInformation"),
 				sigma.stream()
-		).collect(toImmutableList());
+		).collect(toImmutableList()));
 
 		final ExponentiationProof piExp = zkp.genExponentiationProof(
 				GroupVector.from(ImmutableList.of(gqGroup.getGenerator(), e1.getGamma(), e1.getPhis().getFirst())),

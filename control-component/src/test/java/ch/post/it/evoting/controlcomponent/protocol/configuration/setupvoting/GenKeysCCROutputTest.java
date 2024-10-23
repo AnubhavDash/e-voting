@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -50,14 +50,14 @@ class GenKeysCCROutputTest {
 	private static ZqElement generationSecretKey;
 	private static ElGamalMultiRecipientKeyPair keyPair;
 	private static GroupVector<SchnorrProof, ZqGroup> schnorrProofs;
-	private static ImmutableList<String> i_aux;
+	private static AuxiliaryInformation i_aux;
 
 	@BeforeAll
 	static void setUpAll() {
 		zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		encryptionGroup = GroupTestData.getLargeGqGroup();
 		keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, PSI_MAX, random);
-		i_aux = ImmutableList.of(ELECTION_EVENT_ID, "GenKeyCCR", integerToString(NODE_ID));
+		i_aux = AuxiliaryInformation.of(ELECTION_EVENT_ID, "GenKeyCCR", integerToString(NODE_ID));
 		schnorrProofs = IntStream.range(0, keyPair.size())
 				.mapToObj(i -> {
 					final ZqElement EL_sk_j_i = keyPair.getPrivateKey().get(i);

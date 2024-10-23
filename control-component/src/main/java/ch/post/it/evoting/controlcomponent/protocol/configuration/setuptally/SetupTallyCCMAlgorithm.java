@@ -12,7 +12,7 @@ import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -37,7 +37,8 @@ public class SetupTallyCCMAlgorithm {
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm;
 
-	public SetupTallyCCMAlgorithm(final Random random,
+	public SetupTallyCCMAlgorithm(
+			final Random random,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm) {
 		this.random = random;
@@ -68,7 +69,7 @@ public class SetupTallyCCMAlgorithm {
 
 		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = genKeyPair(p_q_g, delta_max, random);
 
-		final ImmutableList<String> i_aux = ImmutableList.of(hContext, "SetupTallyCCM", integerToString(j));
+		final AuxiliaryInformation i_aux = AuxiliaryInformation.of(hContext, "SetupTallyCCM", integerToString(j));
 
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = EL_pk_j_EL_sk_j.getPrivateKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_j_EL_sk_j.getPublicKey();

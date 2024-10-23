@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -105,7 +105,7 @@ public class MixDecOnlineAlgorithm {
 				Streams.concat(EL_pk_vector.subList(j - 1, EL_pk_vector.size()).stream(), Stream.of(EB_pk))
 						.collect(GroupVector.toGroupVector()));
 
-		final ImmutableList<String> i_aux = ImmutableList.of(ee, bb, "MixDecOnline", integerToString(j));
+		final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ee, bb, "MixDecOnline", integerToString(j));
 
 		final VerifiableShuffle c_mix_j_pi_mix_j = mixnet.genVerifiableShuffle(c_dec_j_minus_one, EL_pk_bar);
 

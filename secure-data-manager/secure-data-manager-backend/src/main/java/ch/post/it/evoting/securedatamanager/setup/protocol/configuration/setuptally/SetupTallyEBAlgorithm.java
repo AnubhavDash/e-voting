@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -122,7 +123,7 @@ public class SetupTallyEBAlgorithm {
 		// Operation.
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
 
-		final ImmutableList<String> i_aux_CCM = ImmutableList.of(hContext, "SetupTallyCCM");
+		final AuxiliaryInformation i_aux_CCM = AuxiliaryInformation.of(hContext, "SetupTallyCCM");
 
 		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
 				delta_max);
@@ -131,7 +132,7 @@ public class SetupTallyEBAlgorithm {
 
 		checkState(VerifSch, "The CCM Schnorr proofs are invalid.");
 
-		final ImmutableList<String> i_aux_EB = ImmutableList.of(hContext, "SetupTallyEB", integerToString(1));
+		final AuxiliaryInformation i_aux_EB = AuxiliaryInformation.of(hContext, "SetupTallyEB", integerToString(1));
 
 		final List<GqElement> EB_pk_elements = new ArrayList<>();
 		final List<SchnorrProof> pi_EB_elements = new ArrayList<>();

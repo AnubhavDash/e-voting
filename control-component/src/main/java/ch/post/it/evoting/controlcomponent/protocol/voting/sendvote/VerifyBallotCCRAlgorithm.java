@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -107,11 +107,11 @@ public class VerifyBallotCCRAlgorithm {
 
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(one_vector, GqElement::multiply);
 
-		final ImmutableList<String> i_aux = Streams.concat(
+		final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
 				Stream.of("CreateVote", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 				Stream.of(integerToString(E1.getGamma().getValue())), E1.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
 				Stream.of(integerToString(E2.getGamma().getValue())), E2.getPhis().stream().map(Phi_2_i -> integerToString(Phi_2_i.getValue()))
-		).collect(toImmutableList());
+		).collect(toImmutableList()));
 
 		final GqElement g = p_q_g.getGenerator();
 		final GqElement gamma_1 = E1.getGamma();

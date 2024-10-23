@@ -70,7 +70,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void init() {
-		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, primesMappingTableAlgorithms, getHashContextAlgorithm);
+		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, getHashContextAlgorithm, primesMappingTableAlgorithms);
 
 		doReturn(PSI).when(primesMappingTableAlgorithms).getPsi(any());
 		doReturn(1).when(primesMappingTableAlgorithms).getDelta(any());

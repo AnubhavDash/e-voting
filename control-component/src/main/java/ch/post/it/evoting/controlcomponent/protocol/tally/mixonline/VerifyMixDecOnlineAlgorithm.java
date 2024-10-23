@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -108,7 +109,7 @@ public class VerifyMixDecOnlineAlgorithm {
 		final ShuffleArgument pi_mix_1 = c_mix_pi_mix_vector.get(0).shuffleArgument();
 		final boolean shuffleVerif_1 = mixnet.verifyShuffle(c_init_j, c_mix_1, pi_mix_1, EL_pk).isVerified();
 
-		final ImmutableList<String> i_aux_1 = ImmutableList.of(ee, bb, MIX_DEC_ONLINE, integerToString(1));
+		final AuxiliaryInformation i_aux_1 = AuxiliaryInformation.of(ee, bb, MIX_DEC_ONLINE, integerToString(1));
 
 		final ElGamalMultiRecipientPublicKey EL_pk_1 = EL_pk_vector.get(0);
 		final VerifiableDecryptions c_dec_1_pi_dec_1 = c_dec_pi_dec_vector.get(0);
@@ -130,7 +131,7 @@ public class VerifyMixDecOnlineAlgorithm {
 					final ShuffleArgument pi_mix_k = c_mix_pi_mix_vector.get(k).shuffleArgument();
 					final boolean shuffleVerif_k = mixnet.verifyShuffle(c_dec_k_minus_one, c_mix_k, pi_mix_k, EL_pk_bar).isVerified();
 
-					final ImmutableList<String> i_aux_k = ImmutableList.of(ee, bb, MIX_DEC_ONLINE, integerToString(k + 1));
+					final AuxiliaryInformation i_aux_k = AuxiliaryInformation.of(ee, bb, MIX_DEC_ONLINE, integerToString(k + 1));
 
 					final ElGamalMultiRecipientPublicKey EL_pk_k = EL_pk_vector.get(k);
 					final VerifiableDecryptions c_dec_k_pi_dec_k = c_dec_pi_dec_vector.get(k);

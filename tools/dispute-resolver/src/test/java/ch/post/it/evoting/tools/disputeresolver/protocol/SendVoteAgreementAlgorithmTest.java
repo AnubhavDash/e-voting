@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -267,7 +268,7 @@ class SendVoteAgreementAlgorithmTest {
 			final String hashContext = getHashContextAlgorithm.getHashContext(context.getEncryptionGroup(), context.getElectionEventId(),
 					context.getVerificationCardSetId(), context.getPrimesMappingTable(), context.getElectionPublicKey(),
 					context.getChoiceReturnCodesEncryptionPublicKey());
-			final ImmutableList<String> auxialiaryInformation = Streams.concat(
+			final AuxiliaryInformation auxialiaryInformation = AuxiliaryInformation.from(Streams.concat(
 					Stream.of("PartialDecryptPCC", context.getVerificationCardId(), hashContext),
 					Stream.of(integerToString(encryptedVote.getGamma().getValue())),
 					encryptedVote.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
@@ -276,7 +277,7 @@ class SendVoteAgreementAlgorithmTest {
 					Stream.of(integerToString(encryptedPartialChoiceReturnCodes.getGamma().getValue())),
 					encryptedPartialChoiceReturnCodes.getPhis().stream().map(k -> integerToString(k.getValue())),
 					Stream.of(integerToString(BigInteger.valueOf(j)))
-			).collect(toImmutableList());
+			).collect(toImmutableList()));
 
 			return IntStream.range(0, numberOfSelections).mapToObj(i -> {
 				final ZqElement exponent = ccrChoiceReturnCodesEncryptionKeyPairs.get(j - 1).getPrivateKey().get(i);

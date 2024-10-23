@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -117,13 +118,13 @@ public class PartialDecryptPCCAlgorithm {
 				"The partial Choice Return Codes have already been partially decrypted.");
 
 		// Operation.
-		final ImmutableList<String> i_aux = Streams.concat(
+		final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
 				Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 				Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
 				Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 				Stream.of(integerToString(BigInteger.valueOf(j)))
-		).collect(toImmutableList());
+		).collect(toImmutableList()));
 
 		record VerifiablePartialDecryptPCC(GqElement d_i_j, ExponentiationProof pi) {
 		}

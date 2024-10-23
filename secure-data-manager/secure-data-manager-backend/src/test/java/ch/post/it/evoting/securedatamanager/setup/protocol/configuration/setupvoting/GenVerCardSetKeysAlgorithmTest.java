@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -81,7 +82,7 @@ class GenVerCardSetKeysAlgorithmTest {
 		ccrSchnorrProofs = IntStream.range(0, ccrKeyPairs.size())
 				.mapToObj(j -> {
 					final ElGamalMultiRecipientKeyPair CCRKeyPair = ccrKeyPairs.get(j);
-					final ImmutableList<String> i_aux = ImmutableList.of(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j + 1));
+					final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j + 1));
 					return IntStream.range(0, CCRKeyPair.size())
 							.parallel()
 							.mapToObj(i -> {
@@ -220,7 +221,7 @@ class GenVerCardSetKeysAlgorithmTest {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> tooFewElementsProofs = IntStream.range(0, ccrKeyPairs.size())
 				.mapToObj(j -> {
 					final ElGamalMultiRecipientKeyPair CCRKeyPair = ccrKeyPairs.get(j);
-					final ImmutableList<String> i_aux = ImmutableList.of(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j));
+					final AuxiliaryInformation i_aux = AuxiliaryInformation.of(ELECTION_EVENT_ID, "GenKeysCCR", integerToString(j));
 					return IntStream.range(0, PSI_INF - 1)
 							.parallel()
 							.mapToObj(i -> {

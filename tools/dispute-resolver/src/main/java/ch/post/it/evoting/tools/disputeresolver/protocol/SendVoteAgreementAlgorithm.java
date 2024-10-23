@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -102,13 +102,13 @@ public class SendVoteAgreementAlgorithm {
 					final GqElement Phi_1_0_k_id = E1_tilde.get(0);
 					final GqElement gamma_1 = E1.getGamma();
 					final GqElement gamma_2 = E2.getGamma();
-					final ImmutableList<String> i_aux = Streams.concat(
+					final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
 							Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 							Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 							Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
 							Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 							Stream.of(integerToString(BigInteger.valueOf((long) j + 1))) // due to zero-indexing.
-					).collect(toImmutableList());
+					).collect(toImmutableList()));
 
 					final ElGamalMultiRecipientPublicKey pk_CCR_j = pk_CCR_vector.get(j);
 
