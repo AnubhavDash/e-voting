@@ -125,9 +125,7 @@ public class VerificationCardSetService {
 	public ImmutableList<String> getLongVoteCastReturnCodesAllowList(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		return lvccAllowListEntryService.getLongVoteCastReturnCodeEntities(verificationCardSetId).stream()
-				.map(LVCCAllowListEntryEntity::getLongVoteCastReturnCode)
-				.collect(toImmutableList());
+		return lvccAllowListEntryService.getLongVoteCastReturnCodes(verificationCardSetId);
 	}
 
 	public ImmutableList<VerificationCardSetEntity> findAllByElectionEventId(final String electionEventId) {

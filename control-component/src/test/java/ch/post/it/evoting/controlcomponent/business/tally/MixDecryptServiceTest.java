@@ -36,7 +36,7 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -56,7 +56,7 @@ class MixDecryptServiceTest {
 	@Mock
 	private BallotBoxService ballotBoxService;
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
-	private ElectionContextService electionContextService;
+	private ElectionEventContextService electionEventContextService;
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private SetupComponentPublicKeysService setupComponentPublicKeysService;
 	@InjectMocks
@@ -80,7 +80,7 @@ class MixDecryptServiceTest {
 
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 			when(ballotBoxService.getBallotBoxByBallotBoxId(anyString())).thenReturn(ballotBoxEntity);
-			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
+			when(electionEventContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
 		}
 
 		@Test

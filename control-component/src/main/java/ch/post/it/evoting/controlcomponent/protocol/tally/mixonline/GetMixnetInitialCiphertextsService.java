@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -38,17 +38,17 @@ public class GetMixnetInitialCiphertextsService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GetMixnetInitialCiphertextsService.class);
 
 	private final BallotBoxService ballotBoxService;
-	private final ElectionContextService electionContextService;
+	private final ElectionEventContextService electionEventContextService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 
 	public GetMixnetInitialCiphertextsService(
 			final BallotBoxService ballotBoxService,
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm) {
 		this.ballotBoxService = ballotBoxService;
-		this.electionContextService = electionContextService;
+		this.electionEventContextService = electionEventContextService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
 	}
@@ -97,7 +97,7 @@ public class GetMixnetInitialCiphertextsService {
 			final Supplier<LocalDateTime> now) {
 
 		final LocalDateTime currentTime = now.get();
-		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionEndTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
 
 		final boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
 

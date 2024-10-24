@@ -7,10 +7,12 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 
+@Repository
 @Transactional(readOnly = true)
 public interface VerificationCardRepository extends CrudRepository<VerificationCardEntity, Long> {
 

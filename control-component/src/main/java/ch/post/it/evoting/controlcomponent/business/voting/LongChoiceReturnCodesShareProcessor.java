@@ -120,6 +120,7 @@ public class LongChoiceReturnCodesShareProcessor {
 	@Transactional
 	public ControlComponentLCCSharePayload generateControlComponentLCCSharePayload(
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
+
 		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 

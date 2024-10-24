@@ -25,16 +25,16 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
 @Service
-public class ElectionContextService {
+public class ElectionEventContextService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionContextService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextService.class);
 
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventService electionEventService;
 	private final ElectionContextRepository electionContextRepository;
 	private final VerificationCardSetService verificationCardSetService;
 
-	public ElectionContextService(
+	public ElectionEventContextService(
 			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
 			final ElectionContextRepository electionContextRepository,

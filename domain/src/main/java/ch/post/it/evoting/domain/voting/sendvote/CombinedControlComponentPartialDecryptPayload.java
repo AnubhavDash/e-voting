@@ -9,6 +9,11 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
+/**
+ * Payload containing the exponentiated gammas and corresponding exponentiation proofs of all control components.
+ *
+ * @param controlComponentPartialDecryptPayloads the list of control component partial decrypt payloads.
+ */
 public record CombinedControlComponentPartialDecryptPayload(
 		ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -67,10 +68,12 @@ public class LVCCAllowListEntryService {
 				castReturnCodeEntities.get(0).getVerificationCardSetEntity().getVerificationCardSetId());
 	}
 
-	public ImmutableList<LVCCAllowListEntryEntity> getLongVoteCastReturnCodeEntities(final String verificationCardSetId) {
+	public ImmutableList<String> getLongVoteCastReturnCodes(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		return ImmutableList.from(lvccAllowListEntryRepository.findAllByVerificationCardSetId(verificationCardSetId));
+		return lvccAllowListEntryRepository.findAllByVerificationCardSetId(verificationCardSetId).stream()
+				.map(LVCCAllowListEntryEntity::getLongVoteCastReturnCode)
+				.collect(toImmutableList());
 	}
 
 	public boolean exists(final String verificationCardSetId, final String longVoteCastReturnCode) {

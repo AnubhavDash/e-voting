@@ -32,7 +32,7 @@ import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
@@ -75,7 +75,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 			@Autowired
 			final ElectionEventStateService electionEventStateService,
 			@Autowired
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
@@ -95,7 +95,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
 
 		// Save election event context.
-		electionContextService.save(electionEventContext);
+		electionEventContextService.save(electionEventContext);
 
 		// Create CCRj election keys.
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));

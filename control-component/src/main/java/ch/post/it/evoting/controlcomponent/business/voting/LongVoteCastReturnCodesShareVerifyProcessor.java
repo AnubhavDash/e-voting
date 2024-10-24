@@ -27,6 +27,7 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.VerifyLVCCHashService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.service.HashedLVCCSharesService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -52,6 +53,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	private final ObjectMapper objectMapper;
 	private final ElectionEventService electionEventService;
 	private final VerifyLVCCHashService verifyLVCCHashService;
+	private final HashedLVCCSharesService hashedLVCCSharesService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final IdentifierValidationService identifierValidationService;
@@ -65,6 +67,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 			final ObjectMapper objectMapper,
 			final ElectionEventService electionEventService,
 			final VerifyLVCCHashService verifyLVCCHashService,
+			final HashedLVCCSharesService hashedLVCCSharesService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final IdentifierValidationService identifierValidationService,
@@ -73,6 +76,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		this.objectMapper = objectMapper;
 		this.electionEventService = electionEventService;
 		this.verifyLVCCHashService = verifyLVCCHashService;
+		this.hashedLVCCSharesService = hashedLVCCSharesService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
 		this.identifierValidationService = identifierValidationService;
@@ -155,6 +159,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(
 			final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloads.get(0);
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
 		final String electionEventId = contextIds.electionEventId();
@@ -171,6 +176,9 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		LOGGER.info("VerifyLVCCHash algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
 		final String verificationCardId = contextIds.verificationCardId();
+		hashedLVCCSharesService.save(verificationCardId, controlComponenthlVCCPayloads);
+		LOGGER.debug("Saved hashed Long Vote Cast Return Codes Shares. [contextIds: {}]", contextIds);
+
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final ConfirmationKey confirmationKey = controlComponenthlVCCPayload.getConfirmationKey();
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload;

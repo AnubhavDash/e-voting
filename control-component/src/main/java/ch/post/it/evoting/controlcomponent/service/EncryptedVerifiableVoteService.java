@@ -110,6 +110,7 @@ public class EncryptedVerifiableVoteService {
 		return deserializeEncryptedVerifiableVote(encryptedVerifiableVoteEntity, encryptionGroup);
 	}
 
+	@Transactional // Required due to the lazy loading of entities.
 	public ImmutableList<EncryptedVerifiableVote> getConfirmedVotes(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 

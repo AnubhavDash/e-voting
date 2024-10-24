@@ -43,7 +43,7 @@ import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
@@ -91,7 +91,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 	private VerificationCardService verificationCardService;
 
 	@Autowired
-	private ElectionContextService electionContextService;
+	private ElectionEventContextService electionEventContextService;
 
 	@Autowired
 	private ElectionEventStateService electionEventStateService;
@@ -123,7 +123,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
 
 		// Save election event context.
-		electionContextService.save(electionEventContext);
+		electionEventContextService.save(electionEventContext);
 
 		// Create verification card.
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);

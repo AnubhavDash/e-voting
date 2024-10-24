@@ -29,7 +29,7 @@ import ch.post.it.evoting.controlcomponent.domain.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareOutput;
 import ch.post.it.evoting.controlcomponent.repository.LongVoteCastReturnCodesShareRepository;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -52,7 +52,7 @@ public class LongVoteCastReturnCodesShareService {
 	private final ElectionEventService electionEventService;
 	private final ObjectMapper objectMapper;
 	private final BallotBoxService ballotBoxService;
-	private final ElectionContextService electionContextService;
+	private final ElectionEventContextService electionEventContextService;
 
 	public LongVoteCastReturnCodesShareService(
 			final LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository,
@@ -60,13 +60,13 @@ public class LongVoteCastReturnCodesShareService {
 			final ElectionEventService electionEventService,
 			final ObjectMapper objectMapper,
 			final BallotBoxService ballotBoxService,
-			final ElectionContextService electionContextService) {
+			final ElectionEventContextService electionEventContextService) {
 		this.longVoteCastReturnCodesShareRepository = longVoteCastReturnCodesShareRepository;
 		this.verificationCardService = verificationCardService;
 		this.electionEventService = electionEventService;
 		this.objectMapper = objectMapper;
 		this.ballotBoxService = ballotBoxService;
-		this.electionContextService = electionContextService;
+		this.electionEventContextService = electionEventContextService;
 	}
 
 	@Transactional // Required otherwise foreign entity is detached during the save operation.
@@ -155,8 +155,8 @@ public class LongVoteCastReturnCodesShareService {
 		validateUUID(verificationCardId);
 		checkNotNull(now);
 
-		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
-		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionStartTime = electionEventContextService.getElectionEventStartTime(electionEventId);
+		final LocalDateTime electionEndTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
 		final LocalDateTime currentTime = now.get();
 
 		final String verificationCardSetId = verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity()

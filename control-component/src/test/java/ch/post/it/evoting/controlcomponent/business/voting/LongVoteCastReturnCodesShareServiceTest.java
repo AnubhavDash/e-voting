@@ -30,7 +30,7 @@ import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -43,7 +43,7 @@ class LongVoteCastReturnCodesShareServiceTest {
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private VerificationCardService verificationCardService;
 	@Mock
-	private ElectionContextService electionContextService;
+	private ElectionEventContextService electionEventContextService;
 	@Mock
 	private BallotBoxService ballotBoxService;
 	@InjectMocks
@@ -66,8 +66,8 @@ class LongVoteCastReturnCodesShareServiceTest {
 			electionEndTime = currentTime.plusSeconds(GRACE_PERIOD);
 			ballotBoxEntity = mock(BallotBoxEntity.class);
 
-			when(electionContextService.getElectionEventStartTime(anyString())).thenReturn(electionStartTime);
-			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
+			when(electionEventContextService.getElectionEventStartTime(anyString())).thenReturn(electionStartTime);
+			when(electionEventContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
 			when(ballotBoxService.getBallotBoxByVerificationCardSetId(anyString())).thenReturn(ballotBoxEntity);
 
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()

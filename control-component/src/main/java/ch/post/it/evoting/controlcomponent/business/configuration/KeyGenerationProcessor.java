@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -42,7 +42,7 @@ public class KeyGenerationProcessor {
 	private final ObjectMapper objectMapper;
 	private final KeyGenerationService keyGenerationService;
 	private final ElectionEventService electionEventService;
-	private final ElectionContextService electionContextService;
+	private final ElectionEventContextService electionEventContextService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Value("${nodeID}")
@@ -51,12 +51,12 @@ public class KeyGenerationProcessor {
 	KeyGenerationProcessor(final ObjectMapper objectMapper,
 			final KeyGenerationService keyGenerationService,
 			final ElectionEventService electionEventService,
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.keyGenerationService = keyGenerationService;
 		this.electionEventService = electionEventService;
-		this.electionContextService = electionContextService;
+		this.electionEventContextService = electionEventContextService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
@@ -75,7 +75,7 @@ public class KeyGenerationProcessor {
 		LOGGER.info("Saved encryption parameters. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		// Save the election event context.
-		electionContextService.save(electionEventContext);
+		electionEventContextService.save(electionEventContext);
 		LOGGER.info("Saved election event context. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		// Generate ccrj and ccmj keys.

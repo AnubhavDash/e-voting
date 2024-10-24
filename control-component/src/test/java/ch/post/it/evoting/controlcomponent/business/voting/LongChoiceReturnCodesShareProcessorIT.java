@@ -60,7 +60,7 @@ import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecry
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCInput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCOutput;
 import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
@@ -165,7 +165,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 	@Autowired
 	private VerificationCardStateService verificationCardStateService;
 	@Autowired
-	private ElectionContextService electionContextService;
+	private ElectionEventContextService electionEventContextService;
 	@Autowired
 	private EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	@Autowired
@@ -370,7 +370,7 @@ class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
 
 		// Save election event context.
-		electionContextService.save(electionEventContext);
+		electionEventContextService.save(electionEventContext);
 
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		final VerificationData verificationData = genPcc(random, numberOfVoters, encodedVotingOptions, primesMappingTable, electionEventId);

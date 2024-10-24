@@ -30,7 +30,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -49,7 +49,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.G
 @DisplayName("getMixnetInitialCiphertexts called with")
 class GetMixnetInitialCiphertextsServiceTest {
 
-	private static final ElectionContextService electionContextService = mock(ElectionContextService.class);
+	private static final ElectionEventContextService electionEventContextService = mock(ElectionEventContextService.class);
 	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 	private static GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
@@ -66,7 +66,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 		final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(createHash(),
 				createBase64(), createElGamal());
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
-		getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(ballotBoxService, electionContextService,
+		getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(ballotBoxService, electionEventContextService,
 				primesMappingTableAlgorithms, getMixnetInitialCiphertextsAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
@@ -101,7 +101,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		when(electionContextService.getElectionEventFinishTime(electionEventId))
+		when(electionEventContextService.getElectionEventFinishTime(electionEventId))
 				.thenReturn(LocalDateTime.now().minusSeconds(20 + ballotBoxEntity.getGracePeriod()));
 	}
 
@@ -141,7 +141,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 				.build();
 
 		final LocalDateTime electionEndTime = LocalDateTime.now().plusDays(10);
-		when(electionContextService.getElectionEventFinishTime(electionEventId)).thenReturn(electionEndTime);
+		when(electionEventContextService.getElectionEventFinishTime(electionEventId)).thenReturn(electionEndTime);
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(encryptionGroup, electionEventId, nonTestBallotBoxEntity,

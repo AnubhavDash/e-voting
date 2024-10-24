@@ -21,7 +21,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -40,7 +40,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 	public static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListProcessor.class);
 
 	private final ObjectMapper objectMapper;
-	private final ElectionContextService electionContextService;
+	private final ElectionEventContextService electionEventContextService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final VerificationCardSetService verificationCardSetService;
@@ -50,12 +50,12 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 	public LongVoteCastReturnCodesAllowListProcessor(
 			final ObjectMapper objectMapper,
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final VerificationCardSetService verificationCardSetService) {
 		this.objectMapper = objectMapper;
-		this.electionContextService = electionContextService;
+		this.electionEventContextService = electionEventContextService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
 		this.verificationCardSetService = verificationCardSetService;
@@ -74,7 +74,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 				nodeId, expectedState, electionEventState);
 
 		// Verify election event is not over.
-		final LocalDateTime electionEventFinishTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionEventFinishTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
 		checkState(LocalDateTime.now().isBefore(electionEventFinishTime), "The election event is over. [electionEventId: %s, nodeId: %s]",
 				electionEventId, nodeId);
 

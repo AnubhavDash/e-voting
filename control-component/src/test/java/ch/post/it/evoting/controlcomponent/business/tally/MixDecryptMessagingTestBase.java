@@ -24,7 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.MixnetInitialCiphertextsService;
@@ -95,7 +95,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			@Autowired
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			@Autowired
@@ -113,7 +113,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 		LOGGER.info("Election event saved.");
 
 		// Save election context
-		electionContextService.save(electionEventContext);
+		electionEventContextService.save(electionEventContext);
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 		LOGGER.info("Election event context and public keys saved.");
 

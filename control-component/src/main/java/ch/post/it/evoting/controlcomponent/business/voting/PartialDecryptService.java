@@ -23,7 +23,7 @@ import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecry
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.VerifyBallotCCRService;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
@@ -52,7 +52,7 @@ public class PartialDecryptService {
 	private final VerificationCardService verificationCardService;
 	private final IdentifierValidationService identifierValidationService;
 	private final PartialDecryptPCCService partialDecryptPCCService;
-	private final ElectionContextService electionContextService;
+	private final ElectionEventContextService electionEventContextService;
 	private final ElectionEventService electionEventService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final BallotBoxService ballotBoxService;
@@ -66,7 +66,7 @@ public class PartialDecryptService {
 			final VerificationCardService verificationCardService,
 			final IdentifierValidationService identifierValidationService,
 			final PartialDecryptPCCService partialDecryptPCCService,
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			final ElectionEventService electionEventService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final BallotBoxService ballotBoxService,
@@ -75,7 +75,7 @@ public class PartialDecryptService {
 		this.verificationCardService = verificationCardService;
 		this.identifierValidationService = identifierValidationService;
 		this.partialDecryptPCCService = partialDecryptPCCService;
-		this.electionContextService = electionContextService;
+		this.electionEventContextService = electionEventContextService;
 		this.electionEventService = electionEventService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.ballotBoxService = ballotBoxService;
@@ -147,8 +147,8 @@ public class PartialDecryptService {
 		checkNotNull(now);
 		checkNotNull(ballotBox);
 
-		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
-		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionStartTime = electionEventContextService.getElectionEventStartTime(electionEventId);
+		final LocalDateTime electionEndTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
 		final LocalDateTime currentTime = now.get();
 
 		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);

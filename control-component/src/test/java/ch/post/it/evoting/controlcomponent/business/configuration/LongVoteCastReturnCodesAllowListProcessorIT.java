@@ -32,7 +32,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.repository.KeystoreRepository;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -71,7 +71,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 			@Autowired
 			final KeystoreRepository repository,
 			@Autowired
-			final ElectionContextService electionContextService) throws SignatureException, IOException {
+			final ElectionEventContextService electionEventContextService) throws SignatureException, IOException {
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
@@ -82,7 +82,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 		electionEventService.save(electionEventId, gqGroup);
 
 		// Save election event context.
-		electionContextService.save(electionEventContext);
+		electionEventContextService.save(electionEventContext);
 
 		// Request payload.
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();

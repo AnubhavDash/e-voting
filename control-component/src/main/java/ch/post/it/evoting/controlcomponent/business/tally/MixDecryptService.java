@@ -28,7 +28,7 @@ import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.MixDecOnline
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.MixDecOnlineService;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.MixnetInitialCiphertextsService;
@@ -54,7 +54,7 @@ class MixDecryptService {
 
 	private final ElectionEventService electionEventService;
 	private final BallotBoxService ballotBoxService;
-	private final ElectionContextService electionContextService;
+	private final ElectionEventContextService electionEventContextService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final MixDecOnlineService mixDecOnlineService;
 	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
@@ -68,7 +68,7 @@ class MixDecryptService {
 	MixDecryptService(
 			final ElectionEventService electionEventService,
 			final BallotBoxService ballotBoxService,
-			final ElectionContextService electionContextService,
+			final ElectionEventContextService electionEventContextService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final MixDecOnlineService mixDecOnlineService,
 			final VerifyMixDecOnlineService verifyMixDecOnlineService,
@@ -77,7 +77,7 @@ class MixDecryptService {
 			final MixnetInitialCiphertextsService mixnetInitialCiphertextsService) {
 		this.electionEventService = electionEventService;
 		this.ballotBoxService = ballotBoxService;
-		this.electionContextService = electionContextService;
+		this.electionEventContextService = electionEventContextService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.mixDecOnlineService = mixDecOnlineService;
 		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
@@ -226,7 +226,7 @@ class MixDecryptService {
 		checkNotNull(now);
 
 		final LocalDateTime currentTime = now.get();
-		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final LocalDateTime electionEndTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId);
 
 		final boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));

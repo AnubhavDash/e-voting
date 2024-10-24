@@ -40,11 +40,11 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 
 @DisplayName("ElectionContextServiceTest")
-class ElectionContextServiceTest {
+class ElectionEventContextServiceTest {
 
 	private static final ElectionContextRepository electionContextRepository = mock(ElectionContextRepository.class);
 
-	private static ElectionContextService electionContextService;
+	private static ElectionEventContextService electionEventContextService;
 	private static ElectionEventContext electionEventContext;
 
 	@BeforeAll
@@ -119,17 +119,18 @@ class ElectionContextServiceTest {
 		when(electionEventService.getElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 		when(electionEventService.getEncryptionGroup(any())).thenReturn(encryptionGroup);
 
-		electionContextService = new ElectionContextService(ballotBoxService, electionEventService, electionContextRepository,
+		electionEventContextService = new ElectionEventContextService(ballotBoxService, electionEventService, electionContextRepository,
 				verificationCardSetService);
 	}
 
 	@Test
 	@DisplayName("saving with valid ElectionEventContext does not throw")
 	void savingValidElectionEventContextDoesNotThrow() {
-		electionContextService.save(electionEventContext);
+		electionEventContextService.save(electionEventContext);
 		verify(electionContextRepository, times(1)).save(any());
 
-		final ElectionEventContext electionEventContextSaved = electionContextService.getElectionEventContext(electionEventContext.electionEventId());
+		final ElectionEventContext electionEventContextSaved = electionEventContextService.getElectionEventContext(
+				electionEventContext.electionEventId());
 		assertEquals(electionEventContext.electionEventAlias(), electionEventContextSaved.electionEventAlias());
 	}
 
@@ -138,7 +139,7 @@ class ElectionContextServiceTest {
 	void loadNonExistingThrows() {
 		final String nonExistingElectionId = "E77DBE3C70874EA584C490A0C6AC0CA4";
 		final IllegalStateException exceptionCcm = assertThrows(IllegalStateException.class,
-				() -> electionContextService.getElectionEventStartTime(nonExistingElectionId));
+				() -> electionEventContextService.getElectionEventStartTime(nonExistingElectionId));
 		assertEquals(String.format("Election context entity not found. [electionEventId: %s]", nonExistingElectionId),
 				Throwables.getRootCause(exceptionCcm).getMessage());
 	}
