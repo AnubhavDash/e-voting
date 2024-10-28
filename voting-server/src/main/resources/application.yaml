@@ -11,7 +11,7 @@ spring:
   webflux:
     base-path: /vs-ws-rest
   codec:
-    max-in-memory-size: 1GB
+    max-in-memory-size: 10GB
 
   # HikariCP settings
   datasource:
