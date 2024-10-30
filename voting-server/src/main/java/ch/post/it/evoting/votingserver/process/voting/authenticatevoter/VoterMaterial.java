@@ -27,7 +27,8 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
  * @param shortVoteCastReturnCode the short Vote Cast Return Code. Non-null after vote has been cast.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record VoterMaterial(ImmutableList<VoteTexts> votesTexts, ImmutableList<ElectionTexts> electionsTexts, ImmutableList<String> shortChoiceReturnCodes,
+public record VoterMaterial(ImmutableList<VoteTexts> votesTexts, ImmutableList<ElectionTexts> electionsTexts,
+							ImmutableList<String> shortChoiceReturnCodes,
 							String shortVoteCastReturnCode) {
 
 	/**
@@ -37,7 +38,6 @@ public record VoterMaterial(ImmutableList<VoteTexts> votesTexts, ImmutableList<E
 		if (shortChoiceReturnCodes != null) {
 			checkArgument(!shortChoiceReturnCodes.isEmpty(), "The list of short Choice Return Codes can not be empty.");
 		}
-		checkArgument(!votesTexts.isEmpty() || !electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	/**
@@ -47,6 +47,7 @@ public record VoterMaterial(ImmutableList<VoteTexts> votesTexts, ImmutableList<E
 	 */
 	public VoterMaterial(final ImmutableList<VoteTexts> votesTexts, final ImmutableList<ElectionTexts> electionsTexts) {
 		this(checkNotNull(votesTexts), checkNotNull(electionsTexts), null, null);
+		checkArgument(!votesTexts.isEmpty() || !electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	/**
@@ -54,8 +55,10 @@ public record VoterMaterial(ImmutableList<VoteTexts> votesTexts, ImmutableList<E
 	 *
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	public VoterMaterial(final ImmutableList<VoteTexts> votesTexts, final ImmutableList<ElectionTexts> electionsTexts, final ImmutableList<String> shortChoiceReturnCodes) {
+	public VoterMaterial(final ImmutableList<VoteTexts> votesTexts, final ImmutableList<ElectionTexts> electionsTexts,
+			final ImmutableList<String> shortChoiceReturnCodes) {
 		this(checkNotNull(votesTexts), checkNotNull(electionsTexts), checkNotNull(shortChoiceReturnCodes), null);
+		checkArgument(!votesTexts.isEmpty() || !electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	/**

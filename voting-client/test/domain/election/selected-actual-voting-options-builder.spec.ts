@@ -7,11 +7,45 @@ import {ElectionAnswers, VoteAnswers, VoterAnswers} from "../../../src/domain/el
 import {ElectionTexts, isStandardBallot, VoteTexts} from "../../../src/domain/electoral-model/texts.types";
 import {PrimesMappingTable} from "../../../src/domain/election/primes-mapping-table";
 import {parsePrimitivesParams} from "../../../src/domain/primitives-params-parser";
+import {
+	getBlankCorrectnessInformation
+} from "../../../src/protocol/preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
+import {getCorrectnessInformation} from "../../../src/protocol/preliminaries/voting-options/encoding/get-correctness-information.algorithm";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 
 describe('Selected actual voting options builder', function (): void {
+	const voterAnswers: VoterAnswers = {
+		voteAnswers: createVoteAnswers(),
+		electionAnswers: createElectionAnswers()
+	};
 
 	test('with valid voter answers should build valid actual voting options', function (): void {
-		const voteAnswers: VoteAnswers[] = (authenticateVoterResponseJson.voterMaterial.votesTexts as VoteTexts[]).map(voteText => ({
+		const primesMappingTable: PrimesMappingTable = parsePrimitivesParams(
+			authenticateVoterResponseJson.votingClientPublicKeys,
+			authenticateVoterResponseJson.primesMappingTable
+		).primesMappingTable;
+
+		expect(() => getSelectedActualVotingOptions(voterAnswers, primesMappingTable)).not.toThrow();
+	});
+
+	test('with wrong order voter answers should build sorted actual voting options', function (): void {
+		const primesMappingTable: PrimesMappingTable = parsePrimitivesParams(
+			authenticateVoterResponseJson.votingClientPublicKeys,
+			authenticateVoterResponseJson.primesMappingTable
+		).primesMappingTable;
+
+		const wrongOrderVoterAnswers: VoterAnswers = {
+			voteAnswers: createVoteAnswers().reverse(),
+			electionAnswers: createElectionAnswers().reverse()
+		}
+
+		const selectedActualVotingOptions: ImmutableArray<string> = getSelectedActualVotingOptions(wrongOrderVoterAnswers, primesMappingTable);
+		expect(JSON.stringify(getCorrectnessInformation(primesMappingTable, selectedActualVotingOptions)))
+			.toStrictEqual(JSON.stringify(getBlankCorrectnessInformation(primesMappingTable)))
+	});
+
+	function createVoteAnswers(): VoteAnswers[] {
+		return (authenticateVoterResponseJson.voterMaterial.votesTexts as VoteTexts[]).map(voteText => ({
 			voteIdentification: voteText.voteIdentification,
 			chosenAnswers: voteText.ballots.flatMap(ballot => {
 				if (isStandardBallot(ballot)) {
@@ -38,7 +72,10 @@ describe('Selected actual voting options builder', function (): void {
 				}
 			})
 		}));
-		const electionAnswers: ElectionAnswers[] = (authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[]).map(electionText => ({
+	}
+
+	function createElectionAnswers(): ElectionAnswers[] {
+		return (authenticateVoterResponseJson.voterMaterial.electionsTexts as ElectionTexts[]).map(electionText => ({
 			electionGroupIdentification: electionText.electionGroupIdentification,
 			electionsInformation: electionText.electionsInformation.map((electionInformation, electionIndex) => ({
 				electionIdentification: electionInformation.election.electionIdentification,
@@ -66,18 +103,5 @@ describe('Selected actual voting options builder', function (): void {
 					) : undefined
 			}))
 		}));
-
-		const voterAnswers: VoterAnswers = {
-			voteAnswers,
-			electionAnswers
-		};
-
-		const primesMappingTable: PrimesMappingTable = parsePrimitivesParams(
-			authenticateVoterResponseJson.votingClientPublicKeys,
-			authenticateVoterResponseJson.primesMappingTable
-		).primesMappingTable;
-
-		expect(() => getSelectedActualVotingOptions(voterAnswers, primesMappingTable)).not.toThrow();
-	});
-
+	}
 });

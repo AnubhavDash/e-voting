@@ -79,7 +79,7 @@ export function createVote(
 	// Cross-checks.
 	const pTable_v_vector: string[] = getActualVotingOptions(pTable, GroupVector.of()).elements();
 	checkArgument(v_id_hat.every(elem => pTable_v_vector.includes(elem)),
-		"The primes mapping table's actual voting options must contains all the selected actual voting options.");
+		"The primes mapping table's actual voting options must contain all the selected actual voting options.");
 	checkArgument(p_q_g.equals(EL_pk.group),
 		"The encryption group of the context must equal the encryption group of the election public key.");
 	checkArgument(p_q_g.equals(pk_CCR.group),

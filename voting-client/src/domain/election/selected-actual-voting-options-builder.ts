@@ -23,11 +23,13 @@ export function getSelectedActualVotingOptions(voterAnswers: VoterAnswers, prime
 		...getSelectedActualVotingOptionsCandidatesAndLists(voterAnswers)
 	]);
 
-	const actualVotingOptions: ImmutableArray<string> = getActualVotingOptions(primesMappingTable, GroupVector.of());
-	checkArgument(selectedActualVotingOptions.every(selectedActualVotingOption => actualVotingOptions.includes(selectedActualVotingOption)),
-		"The primes mapping table's actual voting options must contains all the selected actual voting options.");
+	const sortedActualVotingOptions: ImmutableArray<string> = getActualVotingOptions(primesMappingTable, GroupVector.of())
+		.filter(actualVotingOption => selectedActualVotingOptions.includes(actualVotingOption));
 
-	return selectedActualVotingOptions;
+	checkArgument(sortedActualVotingOptions.length === selectedActualVotingOptions.length,
+		"The primes mapping table's actual voting options must contain all the selected actual voting options.");
+
+	return sortedActualVotingOptions;
 }
 
 /**
