@@ -191,7 +191,7 @@ public class ElectionsConfigFactory {
 		final BallotBox ballotBox = new BallotBox.BallotBoxBuilder()
 				.setId(ballotBoxId.get(JsonConstants.BALLOT_BOX).get(JsonConstants.ID).asText())
 				.setDefaultTitle(authorizationType.getAuthorizationName())
-				.setDefaultDescription(authorizationType.getAuthorizationAlias())
+				.setDefaultDescription(authorizationType.getAuthorizationIdentification())
 				.setAlias(authorizationType.getAuthorizationIdentification())
 				.setDateFrom(toLocalDateTime(authorizationType.getAuthorizationFromDate()))
 				.setDateTo(toLocalDateTime(authorizationType.getAuthorizationToDate()))

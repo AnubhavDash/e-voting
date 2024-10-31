@@ -193,7 +193,6 @@ public class SummaryService {
 		return new AuthorizationSummary.Builder()
 				.authorizationId(authorizationType.getAuthorizationIdentification())
 				.authorizationName(authorizationType.getAuthorizationName())
-				.authorizationAlias(authorizationType.getAuthorizationAlias())
 				.isTest(authorizationType.isAuthorizationTest())
 				.fromDate(authorizationType.getAuthorizationFromDate().toGregorianCalendar().getTime())
 				.toDate(authorizationType.getAuthorizationToDate().toGregorianCalendar().getTime())

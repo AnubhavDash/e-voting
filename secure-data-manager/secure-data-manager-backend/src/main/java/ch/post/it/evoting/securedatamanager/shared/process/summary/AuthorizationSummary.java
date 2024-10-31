@@ -13,19 +13,17 @@ public class AuthorizationSummary {
 
 	private final String authorizationId;
 	private final String authorizationName;
-	private final String authorizationAlias;
 	private final boolean isTest;
 	private final Date fromDate;
 	private final java.util.Date toDate;
 	private final long numberOfVoters;
 	private final ImmutableList<AuthorizationObjectSummary> authorizationObjects;
 
-	private AuthorizationSummary(final String authorizationId, final String authorizationName, final String authorizationAlias, final boolean isTest,
+	private AuthorizationSummary(final String authorizationId, final String authorizationName, final boolean isTest,
 			final Date fromDate, final Date toDate, final long numberOfVoters,
 			final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
 		this.authorizationId = authorizationId;
 		this.authorizationName = authorizationName;
-		this.authorizationAlias = authorizationAlias;
 		this.isTest = isTest;
 		this.fromDate = fromDate;
 		this.toDate = toDate;
@@ -39,10 +37,6 @@ public class AuthorizationSummary {
 
 	public String getAuthorizationName() {
 		return authorizationName;
-	}
-
-	public String getAuthorizationAlias() {
-		return authorizationAlias;
 	}
 
 	@JsonProperty("isTest")
@@ -70,7 +64,6 @@ public class AuthorizationSummary {
 
 		private String authorizationId;
 		private String authorizationName;
-		private String authorizationAlias;
 		private boolean isTest;
 		private Date fromDate;
 		private Date toDate;
@@ -84,11 +77,6 @@ public class AuthorizationSummary {
 
 		public Builder authorizationName(final String authorization) {
 			this.authorizationName = authorization;
-			return this;
-		}
-
-		public Builder authorizationAlias(final String authorizationAlias) {
-			this.authorizationAlias = authorizationAlias;
 			return this;
 		}
 
@@ -118,7 +106,7 @@ public class AuthorizationSummary {
 		}
 
 		public AuthorizationSummary build() {
-			return new AuthorizationSummary(authorizationId, authorizationName, authorizationAlias, isTest, fromDate, toDate, numberOfVoters,
+			return new AuthorizationSummary(authorizationId, authorizationName, isTest, fromDate, toDate, numberOfVoters,
 					authorizationObjects);
 		}
 	}

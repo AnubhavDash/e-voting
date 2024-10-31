@@ -58,7 +58,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 		final ElectionEventContextPayload tmpPayload = electionEventContextPayloadGenerator.generate();
 		final ElectionEventContextPayload unsignedElectionEventContextPayload = new ElectionEventContextPayload(tmpPayload.getEncryptionGroup(),
-				tmpPayload.getSeed(), tmpPayload.getSmallPrimes(), tmpPayload.getElectionEventContext());
+				tmpPayload.getSeed(), tmpPayload.getSmallPrimes(), tmpPayload.getElectionEventContext(), tmpPayload.getTenantId());
 
 		unsignedElectionEventId = unsignedElectionEventContextPayload.getElectionEventContext().electionEventId();
 
