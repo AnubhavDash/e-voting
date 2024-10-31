@@ -16,7 +16,6 @@ export class ChooseVoteQuestionComponent<TQuestion extends QuestionBase<TAnswer>
 	@Input({required: true}) voteIdentification!: VoteTexts['voteIdentification'];
 	@Input({required: true}) ballotIdentification!: Ballot['ballotIdentification'];
 	@Input({required: true}) question!: TQuestion;
-	@Input() questionPosition = 0;
 
 	chosenAnswerFormGroup!: FormGroupFrom<ChosenAnswer>;
 	nonEmptyAnswers!: TAnswer[];
@@ -39,7 +38,6 @@ export class ChooseVoteQuestionComponent<TQuestion extends QuestionBase<TAnswer>
 		this.chosenAnswerFormGroup =
 			this.chooseFormService.createChosenAnswerFormGroup(
 				this.ballotIdentification,
-				this.questionPosition,
 				this.question,
 				this.emptyAnswer,
 			);

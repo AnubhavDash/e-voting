@@ -208,6 +208,55 @@
 						]
 					}
 				]
+			},
+			{
+				"ballotIdentification": "1cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
+				"ballotPosition": 3,
+				"questionIdentification": "106f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+				"questionNumber": "3",
+				"ballotQuestion": {
+					"question": {
+						"DE": "Wollen Sie den dritten «**Vorschlag**» annehmen?",
+						"FR": "Acceptez-vous la troisième «**proposition**» ?",
+						"IT": "accettate la terza «**proposta**» ?",
+						"RM": "acceptar la terza «**proposta**» ?"
+					}
+				},
+				"answers": [
+					{
+						"answerIdentification": "1aa38c9e-6e93-3159-91e1-c3da90681572",
+						"answerPosition": 1,
+						"answerType": "YES",
+						"answerInformation": {
+							"DE": "Ja",
+							"FR": "Oui",
+							"IT": "Si",
+							"RM": "Gea"
+						}
+					},
+					{
+						"answerIdentification": "26ac94e3-0c72-3570-9df9-050ebb18a9cc",
+						"answerPosition": 2,
+						"answerType": "NO",
+						"answerInformation": {
+							"DE": "Nein",
+							"FR": "Non",
+							"IT": "No",
+							"RM": "Na"
+						}
+					},
+					{
+						"answerIdentification": "1bed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+						"answerPosition": 3,
+						"answerType": "EMPTY",
+						"answerInformation": {
+							"DE": "Leer",
+							"FR": "Blanc",
+							"IT": "Bianco",
+							"RM": "Vid"
+						}
+					}
+				]
 			}
 		]
 	}

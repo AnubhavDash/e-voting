@@ -102,11 +102,7 @@ export class ChooseElectionCandidateComponent
 	}
 
 	ngAfterContentInit() {
-		this.chosenCandidateFormGroup =
-			this.chooseFormService.createChosenCandidateFormGroup(
-				this.electionInformation,
-				this.positionOnList,
-			);
+		this.chosenCandidateFormGroup = this.chooseFormService.createChosenCandidateFormGroup(this.electionInformation);
 		this.updateChosenCandidateWhenFromValueChanges();
 
 		if (this.electionInformation.election.writeInsAllowed) {

@@ -55,7 +55,6 @@ describe('ChooseVoteQuestionComponent', () => {
 		);
 		component = fixture.componentInstance;
 
-		component.questionPosition = 1;
 		component.voteIdentification = 'test-vote-id';
 		component.ballotIdentification = 'test-ballot-id';
 		component.question = {

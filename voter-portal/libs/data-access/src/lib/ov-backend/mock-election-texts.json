@@ -1314,5 +1314,238 @@
 				]
 			}
 		]
+	},
+	{
+		"electionGroupIdentification": "nrw_test_2",
+		"domainOfInfluence": "doid-ch1-mu",
+		"electionGroupPosition": 4,
+		"electionsInformation": [
+			{
+				"election": {
+					"electionIdentification": "nrw_test_2",
+					"electionDescription": {
+						"DE": "Beispielwahl mit Listen 2",
+						"FR": "Election d'exemple avec listes 2",
+						"IT": "Elezioni d'esempio con lista 2",
+						"RM": "Elecziuns d'exempel cun glistas 2"
+					},
+					"electionPosition": 1,
+					"numberOfMandates": 2,
+					"writeInsAllowed": false,
+					"candidateAccumulation": 2,
+					"minimalCandidateSelectionInList": 1
+				},
+				"candidates": [
+					{
+						"candidateIdentification": "1cc68a36-df81-4381-aaff-83544ffe6e6c",
+						"eligibility": "EXPLICIT",
+						"displayCandidateLine1": {
+							"DE": "01a.01 Eins Anton",
+							"FR": "01a.01 Eins Anton",
+							"IT": "01a.01 Eins Anton",
+							"RM": "01a.01 Eins Anton"
+						},
+						"displayCandidateLine2": {
+							"DE": "01.01.1982, St.Gallen",
+							"FR": "01.01.1982, St.Gallen",
+							"IT": "01.01.1982, St.Gallen",
+							"RM": "01.01.1982, St.Gallen"
+						},
+						"displayCandidateLine3": {
+							"DE": "bisher",
+							"FR": "sortant/e",
+							"IT": "uscente",
+							"RM": "uscant"
+						}
+					},
+					{
+						"candidateIdentification": "1196ab8f-3c5f-4a88-81bc-494dba014287",
+						"eligibility": "EXPLICIT",
+						"displayCandidateLine1": {
+							"DE": "01a.02 Zwei Beat",
+							"FR": "01a.02 Zwei Beat",
+							"IT": "01a.02 Zwei Beat",
+							"RM": "01a.02 Zwei Beat"
+						},
+						"displayCandidateLine2": {
+							"DE": "01.01.1952, St.Gallen",
+							"FR": "01.01.1952, St.Gallen",
+							"IT": "01.01.1952, St.Gallen",
+							"RM": "01.01.1952, St.Gallen"
+						},
+						"displayCandidateLine3": {
+							"DE": "bisher",
+							"FR": "sortant/e",
+							"IT": "uscente",
+							"RM": "uscant"
+						}
+					},
+					{
+						"candidateIdentification": "1113bd2d-10aa-4519-89e9-ad7b49eafa76",
+						"eligibility": "EXPLICIT",
+						"displayCandidateLine1": {
+							"DE": "01a.03 Drei Christine",
+							"FR": "01a.03 Drei Christine",
+							"IT": "01a.03 Drei Christine",
+							"RM": "01a.03 Drei Christine"
+						},
+						"displayCandidateLine2": {
+							"DE": "01.01.1965, St.Gallen",
+							"FR": "01.01.1965, St.Gallen",
+							"IT": "01.01.1965, St.Gallen",
+							"RM": "01.01.1965, St.Gallen"
+						},
+						"displayCandidateLine3": {
+							"DE": "bisher",
+							"FR": "sortant/e",
+							"IT": "uscente",
+							"RM": "uscant"
+						}
+					},
+					{
+						"candidateIdentification": "11a9fbd3-07a5-4d9e-b3c1-2342a07684f2",
+						"eligibility": "EXPLICIT",
+						"displayCandidateLine1": {
+							"DE": "01a.04 Vier Dagmar",
+							"FR": "01a.04 Vier Dagmar",
+							"IT": "01a.04 Vier Dagmar",
+							"RM": "01a.04 Vier Dagmar"
+						},
+						"displayCandidateLine2": {
+							"DE": "01.01.1968, St.Gallen",
+							"FR": "01.01.1968, St.Gallen",
+							"IT": "01.01.1968, St.Gallen",
+							"RM": "01.01.1968, St.Gallen"
+						},
+						"displayCandidateLine3": {
+							"DE": "bisher",
+							"FR": "sortant/e",
+							"IT": "uscente",
+							"RM": "uscant"
+						}
+					},
+					{
+						"candidateIdentification": "174aacda-e4f1-493e-95b8-0984f0f18d89",
+						"eligibility": "EXPLICIT",
+						"displayCandidateLine1": {
+							"DE": "01a.05 Fünf Eberhard",
+							"FR": "01a.05 Fünf Eberhard",
+							"IT": "01a.05 Fünf Eberhard",
+							"RM": "01a.05 Fünf Eberhard"
+						},
+						"displayCandidateLine2": {
+							"DE": "01.01.1992, St.Gallen",
+							"FR": "01.01.1992, St.Gallen",
+							"IT": "01.01.1992, St.Gallen",
+							"RM": "01.01.1992, St.Gallen"
+						},
+						"displayCandidateLine3": {
+							"DE": "bisher",
+							"FR": "sortant/e",
+							"IT": "uscente",
+							"RM": "uscant"
+						}
+					},
+					{
+						"candidateIdentification": "1d9f8446-fb14-4927-b5ec-b4db51cb77b1",
+						"eligibility": "EXPLICIT",
+						"displayCandidateLine1": {
+							"DE": "01a.06 Sechs Franziska",
+							"FR": "01a.06 Sechs Franziska",
+							"IT": "01a.06 Sechs Franziska",
+							"RM": "01a.06 Sechs Franziska"
+						},
+						"displayCandidateLine2": {
+							"DE": "29.01.1970, St.Gallen",
+							"FR": "29.01.1970, St.Gallen",
+							"IT": "29.01.1970, St.Gallen",
+							"RM": "29.01.1970, St.Gallen"
+						}
+					}
+				],
+				"lists": [
+					{
+						"listIdentification": "144ab111-a5d4-4090-bed3-79f850a27fa1",
+						"listDescription": {
+							"DE": "Partei 01",
+							"FR": "Partei 01",
+							"IT": "Partei 01",
+							"RM": "Partei 01"
+						},
+						"listOrderOfPrecedence": 1,
+						"candidatePositions": [
+							{
+								"candidateListIdentification": "15eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+								"positionOnList": 1,
+								"candidateIdentification": "1cc68a36-df81-4381-aaff-83544ffe6e6c"
+							},
+							{
+								"candidateListIdentification": "170e7acc-d866-307b-ab29-840bee593607",
+								"positionOnList": 2,
+								"candidateIdentification": "1196ab8f-3c5f-4a88-81bc-494dba014287"
+							},
+							{
+								"candidateListIdentification": "1a7290dd-4dbb-321c-8676-9684df16f3b3",
+								"positionOnList": 3,
+								"candidateIdentification": "1113bd2d-10aa-4519-89e9-ad7b49eafa76"
+							},
+							{
+								"candidateListIdentification": "190c9dbb-b562-38e9-9d55-bf94d1bec858",
+								"positionOnList": 4,
+								"candidateIdentification": "11a9fbd3-07a5-4d9e-b3c1-2342a07684f2"
+							},
+							{
+								"candidateListIdentification": "1e7e8b1f-f12f-353e-84e2-846c4485aa98",
+								"positionOnList": 5,
+								"candidateIdentification": "174aacda-e4f1-493e-95b8-0984f0f18d89"
+							},
+							{
+								"candidateListIdentification": "11caa0ed-5f12-3dd5-b657-569e64df5eb6",
+								"positionOnList": 6,
+								"candidateIdentification": "1d9f8446-fb14-4927-b5ec-b4db51cb77b1"
+							}
+						],
+						"displayListLine1": {
+							"DE": "01a Partei 01",
+							"FR": "01a Partei 01",
+							"IT": "01a Partei 01",
+							"RM": "01a Partei 01"
+						}
+					}
+				],
+				"emptyList": {
+					"listIdentification": "99",
+					"listDescription": {
+						"DE": "Wahlzettel ohne Parteibezeichnung",
+						"FR": "Wahlzettel ohne Parteibezeichnung",
+						"IT": "Wahlzettel ohne Parteibezeichnung",
+						"RM": "Wahlzettel ohne Parteibezeichnung"
+					},
+					"emptyPositions": [
+						{
+							"emptyPositionIdentification": "1ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"positionOnList": 1,
+							"emptyPositionText": {
+								"DE": "Kein Name ausgewählt",
+								"FR": "Aucun nom sélectionné",
+								"IT": "Nessun nominativo selezionato",
+								"RM": "Nagin num selecziunà"
+							}
+						},
+						{
+							"emptyPositionIdentification": "12838d83-b21e-3758-b3db-428094b8c39f",
+							"positionOnList": 2,
+							"emptyPositionText": {
+								"DE": "Kein Name ausgewählt",
+								"FR": "Aucun nom sélectionné",
+								"IT": "Nessun nominativo selezionato",
+								"RM": "Nagin num selecziunà"
+							}
+						}
+					]
+				},
+				"writeInCandidates": []
+			}
+		]
 	}
 ]

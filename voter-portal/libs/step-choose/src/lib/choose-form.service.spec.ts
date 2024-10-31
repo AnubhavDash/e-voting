@@ -139,7 +139,6 @@ describe('ChooseFormService', () => {
 		it('should initialize chosenAnswer form group correctly', () => {
 			const chosenAnswerFormGroup = service.createChosenAnswerFormGroup(
 				ballotIdentification,
-				question.questionPosition,
 				question,
 			);
 
@@ -154,7 +153,6 @@ describe('ChooseFormService', () => {
 		it('should initialize answerIdentification with the empty answer identification if there is one', () => {
 			const chosenAnswerFormGroup = service.createChosenAnswerFormGroup(
 				ballotIdentification,
-				question.questionPosition,
 				question,
 				emptyAnswer,
 			);
@@ -167,7 +165,6 @@ describe('ChooseFormService', () => {
 		it('should add chosenAnswer form group to the parent FormArray', () => {
 			const chosenAnswerFormGroup = service.createChosenAnswerFormGroup(
 				ballotIdentification,
-				question.questionPosition,
 				question,
 				emptyAnswer,
 			);
@@ -307,17 +304,13 @@ describe('ChooseFormService', () => {
 
 		const createChosenCandidateFormGroup = (options = {}) => {
 			electionInformation = MockElectionInformation(options);
-			candidatePosition = RandomInt(10);
 
 			parentControl = MockFormArray(candidatePosition);
 			updateControlContainer(
 				new FormGroup({chosenCandidates: parentControl}),
 			);
 
-			chosenCandidateFormGroup = service.createChosenCandidateFormGroup(
-				electionInformation,
-				candidatePosition,
-			);
+			chosenCandidateFormGroup = service.createChosenCandidateFormGroup(electionInformation);
 		};
 
 		it('should initialize chosenCandidateAnswer form group correctly', () => {
@@ -343,7 +336,7 @@ describe('ChooseFormService', () => {
 		it('should add chosenCandidateAnswer form group to the parent FormGroup', () => {
 			createChosenCandidateFormGroup();
 
-			expect(parentControl.at(candidatePosition)).toBe(
+			expect(parentControl.at(0)).toBe(
 				chosenCandidateFormGroup,
 			);
 		});

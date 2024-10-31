@@ -60,10 +60,7 @@ export class ChooseFormService {
 
 		const voteAnswersFormArray = this.controlContainer?.control;
 		if (voteAnswersFormArray instanceof FormArray) {
-			voteAnswersFormArray.setControl(
-				voteTexts.votePosition,
-				voteAnswerFormGroup,
-			);
+			voteAnswersFormArray.push(voteAnswerFormGroup);
 		}
 
 		return voteAnswerFormGroup;
@@ -74,7 +71,6 @@ export class ChooseFormService {
 		TAnswer extends AnswerBase,
 	>(
 		ballotIdentification: string,
-		questionPosition: number,
 		question: TQuestion,
 		emptyAnswer?: TAnswer,
 	): FormGroupFrom<ChosenAnswer> {
@@ -86,10 +82,7 @@ export class ChooseFormService {
 
 		const chosenAnswersFormArray = this.controlContainer?.control;
 		if (chosenAnswersFormArray instanceof FormArray) {
-			chosenAnswersFormArray.setControl(
-				questionPosition,
-				chosenAnswerFormGroup,
-			);
+			chosenAnswersFormArray.push(chosenAnswerFormGroup);
 		}
 
 		return chosenAnswerFormGroup;
@@ -107,10 +100,7 @@ export class ChooseFormService {
 
 		const electionAnswersFormArray = this.controlContainer?.control;
 		if (electionAnswersFormArray instanceof FormArray) {
-			electionAnswersFormArray.setControl(
-				electionTexts.electionGroupPosition,
-				electionAnswerFormGroup,
-			);
+			electionAnswersFormArray.push(electionAnswerFormGroup);
 		}
 
 		return electionAnswerFormGroup;
@@ -149,10 +139,7 @@ export class ChooseFormService {
 
 		const electionsInformationFormArray = this.controlContainer?.control;
 		if (electionsInformationFormArray instanceof FormArray) {
-			electionsInformationFormArray.setControl(
-				electionInformation.election.electionPosition,
-				electionInformationAnswerFormGroup,
-			);
+			electionsInformationFormArray.push(electionInformationAnswerFormGroup);
 		}
 
 		return electionInformationAnswerFormGroup;
@@ -177,8 +164,7 @@ export class ChooseFormService {
 	}
 
 	createChosenCandidateFormGroup(
-		electionInformation: ElectionInformation,
-		candidatePosition: number,
+		electionInformation: ElectionInformation
 	): FormGroupFrom<ChosenCandidate> {
 		const chosenCandidateFormGroup = this.fb.nonNullable.group<ChosenCandidate>(
 			{
@@ -196,10 +182,7 @@ export class ChooseFormService {
 		const chosenCandidatesFormArray =
 			this.controlContainer?.control?.get('chosenCandidates');
 		if (chosenCandidatesFormArray instanceof FormArray) {
-			chosenCandidatesFormArray.setControl(
-				candidatePosition,
-				chosenCandidateFormGroup,
-			);
+			chosenCandidatesFormArray.push(chosenCandidateFormGroup);
 		}
 
 		return chosenCandidateFormGroup;
@@ -227,10 +210,7 @@ export class ChooseFormService {
 		const chosenWriteInCandidatesFormArray =
 			this.controlContainer?.control?.get('chosenWriteInCandidates');
 		if (chosenWriteInCandidatesFormArray instanceof FormArray) {
-			chosenWriteInCandidatesFormArray.setControl(
-				candidatePosition,
-				chosenWriteInCandidateFormGroup,
-			);
+			chosenWriteInCandidatesFormArray.push(chosenWriteInCandidateFormGroup);
 		}
 
 		return chosenWriteInCandidateFormGroup;
