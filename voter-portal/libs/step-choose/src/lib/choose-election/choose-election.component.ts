@@ -142,7 +142,7 @@ export class ChooseElectionComponent
 	 * If the empty list is chosen, all positions are emptied.
 	 */
 	chooseListCandidatePositions(list: List | undefined): void {
-		const candidatePositionMap: Map<number, CandidatePosition> = new Map(
+		const candidatePositionMap: ReadonlyMap<number, CandidatePosition> = new Map(
 			list?.candidatePositions.map((candidatePosition) => [
 				candidatePosition.positionOnList,
 				candidatePosition,

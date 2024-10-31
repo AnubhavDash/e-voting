@@ -49,7 +49,7 @@ export class PrimesMappingTable {
 	public static from(primesMappingTableEntries: PrimesMappingTableEntry[]): PrimesMappingTable {
 		const primesMappingTableEntriesCopy: PrimesMappingTableEntry[] = [...primesMappingTableEntries];
 
-		const encodedVotingOptions: Set<PrimeGqElement> = new Set<PrimeGqElement>(
+		const encodedVotingOptions: ReadonlySet<PrimeGqElement> = new Set<PrimeGqElement>(
 			primesMappingTableEntriesCopy.map((entry) => entry.encodedVotingOption)
 		);
 
