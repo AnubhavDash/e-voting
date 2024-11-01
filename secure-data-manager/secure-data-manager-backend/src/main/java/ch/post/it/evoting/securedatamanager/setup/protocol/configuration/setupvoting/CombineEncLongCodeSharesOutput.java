@@ -119,7 +119,7 @@ public class CombineEncLongCodeSharesOutput {
 					"The long Vote Cast Return Codes allow list is of incorrect size [size: expected: %s, actual: %s].",
 					N_E, longVoteCastReturnCodesAllowList.size());
 
-			// Cross group checks.
+			// Cross-group checks.
 			checkArgument(preVoteCastReturnCodesVector.getGroup().equals(encryptedPreChoiceReturnCodesVector.getGroup()),
 					"The vector of encrypted pre-Choice Return Codes and the vector of pre-Vote Cast Return Codes do not have the same group order.");
 

@@ -141,7 +141,7 @@ public class VerifyBallotCCRInput {
 					"The size of the encrypted partial Choice Return Codes must be smaller or equal to the maximum supported number of selections. [psi: %s, psi_sup: %s]",
 					psi, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
-			// Cross group checks.
+			// Cross-group checks.
 			final ImmutableList<GqGroup> gqGroups = ImmutableList.of(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
 					encryptedPartialChoiceReturnCodes.getGroup());
 			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input GqGroups must be the same.");

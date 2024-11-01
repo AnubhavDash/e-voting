@@ -54,7 +54,8 @@ public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGr
 				"The CCM election public keys and the Schnorr proofs must have the same group order.");
 		checkArgument(ccmElectionPublicKeys.size() == ccmSchnorrProofs.size(),
 				"There must be as many CCM Schnorr proofs as CCM election public keys.");
-		checkArgument(ccmElectionPublicKeys.size() == ControlComponentNode.ids().size(), "There must be exactly 4 CCM election public keys.");
+		checkArgument(ccmElectionPublicKeys.size() == ControlComponentNode.ids().size(), "There must be exactly %s CCM election public keys.",
+				ControlComponentNode.ids().size());
 
 		checkArgument(ccmElectionPublicKeys.getElementSize() == ccmSchnorrProofs.getElementSize(),
 				"The size of the CCM election public keys must be equal to the size of the CCM Schnorr proofs.");

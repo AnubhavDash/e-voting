@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -16,7 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.CorrectnessInformationValidation;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesChunk;
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -33,19 +34,24 @@ public class GenCMTableService {
 	/**
 	 * Invokes the GenCMTable algorithm.
 	 *
-	 * @param electionEventContextPayload            the election event context payload. Must be non-null.
-	 * @param correctnessInformation                 the list of correctness information. Must be non-null.
-	 * @param setupSecretKey                         the setup secret key. Must be non-null.
-	 * @param encryptedNodeLongReturnCodeSharesChunk the encrypted node long return code shares chunk. Must be non-null.
-	 * @param combineEncLongCodeSharesOutput         the output of the algorithm {@link CombineEncLongCodeSharesAlgorithm}. Must be non-null.
+	 * @param electionEventContextPayload    the election event context payload. Must be non-null.
+	 * @param correctnessInformation         the list of correctness information. Must be non-null.
+	 * @param verificationCardSetId          the verification card set id. Must be non-null and a valid UUID.
+	 * @param verificationCardIds            the list of verification card ids. Must be non-null and contain valid UUIDs.
+	 * @param chunkId                        the chunk id. Must be positive.
+	 * @param setupSecretKey                 the setup secret key. Must be non-null.
+	 * @param combineEncLongCodeSharesOutput the output of the algorithm {@link CombineEncLongCodeSharesAlgorithm}. Must be non-null.
 	 */
 	public GenCMTableOutput genCMTable(final ElectionEventContextPayload electionEventContextPayload,
-			final ImmutableList<String> correctnessInformation, final ElGamalMultiRecipientPrivateKey setupSecretKey,
-			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
+			final ImmutableList<String> correctnessInformation, final String verificationCardSetId, final ImmutableList<String> verificationCardIds,
+			final int chunkId, final ElGamalMultiRecipientPrivateKey setupSecretKey,
 			final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
 		checkNotNull(electionEventContextPayload);
 		checkNotNull(correctnessInformation).forEach(CorrectnessInformationValidation::validate);
-		checkNotNull(encryptedNodeLongReturnCodeSharesChunk);
+		validateUUID(verificationCardSetId);
+		checkNotNull(verificationCardIds).forEach(Validations::validateUUID);
+		checkArgument(chunkId >= 0);
+		checkNotNull(setupSecretKey);
 		checkNotNull(combineEncLongCodeSharesOutput);
 
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
@@ -56,14 +62,11 @@ public class GenCMTableService {
 				"The encryption group of the election event context payload and the setup secret key must have the same order.");
 		checkArgument(encryptionGroup.equals(combineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector().getGroup()),
 				"The encryption group of the election event context payload and the CombineEncLongCodeShares algorithm output must be the same.");
-		checkArgument(electionEventId.equals(encryptedNodeLongReturnCodeSharesChunk.getElectionEventId()),
-				"The encrypted node long return code shares chunk does not correspond to the expected election event id. [expected: %s, actual: %s]",
-				electionEventId, encryptedNodeLongReturnCodeSharesChunk.getElectionEventId());
 
 		final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
-				.setVerificationCardIds(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds())
+				.setVerificationCardIds(verificationCardIds)
 				.setCorrectnessInformation(correctnessInformation)
 				.setMaximumNumberOfVotingOptions(maximumNumberOfVotingOptions)
 				.build();
@@ -72,8 +75,6 @@ public class GenCMTableService {
 				combineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector(),
 				combineEncLongCodeSharesOutput.getPreVoteCastReturnCodesVector());
 
-		final String verificationCardSetId = encryptedNodeLongReturnCodeSharesChunk.getVerificationCardSetId();
-		final int chunkId = encryptedNodeLongReturnCodeSharesChunk.getChunkId();
 		LOGGER.debug("Performing GenCMTable algorithm... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 				verificationCardSetId, chunkId);
 

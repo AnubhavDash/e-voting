@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 
 public enum VerifierExportType {
 	CONTEXT("context"),
-	SETUP("setup"),
 	TALLY("tally");
 
 	private final String rootPath;

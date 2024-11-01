@@ -83,7 +83,7 @@ class EncryptedLongReturnCodeSharesDownloadServiceTest {
 
 		final ControlComponentCodeSharesPayloadGenerator controlComponentCodeSharesPayloadGenerator = new ControlComponentCodeSharesPayloadGenerator();
 		final ImmutableList<ImmutableList<ControlComponentCodeSharesPayload>> payloads = IntStream.range(0, 3).mapToObj(
-				i -> controlComponentCodeSharesPayloadGenerator.generate(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, i, 5)
+				i -> controlComponentCodeSharesPayloadGenerator.generate(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, i, 5, 2)
 		).collect(toImmutableList());
 
 		when(pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(verificationCardSetPath);

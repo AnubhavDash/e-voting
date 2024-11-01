@@ -133,7 +133,7 @@ public class PartialDecryptPCCInput {
 			checkArgument(ccrjChoiceReturnCodesEncryptionSecretKey.size() == ccrjChoiceReturnCodesEncryptionPublicKey.size(),
 					"CCRj Choice Return Codes encryption secret key and public key must have the same size.");
 
-			// Cross group checks.
+			// Cross-group checks.
 			final ImmutableList<GqGroup> gqGroups = ImmutableList.of(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
 					encryptedPartialChoiceReturnCodes.getGroup(), ccrjChoiceReturnCodesEncryptionPublicKey.getGroup());
 			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input encryption groups must be the same.");

@@ -38,7 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.NodeContributionsResponsesService.NodeContributionsChunk;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.ControlComponentCodeSharesPayloadService.ControlComponentCodeSharesPayloadsChunk;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 
 @DisplayName("EncryptedNodeLongCodeSharesService")
@@ -50,7 +50,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 	private Path testPath;
 	private ObjectMapper objectMapper;
-	private NodeContributionsChunk nodeContributionsChunk;
+	private ControlComponentCodeSharesPayloadsChunk controlComponentCodeSharesPayloadsChunk;
 	private ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloadList;
 	private EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
@@ -69,7 +69,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 				testPath.resolve(dataset).resolve("controlComponentCodeSharesPayload.0.json").toFile(), new TypeReference<>() {
 				});
 
-		nodeContributionsChunk = new NodeContributionsChunk(controlComponentCodeSharesPayloadList, 0);
+		controlComponentCodeSharesPayloadsChunk = new ControlComponentCodeSharesPayloadsChunk(controlComponentCodeSharesPayloadList, 0);
 
 		setupComponentVerificationDataPayloadFileRepository = mock(SetupComponentVerificationDataPayloadFileRepository.class);
 		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload = objectMapper.readValue(
@@ -88,23 +88,25 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 			final int expectedNodeSize = 4;
 			final int expectedListSize = 3;
 
-			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk = encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(
-					ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, nodeContributionsChunk);
+			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk = encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(
+					ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, controlComponentCodeSharesPayloadsChunk);
 
 			assertAll(
 					() -> assertEquals(ELECTION_EVENT_ID, encryptedNodeLongReturnCodeSharesChunk.getElectionEventId()),
 					() -> assertEquals(VERIFICATION_CARD_SET_ID, encryptedNodeLongReturnCodeSharesChunk.getVerificationCardSetId()),
 					() -> assertEquals(expectedListSize, encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds().size(),
 							"Verification card ids size"),
-					() -> assertEquals(expectedNodeSize, encryptedNodeLongReturnCodeSharesChunk.getNodeReturnCodesValues().size(),
+					() -> assertEquals(expectedNodeSize,
+							encryptedNodeLongReturnCodeSharesChunk.getControlComponentCodeSharesChunks().size(),
 							"Node return codes values size"),
 					() -> assertEquals(expectedListSize,
-							encryptedNodeLongReturnCodeSharesChunk.getNodeReturnCodesValues().get(0).getExponentiatedEncryptedConfirmationKeys()
+							encryptedNodeLongReturnCodeSharesChunk.getControlComponentCodeSharesChunks().get(0)
+									.getExponentiatedEncryptedHashedConfirmationKey()
 									.size(),
 							"Exponentiated confirmation key size"),
 					() -> assertEquals(expectedListSize,
-							encryptedNodeLongReturnCodeSharesChunk.getNodeReturnCodesValues().get(0)
-									.getExponentiatedEncryptedPartialChoiceReturnCodes()
+							encryptedNodeLongReturnCodeSharesChunk.getControlComponentCodeSharesChunks().get(0)
+									.getExponentiatedEncryptedHashedPartialChoiceReturnCodes()
 									.size(),
 							"Exponentiated partial choice return codes size")
 			);
@@ -115,13 +117,15 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		void convertNodeContributionsChunkWithNullInputs() {
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
-							() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(null, VERIFICATION_CARD_SET_ID,
-									nodeContributionsChunk)),
+							() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(null,
+									VERIFICATION_CARD_SET_ID,
+									controlComponentCodeSharesPayloadsChunk)),
 					() -> assertThrows(NullPointerException.class,
-							() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, null,
-									nodeContributionsChunk)),
+							() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID, null,
+									controlComponentCodeSharesPayloadsChunk)),
 					() -> assertThrows(NullPointerException.class,
-							() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
+							() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+									VERIFICATION_CARD_SET_ID,
 									null))
 			);
 		}
@@ -131,11 +135,13 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		void convertNodeContributionsChunkWithInvalidIds() {
 			assertAll(
 					() -> assertThrows(IllegalStateException.class,
-							() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(INVALID_UUID, VERIFICATION_CARD_SET_ID,
-									nodeContributionsChunk)),
+							() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(INVALID_UUID,
+									VERIFICATION_CARD_SET_ID,
+									controlComponentCodeSharesPayloadsChunk)),
 					() -> assertThrows(IllegalStateException.class,
-							() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, INVALID_UUID,
-									nodeContributionsChunk))
+							() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+									INVALID_UUID,
+									controlComponentCodeSharesPayloadsChunk))
 			);
 		}
 	}
@@ -146,26 +152,29 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@Test
 		@DisplayName("Convert a NodeContributionsChunk with empty nodeContributions throws")
 		void convertNodeContributionsChunkWithEmptyNodeContributions() {
-			final NodeContributionsChunk nodeContributionsChunkWithEmptyNodeContributions = new NodeContributionsChunk(ImmutableList.emptyList(), 0);
+			final ControlComponentCodeSharesPayloadsChunk nodeContributionsChunkWithEmptyControlComponentCodeSharesPayload = new ControlComponentCodeSharesPayloadsChunk(
+					ImmutableList.emptyList(), 0);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunkWithEmptyNodeContributions));
+					() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+							VERIFICATION_CARD_SET_ID,
+							nodeContributionsChunkWithEmptyControlComponentCodeSharesPayload));
 
-			assertTrue(exception.getMessage().startsWith("No node contributions responses."));
+			assertTrue(exception.getMessage().startsWith("No node payloads responses."));
 		}
 
 		@Test
 		@DisplayName("Convert a NodeContributionsChunk with missing node throws")
 		void convertNodeContributionsChunkWithMissingNode() {
-			final NodeContributionsChunk nodeContributionsChunkWithEmptyNodeContributions = new NodeContributionsChunk(
+			final ControlComponentCodeSharesPayloadsChunk nodeContributionsChunkWithEmptyControlComponentCodeSharesPayload = new ControlComponentCodeSharesPayloadsChunk(
 					ImmutableList.of(controlComponentCodeSharesPayloadList.get(0),
 							controlComponentCodeSharesPayloadList.get(1),
 							controlComponentCodeSharesPayloadList.get(3)), 0);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunkWithEmptyNodeContributions));
+					() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+							VERIFICATION_CARD_SET_ID,
+							nodeContributionsChunkWithEmptyControlComponentCodeSharesPayload));
 
 			assertTrue(exception.getMessage().startsWith("The node ID sequence is incomplete."));
 		}
@@ -173,14 +182,15 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@Test
 		@DisplayName("Convert a NodeContributionsChunk with node in wrong order throws")
 		void convertNodeContributionsChunkWithWrongNodeOrder() {
-			final NodeContributionsChunk nodeContributionsChunkWithWrongNodeOrder = new NodeContributionsChunk(
+			final ControlComponentCodeSharesPayloadsChunk nodeContributionsChunkWithWrongNodeOrder = new ControlComponentCodeSharesPayloadsChunk(
 					ImmutableList.of(controlComponentCodeSharesPayloadList.get(0),
 							controlComponentCodeSharesPayloadList.get(1),
 							controlComponentCodeSharesPayloadList.get(3),
 							controlComponentCodeSharesPayloadList.get(2)), 0);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
+					() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+							VERIFICATION_CARD_SET_ID,
 							nodeContributionsChunkWithWrongNodeOrder));
 
 			assertTrue(exception.getMessage().startsWith("The node ID sequence is not in the correct order."));
@@ -189,14 +199,15 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@Test
 		@DisplayName("Convert a NodeContributionsChunk with duplicated node throws")
 		void convertNodeContributionsChunkWithDuplicateNode() {
-			final NodeContributionsChunk nodeContributionsChunkWithDuplicateNode = new NodeContributionsChunk(
+			final ControlComponentCodeSharesPayloadsChunk nodeContributionsChunkWithDuplicateNode = new ControlComponentCodeSharesPayloadsChunk(
 					ImmutableList.of(controlComponentCodeSharesPayloadList.get(0),
 							controlComponentCodeSharesPayloadList.get(1),
 							controlComponentCodeSharesPayloadList.get(3),
 							controlComponentCodeSharesPayloadList.get(3)), 0);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
+					() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+							VERIFICATION_CARD_SET_ID,
 							nodeContributionsChunkWithDuplicateNode));
 
 			assertTrue(exception.getMessage().startsWith("The node ID sequence is not in the correct order."));
@@ -208,8 +219,9 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		void convertNodeContributionsChunkWithInconsistentInput(final String dataset) throws URISyntaxException, IOException {
 			prepare(dataset);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunk));
+					() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+							VERIFICATION_CARD_SET_ID,
+							controlComponentCodeSharesPayloadsChunk));
 
 			assertTrue(exception.getMessage().startsWith("All return code generation response payloads must be related to the correct "
 					+ "election event id, verification card set id and chunkId."));
@@ -230,11 +242,13 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 							differentChunkCountControlComponentCodeShareList, nodeId))
 					.collect(toImmutableList());
 
-			final NodeContributionsChunk nodeContributionsChunkWithDifferentChunkCount = new NodeContributionsChunk(differentVcListLengthPayloads, 0);
+			final ControlComponentCodeSharesPayloadsChunk controlComponentCodeSharesPayloadsChunkWithDifferentChunkCount = new ControlComponentCodeSharesPayloadsChunk(
+					differentVcListLengthPayloads, 0);
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunkWithDifferentChunkCount));
+					() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+							VERIFICATION_CARD_SET_ID,
+							controlComponentCodeSharesPayloadsChunkWithDifferentChunkCount));
 			assertTrue(illegalStateException.getMessage().startsWith(
 					"The ControlComponentCodeSharesPayload does not have the same verification card ids as the SetupComponentVerificationDataPayload."));
 		}
@@ -255,8 +269,9 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 					.thenReturn(setupComponentVerificationDataPayloadWrongChunk);
 
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunk));
+					() -> encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(ELECTION_EVENT_ID,
+							VERIFICATION_CARD_SET_ID,
+							controlComponentCodeSharesPayloadsChunk));
 			assertTrue(illegalStateException.getMessage().startsWith(exceptionMessage));
 		}
 

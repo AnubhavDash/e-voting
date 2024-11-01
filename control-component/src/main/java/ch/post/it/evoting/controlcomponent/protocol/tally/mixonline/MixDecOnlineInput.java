@@ -107,7 +107,7 @@ public class MixDecOnlineInput {
 					"The must be exactly %s encrypted confirmed votes hashes.",
 					ControlComponentNode.ids().size());
 
-			// Cross group checks.
+			// Cross-group checks.
 			checkArgument(partiallyDecryptedVotes.getGroup().hasSameOrderAs(ccmjElectionSecretKey.getGroup()),
 					"The partially decrypted votes must have the same group order as the CCM_j election secret key.");
 

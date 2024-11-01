@@ -22,11 +22,11 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.NodeContributionsResponsesService.NodeContributionsChunk;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.ControlComponentCodeSharesPayloadService.ControlComponentCodeSharesPayloadsChunk;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 
 /**
- * Allows to combine the node contributions responses.
+ * Allows to combine the node payloads responses.
  */
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -42,52 +42,43 @@ public class EncryptedNodeLongReturnCodeSharesService {
 	}
 
 	/**
-	 * Converts a node contributions response chunk into an {@link EncryptedNodeLongReturnCodeSharesChunk} for the given {@code electionEventId},
-	 * {@code verificationCardSetId} and {@code nodeContributionsChunk}.
+	 * Converts the {@link ControlComponentCodeSharesPayloadsChunk} and the {@link SetupComponentVerificationDataPayload} chunk into an
+	 * {@link EncryptedNodeLongReturnCodeSharesChunk} for the given election event id and verification card set id.
 	 *
-	 * @param electionEventId        the node contributions responses' election event id. Must be non-null and a valid UUID.
-	 * @param verificationCardSetId  the node contributions responses' verification card set id. Must be non-null and a valid UUID.
-	 * @param nodeContributionsChunk the node contributions response chunk to convert. Must be non-null.
-	 * @return an {@link EncryptedNodeLongReturnCodeSharesChunk}
+	 * @param electionEventId                         the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId                   the verification card set id. Must be non-null and a valid UUID.
+	 * @param controlComponentCodeSharesPayloadsChunk the chunk to convert. Must be non-null.
+	 * @return an {@link EncryptedNodeLongReturnCodeSharesChunk}.
+	 * @throws NullPointerException      if any parameter is null.
 	 * @throws FailedValidationException if {@code electionEventId}, {@code verificationCardSetId} is invalid.
 	 */
-	public EncryptedNodeLongReturnCodeSharesChunk convertNodeContributionsChunk(
+	public EncryptedNodeLongReturnCodeSharesChunk convertControlComponentCodeSharesPayloadsChunk(
 			final String electionEventId, final String verificationCardSetId,
-			final NodeContributionsChunk nodeContributionsChunk) {
+			final ControlComponentCodeSharesPayloadsChunk controlComponentCodeSharesPayloadsChunk) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkNotNull(nodeContributionsChunk);
+		checkNotNull(controlComponentCodeSharesPayloadsChunk);
 
-		LOGGER.debug("Converting a node contributions chunk. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-				electionEventId, verificationCardSetId, nodeContributionsChunk.chunkId());
+		final int chunkId = controlComponentCodeSharesPayloadsChunk.chunkId();
+		LOGGER.debug("Converting a node payloads chunk. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
 
-		verifyConsistencyChunk(electionEventId, verificationCardSetId, nodeContributionsChunk);
+		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadChunk = setupComponentVerificationDataPayloadFileRepository.retrieve(
+				electionEventId, verificationCardSetId, chunkId);
+		verifyConsistencyChunk(electionEventId, verificationCardSetId, controlComponentCodeSharesPayloadsChunk,
+				setupComponentVerificationDataPayloadChunk);
 
 		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> encryptedSingleNodeLongReturnCodeSharesChunks =
-				nodeContributionsChunk.contributions().stream()
-						.map(controlComponentCodeSharesPayload -> new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
-								.setNodeId(controlComponentCodeSharesPayload.getNodeId())
-								.setChunkId(controlComponentCodeSharesPayload.getChunkId())
-								.setVerificationCardIds(controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
-										.map(ControlComponentCodeShare::verificationCardId)
-										.collect(toImmutableList()))
-								.setExponentiatedEncryptedPartialChoiceReturnCodes(
-										controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
-												.map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
-												.collect(toImmutableList()))
-								.setExponentiatedEncryptedConfirmationKeys(
-										controlComponentCodeSharesPayload.getControlComponentCodeShares().stream()
-												.map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
-												.collect(toImmutableList()))
-								.build())
+				controlComponentCodeSharesPayloadsChunk.payloads().stream()
+						.map(EncryptedSingleNodeLongReturnCodeSharesChunk::new)
 						.collect(toImmutableList());
 
 		return new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardIds(encryptedSingleNodeLongReturnCodeSharesChunks.get(0).getVerificationCardIds())
-				.setChunkId(encryptedSingleNodeLongReturnCodeSharesChunks.get(0).getChunkId())
-				.setNodeReturnCodesValues(encryptedSingleNodeLongReturnCodeSharesChunks)
+				.setChunkId(chunkId)
+				.setControlComponentCodeSharesChunks(encryptedSingleNodeLongReturnCodeSharesChunks)
+				.setSetupComponentVerificationData(setupComponentVerificationDataPayloadChunk.getSetupComponentVerificationData())
 				.build();
 	}
 
@@ -106,28 +97,29 @@ public class EncryptedNodeLongReturnCodeSharesService {
 	 * </ul>
 	 */
 	private void verifyConsistencyChunk(final String electionEventId, final String verificationCardSetId,
-			final NodeContributionsChunk nodeContributionsChunk) {
+			final ControlComponentCodeSharesPayloadsChunk controlComponentCodeSharesPayloadsChunk,
+			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadChunk) {
 
-		final int chunkId = nodeContributionsChunk.chunkId();
+		final int chunkId = controlComponentCodeSharesPayloadsChunk.chunkId();
 
 		// At least one node contribution response
-		checkState(!nodeContributionsChunk.contributions().isEmpty(),
-				"No node contributions responses. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
+		checkState(!controlComponentCodeSharesPayloadsChunk.payloads().isEmpty(),
+				"No node payloads responses. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);
 
 		// Missing node id
-		checkState(nodeContributionsChunk.contributions().size() == ControlComponentNode.ids().size(),
+		checkState(controlComponentCodeSharesPayloadsChunk.payloads().size() == ControlComponentNode.ids().size(),
 				"The node ID sequence is incomplete. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);
 
 		// Node id order
 		checkState(IntStream.range(0, ControlComponentNode.ids().size() - 1)
-						.allMatch(i -> nodeContributionsChunk.contributions().get(i).getNodeId() == i + 1),
+						.allMatch(i -> controlComponentCodeSharesPayloadsChunk.payloads().get(i).getNodeId() == i + 1),
 				"The node ID sequence is not in the correct order. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
 				verificationCardSetId, chunkId);
 
 		// ElectionEventId, VerificationCardSetId and ChunkId are consistent
-		checkState(nodeContributionsChunk.contributions().stream()
+		checkState(controlComponentCodeSharesPayloadsChunk.payloads().stream()
 						.allMatch(payload -> electionEventId.equals(payload.getElectionEventId())
 								&& verificationCardSetId.equals(payload.getVerificationCardSetId())
 								&& chunkId == payload.getChunkId()),
@@ -136,9 +128,9 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				verificationCardSetId, chunkId);
 
 		final SetupComponentVerificationDataPayloadContent setupComponentVerificationDataPayloadContent = getSetupComponentVerificationDataPayloadContent(
-				electionEventId, verificationCardSetId, chunkId);
+				electionEventId, verificationCardSetId, chunkId, setupComponentVerificationDataPayloadChunk);
 
-		nodeContributionsChunk.contributions().forEach(controlComponentCodeSharesPayload -> {
+		controlComponentCodeSharesPayloadsChunk.payloads().forEach(controlComponentCodeSharesPayload -> {
 			final int nodeId = controlComponentCodeSharesPayload.getNodeId();
 
 			// ChunkIds are consistent
@@ -171,30 +163,26 @@ public class EncryptedNodeLongReturnCodeSharesService {
 	}
 
 	private SetupComponentVerificationDataPayloadContent getSetupComponentVerificationDataPayloadContent(final String electionEventId,
-			final String verificationCardSetId, final int chunkId) {
-		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
-
-		setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId,
-				verificationCardSetId, chunkId);
-
-		checkState(electionEventId.equals(setupComponentVerificationDataPayload.getElectionEventId()),
+			final String verificationCardSetId, final int chunkId,
+			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadChunk) {
+		checkState(electionEventId.equals(setupComponentVerificationDataPayloadChunk.getElectionEventId()),
 				"The electionEventId in SetupComponentVerificationDataPayload is not correct. [expected: %s, actual: %s]", electionEventId,
-				setupComponentVerificationDataPayload.getElectionEventId());
-		checkState(verificationCardSetId.equals(setupComponentVerificationDataPayload.getVerificationCardSetId()),
+				setupComponentVerificationDataPayloadChunk.getElectionEventId());
+		checkState(verificationCardSetId.equals(setupComponentVerificationDataPayloadChunk.getVerificationCardSetId()),
 				"The verificationCardSetId in SetupComponentVerificationDataPayload is not correct. [expected: %s, actual: %s]",
-				verificationCardSetId, setupComponentVerificationDataPayload.getVerificationCardSetId());
-		checkState(chunkId == setupComponentVerificationDataPayload.getChunkId(),
+				verificationCardSetId, setupComponentVerificationDataPayloadChunk.getVerificationCardSetId());
+		checkState(chunkId == setupComponentVerificationDataPayloadChunk.getChunkId(),
 				"The chunkId in SetupComponentVerificationDataPayload is not correct. [expected: %s, actual: %s]",
-				chunkId, setupComponentVerificationDataPayload.getChunkId());
+				chunkId, setupComponentVerificationDataPayloadChunk.getChunkId());
 
-		final ImmutableList<String> setupComponentVerificationCardIds = setupComponentVerificationDataPayload.getSetupComponentVerificationData()
+		final ImmutableList<String> setupComponentVerificationCardIds = setupComponentVerificationDataPayloadChunk.getSetupComponentVerificationData()
 				.stream()
 				.map(SetupComponentVerificationData::verificationCardId)
 				.collect(toImmutableList());
 
 		return new SetupComponentVerificationDataPayloadContent(
-				setupComponentVerificationDataPayload.getChunkId(),
-				setupComponentVerificationDataPayload.getEncryptionGroup(),
+				setupComponentVerificationDataPayloadChunk.getChunkId(),
+				setupComponentVerificationDataPayloadChunk.getEncryptionGroup(),
 				setupComponentVerificationCardIds
 		);
 	}

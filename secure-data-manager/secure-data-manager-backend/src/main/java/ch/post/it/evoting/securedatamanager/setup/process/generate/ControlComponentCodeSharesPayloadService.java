@@ -22,72 +22,79 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 
 /**
- * Service loading the chunk-wise contributions of all control component nodes. For performance reasons, the GenVerDat algorithm splits the entire
- * verification card set into smaller pieces (a process called chunking).
+ * Service loading the chunk-wise control component code shares payloads.
+ * <p>
+ * For performance reasons, the GenVerDat algorithm splits the entire verification card set into smaller pieces (a process called chunking).
  */
 @Service
 @ConditionalOnProperty("role.isSetup")
-public class NodeContributionsResponsesService {
+public class ControlComponentCodeSharesPayloadService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(NodeContributionsResponsesService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentCodeSharesPayloadService.class);
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
-	private final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository;
+	private final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository;
 
-	public NodeContributionsResponsesService(
+	public ControlComponentCodeSharesPayloadService(
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository) {
+			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository) {
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.nodeContributionsResponsesFileRepository = nodeContributionsResponsesFileRepository;
+		this.controlComponentCodeSharesPayloadFileRepository = controlComponentCodeSharesPayloadFileRepository;
 	}
 
 	/**
-	 * Loads all node contributions response chunk paths for the given {@code electionEventId} and {@code verificationCardSetId}.
+	 * Retrieves all control component code shares payload's chunk paths corresponding to the given election event id and verification card set id.
 	 *
-	 * @param electionEventId       the node contributions responses' election event id.
-	 * @param verificationCardSetId the node contributions responses' verification card set id.
-	 * @return all node contributions response chunk paths.
+	 * @param electionEventId       the payload's election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the payload's verification card set id. Must be non-null and a valid UUID.
+	 * @return all control component code shares payload's chunk paths.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
-	public ImmutableList<Path> loadAllChunkPaths(final String electionEventId, final String verificationCardSetId) {
+	public ImmutableList<Path> findAllPathsOrderedByChunkId(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		LOGGER.debug("Loading all node contributions response chunk paths. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+		LOGGER.debug("Loading all control component code shares payload's chunk paths. [electionEventId: {}, verificationCardSetId: {}]",
+				electionEventId,
 				verificationCardSetId);
 
-		return nodeContributionsResponsesFileRepository.findAllPathsOrderedByChunkId(electionEventId, verificationCardSetId);
-	}
-
-	public int getChunkId(final Path path) {
-		return nodeContributionsResponsesFileRepository.getChunkId(path);
+		return controlComponentCodeSharesPayloadFileRepository.findAllPathsOrderedByChunkId(electionEventId, verificationCardSetId);
 	}
 
 	/**
-	 * Loads a node contributions response chunk for the given {@code path}.
-	 *
-	 * @param path the node contributions response chunk's path. Must be not null.
-	 * @return a node contributions response chunk.
+	 * @param path the control component code shares payload chunk's path. Must be non-null.
+	 * @return the chunk id in the given path.
 	 */
-	public NodeContributionsChunk loadNodeContributionsChunk(final Path path) {
+	public int getChunkId(final Path path) {
+		checkNotNull(path);
+		return controlComponentCodeSharesPayloadFileRepository.getChunkId(path);
+	}
+
+	/**
+	 * Loads a control component code shares payloads chunk for the given {@code path}.
+	 *
+	 * @param path the control component code shares payload chunk's path. Must be non-null.
+	 * @return a control component code shares payloads chunk.
+	 */
+	public ControlComponentCodeSharesPayloadsChunk load(final Path path) {
 		checkNotNull(path);
 
-		LOGGER.debug("Loading a node contributions response chunk. [path: {}]", path);
+		LOGGER.debug("Loading a control component code shares payloads chunk. [path: {}]", path);
 
-		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = nodeContributionsResponsesFileRepository.getControlComponentCodeSharesPayloads(
+		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = controlComponentCodeSharesPayloadFileRepository.load(
 				path);
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = controlComponentCodeSharesPayloads.get(0);
 		final int chunkId = controlComponentCodeSharesPayload.getChunkId();
 		final String electionEventId = controlComponentCodeSharesPayload.getElectionEventId();
 		final String verificationCardSetId = controlComponentCodeSharesPayload.getVerificationCardSetId();
 		checkState(controlComponentCodeSharesPayloads.stream().parallel().allMatch(this::verifySignature),
-				"All return code generation response payloads must have a valid signature. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+				"All control component code shares payloads must have a valid signature. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 				electionEventId, verificationCardSetId, chunkId);
-		return new NodeContributionsChunk(controlComponentCodeSharesPayloads, chunkId);
+		return new ControlComponentCodeSharesPayloadsChunk(controlComponentCodeSharesPayloads, chunkId);
 	}
 
 	private boolean verifySignature(final ControlComponentCodeSharesPayload payload) {
@@ -113,7 +120,7 @@ public class NodeContributionsResponsesService {
 		}
 	}
 
-	public record NodeContributionsChunk(ImmutableList<ControlComponentCodeSharesPayload> contributions, int chunkId) {
+	public record ControlComponentCodeSharesPayloadsChunk(ImmutableList<ControlComponentCodeSharesPayload> payloads, int chunkId) {
 	}
 
 }

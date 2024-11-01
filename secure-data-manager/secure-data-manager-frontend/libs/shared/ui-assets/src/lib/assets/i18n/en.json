@@ -47,7 +47,7 @@
 		"IMPORT_FROM_SETUP_3": "Import [3]",
 		"UPLOAD_CONFIGURATION_1": "Upload Configuration 1",
 		"CONSTITUTE_ELECTORAL_BOARD": "Electoral Board",
-		"SETUP_DATA_COLLECTION": "Verifier (Setup)",
+		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Export [4]",
 		"IMPORT_FROM_SETUP_4": "Import [4]",
 		"CONFIGURE_VOTER_PORTAL": "Configuration of the voting portal",
@@ -56,7 +56,7 @@
 		"EXPORT_TO_TALLY_5": "Export [5]",
 		"IMPORT_FROM_ONLINE_5": "Import [5]",
 		"DECRYPT": "Decrypt",
-		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -347,13 +347,13 @@
 	},
 	"dataCollection": {
 		"title": {
-			"setup": "Collecting Setup Data for the Verifier",
-			"tally": "Collecting Tally Data for the Verifier"
+			"setup": "Collecting Data for the Verifier (Setup)",
+			"tally": "Collecting Data for the Verifier (Tally)"
 		},
 		"instruction": "Please start the collection of the Verifier dataset.",
 		"pageActions": {
 			"collect": "Collect",
-			"complete": "Dataset(s) has been successfully created.",
+			"complete": "Dataset has been successfully created.",
 			"instruction": "Please start the collection of the Verifier dataset.",
 			"inProgress": "Data collection in progress...",
 			"error": {
@@ -365,7 +365,7 @@
 		"datasetInfo": {
 			"title": "Dataset info",
 			"targetFolder": "Target folder",
-			"filename": "Filename(s)"
+			"filename": "Filename"
 		}
 	},
 	"download": {

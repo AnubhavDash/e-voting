@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
+package ch.post.it.evoting.securedatamanager.tally.process.collectdataverifier;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
@@ -53,7 +53,8 @@ public class TallyComponentEch0222Service {
 
 		final Configuration configuration = evotingConfigService.load();
 
-		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, authorizationNameToTallyComponentVotesPayloadMap);
+		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration,
+				authorizationNameToTallyComponentVotesPayloadMap);
 		final Delivery normalizedDelivery = xmlNormalizer.normalizeWriteInsEch0222(delivery);
 
 		tallyComponentEch0222FileRepository.save(normalizedDelivery, electionEventId);
@@ -66,7 +67,7 @@ public class TallyComponentEch0222Service {
 	 * <p>
 	 * The result of this method is cached.
 	 *
-	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the tally component eCH-0222 as {@link Delivery}.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws IllegalArgumentException  if the contest identification is blank.

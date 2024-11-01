@@ -42,7 +42,7 @@ export const appRoutes: SdmRoute[] = [
 				component: DataCollectionComponent,
 				title: 'dataCollection.title.tally',
 				data: {
-					workflowStep: WorkflowStep.TallyDataCollection,
+					workflowStep: WorkflowStep.CollectDataVerifierTally,
 					mode: 'tally',
 				},
 			},

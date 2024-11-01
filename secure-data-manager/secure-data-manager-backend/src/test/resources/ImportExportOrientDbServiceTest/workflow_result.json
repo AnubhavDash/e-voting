@@ -22,7 +22,7 @@
 			"contextId": ""
 		},
 		{
-			"step": "TALLY_DATA_COLLECTION",
+			"step": "COLLECT_DATA_VERIFIER_TALLY",
 			"startDate": null,
 			"endDate": null,
 			"status": "IDLE",

@@ -72,7 +72,7 @@ public record VerifyMixDecOnlineContext(GqGroup encryptionGroup,
 				"The CCM election public keys must be smaller than or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 				ccmElectionPublicKeys.getElementSize(), MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 
-		// Cross group checks.
+		// Cross-group checks.
 		checkArgument(encryptionGroup.equals(electionPublicKey.getGroup()),
 				"The election public key's group must be equal to the encryption group.");
 		checkArgument(encryptionGroup.equals(ccmElectionPublicKeys.getGroup()),

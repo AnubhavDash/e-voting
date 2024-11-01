@@ -1,10 +1,10 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally.process.collectverifierdata;
+package ch.post.it.evoting.securedatamanager.setup.process.collectdataverifier;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.TALLY_DATA_COLLECTION;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.COLLECT_DATA_VERIFIER_SETUP;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,51 +20,46 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
 
 @Service
-@ConditionalOnProperty("role.isTally")
-public class CollectVerifierDataService {
+@ConditionalOnProperty("role.isSetup")
+public class CollectDataVerifierService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(CollectVerifierDataService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(CollectDataVerifierService.class);
 
 	private final PathResolver pathResolver;
 	private final WorkflowStepRunner workflowStepRunner;
 	private final VerifierCollectorService verifierCollectorService;
-	private final TallyComponentFilesService tallyComponentFilesService;
 
-	public CollectVerifierDataService(
+	public CollectDataVerifierService(
 			final PathResolver pathResolver,
 			final WorkflowStepRunner workflowStepRunner,
-			final VerifierCollectorService verifierCollectorService,
-			final TallyComponentFilesService tallyComponentFilesService) {
+			final VerifierCollectorService verifierCollectorService) {
 		this.pathResolver = pathResolver;
 		this.workflowStepRunner = workflowStepRunner;
 		this.verifierCollectorService = verifierCollectorService;
-		this.tallyComponentFilesService = tallyComponentFilesService;
 	}
 
-	public void collectVerifierData(final String electionEventId) {
+	public void collectData(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		LOGGER.debug("Collecting the tally data... [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Collecting the data for the Verifier (Setup)... [electionEventId: {}]", electionEventId);
 
 		final WorkflowTask workflowTask = new WorkflowTask(
 				() -> performCollect(electionEventId),
-				() -> LOGGER.info("Collection of tally data successful. [electionEventId: {}]", electionEventId),
-				throwable -> LOGGER.error("Collection of tally data failed. [electionEventId: {}]", electionEventId, throwable)
+				() -> LOGGER.info("Collection of data for the Verifier (Setup) successful. [electionEventId: {}]", electionEventId),
+				throwable -> LOGGER.error("Collection of data for the Verifier (Setup) failed. [electionEventId: {}]", electionEventId, throwable)
 		);
 
-		workflowStepRunner.run(TALLY_DATA_COLLECTION, workflowTask);
+		workflowStepRunner.run(COLLECT_DATA_VERIFIER_SETUP, workflowTask);
 	}
 
 	public DatasetInfo getDatasetFilenameList() {
 		final String verifierOutputFolderPath = pathResolver.resolveVerifierOutputPath().toString();
-
 		return new DatasetInfo(verifierOutputFolderPath,
-				ImmutableList.of(verifierCollectorService.getExportFilename(VerifierExportType.TALLY, false)));
+				ImmutableList.of(verifierCollectorService.getExportFilename(VerifierExportType.CONTEXT, false)));
 	}
 
 	private void performCollect(final String electionEventId) {
-		tallyComponentFilesService.generate(electionEventId);
-		ImmutableList.of(VerifierExportType.TALLY)
+		ImmutableList.of(VerifierExportType.CONTEXT)
 				.forEach(verifierExportType -> verifierCollectorService.collectDataset(verifierExportType, electionEventId));
 	}
 

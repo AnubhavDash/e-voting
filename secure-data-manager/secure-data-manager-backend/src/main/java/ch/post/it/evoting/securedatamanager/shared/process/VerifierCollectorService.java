@@ -39,7 +39,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
 public class VerifierCollectorService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifierCollectorService.class);
 	private static final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
-	private static final String FILE_NAME_PATTERN = "Dataset-%s-%s-%s.zip"; // Dataset-{$Type}-{Seed}-{timestamp}.zip ($Type is context, setup, or tally)
+	private static final String FILE_NAME_PATTERN = "Dataset-%s-%s-%s.zip"; // Dataset-{$Type}-{Seed}-{timestamp}.zip ($Type is context or tally)
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;

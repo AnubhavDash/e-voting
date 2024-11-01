@@ -47,7 +47,7 @@
 		"IMPORT_FROM_SETUP_3": "Importieren [3]",
 		"UPLOAD_CONFIGURATION_1": "Konfiguration 1 hochladen",
 		"CONSTITUTE_ELECTORAL_BOARD": "Wahlbehörde",
-		"SETUP_DATA_COLLECTION": "Verifier (Setup)",
+		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Exportieren [4]",
 		"IMPORT_FROM_SETUP_4": "Importieren [4]",
 		"CONFIGURE_VOTER_PORTAL": "Einrichten des Abstimmungsportals",
@@ -56,7 +56,7 @@
 		"EXPORT_TO_TALLY_5": "Exportieren [5]",
 		"IMPORT_FROM_ONLINE_5": "Importieren [5]",
 		"DECRYPT": "Entschlüsseln",
-		"TALLY_DATA_COLLECTION": "Verifier (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -353,7 +353,7 @@
 		"instruction": "Bitte starten Sie die Datensammlung für den Verifier.",
 		"pageActions": {
 			"collect": "Daten sammeln",
-			"complete": "Dataset(s) wurde(n) erfolgreich erstellt.",
+			"complete": "Dataset wurde erfolgreich erstellt.",
 			"instruction": "Bitte starten Sie die Datensammlung für den Verifier.",
 			"inProgress": "Datensammlung läuft...",
 			"error": {
@@ -365,7 +365,7 @@
 		"datasetInfo": {
 			"title": "Dataset-Info",
 			"targetFolder": "Zielordner",
-			"filename": "Dateiname(n)"
+			"filename": "Dateiname"
 		}
 	},
 	"download": {

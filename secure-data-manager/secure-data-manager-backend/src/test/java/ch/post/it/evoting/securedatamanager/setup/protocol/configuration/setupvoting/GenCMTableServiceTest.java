@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
@@ -41,17 +40,12 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesChunk;
-import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedSingleNodeLongReturnCodeSharesChunk;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @DisplayName("genCMTable called with")
@@ -60,15 +54,17 @@ class GenCMTableServiceTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ElectionEventService electionEventService = mock(ElectionEventService.class);
-	private static GenCMTableService genCMTableService;
+
+	private static int chunkId;
 	private static String electionEventId;
-	private static ElectionEventContextPayload electionEventContextPayload;
+	private static String verificationCardSetId;
+	private static GenCMTableService genCMTableService;
+	private static ImmutableList<String> verificationCardIds;
 	private static ImmutableList<String> correctnessInformation;
 	private static ElGamalMultiRecipientPrivateKey setupSecretKey;
-	private static EncryptedNodeLongReturnCodeSharesChunk.Builder encryptedNodeLongReturnCodeSharesChunkBuilder;
-	private static EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk;
-	private static CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput;
 	private static VerificationCardSetContext verificationCardSetContext;
+	private static ElectionEventContextPayload electionEventContextPayload;
+	private static CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -83,8 +79,15 @@ class GenCMTableServiceTest {
 		electionEventId = electionEventContext.electionEventId();
 
 		verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
+		verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		correctnessInformation = new PrimesMappingTableAlgorithms().getCorrectnessInformation(primesMappingTable, ImmutableList.emptyList());
+
+		verificationCardIds = Stream.generate(() -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.limit(verificationCardSetContext.getNumberOfEligibleVoters())
+				.collect(ImmutableList.toImmutableList());
+
+		chunkId = random.genRandomInteger(10);
 
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		final int numberOfVotingOptions = verificationCardSetContext.getPrimesMappingTable().getNumberOfVotingOptions();
@@ -110,54 +113,22 @@ class GenCMTableServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-		final GqGroup encryptionGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
-		final int numberOfVotingOptions = verificationCardSetContext.getPrimesMappingTable().getNumberOfVotingOptions();
-		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = new ControlComponentCodeSharesPayloadGenerator(
-				encryptionGroup).generate(electionEventId, verificationCardSetId, 1, numberOfVotingOptions);
-		final int chunkId = controlComponentCodeSharesPayloads.get(0).getChunkId();
-		final ImmutableList<String> verificationCardIds = controlComponentCodeSharesPayloads.get(0).getControlComponentCodeShares().stream()
-				.map(ControlComponentCodeShare::verificationCardId)
-				.collect(toImmutableList());
-		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = controlComponentCodeSharesPayloads.stream()
-				.map(payload -> {
-					final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys = payload.getControlComponentCodeShares()
-							.stream()
-							.map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
-							.collect(toImmutableList());
-					final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes = payload.getControlComponentCodeShares()
-							.stream()
-							.map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
-							.collect(toImmutableList());
-					return new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
-							.setNodeId(payload.getNodeId())
-							.setChunkId(payload.getChunkId())
-							.setVerificationCardIds(verificationCardIds)
-							.setExponentiatedEncryptedConfirmationKeys(exponentiatedEncryptedConfirmationKeys)
-							.setExponentiatedEncryptedPartialChoiceReturnCodes(exponentiatedEncryptedPartialChoiceReturnCodes)
-							.build();
-				})
-				.collect(toImmutableList());
-		encryptedNodeLongReturnCodeSharesChunkBuilder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardIds(verificationCardIds)
-				.setChunkId(chunkId)
-				.setNodeReturnCodesValues(nodeReturnCodesValues);
-		encryptedNodeLongReturnCodeSharesChunk = encryptedNodeLongReturnCodeSharesChunkBuilder.build();
-
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
 		return Stream.of(
-				Arguments.of(null, correctnessInformation, setupSecretKey, encryptedNodeLongReturnCodeSharesChunk, combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, null, setupSecretKey, encryptedNodeLongReturnCodeSharesChunk,
+				Arguments.of(null, correctnessInformation, verificationCardSetId, verificationCardIds, setupSecretKey,
 						combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, correctnessInformation, null, encryptedNodeLongReturnCodeSharesChunk,
+				Arguments.of(electionEventContextPayload, null, verificationCardSetId, verificationCardIds, setupSecretKey,
 						combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, correctnessInformation, setupSecretKey, null, combineEncLongCodeSharesOutput),
-				Arguments.of(electionEventContextPayload, correctnessInformation, setupSecretKey, encryptedNodeLongReturnCodeSharesChunk, null)
+				Arguments.of(electionEventContextPayload, correctnessInformation, null, verificationCardIds, setupSecretKey,
+						combineEncLongCodeSharesOutput),
+				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, null, setupSecretKey,
+						combineEncLongCodeSharesOutput),
+				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds, null,
+						combineEncLongCodeSharesOutput),
+				Arguments.of(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds, setupSecretKey, null)
 		);
 	}
 
@@ -165,30 +136,11 @@ class GenCMTableServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void genCMTableWithNullParametersThrows(final ElectionEventContextPayload electionEventContextPayload,
-			final ImmutableList<String> correctnessInformation,
-			final ElGamalMultiRecipientPrivateKey setupSecretKey, final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
-			final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
+			final ImmutableList<String> correctnessInformation, final String verificationCardSetId, final ImmutableList<String> verificationCardIds,
+			final ElGamalMultiRecipientPrivateKey setupSecretKey, final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput) {
 		assertThrows(NullPointerException.class,
-				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, setupSecretKey,
-						encryptedNodeLongReturnCodeSharesChunk, combineEncLongCodeSharesOutput));
-	}
-
-	@Test
-	@DisplayName("encrypted node long return code shares chunk of other election event throws IllegalArgumentException")
-	void genCMTableWithOtherElectionEventChunkThrows() {
-		final String otherElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final EncryptedNodeLongReturnCodeSharesChunk nonConsistentChunk = encryptedNodeLongReturnCodeSharesChunkBuilder
-				.setElectionEventId(otherElectionEventId)
-				.build();
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, setupSecretKey,
-						nonConsistentChunk, combineEncLongCodeSharesOutput));
-
-		final String expected = String.format(
-				"The encrypted node long return code shares chunk does not correspond to the expected election event id. [expected: %s, actual: %s]",
-				electionEventId, nonConsistentChunk.getElectionEventId());
-		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds,
+						chunkId, setupSecretKey, combineEncLongCodeSharesOutput));
 	}
 
 	@Test
@@ -199,8 +151,8 @@ class GenCMTableServiceTest {
 				GroupTestData.getDifferentZqGroup(new ZqGroup(electionEventContextPayload.getEncryptionGroup().getQ())));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, anotherSetupSecretKey,
-						encryptedNodeLongReturnCodeSharesChunk, combineEncLongCodeSharesOutput));
+				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds,
+						chunkId, anotherSetupSecretKey, combineEncLongCodeSharesOutput));
 
 		final String expected = "The encryption group of the election event context payload and the setup secret key must have the same order.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
@@ -211,14 +163,14 @@ class GenCMTableServiceTest {
 	void genCMTableWithDifferentEncryptionGroupThrows() {
 		final GqGroup differentEncryptionGroup = GroupTestData.getDifferentGqGroup(electionEventContextPayload.getEncryptionGroup());
 
-		final  GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> anotherEncryptedPreChoiceReturnCodesVector = mock(GroupVector.class);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> anotherEncryptedPreChoiceReturnCodesVector = mock(GroupVector.class);
 		when(anotherEncryptedPreChoiceReturnCodesVector.getGroup()).thenReturn(differentEncryptionGroup);
 		final CombineEncLongCodeSharesOutput anotherCombineEncLongCodeSharesOutput = mock(CombineEncLongCodeSharesOutput.class);
 		when(anotherCombineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector()).thenReturn(anotherEncryptedPreChoiceReturnCodesVector);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, setupSecretKey,
-						encryptedNodeLongReturnCodeSharesChunk, anotherCombineEncLongCodeSharesOutput));
+				() -> genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation, verificationCardSetId, verificationCardIds,
+						chunkId, setupSecretKey, anotherCombineEncLongCodeSharesOutput));
 
 		final String expected = "The encryption group of the election event context payload and the CombineEncLongCodeShares algorithm output must be the same.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());

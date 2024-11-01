@@ -34,7 +34,7 @@ import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.online.RSocketDownloadClient;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
-import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 
 import reactor.core.publisher.Flux;
@@ -53,10 +53,10 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	private final boolean downloadRSocket;
 	private final long maxRequestBodySize;
 	private final ObjectMapper objectMapper;
-	private final boolean deleteNodeContributions;
+	private final boolean deleteControlComponentCodeShares;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
-	private final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository;
+	private final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public EncryptedLongReturnCodeSharesDownloadService(
@@ -68,20 +68,20 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 			final long maxRequestBodySize,
 			final ObjectMapper objectMapper,
 			@Value("${download-genenclongcodeshares.delete}")
-			final boolean deleteNodeContributions,
+			final boolean deleteControlComponentCodeShares,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec,
-			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
+			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.splitConcurrency = splitConcurrency;
 		this.downloadRSocket = downloadRSocket;
 		this.maxRequestBodySize = maxRequestBodySize;
 		this.objectMapper = objectMapper;
-		this.deleteNodeContributions = deleteNodeContributions;
+		this.deleteControlComponentCodeShares = deleteControlComponentCodeShares;
 		this.webClientFactory = webClientFactory;
 		this.retryBackoffSpec = retryBackoffSpec;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
-		this.nodeContributionsResponsesFileRepository = nodeContributionsResponsesFileRepository;
+		this.controlComponentCodeSharesPayloadFileRepository = controlComponentCodeSharesPayloadFileRepository;
 	}
 
 	/**
@@ -100,8 +100,8 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 			final AtomicLong consumedBytes = new AtomicLong(0);
 
 			return Flux.range(0, chunkCount)
-					.filter(chunkId -> deleteNodeContributions ||
-							!nodeContributionsResponsesFileRepository.existsNodeContributions(electionEventId, verificationCardSetId, chunkId))
+					.filter(chunkId -> deleteControlComponentCodeShares || !controlComponentCodeSharesPayloadFileRepository.exists(electionEventId,
+							verificationCardSetId, chunkId))
 					.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
 					.flatMap(chunkIds -> downloadControlComponentCodeSharesPayloads(electionEventId, verificationCardSetId, chunkIds),
 							splitConcurrency)
@@ -124,7 +124,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 
 		final ImmutableList<Integer> chunkIds = IntStream.range(0, chunkCount)
 				.filter(chunkId ->
-						deleteNodeContributions || !nodeContributionsResponsesFileRepository.existsNodeContributions(electionEventId,
+						deleteControlComponentCodeShares || !controlComponentCodeSharesPayloadFileRepository.exists(electionEventId,
 								verificationCardSetId, chunkId))
 				.boxed()
 				.collect(toImmutableList());
@@ -203,21 +203,21 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 				.collect(toImmutableList());
 
 		checkState(controlComponentCodeSharesPayloads.stream().map(ControlComponentCodeSharesPayload::getChunkId).distinct().count() == 1,
-				"All node contributions must have the same chunkId");
+				"All ControlComponentCodeSharesPayloads must have the same chunkId");
 
 		checkState(ControlComponentNode.ids().equals(result.stream().parallel()
 						.map(controlComponentCodeSharesPayload -> {
 
 							checkState(controlComponentCodeSharesPayload.getElectionEventId().equals(electionEventId),
-									"The controlComponentCodeSharesPayload's election event id does not correspond to the election event id of the request");
+									"The ControlComponentCodeSharesPayload's election event id does not correspond to the election event id of the request");
 
 							checkState(controlComponentCodeSharesPayload.getVerificationCardSetId().equals(verificationCardSetId),
-									"The controlComponentCodeSharesPayload's verification card set id does not correspond to the verification card set id of the request");
+									"The ControlComponentCodeSharesPayload's verification card set id does not correspond to the verification card set id of the request");
 
 							return controlComponentCodeSharesPayload.getNodeId();
 						})
 						.collect(toImmutableSet())),
-				"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
+				"There must be exactly the expected number of ControlComponentCodeSharesPayloads with the expected node ids.");
 		return result;
 	}
 }

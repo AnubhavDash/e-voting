@@ -9,7 +9,6 @@ import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONE
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIGURATION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType.CONTEXT;
-import static ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType.SETUP;
 import static ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType.TALLY;
 
 import java.nio.file.Path;
@@ -42,7 +41,6 @@ public final class VerifierWhiteList {
 
 		final Path contextPath = Path.of(CONTEXT.rootPath());
 
-		final Path setupPath = Path.of(SETUP.rootPath());
 		final UnaryOperator<Path> verificationCardSetsPath = basePath -> basePath.resolve(Constants.VERIFICATION_CARD_SETS);
 
 		final Path tallyPath = Path.of(TALLY.rootPath());
@@ -59,14 +57,6 @@ public final class VerifierWhiteList {
 
 					createEntry(join(verificationCardSetsDirectory, "setupComponentTallyDataPayload\\.json"),
 							verificationCardSetsPath.apply(contextPath), true)
-			);
-		}
-		case SETUP -> {
-			return ImmutableList.of(
-					createEntry(join(verificationCardSetsDirectory, "controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
-							verificationCardSetsPath.apply(setupPath), true),
-					createEntry(join(verificationCardSetsDirectory, "setupComponentVerificationDataPayload\\.[0-9]+\\.json"),
-							verificationCardSetsPath.apply(setupPath), true)
 			);
 		}
 		case TALLY -> {

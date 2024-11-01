@@ -157,7 +157,7 @@ class ImportExportFileSystemServiceTest {
 		// given
 		initializeSourceDirectory(workspace,
 				ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1, WorkflowStep.EXPORT_TO_SETUP_2, WorkflowStep.EXPORT_TO_ONLINE_3,
-				WorkflowStep.EXPORT_TO_ONLINE_4));
+						WorkflowStep.EXPORT_TO_ONLINE_4));
 
 		// when
 		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory, 4);
@@ -188,18 +188,6 @@ class ImportExportFileSystemServiceTest {
 
 		// then
 		validateTargetDirectory(usbDirectory, VerifierExportType.CONTEXT);
-	}
-
-	@Test
-	void collectForVerifierSetupZip() {
-		// given
-		initializeSourceDirectory(workspace);
-
-		// when
-		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.SETUP, electionEventId, usbDirectory);
-
-		// then
-		validateTargetDirectory(usbDirectory, VerifierExportType.SETUP);
 	}
 
 	@Test
@@ -275,7 +263,6 @@ class ImportExportFileSystemServiceTest {
 		final String configurationDirectory = CONFIGURATION + "/";
 		final String electionEventDirectory = String.format("%s/", electionEventId);
 		final String context = "context/";
-		final String setup = "setup/";
 		final String verificationCardSets = Constants.VERIFICATION_CARD_SETS + "/";
 		final String tally = "tally/";
 		final String ballotBoxes = tally + Constants.BALLOT_BOXES + "/";
@@ -332,13 +319,11 @@ class ImportExportFileSystemServiceTest {
 
 					return Stream.of(
 							new FileExportInformation(sdmVerificationCardSetDirectory, "controlComponentCodeSharesPayload.0.json",
-									setup + verifierVerificationCardSetDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2),
-									VerifierExportType.SETUP),
+									ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)
+							),
 							new FileExportInformation(sdmVerificationCardSetDirectory, "controlComponentCodeSharesPayload.1.json",
-									setup + verifierVerificationCardSetDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2),
-									VerifierExportType.SETUP),
+									ImmutableList.of(WorkflowStep.EXPORT_TO_SETUP_2)
+							),
 							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentCMTablePayload.0.json",
 									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_3)
 							),
@@ -357,13 +342,11 @@ class ImportExportFileSystemServiceTest {
 									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_4)
 							),
 							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVerificationDataPayload.0.json",
-									setup + verifierVerificationCardSetDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1),
-									VerifierExportType.SETUP),
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1)
+							),
 							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVerificationDataPayload.1.json",
-									setup + verifierVerificationCardSetDirectory,
-									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1),
-									VerifierExportType.SETUP),
+									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1)
+							),
 							new FileExportInformation(sdmVerificationCardSetDirectory, "setupComponentVoterAuthenticationDataPayload.json",
 									ImmutableList.of(WorkflowStep.EXPORT_TO_ONLINE_1)
 							)

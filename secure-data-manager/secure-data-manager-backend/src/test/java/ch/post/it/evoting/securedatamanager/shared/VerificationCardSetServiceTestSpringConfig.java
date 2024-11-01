@@ -20,9 +20,9 @@ import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.ElectionE
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectoralBoardRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentCMTablePayloadService;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
@@ -82,20 +82,20 @@ public class VerificationCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository(final ObjectMapper objectMapper,
+	public ControlComponentCodeSharesPayloadFileRepository nodeContributionsResponsesFileRepository(final ObjectMapper objectMapper,
 			final PathResolver pathResolver) {
-		return new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
+		return new ControlComponentCodeSharesPayloadFileRepository(objectMapper, pathResolver);
 	}
 
 	@Bean
 	public VerificationCardSetDownloadService verificationCardSetDownloadService(
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
+			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
 			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		return new VerificationCardSetDownloadService(true, verificationCardSetRepository, configurationEntityStatusService,
-				nodeContributionsResponsesFileRepository, encryptedLongReturnCodeSharesDownloadService,
+				controlComponentCodeSharesPayloadFileRepository, encryptedLongReturnCodeSharesDownloadService,
 				setupComponentVerificationDataPayloadFileRepository);
 	}
 

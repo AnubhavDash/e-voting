@@ -10,6 +10,7 @@ import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.creat
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -26,7 +27,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -36,13 +36,14 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
+import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesChunk;
 import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedSingleNodeLongReturnCodeSharesChunk;
@@ -65,8 +66,15 @@ class CombineEncLongCodeSharesServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
+		final VerifyEncryptedPCCExponentiationProofsAlgorithm verifyEncryptedPCCExponentiationProofsAlgorithm = mock(
+				VerifyEncryptedPCCExponentiationProofsAlgorithm.class);
+		final VerifyEncryptedCKExponentiationProofsAlgorithm verifyEncryptedCKExponentiationProofsAlgorithm = mock(
+				VerifyEncryptedCKExponentiationProofsAlgorithm.class);
+		when(verifyEncryptedPCCExponentiationProofsAlgorithm.verifyEncryptedPCCExponentiationProofs(any(), any())).thenReturn(true);
+		when(verifyEncryptedCKExponentiationProofsAlgorithm.verifyEncryptedCKExponentiationProofs(any(), any())).thenReturn(true);
+
 		final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm = new CombineEncLongCodeSharesAlgorithm(createHash(),
-				createElGamal(), createBase64());
+				createElGamal(), createBase64(), verifyEncryptedPCCExponentiationProofsAlgorithm, verifyEncryptedCKExponentiationProofsAlgorithm);
 		combineEncLongCodeSharesService = new CombineEncLongCodeSharesService(combineEncLongCodeSharesAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
@@ -83,44 +91,39 @@ class CombineEncLongCodeSharesServiceTest {
 
 		electionEventContextPayloadMock = mock(ElectionEventContextPayload.class);
 		when(electionEventContextPayloadMock.getElectionEventContext()).thenReturn(electionEventContext);
-		when(electionEventContextPayloadMock.getEncryptionGroup()).thenReturn(GroupTestData.getDifferentGqGroup(electionEventContext.encryptionGroup()));
+		when(electionEventContextPayloadMock.getEncryptionGroup()).thenReturn(
+				GroupTestData.getDifferentGqGroup(electionEventContext.encryptionGroup()));
 	}
 
 	@BeforeEach
 	void setUp() {
 		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
-		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = new ControlComponentCodeSharesPayloadGenerator(
-				gqGroup)
-				.generate(electionEventId, verificationCardSetId, 1, verificationCardSetContext.getPrimesMappingTable().getNumberOfVotingOptions());
-		final int chunkId = controlComponentCodeSharesPayloads.get(0).getChunkId();
-		final ImmutableList<String> verificationCardIds = controlComponentCodeSharesPayloads.get(0).getControlComponentCodeShares().stream()
-				.map(ControlComponentCodeShare::verificationCardId)
+		final int chunkId = 1;
+		final ImmutableList<String> verificationCardIds = Stream.generate(() -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.limit(verificationCardSetContext.getNumberOfEligibleVoters())
+				.collect(ImmutableList.toImmutableList());
+		final int numberOfVotingOptions = verificationCardSetContext.getNumberOfVotingOptions();
+
+		final ControlComponentCodeSharesPayloadGenerator controlComponentCodeSharesPayloadGenerator = new ControlComponentCodeSharesPayloadGenerator(
+				gqGroup);
+		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = controlComponentCodeSharesPayloadGenerator.generate(
+				electionEventId, verificationCardSetId, chunkId, verificationCardIds, numberOfVotingOptions);
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> controlComponentCodeSharesChunks = controlComponentCodeSharesPayloads.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::new)
 				.collect(toImmutableList());
-		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = controlComponentCodeSharesPayloads.stream()
-				.map(payload -> {
-					final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedConfirmationKeys = payload.getControlComponentCodeShares()
-							.stream()
-							.map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)
-							.collect(toImmutableList());
-					final ImmutableList<ElGamalMultiRecipientCiphertext> exponentiatedEncryptedPartialChoiceReturnCodes = payload.getControlComponentCodeShares()
-							.stream()
-							.map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
-							.collect(toImmutableList());
-					return new EncryptedSingleNodeLongReturnCodeSharesChunk.Builder()
-							.setNodeId(payload.getNodeId())
-							.setChunkId(payload.getChunkId())
-							.setVerificationCardIds(verificationCardIds)
-							.setExponentiatedEncryptedConfirmationKeys(exponentiatedEncryptedConfirmationKeys)
-							.setExponentiatedEncryptedPartialChoiceReturnCodes(exponentiatedEncryptedPartialChoiceReturnCodes)
-							.build();
-				})
-				.collect(toImmutableList());
+
+		final SetupComponentVerificationDataPayloadGenerator setupComponentVerificationDataPayloadGenerator = new SetupComponentVerificationDataPayloadGenerator(
+				gqGroup);
+		final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData = setupComponentVerificationDataPayloadGenerator.generate(
+						electionEventId, verificationCardSetId, chunkId, verificationCardIds, numberOfVotingOptions)
+				.getSetupComponentVerificationData();
+
 		encryptedNodeLongReturnCodeSharesChunkBuilder = new EncryptedNodeLongReturnCodeSharesChunk.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardIds(verificationCardIds)
 				.setChunkId(chunkId)
-				.setNodeReturnCodesValues(nodeReturnCodesValues);
+				.setControlComponentCodeSharesChunks(controlComponentCodeSharesChunks)
+				.setSetupComponentVerificationData(setupComponentVerificationData);
 		encryptedNodeLongReturnCodeSharesChunk = encryptedNodeLongReturnCodeSharesChunkBuilder.build();
 	}
 

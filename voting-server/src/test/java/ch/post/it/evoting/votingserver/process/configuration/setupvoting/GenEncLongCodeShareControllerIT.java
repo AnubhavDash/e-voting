@@ -89,8 +89,11 @@ class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 
 		final ControlComponentCodeSharesPayloadGenerator controlComponentCodeSharesPayloadGenerator = new ControlComponentCodeSharesPayloadGenerator(
 				requestPayload.getEncryptionGroup());
+		final int numberOfEligibleVoters = requestPayload.getSetupComponentVerificationData().size();
+		final int numberOfVotingOptions = requestPayload.getSetupComponentVerificationData().getFirst().encryptedHashedSquaredConfirmationKey()
+				.size();
 		final ImmutableList<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = controlComponentCodeSharesPayloadGenerator.generate(
-				electionEventId, verificationCardSetId, requestPayload.getChunkId(), requestPayload.getSetupComponentVerificationData().size());
+				electionEventId, verificationCardSetId, requestPayload.getChunkId(), numberOfEligibleVoters, numberOfVotingOptions);
 
 		broadcastIntegrationTestService.respondWith(nodeId -> controlComponentCodeSharesPayloads.get(nodeId - 1));
 

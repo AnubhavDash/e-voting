@@ -20,7 +20,7 @@ import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNode
 import ch.post.it.evoting.securedatamanager.setup.process.generate.VerificationCardSetBallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
@@ -45,11 +45,11 @@ public class SdmDatabaseConfig {
 	public VerificationCardSetDownloadService verificationCardSetDownloadService(
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
+			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
 			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		return new VerificationCardSetDownloadService(false, verificationCardSetRepository, configurationEntityStatusService,
-				nodeContributionsResponsesFileRepository, encryptedLongReturnCodeSharesDownloadService,
+				controlComponentCodeSharesPayloadFileRepository, encryptedLongReturnCodeSharesDownloadService,
 				setupComponentVerificationDataPayloadFileRepository);
 	}
 

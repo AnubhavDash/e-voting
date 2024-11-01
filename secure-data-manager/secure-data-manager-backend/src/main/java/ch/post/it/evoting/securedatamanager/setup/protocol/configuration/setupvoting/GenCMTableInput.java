@@ -53,7 +53,7 @@ public record GenCMTableInput(ElGamalMultiRecipientPrivateKey setupSecretKey,
 		checkArgument(encryptedPreChoiceReturnCodes.getElementSize() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 				"The size of the encrypted pre-Choice Return Codes must be at most n_sup. [n_sup: %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
-		// Cross group checks.
+		// Cross-group checks.
 		checkArgument(encryptedPreChoiceReturnCodes.getGroup().equals(preVoteCastReturnCodes.getGroup()),
 				"All inputs must have the same Gq group.");
 	}

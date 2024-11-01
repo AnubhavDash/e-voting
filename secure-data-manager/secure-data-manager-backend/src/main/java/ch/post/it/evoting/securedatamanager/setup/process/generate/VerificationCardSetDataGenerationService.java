@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.setup.process.generate;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.setup.process.generate.ControlComponentCodeSharesPayloadService.ControlComponentCodeSharesPayloadsChunk;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -54,7 +55,7 @@ public class VerificationCardSetDataGenerationService {
 	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final CombineEncLongCodeSharesService combineEncLongCodeSharesService;
-	private final NodeContributionsResponsesService nodeContributionsResponsesService;
+	private final ControlComponentCodeSharesPayloadService controlComponentCodeSharesPayloadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
@@ -67,7 +68,7 @@ public class VerificationCardSetDataGenerationService {
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final CombineEncLongCodeSharesService combineEncLongCodeSharesService,
-			final NodeContributionsResponsesService nodeContributionsResponsesService,
+			final ControlComponentCodeSharesPayloadService controlComponentCodeSharesPayloadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
@@ -77,7 +78,7 @@ public class VerificationCardSetDataGenerationService {
 		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.combineEncLongCodeSharesService = combineEncLongCodeSharesService;
-		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
+		this.controlComponentCodeSharesPayloadService = controlComponentCodeSharesPayloadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
@@ -101,13 +102,15 @@ public class VerificationCardSetDataGenerationService {
 				"The given verification card set ID does not belong to the given election event ID. [verificationCardSetId: %s, electionEventId: %s]",
 				verificationCardSetId, electionEventId);
 
-		// Load node contributions chunk paths
-		final ImmutableList<Path> nodeContributionsChunkPaths = nodeContributionsResponsesService.loadAllChunkPaths(electionEventId,
+		// Load control component code shares payloads chunk paths
+		final ImmutableList<Path> controlComponentCodeSharesPayloadsChunkPaths = controlComponentCodeSharesPayloadService.findAllPathsOrderedByChunkId(
+				electionEventId,
 				verificationCardSetId);
-		verifyChunkPaths(electionEventId, verificationCardSetId, nodeContributionsChunkPaths);
+		verifyChunkPaths(electionEventId, verificationCardSetId, controlComponentCodeSharesPayloadsChunkPaths);
 
-		LOGGER.info("Node contributions chunk paths successfully loaded. [electionEventId: {}, verificationCardSetId: {}, chunks: {}]",
-				electionEventId, verificationCardSetId, nodeContributionsChunkPaths.size());
+		LOGGER.info(
+				"Control component code shares payload chunk paths successfully loaded. [electionEventId: {}, verificationCardSetId: {}, chunks: {}]",
+				electionEventId, verificationCardSetId, controlComponentCodeSharesPayloadsChunkPaths.size());
 
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
@@ -116,13 +119,14 @@ public class VerificationCardSetDataGenerationService {
 				ImmutableList.emptyList());
 		final ElGamalMultiRecipientPrivateKey setupSecretKey = setupKeyPairService.load(electionEventId).getPrivateKey();
 
-		final ImmutableList<ReturnCodesGenerationOutputChunk> returnCodesGenerationOutputChunks = nodeContributionsChunkPaths.stream().parallel()
-				.map(nodeContributionsPath -> {
-					// Load node contributions chunk and convert it
-					final NodeContributionsResponsesService.NodeContributionsChunk nodeContributionsChunk = nodeContributionsResponsesService.loadNodeContributionsChunk(
-							nodeContributionsPath);
-					final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk = encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(
-							electionEventId, verificationCardSetId, nodeContributionsChunk);
+		final ImmutableList<ReturnCodesGenerationOutputChunk> returnCodesGenerationOutputChunks = controlComponentCodeSharesPayloadsChunkPaths.stream()
+				.parallel()
+				.map(controlComponentCodeSharesPayloadsPath -> {
+					// Load control component code shares payloads chunk and convert it
+					final ControlComponentCodeSharesPayloadsChunk controlComponentCodeSharesPayloadsChunk = controlComponentCodeSharesPayloadService.load(
+							controlComponentCodeSharesPayloadsPath);
+					final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk = encryptedNodeLongReturnCodeSharesService.convertControlComponentCodeSharesPayloadsChunk(
+							electionEventId, verificationCardSetId, controlComponentCodeSharesPayloadsChunk);
 
 					final int chunkId = encryptedNodeLongReturnCodeSharesChunk.getChunkId();
 
@@ -130,16 +134,17 @@ public class VerificationCardSetDataGenerationService {
 							electionEventContextPayload, primesMappingTable, verificationCardSetId, encryptedNodeLongReturnCodeSharesChunk,
 							setupSecretKey);
 					LOGGER.info(
-							"Encrypted long return code shares successfully combined. [electionEventId: {}, verificationCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
-							electionEventId, verificationCardSetId, verificationCardSetId, chunkId);
+							"Encrypted long return code shares successfully combined. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+							electionEventId, verificationCardSetId, chunkId);
 
+					final ImmutableList<String> verificationCardIds = encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds();
 					final GenCMTableOutput genCMTableOutput = genCMTableService.genCMTable(electionEventContextPayload, correctnessInformation,
-							setupSecretKey, encryptedNodeLongReturnCodeSharesChunk, combineEncLongCodeSharesOutput);
+							verificationCardSetId, verificationCardIds, chunkId, setupSecretKey, combineEncLongCodeSharesOutput);
 					LOGGER.info(
-							"Return codes mapping table successfully generated. [electionEventId: {}, verificationCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
-							electionEventId, verificationCardSetId, verificationCardSetId, chunkId);
+							"Return codes mapping table successfully generated. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+							electionEventId, verificationCardSetId, chunkId);
 
-					return new ReturnCodesGenerationOutputChunk(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds(),
+					return new ReturnCodesGenerationOutputChunk(verificationCardIds,
 							combineEncLongCodeSharesOutput.getLongVoteCastReturnCodesAllowList(), genCMTableOutput);
 				}).collect(toImmutableList());
 
@@ -183,25 +188,26 @@ public class VerificationCardSetDataGenerationService {
 	 * Verifies the consistency of the chunks' paths between the SetupComponentVerificationDataPayloads and ControlComponentCodeSharesPayloads.
 	 */
 	private void verifyChunkPaths(final String electionEventId, final String verificationCardSetId,
-			final ImmutableList<Path> nodeContributionsChunkPaths) {
-		checkState(!nodeContributionsChunkPaths.isEmpty(), "No node contributions responses. [electionEventId: %s, verificationCardSetId: %s]",
+			final ImmutableList<Path> codeSharesPayloadsChunkPaths) {
+		checkState(!codeSharesPayloadsChunkPaths.isEmpty(),
+				"No control component code shares payloads. [electionEventId: %s, verificationCardSetId: %s]",
 				electionEventId, verificationCardSetId);
 
 		final ImmutableList<Path> verificationDataPayloadChunkPaths = setupComponentVerificationDataPayloadFileRepository.findAllPathsOrderByChunkId(
 				electionEventId, verificationCardSetId);
-		checkState(nodeContributionsChunkPaths.size() == verificationDataPayloadChunkPaths.size(),
+		checkState(codeSharesPayloadsChunkPaths.size() == verificationDataPayloadChunkPaths.size(),
 				"The SetupComponentVerificationDataPayloads and ControlComponentCodeSharesPayloads have different chunk counts. "
 						+ "[electionEventId: %s, verificationCardSetId: %s, setupComponentChunkCount: %s, , controlComponentChunkCount: %s]",
-				electionEventId, verificationCardSetId, verificationDataPayloadChunkPaths.size(), nodeContributionsChunkPaths.size());
+				electionEventId, verificationCardSetId, verificationDataPayloadChunkPaths.size(), codeSharesPayloadsChunkPaths.size());
 
-		IntStream.range(0, nodeContributionsChunkPaths.size()).parallel()
+		IntStream.range(0, codeSharesPayloadsChunkPaths.size()).parallel()
 				.forEach(i -> {
-					final Path nodeContributionChunkPath = nodeContributionsChunkPaths.get(i);
+					final Path codeSharesPayloadsChunkPath = codeSharesPayloadsChunkPaths.get(i);
 					final Path verificationDataPayloadChunkPath = verificationDataPayloadChunkPaths.get(i);
-					final int nodeContributionsChunkId = nodeContributionsResponsesService.getChunkId(nodeContributionChunkPath);
+					final int codeSharesPayloadsChunkId = controlComponentCodeSharesPayloadService.getChunkId(codeSharesPayloadsChunkPath);
 					final int verificationDataPayloadChunkId = setupComponentVerificationDataPayloadFileRepository.getChunkId(
 							verificationDataPayloadChunkPath);
-					checkState(i == nodeContributionsChunkId && nodeContributionsChunkId == verificationDataPayloadChunkId,
+					checkState(i == codeSharesPayloadsChunkId && codeSharesPayloadsChunkId == verificationDataPayloadChunkId,
 							"The chunk ID sequence is interrupted or incomplete. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 							verificationCardSetId);
 				});

@@ -2,17 +2,14 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {
+	ConstituteElectoralBoardComponent,
 	GenerateComponent,
 	GeneratePrintFileComponent,
 	PreComputeComponent,
 	PreConfigureComponent,
-	ConstituteElectoralBoardComponent,
 } from '@sdm/setup';
 import {DataCollectionComponent} from '@sdm/shared-feature-data-collection';
-import {
-	ExportComponent,
-	ImportComponent,
-} from '@sdm/shared-feature-data-exchange';
+import {ExportComponent, ImportComponent,} from '@sdm/shared-feature-data-exchange';
 import {SdmRoute, WorkflowStep} from '@sdm/shared-util-types';
 
 export const appRoutes: SdmRoute[] = [
@@ -105,7 +102,7 @@ export const appRoutes: SdmRoute[] = [
 				component: DataCollectionComponent,
 				title: 'dataCollection.title.setup',
 				data: {
-					workflowStep: WorkflowStep.SetupDataCollection,
+					workflowStep: WorkflowStep.CollectDataVerifierSetup,
 					mode: 'setup',
 				},
 			},

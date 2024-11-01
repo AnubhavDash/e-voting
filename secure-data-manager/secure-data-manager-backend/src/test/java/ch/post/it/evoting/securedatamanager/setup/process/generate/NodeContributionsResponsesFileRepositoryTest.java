@@ -24,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupPathResolver;
-import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 @DisplayName("NodeContributionsResponsesFileRepository")
@@ -36,16 +36,16 @@ class NodeContributionsResponsesFileRepositoryTest {
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
-	private static NodeContributionsResponsesFileRepository nodeContributionsResponsesRepository;
+	private static ControlComponentCodeSharesPayloadFileRepository nodeContributionsResponsesRepository;
 
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException, IOException {
 
 		final Path path = Paths.get(
-				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/valid").toURI());
+				ControlComponentCodeSharesPayloadFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/valid").toURI());
 		final PathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-		nodeContributionsResponsesRepository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
+		nodeContributionsResponsesRepository = new ControlComponentCodeSharesPayloadFileRepository(objectMapper, pathResolver);
 	}
 
 	@Test
@@ -83,17 +83,18 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@DisplayName("get payload with invalid node contribution throws")
 	void getPayloadsWithInvalidNodeContributions() throws URISyntaxException, IOException {
 		final Path path = Paths.get(
-				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/invalid").toURI());
+				ControlComponentCodeSharesPayloadFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/invalid").toURI());
 		final PathResolver pathResolver = new SetupPathResolver(path, Path.of(""), Path.of(""), Path.of(""), Path.of(""));
 
-		final NodeContributionsResponsesFileRepository repository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
+		final ControlComponentCodeSharesPayloadFileRepository repository = new ControlComponentCodeSharesPayloadFileRepository(objectMapper,
+				pathResolver);
 
 		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 		final Path controlComponentCodeSharesPayloadPath = verificationCardSetPath.resolve("controlComponentCodeSharesPayload.0.json");
 		final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-				() -> repository.getControlComponentCodeSharesPayloads(controlComponentCodeSharesPayloadPath));
+				() -> repository.load(controlComponentCodeSharesPayloadPath));
 
-		assertTrue(exception.getMessage().startsWith("Failed to deserialize the ControlComponentCodeSharesPayloads."));
+		assertTrue(exception.getMessage().startsWith("Failed to deserialize the ControlComponentCodeShares payloads."));
 	}
 
 }

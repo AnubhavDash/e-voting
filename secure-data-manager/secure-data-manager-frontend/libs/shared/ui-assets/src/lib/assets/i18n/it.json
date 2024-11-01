@@ -47,7 +47,7 @@
 		"IMPORT_FROM_SETUP_3": "Importa [3]",
 		"UPLOAD_CONFIGURATION_1": "Carica configurazione 1",
 		"CONSTITUTE_ELECTORAL_BOARD": "Scheda elettorale",
-		"SETUP_DATA_COLLECTION": "Verificatore (Setup)",
+		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Esporta [4]",
 		"IMPORT_FROM_SETUP_4": "Importa [4]",
 		"CONFIGURE_VOTER_PORTAL": "Configurazione del portale di voto",
@@ -56,7 +56,7 @@
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
 		"IMPORT_FROM_ONLINE_5": "Importa [5]",
 		"DECRYPT": "Decritta",
-		"TALLY_DATA_COLLECTION": "Verificatore (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -347,24 +347,24 @@
 	},
 	"dataCollection": {
 		"title": {
-			"setup": "Raccolta dati di installazione per il Verificatore",
-			"tally": "Raccolta dati di conteggio per il Verificatore"
+			"setup": "Raccolta dati per il Verifier (Setup)",
+			"tally": "Raccolta dati per il Verifier (Tally)"
 		},
-		"instruction": "Si prega di avviare la raccolta del dataset del Verificatore.",
+		"instruction": "Si prega di avviare la raccolta del dataset del Verifier.",
 		"pageActions": {
 			"collect": "Raccogli",
-			"complete": "Il/i dataset è/sono stato/i creato/i con successo.",
-			"instruction": "Si prega di avviare la raccolta del dataset del Verificatore.",
+			"complete": "Il dataset è stato creato con successo.",
+			"instruction": "Si prega di avviare la raccolta del dataset del Verifier.",
 			"inProgress": "Raccolta dati in corso...",
 			"error": {
 				"DEFAULT": "La raccolta dati non è riuscita.",
-				"OUTPUT_FOLDER_MISSING": "La raccolta dati non è riuscita. Si prega di verificare che la cartella di output dei file del verificatore esista e riprovare."
+				"OUTPUT_FOLDER_MISSING": "La raccolta dati non è riuscita. Si prega di verificare che la cartella di output dei file del Verifier esista e riprovare."
 			}
 		},
 		"datasetInfo": {
 			"title": "Informazioni sul dataset",
 			"targetFolder": "Cartella di destinazione",
-			"filename": "Nome/i del file"
+			"filename": "Nome del file"
 		}
 	},
 	"download": {

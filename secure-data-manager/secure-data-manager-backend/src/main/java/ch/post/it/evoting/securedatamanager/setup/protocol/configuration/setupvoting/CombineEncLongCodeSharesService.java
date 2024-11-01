@@ -16,9 +16,12 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -51,7 +54,34 @@ public class CombineEncLongCodeSharesService {
 			final PrimesMappingTable primesMappingTable, final String verificationCardSetId,
 			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
 			final ElGamalMultiRecipientPrivateKey setupSecretKey) {
+		validate(electionEventContextPayload, primesMappingTable, verificationCardSetId, encryptedNodeLongReturnCodeSharesChunk, setupSecretKey);
 
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final String electionEventId = electionEventContext.electionEventId();
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		final int maximumNumberOfVotingOptions = electionEventContext.maximumNumberOfVotingOptions();
+
+		final CombineEncLongCodeSharesContext combineEncLongCodeSharesContext = new CombineEncLongCodeSharesContext.Builder()
+				.setEncryptionGroup(encryptionGroup)
+				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardIds(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds())
+				.setNumberOfVotingOptions(primesMappingTable.getNumberOfVotingOptions())
+				.setMaximumNumberOfVotingOptions(maximumNumberOfVotingOptions)
+				.build();
+		final CombineEncLongCodeSharesInput combineEncLongCodeSharesInput = prepareCombineEncLongCodeSharesInput(
+				encryptedNodeLongReturnCodeSharesChunk, setupSecretKey);
+
+		final int chunkId = encryptedNodeLongReturnCodeSharesChunk.getChunkId();
+		LOGGER.debug("Performing CombineEncLongCodeShares algorithm... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
+
+		return combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(combineEncLongCodeSharesContext, combineEncLongCodeSharesInput);
+	}
+
+	private static void validate(final ElectionEventContextPayload electionEventContextPayload, final PrimesMappingTable primesMappingTable,
+			final String verificationCardSetId, final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
+			final ElGamalMultiRecipientPrivateKey setupSecretKey) {
 		checkNotNull(electionEventContextPayload);
 		checkNotNull(primesMappingTable);
 		validateUUID(verificationCardSetId);
@@ -77,44 +107,55 @@ public class CombineEncLongCodeSharesService {
 						.map(VerificationCardSetContext::getVerificationCardSetId)
 						.anyMatch(vcs -> vcs.equals(verificationCardSetId)),
 				"The given verification card set id does not exist. [verificationCardSetId: %s]", verificationCardSetId);
+	}
 
-		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
-		final int maximumNumberOfVotingOptions = electionEventContext.maximumNumberOfVotingOptions();
+	private static CombineEncLongCodeSharesInput prepareCombineEncLongCodeSharesInput(
+			final EncryptedNodeLongReturnCodeSharesChunk encryptedNodeLongReturnCodeSharesChunk,
+			final ElGamalMultiRecipientPrivateKey setupSecretKey) {
+		// Prepare the vectors of Voter Choice Return Code Generation Public Keys.
+		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> controlComponentCodeSharesChunks = encryptedNodeLongReturnCodeSharesChunk.getControlComponentCodeSharesChunks();
+		final GroupVector<GroupVector<ElGamalMultiRecipientPublicKey, GqGroup>, GqGroup> voterChoiceReturnCodeGenerationPublicKeysVectors = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getVoterChoiceReturnCodeGenerationPublicKeys)
+				.collect(toGroupVector());
+
+		// Prepare the vectors of Voter Vote Cast Return Code Generation Public Keys.
+		final GroupVector<GroupVector<ElGamalMultiRecipientPublicKey, GqGroup>, GqGroup> voterVoteCastReturnCodeGenerationPublicKeysVectors = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getVoterVoteCastReturnCodeGenerationPublicKeys)
+				.collect(toGroupVector());
 
 		// Prepare the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.
-		final ImmutableList<EncryptedSingleNodeLongReturnCodeSharesChunk> nodeReturnCodesValues = encryptedNodeLongReturnCodeSharesChunk.getNodeReturnCodesValues();
-		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> partialChoiceReturnCodesColumns = nodeReturnCodesValues.stream()
-				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedPartialChoiceReturnCodes)
+		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> partialChoiceReturnCodesColumns = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedHashedPartialChoiceReturnCodes)
 				.map(GroupVector::from)
 				.collect(toGroupVector());
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> partialChoiceReturnCodesMatrix = GroupMatrix.fromColumns(
 				partialChoiceReturnCodesColumns);
 
 		// Prepare the Matrix of exponentiated, encrypted, hashed Confirmation Keys.
-		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> confirmationKeysColumns = nodeReturnCodesValues.stream()
-				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedConfirmationKeys)
+		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> confirmationKeysColumns = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getExponentiatedEncryptedHashedConfirmationKey)
 				.map(GroupVector::from)
 				.collect(toGroupVector());
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKeysMatrix = GroupMatrix.fromColumns(confirmationKeysColumns);
 
-		final CombineEncLongCodeSharesContext combineEncLongCodeSharesContext = new CombineEncLongCodeSharesContext.Builder()
-				.setEncryptionGroup(encryptionGroup)
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardIds(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds())
-				.setNumberOfVotingOptions(primesMappingTable.getNumberOfVotingOptions())
-				.setMaximumNumberOfVotingOptions(maximumNumberOfVotingOptions)
-				.build();
-		final CombineEncLongCodeSharesInput combineEncLongCodeSharesInput = new CombineEncLongCodeSharesInput.Builder()
+		// Prepare the exponentiation proofs.
+		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> partialChoiceReturnCodesExponentiationProofs = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getProofsOfCorrectPartialChoiceReturnCodesExponentiation)
+				.collect(toGroupVector());
+		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> confirmationKeyExponentiationProofs = controlComponentCodeSharesChunks.stream()
+				.map(EncryptedSingleNodeLongReturnCodeSharesChunk::getProofsOfCorrectConfirmationKeyExponentiation)
+				.collect(toGroupVector());
+
+		return new CombineEncLongCodeSharesInput.Builder()
 				.setSetupSecretKey(setupSecretKey)
-				.setExponentiatedEncryptedChoiceReturnCodesMatrix(partialChoiceReturnCodesMatrix)
-				.setExponentiatedEncryptedConfirmationKeysMatrix(confirmationKeysMatrix)
+				.setEncryptedHashedPartialChoiceReturnCodes(encryptedNodeLongReturnCodeSharesChunk.getEncryptedHashedPartialChoiceReturnCodes())
+				.setEncryptedHashedConfirmationKeys(encryptedNodeLongReturnCodeSharesChunk.getEncryptedHashedConfirmationKeys())
+				.setVoterChoiceReturnCodeGenerationPublicKeysVectors(voterChoiceReturnCodeGenerationPublicKeysVectors)
+				.setVoterVoteCastReturnCodeGenerationPublicKeysVectors(voterVoteCastReturnCodeGenerationPublicKeysVectors)
+				.setExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix(partialChoiceReturnCodesMatrix)
+				.setProofsOfCorrectPartialChoiceReturnCodesExponentiation(partialChoiceReturnCodesExponentiationProofs)
+				.setExponentiatedEncryptedHashedConfirmationKeysMatrix(confirmationKeysMatrix)
+				.setProofsOfCorrectConfirmationKeysExponentiation(confirmationKeyExponentiationProofs)
 				.build();
-
-		final int chunkId = encryptedNodeLongReturnCodeSharesChunk.getChunkId();
-		LOGGER.debug("Performing CombineEncLongCodeShares algorithm... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-				electionEventId, verificationCardSetId, chunkId);
-
-		return combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(combineEncLongCodeSharesContext, combineEncLongCodeSharesInput);
 	}
 }

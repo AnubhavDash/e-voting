@@ -17,7 +17,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.shared.process.NodeContributionsResponsesFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ControlComponentCodeSharesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
@@ -30,25 +30,25 @@ public class VerificationCardSetDownloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetDownloadService.class);
 
-	private final boolean deleteNodeContributions;
+	private final boolean deleteControlComponentCodeShares;
 	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository;
+	private final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository;
 	private final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VerificationCardSetDownloadService(
 			@Value("${download-genenclongcodeshares.delete}")
-			final boolean deleteNodeContributions,
+			final boolean deleteControlComponentCodeShares,
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository,
+			final ControlComponentCodeSharesPayloadFileRepository controlComponentCodeSharesPayloadFileRepository,
 			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		this.deleteNodeContributions = deleteNodeContributions;
+		this.deleteControlComponentCodeShares = deleteControlComponentCodeShares;
 		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.nodeContributionsResponsesFileRepository = nodeContributionsResponsesFileRepository;
+		this.controlComponentCodeSharesPayloadFileRepository = controlComponentCodeSharesPayloadFileRepository;
 		this.encryptedLongReturnCodeSharesDownloadService = encryptedLongReturnCodeSharesDownloadService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
@@ -62,13 +62,13 @@ public class VerificationCardSetDownloadService {
 
 		LOGGER.info("Downloading the computed values. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		if (deleteNodeContributions) {
+		if (deleteControlComponentCodeShares) {
 			try {
-				nodeContributionsResponsesFileRepository.deleteNodeContributions(electionEventId, verificationCardSetId);
+				controlComponentCodeSharesPayloadFileRepository.delete(electionEventId, verificationCardSetId);
 			} catch (final IOException e) {
 				throw new UncheckedIOException(
 						String.format(
-								"Failed to delete node contribution before verification cards download. [electionEventId: %s, verificationCardSetId: %s]",
+								"Failed to delete the ControlComponentCodeShares payloads before verification cards download. [electionEventId: %s, verificationCardSetId: %s]",
 								electionEventId, verificationCardSetId), e);
 			}
 		}
@@ -79,10 +79,12 @@ public class VerificationCardSetDownloadService {
 				verificationCardSetId);
 
 		encryptedLongReturnCodeSharesDownloadService.downloadGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkCount)
-				.doOnNext(contributions -> {
-					final int chunkId = contributions.get(0).getChunkId();
-					nodeContributionsResponsesFileRepository.writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
-					LOGGER.debug("Node contributions saved. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
+				.doOnNext(controlComponentCodeSharesPayloads -> {
+					final int chunkId = controlComponentCodeSharesPayloads.get(0).getChunkId();
+					controlComponentCodeSharesPayloadFileRepository.save(electionEventId, verificationCardSetId, chunkId,
+							controlComponentCodeSharesPayloads);
+					LOGGER.debug("ControlComponentCodeShares payloads saved. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+							electionEventId,
 							verificationCardSetId, chunkId);
 				})
 				.sequential()

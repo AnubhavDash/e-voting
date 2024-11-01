@@ -148,14 +148,15 @@ public class CombineEncLongCodeSharesContext {
 			checkArgument(hasNoDuplicates(verificationCardIds), "The verification card id list must not have duplicates.");
 			checkArgument(!verificationCardIds.isEmpty(), "The vector of verification card Ids must have at least one element.");
 
-			checkArgument(numberOfVotingOptions > 0, "The number of voting options must be strictly positive.");
-			checkArgument(numberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
-					"The number of voting options must be smaller or equal to the maximum supported number of voting options. [n: %s, n_sup: %s]",
-					numberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 			checkArgument(maximumNumberOfVotingOptions > 0, "The maximum number of voting options must be strictly positive.");
 			checkArgument(maximumNumberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 					"The maximum number of voting options must be smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
 					maximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+
+			checkArgument(numberOfVotingOptions > 0, "The number of voting options must be strictly positive.");
+			checkArgument(numberOfVotingOptions <= maximumNumberOfVotingOptions,
+					"The number of voting options must be smaller or equal to the maximum number of voting options. [n: %s, n_max: %s]",
+					numberOfVotingOptions, maximumNumberOfVotingOptions);
 
 			return new CombineEncLongCodeSharesContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds,
 					numberOfVotingOptions, maximumNumberOfVotingOptions);

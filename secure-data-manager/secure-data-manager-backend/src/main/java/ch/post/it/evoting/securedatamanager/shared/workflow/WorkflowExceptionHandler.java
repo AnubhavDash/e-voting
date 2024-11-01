@@ -58,8 +58,8 @@ public class WorkflowExceptionHandler {
 		return switch (step) {
 			// case PRE_CONFIGURE is treated in default
 			case PRE_COMPUTE -> handlePreComputeException(toCheck);
-			case EXPORT_TO_ONLINE_1, EXPORT_TO_SETUP_2, EXPORT_TO_ONLINE_3, EXPORT_TO_ONLINE_4, EXPORT_TO_TALLY_5, SETUP_DATA_COLLECTION,
-				 TALLY_DATA_COLLECTION -> handleExportException(toCheck);
+			case EXPORT_TO_ONLINE_1, EXPORT_TO_SETUP_2, EXPORT_TO_ONLINE_3, EXPORT_TO_ONLINE_4, EXPORT_TO_TALLY_5, COLLECT_DATA_VERIFIER_SETUP,
+				 COLLECT_DATA_VERIFIER_TALLY -> handleExportException(toCheck);
 			case IMPORT_FROM_SETUP_1, IMPORT_FROM_ONLINE_2, IMPORT_FROM_SETUP_3, IMPORT_FROM_SETUP_4, IMPORT_FROM_ONLINE_5 ->
 					handleImportException(toCheck);
 			case REQUEST_CC_KEYS -> handleConnectionException(toCheck, UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE);
