@@ -21,6 +21,7 @@ export enum WorkflowStep {
 	ExportToOnline4 = 'EXPORT_TO_ONLINE_4',
 	ImportFromSetup4 = 'IMPORT_FROM_SETUP_4',
 	UploadConfiguration2 = 'UPLOAD_CONFIGURATION_2',
+	ConfigureVoterPortal = 'CONFIGURE_VOTER_PORTAL',
 	MixAndDownload = 'MIX_DOWNLOAD',
 	MixBallotBox = "MIX_BALLOT_BOX",
 	DownloadBallotBox = "DOWNLOAD_BALLOT_BOX",

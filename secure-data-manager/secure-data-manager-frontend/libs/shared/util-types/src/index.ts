@@ -24,3 +24,4 @@ export * from './lib/workflow-status';
 export * from './lib/workflow-step';
 export * from './lib/voting-server-health';
 export * from './lib/print-info';
+export * from './lib/voter-portal-sdm-config';

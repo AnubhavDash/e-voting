@@ -35,6 +35,7 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExcep
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.OUTPUT_FOLDER_MISSING;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.TIME_OUT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.USB_DIRECTORY_NOT_EXIST;
+import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.CONFIGURE_VOTER_PORTAL_INVALID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -58,7 +59,7 @@ public class WorkflowExceptionHandler {
 			// case PRE_CONFIGURE is treated in default
 			case PRE_COMPUTE -> handlePreComputeException(toCheck);
 			case EXPORT_TO_ONLINE_1, EXPORT_TO_SETUP_2, EXPORT_TO_ONLINE_3, EXPORT_TO_ONLINE_4, EXPORT_TO_TALLY_5, SETUP_DATA_COLLECTION,
-					TALLY_DATA_COLLECTION -> handleExportException(toCheck);
+				 TALLY_DATA_COLLECTION -> handleExportException(toCheck);
 			case IMPORT_FROM_SETUP_1, IMPORT_FROM_ONLINE_2, IMPORT_FROM_SETUP_3, IMPORT_FROM_SETUP_4, IMPORT_FROM_ONLINE_5 ->
 					handleImportException(toCheck);
 			case REQUEST_CC_KEYS -> handleConnectionException(toCheck, UPLOAD_ELECTION_EVENT_CONTEXT_FAILED_MESSAGE);
@@ -66,12 +67,20 @@ public class WorkflowExceptionHandler {
 			case DOWNLOAD, DOWNLOAD_BALLOT_BOX -> handleConnectionException(toCheck, DOWNLOAD_UNSUCCESSFUL_MESSAGE);
 			// case GENERATE treated in default
 			case GENERATE_PRINT_FILE -> handleGeneratePrintFileException(toCheck);
+			case CONFIGURE_VOTER_PORTAL -> handleInvalidConfigureVoterPortalException(toCheck);
 			case UPLOAD_CONFIGURATION_1, UPLOAD_CONFIGURATION_2 -> handleConnectionException(toCheck, UNSUCCESSFUL_RESPONSE_MESSAGE);
 			// case CONSTITUTE_ELECTORAL_BOARD treated in default
 			case MIX_DOWNLOAD -> handleMixDownloadException(toCheck);
 			case DECRYPT -> handleDecryptException(toCheck);
 			default -> DEFAULT;
 		};
+	}
+
+	private WorkflowExceptionCode handleInvalidConfigureVoterPortalException(final Throwable toCheck) {
+		if (toCheck instanceof IllegalStateException) {
+			return CONFIGURE_VOTER_PORTAL_INVALID;
+		}
+		return DEFAULT;
 	}
 
 	private WorkflowExceptionCode handlePreComputeException(final Throwable toCheck) {

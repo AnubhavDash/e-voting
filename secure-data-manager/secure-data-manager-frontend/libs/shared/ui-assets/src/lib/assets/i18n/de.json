@@ -50,6 +50,7 @@
 		"SETUP_DATA_COLLECTION": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Exportieren [4]",
 		"IMPORT_FROM_SETUP_4": "Importieren [4]",
+		"CONFIGURE_VOTER_PORTAL": "Einrichten des Abstimmungsportals",
 		"UPLOAD_CONFIGURATION_2": "Konfiguration 2 hochladen",
 		"MIX_DOWNLOAD": "Mischen & Herunterladen",
 		"EXPORT_TO_TALLY_5": "Exportieren [5]",
@@ -396,6 +397,31 @@
 			"title": "Druckinfo",
 			"targetFolder": "Zielordner",
 			"filename": "Dateiname"
+		}
+	},
+	"configureVoterPortal": {
+		"title": "Konfiguration des Wählerportals",
+		"instruction": "Bitte konfigurieren Sie das Wählerportal und geben Sie Konfigurations-, Favicon- und Logodateien an.",
+		"pageActions": {
+			"instruction": "Bitte konfigurieren Sie das Wählerportal.",
+			"processCompleted": "Die Konfiguration wurde erfolgreich hochgeladen.",
+			"submit": "Hochladen",
+			"error" : {
+				"DEFAULT": "Das Hochladen der Wählerportal-Konfiguration ist fehlgeschlagen.",
+				"CONFIGURE_VOTER_PORTAL_INVALID": "Die bereitgestellten Dateien haben nicht das richtige Format."
+			}
+		},
+		"config-file" : {
+			"title": "Konfiguration",
+			"button": "Laden"
+		},
+		"favicon-file" : {
+			"title": "Favicon",
+			"button": "Laden"
+		},
+		"logo-file" : {
+			"title": "Logo",
+			"button": "Laden"
 		}
 	},
 	"mixAndDownload": {

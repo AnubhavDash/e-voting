@@ -18,8 +18,4 @@ export class UploadService {
 	upload(day: number): Observable<Object> {
 		return this.httpClient.post(this.url, day);
 	}
-
-    getVoterPortalUrl(): Observable<string> {
-      return this.httpClient.get<string>(`${this.url}/voter-portal-url`);
-    }
 }

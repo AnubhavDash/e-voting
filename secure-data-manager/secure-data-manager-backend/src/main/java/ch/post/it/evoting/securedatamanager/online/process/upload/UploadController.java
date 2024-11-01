@@ -30,16 +30,12 @@ import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep;
 public class UploadController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadController.class);
 
-	private final String voterPortalUrl;
 	private final UploadService uploadService;
 	private final ElectionEventService electionEventService;
 
 	public UploadController(
-			@Value("${voter-portal.url}")
-			final String voterPortalUrl,
 			final UploadService uploadService,
 			final ElectionEventService electionEventService) {
-		this.voterPortalUrl = checkNotNull(voterPortalUrl);
 		this.uploadService = uploadService;
 		this.electionEventService = electionEventService;
 	}
@@ -58,15 +54,4 @@ public class UploadController {
 
 		LOGGER.info("The upload has been started. [electionEventId: {}]", electionEventId);
 	}
-
-	/**
-	 * Returns the voter portal URL after upload of day 2.
-	 */
-	@GetMapping(value = "voter-portal-url", produces = "application/json")
-	public URI getVoterPortalUrl() throws URISyntaxException {
-		final String electionEventId = electionEventService.findElectionEventId();
-
-		return new URI(voterPortalUrl + electionEventId);
-	}
-
 }

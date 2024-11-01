@@ -50,6 +50,7 @@
 		"SETUP_DATA_COLLECTION": "Verificatore (Setup)",
 		"EXPORT_TO_ONLINE_4": "Esporta [4]",
 		"IMPORT_FROM_SETUP_4": "Importa [4]",
+		"CONFIGURE_VOTER_PORTAL": "Configurazione del portale di voto",
 		"UPLOAD_CONFIGURATION_2": "Carica configurazione 2",
 		"MIX_DOWNLOAD": "Miscela e scarica",
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
@@ -395,6 +396,31 @@
 			"title": "Informazioni di stampa",
 			"targetFolder": "Cartella di destinazione",
 			"filename": "Nome del file"
+		}
+	},
+	"configureVoterPortal": {
+		"title": "Configurazione del portale elettorale",
+		"instruction": "Si prega di configurare il portale elettorale fornendo i file di configurazione, favicon e logo.",
+		"pageActions": {
+			"instruction": "Si prega di configurare il portale elettorale.",
+			"processCompleted": "La configurazione è stata caricata con successo.",
+			"submit": "Carica",
+			"error" : {
+				"DEFAULT": "Il caricamento della configurazione del portale elettorale è fallito.",
+				"CONFIGURE_VOTER_PORTAL_INVALID": "I file forniti non sono nel formato corretto."
+			}
+		},
+		"config-file" : {
+			"title": "Configurazione",
+			"button": "Carica"
+		},
+		"favicon-file" : {
+			"title": "Favicon",
+			"button": "Carica"
+		},
+		"logo-file" : {
+			"title": "Logo",
+			"button": "Carica"
 		}
 	},
 	"mixAndDownload": {

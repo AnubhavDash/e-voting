@@ -50,6 +50,7 @@
 		"SETUP_DATA_COLLECTION": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Export [4]",
 		"IMPORT_FROM_SETUP_4": "Import [4]",
+		"CONFIGURE_VOTER_PORTAL": "Configuration of the voting portal",
 		"UPLOAD_CONFIGURATION_2": "Upload Configuration 2",
 		"MIX_DOWNLOAD": "Mix & Download",
 		"EXPORT_TO_TALLY_5": "Export [5]",
@@ -396,6 +397,31 @@
 			"title": "Print info",
 			"targetFolder": "Target folder",
 			"filename": "Filename"
+		}
+	},
+	"configureVoterPortal": {
+		"title": "Configuration of the voting portal",
+		"instruction": "Please configure the voter portal, giving configuration, favicon and logo files.",
+		"pageActions": {
+			"instruction": "Please configure the voter portal.",
+			"processCompleted": "Configuration has been successfully uploaded.",
+			"submit": "Upload",
+			"error" : {
+				"DEFAULT": "The upload of the voter portal configuration failed.",
+				"CONFIGURE_VOTER_PORTAL_INVALID": "The files you provided are not in the right format."
+			}
+		},
+		"config-file" : {
+			"title": "Config",
+			"button": "Load"
+		},
+		"favicon-file" : {
+			"title": "Favicon",
+			"button": "Load"
+		},
+		"logo-file" : {
+			"title": "Logo",
+			"button": "Load"
 		}
 	},
 	"mixAndDownload": {

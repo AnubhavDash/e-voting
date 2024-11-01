@@ -50,6 +50,7 @@
 		"SETUP_DATA_COLLECTION": "Vérifier (Configuration)",
 		"EXPORT_TO_ONLINE_4": "Exporter [4]",
 		"IMPORT_FROM_SETUP_4": "Importer [4]",
+		"CONFIGURE_VOTER_PORTAL": "Configuration du portail de vote",
 		"UPLOAD_CONFIGURATION_2": "Transférer la configuration 2",
 		"MIX_DOWNLOAD": "Mélanger et télécharger",
 		"EXPORT_TO_TALLY_5": "Exporter [5]",
@@ -396,6 +397,31 @@
 			"title": "Print information",
 			"targetFolder": "Dossier cible",
 			"filename": "Nom de fichier"
+		}
+	},
+	"configureVoterPortal": {
+		"title": "Configuration du portail de vote",
+		"instruction": "Veuillez configurer le portail de vote en fournissant les fichiers de configuration, favicon et logo.",
+		"pageActions": {
+			"instruction": "Veuillez configurer le portail de vote.",
+			"processCompleted": "La configuration a été téléchargée avec succès.",
+			"submit": "Télécharger",
+			"error" : {
+				"DEFAULT": "Le téléchargement de la configuration du portail de vote a échoué.",
+				"CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format."
+			}
+		},
+		"config-file" : {
+			"title": "Configuration",
+			"button": "Charger"
+		},
+		"favicon-file" : {
+			"title": "Favicon",
+			"button": "Charger"
+		},
+		"logo-file" : {
+			"title": "Logo",
+			"button": "Charger"
 		}
 	},
 	"mixAndDownload": {
