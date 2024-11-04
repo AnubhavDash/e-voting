@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, OnDestroy, OnInit, inject} from '@angular/core';
+import {Component, inject, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
@@ -50,6 +50,9 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
 				})
 			)
 			.subscribe((additionalLegalTerms: LegalTerms | undefined) => {
+				// reset all checkboxes to be unchecked
+				this.agreementForm.reset();
+
 				// Remove all existing additionalAgreement controls
 				Object.keys(this.agreementForm.controls).forEach((controlName) => {
 					if (controlName.startsWith('additionalAgreement-')) {
