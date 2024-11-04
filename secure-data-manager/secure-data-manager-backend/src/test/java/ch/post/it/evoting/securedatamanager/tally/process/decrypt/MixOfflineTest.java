@@ -192,8 +192,8 @@ class MixOfflineTest {
 	@DisplayName("happy path does not throw.")
 	void happyPathDoesNotThrow() {
 		final ImmutableList<SafePasswordHolder> passwords = ImmutableList.of(
-				new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
-				new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
+				new SafePasswordHolder("password_EA1password_EA1".toCharArray()),
+				new SafePasswordHolder("password_EA2password_EA2".toCharArray()));
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevelInternal.STANDARD);
 			mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, passwords);
@@ -216,7 +216,7 @@ class MixOfflineTest {
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
-		ballotBoxId = verificationCardSetContexts.get(0).getBallotBoxId();
+		ballotBoxId = verificationCardSetContexts.get(2).getBallotBoxId();
 
 		final URL setupComponentPublicKeysPayloadUrl = MixOfflineFacadeTest.class.getResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");

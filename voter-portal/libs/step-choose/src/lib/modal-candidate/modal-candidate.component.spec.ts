@@ -102,16 +102,12 @@ describe('ModalCandidateComponent', () => {
 		const candidateWithImplicitEligibility = MockCandidate({
 			eligibility: Eligibility.IMPLICIT,
 		});
-		const candidateWithImplicitDiscreetEligibility = MockCandidate({
-			eligibility: Eligibility.IMPLICIT_DISCREET,
-		});
 		const candidateWithExplicitEligibility = MockCandidate({
 			eligibility: Eligibility.EXPLICIT,
 		});
 
 		component.electionInformation.candidates = [
 			candidateWithExplicitEligibility,
-			candidateWithImplicitDiscreetEligibility,
 			candidateWithImplicitEligibility,
 		];
 
@@ -120,7 +116,6 @@ describe('ModalCandidateComponent', () => {
 
 		// Check that all non-explicit candidates are at the beginning
 		expect(component['sortedCandidates']).toEqual([
-			candidateWithImplicitDiscreetEligibility,
 			candidateWithImplicitEligibility,
 			candidateWithExplicitEligibility,
 		]);

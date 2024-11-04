@@ -17,8 +17,9 @@ export class WriteInValidators {
 
 	static allowed(
 		writeInsChosenInPrimaryElection: ChosenWriteInCandidate[] | undefined,
+		implicitWriteInCandidates: string[]
 	): ValidatorFn {
-		return allowedWriteInValidator(writeInsChosenInPrimaryElection);
+		return allowedWriteInValidator(writeInsChosenInPrimaryElection, implicitWriteInCandidates);
 	}
 }
 
@@ -44,13 +45,15 @@ function writeInCharactersValidator(alphabet: string): ValidatorFn {
 
 function allowedWriteInValidator(
 	writeInsChosenInPrimaryElection: ChosenWriteInCandidate[] | undefined,
+	implicitWriteInCandidates: string[]
 ): ValidatorFn {
 	return (control: AbstractControl): ValidationErrors | null => {
 		const isAllowed =
 			writeInsChosenInPrimaryElection === undefined ||
 			writeInsChosenInPrimaryElection.some((chosenWriteIn) => {
 				return control.value === chosenWriteIn.writeIn;
-			});
+			}) ||
+			(implicitWriteInCandidates.indexOf(control.value) > -1);
 		return isAllowed ? null : {notSelectedInPrimary: true};
 	};
 }

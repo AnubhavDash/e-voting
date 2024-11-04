@@ -166,7 +166,8 @@ describe('SharedState Selectors', () => {
 										RM: "Return Code Write-In description"
 									}
 								}
-							]
+							],
+							implicitWriteInCandidates: []
 						}
 					]
 				}

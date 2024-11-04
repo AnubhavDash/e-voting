@@ -59,21 +59,23 @@ describe('WriteInValidators', () => {
 
 		it('should return null if no chosen write-ins are provided', () => {
 			const control = {value: 'John Doe'} as AbstractControl;
-			const validator = WriteInValidators.allowed(undefined);
+			const validator = WriteInValidators.allowed(undefined, []);
 			const result = validator(control);
 			expect(result).toBeNull();
 		});
 
 		it('should return null if the control value is allowed', () => {
-			const control = {value: 'John Doe'} as AbstractControl;
-			const validator = WriteInValidators.allowed(chosenWriteIns);
-			const result = validator(control);
-			expect(result).toBeNull();
+			['John Doe', 'John Snow'].forEach((v) => {
+				const control = {value: v} as AbstractControl;
+				const validator = WriteInValidators.allowed(chosenWriteIns, ['John Snow']);
+				const result = validator(control);
+				expect(result).toBeNull();
+			})
 		});
 
 		it('should return an error if the control value is not allowed', () => {
 			const control = {value: 'John Snow'} as AbstractControl;
-			const validator = WriteInValidators.allowed(chosenWriteIns);
+			const validator = WriteInValidators.allowed(chosenWriteIns, []);
 			const result = validator(control);
 			expect(result).toEqual({notSelectedInPrimary: true});
 		});

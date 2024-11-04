@@ -54,7 +54,12 @@
 } @else if (writeInControl.errors?.['notSelectedInPrimary']) {
 	<div class="alert alert-warning mt-3" id="writeIn--not-selected-in-primary">
 		<p class="mb-0">
-			{{ 'listandcandidates.writein.notinprimary' | translate }}
+			@if (electionInformation.implicitWriteInCandidates?.length === 0) {
+				{{ 'listandcandidates.writein.notinprimary' | translate }}
+			} @else {
+				{{ 'listandcandidates.writein.notinprimaryandnotimplicit' | translate }}
+				{{ electionInformation.implicitWriteInCandidates?.join(', ') }}
+			}
 		</p>
 		<button
 			(click)="showWriteInsFAQ()"

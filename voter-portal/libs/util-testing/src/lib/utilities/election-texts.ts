@@ -45,9 +45,11 @@ export const MockElectionInformation = (options: {
 	const emptyList = MockEmptyList();
 
 	let writeInCandidates: WriteInCandidate[] = [];
+	let implicitWriteInCandidates: string[] = [];
 	if (options.writeInsAllowed) {
 		writeInCandidatePosition = 0;
 		writeInCandidates = emptyList.emptyPositions.map(_ => MockWriteInCandidate());
+		implicitWriteInCandidates = ['Banana Joe']
 	}
 
 	return {
@@ -55,7 +57,8 @@ export const MockElectionInformation = (options: {
 		candidates: RandomArray(() => MockCandidate()),
 		lists: options.hasLists ? RandomArray(() => MockList()) : [],
 		emptyList,
-		writeInCandidates
+		writeInCandidates,
+		implicitWriteInCandidates
 	};
 };
 

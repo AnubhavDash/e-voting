@@ -191,7 +191,7 @@ public class ElectionEventContextPersistenceService {
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimes, final ElectionEventContext electionEventContext) {
 		final String electionEventId = electionEventContext.electionEventId();
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(group, seed, smallPrimes,
-				electionEventContext, "TENANT_ID");
+				electionEventContext, "12539");
 
 		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 

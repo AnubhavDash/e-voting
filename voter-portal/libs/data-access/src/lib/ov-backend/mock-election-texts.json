@@ -680,7 +680,8 @@
 						}
 					]
 				},
-				"writeInCandidates": []
+				"writeInCandidates": [],
+				"implicitWriteInCandidates": []
 			}
 		]
 	},
@@ -773,7 +774,8 @@
 							"RM": "Return Code Write-In description"
 						}
 					}
-				]
+				],
+				"implicitWriteInCandidates": []
 			}
 		]
 	},
@@ -1126,7 +1128,8 @@
 							"RM": "Return Code Write-In description"
 						}
 					}
-				]
+				],
+				"implicitWriteInCandidates": []
 			},
 			{
 				"election": {
@@ -1180,29 +1183,6 @@
 						}
 					},
 					{
-						"candidateIdentification": "233c00a5-4042-4388-9dc9-c967dcd8e3d5",
-						"position": 2,
-						"eligibility": "IMPLICIT_DISCREET",
-						"displayCandidateLine1": {
-							"DE": "2 II Baptist",
-							"FR": "2 II Baptist",
-							"IT": "2 II Baptist",
-							"RM": "2 II Baptist"
-						},
-						"displayCandidateLine2": {
-							"DE": "02.02.1991, Wil",
-							"FR": "02.02.1991, Wil",
-							"IT": "02.02.1991, Wil",
-							"RM": "02.02.1991, Wil"
-						},
-						"displayCandidateLine4": {
-							"DE": "Gelbe Partei",
-							"FR": "Gelbe Partei",
-							"IT": "Gelbe Partei",
-							"RM": "Gelbe Partei"
-						}
-					},
-					{
 						"candidateIdentification": "d7a1753f-de89-4aaf-a6a8-6fee3b21dc8a",
 						"position": 3,
 						"eligibility": "EXPLICIT",
@@ -1253,29 +1233,6 @@
 							"IT": "Rote Partei",
 							"RM": "Rote Partei"
 						}
-					},
-					{
-						"candidateIdentification": "476f6642-ec69-4970-b732-1ce26695cef4",
-						"position": 5,
-						"eligibility": "IMPLICIT_DISCREET",
-						"displayCandidateLine1": {
-							"DE": "10 X Valentin",
-							"FR": "10 X Valentin",
-							"IT": "10 X Valentin",
-							"RM": "10 X Valentin"
-						},
-						"displayCandidateLine2": {
-							"DE": "10.10.1999, Wil",
-							"FR": "10.10.1999, Wil",
-							"IT": "10.10.1999, Wil",
-							"RM": "10.10.1999, Wil"
-						},
-						"displayCandidateLine4": {
-							"DE": "Rote Partei",
-							"FR": "Rote Partei",
-							"IT": "Rote Partei",
-							"RM": "Rote Partei"
-						}
 					}
 				],
 				"lists": [],
@@ -1311,6 +1268,10 @@
 							"RM": "Return Code Write-In description"
 						}
 					}
+				],
+				"implicitWriteInCandidates": [
+					"Baptist II",
+					"Valentin X"
 				]
 			}
 		]

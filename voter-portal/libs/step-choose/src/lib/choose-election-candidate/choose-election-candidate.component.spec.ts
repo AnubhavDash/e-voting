@@ -50,10 +50,6 @@ describe('ChooseElectionCandidateComponent', () => {
 		candidateIdentification: 'test-implicitly-eligible-candidate-id',
 		eligibility: Eligibility.IMPLICIT,
 	} as Candidate;
-	const implicitlyDiscreetEligibleCandidate = {
-		candidateIdentification: 'test-implicitly-discreet-eligible-candidate-id',
-		eligibility: Eligibility.IMPLICIT_DISCREET,
-	} as Candidate;
 	const writeInCandidate = {
 		writeInCandidateIdentification: 'test-write-in-id',
 		position: emptyPosition.positionOnList,
@@ -107,7 +103,6 @@ describe('ChooseElectionCandidateComponent', () => {
 			candidates: [
 				candidate,
 				implicitlyEligibleCandidate,
-				implicitlyDiscreetEligibleCandidate,
 			],
 			lists: [],
 			writeInCandidates: [writeInCandidate],
@@ -177,16 +172,6 @@ describe('ChooseElectionCandidateComponent', () => {
 			expect(
 				component.chosenCandidateFormGroup.value.candidateIdentification,
 			).toBe(implicitlyEligibleCandidate.candidateIdentification);
-		});
-
-		it('should not reset the chosenCandidateAnswer and set isCandidateEligible to true when chosenCandidate.eligibility is implicit discreet', () => {
-			component.candidatesChosenInPrimaryElection = [];
-			setChosenCandidate(implicitlyDiscreetEligibleCandidate);
-
-			expect(component.isCandidateEligible).toBe(true);
-			expect(
-				component.chosenCandidateFormGroup.value.candidateIdentification,
-			).toBe(implicitlyDiscreetEligibleCandidate.candidateIdentification);
 		});
 
 		it('should not reset the chosenCandidateAnswer and set isCandidateEligible to true when the candidate is selected in the primary election', () => {

@@ -27,13 +27,6 @@ describe('isEligible', () => {
 		expect(result).toBe(true);
 	});
 
-	it('should return true if candidate eligibility is IMPLICIT_DISCREET', () => {
-		const candidateWithImplicitDiscreetEligibility = {...candidate, eligibility: Eligibility.IMPLICIT_DISCREET};
-
-		const result = isEligible(candidateWithImplicitDiscreetEligibility, candidatesChosenInPrimaryElection);
-		expect(result).toBe(true);
-	});
-
 	it('should return true if candidate is in the chosen candidates list', () => {
 		const result = isEligible(candidate, candidatesChosenInPrimaryElection);
 		expect(result).toBe(true);

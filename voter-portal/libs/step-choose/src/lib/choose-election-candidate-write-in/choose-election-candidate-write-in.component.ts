@@ -46,8 +46,10 @@ export class ChooseElectionCandidateWriteInComponent
 			if (this.allowedWriteInValidator)
 				this.writeInControl.removeValidators(this.allowedWriteInValidator);
 
+			const implicitWriteInCandidates: string[] = this.electionInformation.implicitWriteInCandidates ?? [];
 			this.allowedWriteInValidator = WriteInValidators.allowed(
 				this.writeInsChosenInPrimaryElection,
+				implicitWriteInCandidates
 			);
 			this.addValidator(this.allowedWriteInValidator);
 		}

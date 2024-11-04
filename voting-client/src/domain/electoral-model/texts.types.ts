@@ -81,6 +81,7 @@ export interface ElectionInformation {
 	lists: List[];
 	emptyList: EmptyList;
 	writeInCandidates: WriteInCandidate[];
+	implicitWriteInCandidates: string[];
 }
 
 export interface Election {
@@ -162,7 +163,6 @@ export enum ElectionRelation {
 export enum Eligibility {
 	EXPLICIT = 'EXPLICIT',
 	IMPLICIT = 'IMPLICIT',
-	IMPLICIT_DISCREET = 'IMPLICIT_DISCREET'
 }
 
 export enum AnswerType {
