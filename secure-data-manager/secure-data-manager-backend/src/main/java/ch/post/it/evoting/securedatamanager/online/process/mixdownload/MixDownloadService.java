@@ -12,6 +12,7 @@ import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_DOWNLOAD;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -31,6 +32,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowService;
+import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowState;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
@@ -62,18 +64,27 @@ public class MixDownloadService {
 		checkNotNull(ballotBoxIds);
 
 		workflowService.notifyInProgress(MIX_DOWNLOAD);
+		final ImmutableList<WorkflowState> workflowStateList = workflowService.getWorkflowStateList();
 
 		final ImmutableList<CompletableFuture<Void>> futures = ballotBoxIds.stream()
 				.map(ballotBoxId -> {
 
 					final Runnable mixDownloadTask = () -> {
-						// Start mixing
-						workflowService.notifyInProgress(MIX_BALLOT_BOX, ballotBoxId);
-						mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId);
 
-						// Polling mixing status
-						pollBallotBoxStatus(electionEventId, ballotBoxId);
-						workflowService.notifyComplete(MIX_BALLOT_BOX, ballotBoxId);
+						final boolean mixingNeeded = workflowStateList.stream()
+								.anyMatch(workflowState -> workflowState.contextId().equals(ballotBoxId)
+										&& workflowState.step().equals(MIX_BALLOT_BOX)
+										&& !workflowState.status().equals(COMPLETE));
+
+						if (mixingNeeded) {
+							// Start mixing
+							workflowService.notifyInProgress(MIX_BALLOT_BOX, ballotBoxId);
+							mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId);
+
+							// Polling mixing status
+							pollBallotBoxStatus(electionEventId, ballotBoxId);
+							workflowService.notifyComplete(MIX_BALLOT_BOX, ballotBoxId);
+						}
 
 						// Download
 						workflowService.notifyInProgress(DOWNLOAD_BALLOT_BOX, ballotBoxId);

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -65,7 +66,13 @@ public class GetMixnetInitialCiphertextsService {
 
 		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
 
-		mixnetPayloadService.saveControlComponentVotesHashPayloads(controlComponentVotesHashPayloads);
+		final ImmutableList<ControlComponentVotesHashPayload> savedControlComponentVotesHashPayloads = mixnetPayloadService.getControlComponentVotesHashPayloads(
+				electionEventId, ballotBoxId);
+		final ImmutableList<ControlComponentVotesHashPayload> unsavedControlComponentVotesHashPayloads = controlComponentVotesHashPayloads.stream()
+				.filter(payload -> !savedControlComponentVotesHashPayloads.contains(payload))
+				.collect(toImmutableList());
+
+		mixnetPayloadService.saveControlComponentVotesHashPayloads(unsavedControlComponentVotesHashPayloads);
 
 		mixDecryptOnlineService.onRequest(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
 	}
