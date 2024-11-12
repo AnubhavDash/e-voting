@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -27,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
@@ -114,5 +116,19 @@ class GenVerDatAlgorithmTest {
 				"The setup public key length must be equal to the maximum number of voting options. [n_max: %s]",
 				context.maximumNumberOfVotingOptions());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("with valid input generates valid output")
+	void validInputGeneratesValidOutput() {
+		final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final int numberOfEligibleVoters = random.genRandomInteger(8) + 3;
+		final int maximumNumberOfVotingOptions = random.genRandomInteger(116) + 5;
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(largeGqGroup).generate(maximumNumberOfVotingOptions);
+		final GenVerDatContext genVerDatContext = new GenVerDatContext(largeGqGroup, electionEventId, numberOfEligibleVoters, primesMappingTable,
+				maximumNumberOfVotingOptions);
+		final ElGamalMultiRecipientPublicKey setupPublicKey = new ElGamalGenerator(largeGqGroup).genRandomPublicKey(maximumNumberOfVotingOptions);
+		assertDoesNotThrow(() -> genVerDatAlgorithm.genVerDat(genVerDatContext, setupPublicKey));
 	}
 }
