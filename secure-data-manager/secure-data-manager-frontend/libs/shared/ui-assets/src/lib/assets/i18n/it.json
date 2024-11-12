@@ -315,8 +315,8 @@
 			"error": "Il caricamento della configurazione non è riuscito. Riprovare."
 		},
 		"voterPortalUrlSection": {
-			"title": "URL del portale dei votanti",
-			"ready": "Il portale dei votanti è pronto, si prega di copiare l'URL.",
+			"title": "URL del portale di voto",
+			"ready": "Il portale di voto è pronto, si prega di copiare l'URL.",
 			"url": "URL",
 			"copy": "Copia URL"
 		}
@@ -399,14 +399,14 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Configurazione del portale elettorale",
-		"instruction": "Si prega di configurare il portale elettorale fornendo i file di configurazione, favicon e logo.",
+		"title": "Configurazione del portale di voto",
+		"instruction": "Si prega di configurare il portale di voto fornendo i file di configurazione, favicon e logo.",
 		"pageActions": {
-			"instruction": "Si prega di configurare il portale elettorale.",
+			"instruction": "Si prega di configurare il portale di voto.",
 			"processCompleted": "La configurazione è stata caricata con successo.",
 			"submit": "Carica",
 			"error" : {
-				"DEFAULT": "Il caricamento della configurazione del portale elettorale è fallito.",
+				"DEFAULT": "Il caricamento della configurazione del portale di voto è fallito.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "I file forniti non sono nel formato corretto."
 			}
 		},
@@ -555,7 +555,7 @@
 					}
 				},
 				"mode": "Modalità del SDM",
-				"voterPortalHost": "URL del portale dei votanti",
+				"voterPortalHost": "URL del portale di voto",
 				"votingServerHost": "URL del Server di Voto",
 				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
 				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)"

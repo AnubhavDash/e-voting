@@ -400,14 +400,14 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Konfiguration des Wählerportals",
-		"instruction": "Bitte konfigurieren Sie das Wählerportal und geben Sie Konfigurations-, Favicon- und Logodateien an.",
+		"title": "Konfiguration des Wahl- und Abstimmungsportals",
+		"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal und geben Sie Konfigurations-, Favicon- und Logodateien an.",
 		"pageActions": {
-			"instruction": "Bitte konfigurieren Sie das Wählerportal.",
+			"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal.",
 			"processCompleted": "Die Konfiguration wurde erfolgreich hochgeladen.",
 			"submit": "Hochladen",
 			"error" : {
-				"DEFAULT": "Das Hochladen der Wählerportal-Konfiguration ist fehlgeschlagen.",
+				"DEFAULT": "Das Hochladen der Konfiguration des Wahl- und Abstimmungsportals ist fehlgeschlagen.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "Die bereitgestellten Dateien haben nicht das richtige Format."
 			}
 		},
