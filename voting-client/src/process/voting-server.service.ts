@@ -3,15 +3,13 @@
  */
 
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {VotingServerResponseError} from "../domain/voting-server-response-error";
-import {SendVoteRequestPayload, SendVoteResponsePayload} from "../domain/send-vote.types";
-import {ConfirmVoteRequestPayload, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
-import {
-	AuthenticateVoterRequestPayload,
-	AuthenticateVoterResponsePayload
-} from "../domain/authenticate-voter.types";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {BASE16_ALPHABET} from "crypto-primitives-ts/lib/esm/math/base16-alphabet";
+import {VotingServerResponseError} from "../domain/voting-server-response-error";
+import {VotingServerConnectionError} from "../domain/voting-server-connection-error";
+import {SendVoteRequestPayload, SendVoteResponsePayload} from "../domain/send-vote.types";
+import {ConfirmVoteRequestPayload, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
+import {AuthenticateVoterRequestPayload, AuthenticateVoterResponsePayload} from "../domain/authenticate-voter.types";
 
 export class VotingServerService {
 	private static readonly host: string = "/vs-ws-rest/api/v1/processor/voting";
@@ -124,20 +122,25 @@ export class VotingServerService {
 		const randomService: RandomService = new RandomService()
 		const idempotencyKey: string = randomService.genRandomString(32, BASE16_ALPHABET);
 
-		const response: Response = await fetch(endpoint,
-			{
-				method: "POST",
-				headers: {
-					"Accept": "application/json",
-					"Content-Type": "application/json;charset=UTF-8",
-					"Idempotency-Key": idempotencyKey // Unique key for each request.
-				},
-				cache: "no-store",  // Prevent browser from caching or prefetching the request.
-				body: JSON.stringify(requestPayload)
-			}
-		);
+		let response: Response;
+		try {
+			response = await fetch(endpoint,
+				{
+					method: "POST",
+					headers: {
+						"Accept": "application/json",
+						"Content-Type": "application/json;charset=UTF-8",
+						"Idempotency-Key": idempotencyKey // Unique key for each request.
+					},
+					cache: "no-store",  // Prevent browser from caching or prefetching the request.
+					body: JSON.stringify(requestPayload)
+				}
+			);
+		} catch (error){
+			throw new VotingServerConnectionError(error);
+		}
 
-		// Check if errors.
+		// Check if the response contains an error.
 		if (!response.ok) {
 			let errorJson: {};
 			try {
