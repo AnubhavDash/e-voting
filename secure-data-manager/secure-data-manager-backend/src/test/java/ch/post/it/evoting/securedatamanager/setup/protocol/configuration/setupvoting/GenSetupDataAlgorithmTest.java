@@ -47,7 +47,7 @@ class GenSetupDataAlgorithmTest {
 
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException {
-		final URI uri = GenSetupDataAlgorithm.class.getClassLoader().getResource("testdata/configuration-anonymized.xml").toURI();
+		final URI uri = GenSetupDataAlgorithm.class.getClassLoader().getResource("testdata/election-events/Post_E2E_DEV/D1/data-integration-service/configuration-anonymized.xml").toURI();
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();

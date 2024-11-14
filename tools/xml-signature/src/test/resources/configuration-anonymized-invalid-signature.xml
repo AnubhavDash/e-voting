@@ -66,6 +66,7 @@
         </electionGroupDescriptionInfo>
       </electionGroupDescription>
       <electionGroupPosition>2</electionGroupPosition>
+      <abstentionAllowed>false</abstentionAllowed>
       <electionInformation>
         <election>
           <electionIdentification>nrw_test</electionIdentification>
@@ -2980,6 +2981,7 @@
         </electionGroupDescriptionInfo>
       </electionGroupDescription>
       <electionGroupPosition>3</electionGroupPosition>
+      <abstentionAllowed>false</abstentionAllowed>
       <electionInformation>
         <election>
           <electionIdentification>majorz_test</electionIdentification>
@@ -3768,6 +3770,7 @@
             </tieBreakQuestion>
           </variantBallot>
         </ballot>
+        <abstentionAllowed>false</abstentionAllowed>
       </vote>
     </voteInformation>
   </contest>

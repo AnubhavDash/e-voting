@@ -185,12 +185,6 @@
 			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-			<artifactId>e-voting-libraries-xml</artifactId>
-			<type>zip</type>
-			<scope>test</scope>
-		</dependency>
 
 		<!-- org.junit.jupiter -->
 		<dependency>
@@ -305,10 +299,18 @@
 						<goals>
 							<goal>unpack</goal>
 						</goals>
-						<phase>generate-resources</phase>
+						<phase>generate-test-resources</phase>
 						<configuration>
-							<outputDirectory>${project.build.directory}/test-classes</outputDirectory>
-							<artifact>ch.post.it.evoting.evotinglibraries:e-voting-libraries-xml:${e-voting-libraries.version}:zip</artifact>
+							<artifactItems>
+								<artifactItem>
+									<groupId>ch.post.it.evoting</groupId>
+									<artifactId>testdata</artifactId>
+									<version>${testdata.version}</version>
+									<classifier>resources</classifier>
+									<type>zip</type>
+									<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
+								</artifactItem>
+							</artifactItems>
 						</configuration>
 					</execution>
 				</executions>
