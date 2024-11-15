@@ -2,16 +2,16 @@
 ~ (c) Copyright 2024 Swiss Post Ltd.
 -->
 <div class="container position-relative">
-  <div class="sticky-top pt-1">
-    @if (voterAnswersFormGroup().invalid && chooseForm.submitted) {
+  @if (voterAnswersFormGroup().invalid && chooseForm.submitted) {
+    <div class="sticky-top pt-1">
       <div
         class="alert alert-warning"
         role="alert"
         >
         <p class="mb-0">{{ 'choose.main.validation.top' | translate }}</p>
       </div>
-    }
-  </div>
+	</div>
+  }
 
   <h1 class="mt-5">{{ 'choose.main.title' | translate }}</h1>
   <p class="lead mt-2">

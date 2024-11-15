@@ -4,10 +4,10 @@
 
 <vp-header/>
 
-@if (!showHeaderOnly) {
+<div [class.invisible]="showHeaderOnly">
 	<vp-compatibility-check/>
 	<vp-stepper [childRouteSnapshot]="childRouteSnapshot"/>
-}
+</div>
 
 <main id="main" tabindex="-1">
 	<router-outlet/>
