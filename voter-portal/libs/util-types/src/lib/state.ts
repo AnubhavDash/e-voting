@@ -10,6 +10,7 @@ import {ShortChoiceReturnCode} from "./short-choice-return-code";
 export const SHARED_FEATURE_KEY = 'sharedState';
 
 export interface SharedState {
+	hasAcceptedLegalTerms: boolean;
 	isAuthenticated: boolean;
 	config: BackendConfig;
 	error?: BackendError | null; // last known error (if any)

@@ -1,35 +1,36 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, inject, OnDestroy, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {ConfigurationService} from '@vp/ui-services';
-import {LegalTermsActions} from '@vp/ui-state';
+import {getHasAcceptedLegalTerms, LegalTermsActions} from '@vp/ui-state';
 import {AdditionalLegalTerms, BackendConfig, LegalTerms} from '@vp/util-types';
-import {map, startWith, Subscription} from 'rxjs';
+import {map, startWith} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
 	selector: 'vp-legal-terms',
 	templateUrl: './legal-terms.component.html',
 })
-export class LegalTermsComponent implements OnInit, OnDestroy {
+export class LegalTermsComponent implements OnInit {
 	private readonly route = inject(ActivatedRoute);
 	private readonly store = inject(Store);
 	private readonly configuration = inject(ConfigurationService);
 	private readonly translate = inject(TranslateService);
 	private readonly fb = inject(FormBuilder);
+	private readonly destroyRef = inject(DestroyRef);
 
 	electionEventId!: string;
 	additionalLegalTerms?: LegalTerms;
-	additionalLegalTermsSubscription!: Subscription;
 	agreementForm: FormGroup;
 
 	constructor() {
 		this.agreementForm = this.fb.group({
-			defaultAgreement: [false, Validators.requiredTrue],
+			defaultAgreement: [this.agreed, Validators.requiredTrue],
 		});
 	}
 
@@ -38,21 +39,14 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
 			'electionEventId'
 		) as string;
 
-		this.additionalLegalTermsSubscription = this.translate.onLangChange
+		this.translate.onLangChange
 			.pipe(
-				startWith({lang: this.translate.currentLang}),
-				map(({lang}) => {
-					const {additionalLegalTerms} = this.configuration;
-					return (
-						additionalLegalTerms &&
-						additionalLegalTerms[lang as keyof AdditionalLegalTerms]
-					);
-				})
+				map(({lang}) => lang),
+				startWith(this.translate.currentLang),
+				map((lang) => this.configuration.additionalLegalTerms?.[lang as keyof AdditionalLegalTerms]),
+				takeUntilDestroyed(this.destroyRef)
 			)
 			.subscribe((additionalLegalTerms: LegalTerms | undefined) => {
-				// reset all checkboxes to be unchecked
-				this.agreementForm.reset();
-
 				// Remove all existing additionalAgreement controls
 				Object.keys(this.agreementForm.controls).forEach((controlName) => {
 					if (controlName.startsWith('additionalAgreement-')) {
@@ -65,15 +59,24 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
 					for (let i = 0; i < additionalLegalTerms.sections.length; i++) {
 						this.agreementForm.addControl(
 							`additionalAgreement-${i}`,
-							this.fb.control(false, Validators.requiredTrue)
+							this.fb.control(this.agreed, Validators.requiredTrue)
 						);
 					}
 				}
 			});
+
+		this.translate.onLangChange
+			.pipe(
+				takeUntilDestroyed(this.destroyRef)
+			)
+			.subscribe(() => {
+				// reset all checkboxes to be unchecked
+				this.agreementForm.reset();
+			});
 	}
 
-	ngOnDestroy() {
-		this.additionalLegalTermsSubscription.unsubscribe();
+	get agreed(): boolean {
+		return !!this.store.selectSignal(getHasAcceptedLegalTerms)();
 	}
 
 	agree(): void {

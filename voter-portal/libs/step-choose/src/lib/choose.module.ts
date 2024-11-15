@@ -5,7 +5,6 @@ import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {UiPipesModule} from '@vp/ui-pipes';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {ChooseRoutingModule} from './choose-routing.module';
 import {ChooseComponent} from './choose/choose.component';
 import {ChooseElectionGroupComponent} from './choose-election-group/choose-election-group.component';
 import {ChooseElectionComponent} from './choose-election/choose-election.component';
@@ -32,7 +31,6 @@ import {ListModule} from '@vp/feature-list';
 @NgModule({
 	imports: [
 		CommonModule,
-		ChooseRoutingModule,
 		ReactiveFormsModule,
 		UiPipesModule,
 		QuestionModule,

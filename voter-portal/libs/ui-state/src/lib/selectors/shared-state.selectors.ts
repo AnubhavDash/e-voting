@@ -90,6 +90,11 @@ export const getConfig = createSelector(
 	(state: SharedState) => state?.config
 );
 
+export const getHasAcceptedLegalTerms = createSelector(
+	getSharedState,
+	(state: SharedState) => state?.hasAcceptedLegalTerms
+);
+
 export const getShortChoiceReturnCodes = createSelector(
 	getSharedState,
 	(state: SharedState) => state.shortChoiceReturnCodes

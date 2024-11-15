@@ -8,7 +8,6 @@ import {CandidateModule} from '@vp/feature-candidate';
 import {ListModule} from '@vp/feature-list';
 import {QuestionModule} from '@vp/feature-question';
 import {UiComponentsModule} from '@vp/ui-components';
-import {ReviewRoutingModule} from './review-routing.module';
 import {ReviewComponent} from './review/review.component';
 import {ReviewVoteComponent} from './review-vote/review-vote.component';
 import {ReviewVoteQuestionComponent} from './review-vote-question/review-vote-question.component';
@@ -22,7 +21,6 @@ import {UiPipesModule} from '@vp/ui-pipes';
 	imports: [
 		CommonModule,
 		TranslateModule,
-		ReviewRoutingModule,
 		QuestionModule,
 		CandidateModule,
 		ListModule,

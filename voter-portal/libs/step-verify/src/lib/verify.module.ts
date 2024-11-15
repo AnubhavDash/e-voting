@@ -10,7 +10,6 @@ import {ListModule} from '@vp/feature-list';
 import {QuestionModule} from '@vp/feature-question';
 import {UiComponentsModule} from '@vp/ui-components';
 import {NgxMaskDirective, provideNgxMask} from 'ngx-mask';
-import {VerifyRoutingModule} from './verify-routing-module';
 import {VerifyComponent} from './verify/verify.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
 import {UiPipesModule} from '@vp/ui-pipes';
@@ -32,7 +31,6 @@ import {VerifyElectionComponent} from './verify-election/verify-election.compone
 		TranslateModule,
 		UiComponentsModule,
 		UiDirectivesModule,
-		VerifyRoutingModule,
 		UiPipesModule,
 	],
 	declarations: [
