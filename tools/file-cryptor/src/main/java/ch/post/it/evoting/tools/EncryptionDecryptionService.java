@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.tools;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -41,14 +42,15 @@ public class EncryptionDecryptionService {
 			final Mode mode,
 			@Value("${password}")
 			final char[] password,
+			@Value("${password-file-path}")
+			final Path passwordFilePath,
 			@Value("${source.file-path}")
 			final Path sourceFilePath,
 			@Value("${target.file-path}")
 			final Path targetFilePath) {
 		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
 		this.mode = checkNotNull(mode, "The mode is required.");
-		PasswordValidation.validate(password, "file-cryptor");
-		this.password = password;
+		this.password = determinePassword(password, passwordFilePath);
 		this.sourcePath = checkNotNull(sourceFilePath, "The source file path is required.");
 		this.targetPath = checkNotNull(targetFilePath, "The target file path is required.");
 	}
@@ -82,6 +84,33 @@ public class EncryptionDecryptionService {
 	public enum Mode {
 		ENCRYPT,
 		DECRYPT
+	}
+
+	private char[] determinePassword(final char[] password, final Path passwordFilePath) {
+		checkArgument(password != null || passwordFilePath != null, "Either password or password file path is required.");
+
+		if (password != null && passwordFilePath != null) {
+			LOGGER.warn("Both password and password file path are provided. The password file path will be ignored.");
+		}
+
+		// use password directly and validate it.
+		if (password != null) {
+			return validatePassword(password);
+		}
+
+		// read password from file and validate it.
+		final char[] passwordFromFile;
+		try {
+			passwordFromFile = Files.readString(passwordFilePath).toCharArray();
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		return validatePassword(passwordFromFile);
+	}
+
+	private char[] validatePassword(final char[] password) {
+		PasswordValidation.validate(password, "file-cryptor");
+		return password;
 	}
 
 }
