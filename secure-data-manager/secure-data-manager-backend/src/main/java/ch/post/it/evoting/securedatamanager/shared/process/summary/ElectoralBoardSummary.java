@@ -3,6 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public class ElectoralBoardSummary {
@@ -16,9 +21,10 @@ public class ElectoralBoardSummary {
 
 	private ElectoralBoardSummary(final String electoralBoardId, final String electoralBoardName, final String electoralBoardDescription,
 			final ImmutableList<String> members) {
-		this.electoralBoardId = electoralBoardId;
-		this.electoralBoardName = electoralBoardName;
-		this.electoralBoardDescription = electoralBoardDescription;
+		this.electoralBoardId = validateXsToken(electoralBoardId);
+		this.electoralBoardName = validateNonBlankUCS(electoralBoardName);
+		this.electoralBoardDescription = validateNonBlankUCS(electoralBoardDescription);
+		checkArgument(!checkNotNull(members).isEmpty(), "The electoral board summary members must not be empty.");
 		this.members = members;
 	}
 

@@ -3,6 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+
+import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
+
 public class VerificationCardSetSummary {
 
 	private final String verificationCardSetAlias;
@@ -13,11 +18,13 @@ public class VerificationCardSetSummary {
 
 	private VerificationCardSetSummary(final String verificationCardSetAlias, final boolean testBallotBox, final int numberOfEligibleVoters,
 			final int numberOfVotingOptions, final int gracePeriod) {
-		this.verificationCardSetAlias = verificationCardSetAlias;
+		this.verificationCardSetAlias = validateXsToken(verificationCardSetAlias);
 		this.testBallotBox = testBallotBox;
+		checkArgument(numberOfEligibleVoters > 0, "The number of eligible voters must be strictly positive.");
 		this.numberOfEligibleVoters = numberOfEligibleVoters;
+		checkArgument(numberOfVotingOptions > 0, "The number of voting options must be strictly positive.");
 		this.numberOfVotingOptions = numberOfVotingOptions;
-		this.gracePeriod = gracePeriod;
+		this.gracePeriod = GracePeriodValidation.validate(gracePeriod);
 	}
 
 	public String getVerificationCardSetAlias() {

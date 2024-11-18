@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+
 public class AuthorizationObjectSummary {
 
 	private final String domainOfInfluenceId;
@@ -13,11 +16,11 @@ public class AuthorizationObjectSummary {
 
 	private AuthorizationObjectSummary(final String domainOfInfluenceId, final String domainOfInfluenceType, final String domainOfInfluenceName,
 			final String countingCircleId, final String countingCircleName) {
-		this.domainOfInfluenceId = domainOfInfluenceId;
-		this.domainOfInfluenceType = domainOfInfluenceType;
-		this.domainOfInfluenceName = domainOfInfluenceName;
-		this.countingCircleId = countingCircleId;
-		this.countingCircleName = countingCircleName;
+		this.domainOfInfluenceId = validateXsToken(domainOfInfluenceId);
+		this.domainOfInfluenceType = validateNonBlankUCS(domainOfInfluenceType);
+		this.domainOfInfluenceName = validateNonBlankUCS(domainOfInfluenceName);
+		this.countingCircleId = validateXsToken(countingCircleId);
+		this.countingCircleName = validateNonBlankUCS(countingCircleName);
 	}
 
 	public String getDomainOfInfluenceId() {
@@ -74,7 +77,8 @@ public class AuthorizationObjectSummary {
 		}
 
 		public AuthorizationObjectSummary build() {
-			return new AuthorizationObjectSummary(domainOfInfluenceId, domainOfInfluenceType, domainOfInfluenceName, countingCircleId, countingCircleName);
+			return new AuthorizationObjectSummary(domainOfInfluenceId, domainOfInfluenceType, domainOfInfluenceName, countingCircleId,
+					countingCircleName);
 		}
 	}
 }

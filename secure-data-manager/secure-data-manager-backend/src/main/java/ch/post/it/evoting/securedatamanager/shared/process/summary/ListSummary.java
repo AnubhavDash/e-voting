@@ -3,9 +3,21 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public record ListSummary(String listId, String listIndentureNumber, ImmutableList<Description> listDescription, int listOrderOfPrecedence,
 						  ImmutableList<CandidateSummary> candidates) {
 
+	public ListSummary {
+		validateXsToken(listId);
+		validateNonBlankUCS(listIndentureNumber);
+		checkNotNull(listDescription);
+		checkArgument(listOrderOfPrecedence >= 0, "The list order of precedence must be positive.");
+		checkNotNull(candidates);
+	}
 }

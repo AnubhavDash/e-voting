@@ -3,6 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public class ElectionSummary {
@@ -21,16 +25,21 @@ public class ElectionSummary {
 	private ElectionSummary(final String electionId, final int electionPosition, final int electionType, final int primarySecondaryType,
 			final ImmutableList<Description> electionDescription, final int numberOfMandates, final boolean writeInsAllowed,
 			final int candidateAccumulation, final ImmutableList<CandidateSummary> candidates, final ImmutableList<ListSummary> lists) {
-		this.electionId = electionId;
+		this.electionId = validateXsToken(electionId);
+		checkArgument(electionPosition >= 0, "The election position must be positive.");
 		this.electionPosition = electionPosition;
+		checkArgument(electionType >= 0, "The election type must be positive.");
 		this.electionType = electionType;
+		checkArgument(0 <= primarySecondaryType && primarySecondaryType <= 2, "The primary secondary type must be equal to 0, 1 or 2.");
 		this.primarySecondaryType = primarySecondaryType;
-		this.electionDescription = electionDescription;
+		this.electionDescription = checkNotNull(electionDescription);
+		checkArgument(numberOfMandates > 0, "The number of mandates must be strictly positive.");
 		this.numberOfMandates = numberOfMandates;
 		this.writeInsAllowed = writeInsAllowed;
+		checkArgument(candidateAccumulation >= 0, "The candidate accumulation must be positive.");
 		this.candidateAccumulation = candidateAccumulation;
-		this.candidates = candidates;
-		this.lists = lists;
+		this.candidates = checkNotNull(candidates);
+		this.lists = checkNotNull(lists);
 	}
 
 	public String getElectionId() {

@@ -4,6 +4,8 @@
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -11,6 +13,7 @@ import java.util.Date;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure.PreconfigureSummary;
 
 public class ConfigurationSummary {
@@ -34,16 +37,16 @@ public class ConfigurationSummary {
 	/**
 	 * Summary of the contest.
 	 *
-	 * @param contestId             the contest identifier.
-	 * @param contestDescription    the contest description.
-	 * @param contestDate           the contest date.
-	 * @param electionEventSeed     the election event seed.
-	 * @param evotingFromDate       the start date of the contest.
-	 * @param evotingToDate         the end date of the contest
-	 * @param voterTotal            the total number of voters.
-	 * @param electionGroups        the election groups.
-	 * @param votes                 the votes.
-	 * @param authorizations        the authorizations.
+	 * @param contestId              the contest identifier.
+	 * @param contestDescription     the contest description.
+	 * @param contestDate            the contest date.
+	 * @param electionEventSeed      the election event seed.
+	 * @param evotingFromDate        the start date of the contest.
+	 * @param evotingToDate          the end date of the contest
+	 * @param voterTotal             the total number of voters.
+	 * @param electionGroups         the election groups.
+	 * @param votes                  the votes.
+	 * @param authorizations         the authorizations.
 	 * @param configurationSignature the signature of the configuration file.
 	 */
 	private ConfigurationSummary(final String contestId,
@@ -59,14 +62,20 @@ public class ConfigurationSummary {
 			final ImmutableList<ElectionGroupSummary> electionGroups,
 			final ImmutableList<VoteSummary> votes,
 			final ImmutableList<AuthorizationSummary> authorizations,
-			final PreconfigureSummary preconfigureSummary, final String configurationSignature) {
-		this.contestId = checkNotNull(contestId);
-		this.contestDescription = checkNotNull(contestDescription);
+			final PreconfigureSummary preconfigureSummary,
+			final String configurationSignature) {
+		this.contestId = validateXsToken(contestId);
+		validateLanguageMap(checkNotNull(contestDescription).entrySet().stream()
+				.collect(ImmutableMap.toImmutableMap(entry -> Language.valueOfInsensitive(entry.key()), ImmutableMap.Entry::value)));
+		this.contestDescription = contestDescription;
 		this.contestDate = checkNotNull(contestDate);
 		this.electionEventSeed = validateSeed(electionEventSeed);
-		this.evotingFromDate = checkNotNull(evotingFromDate);
-		this.evotingToDate = checkNotNull(evotingToDate);
-		this.configurationSignature = configurationSignature;
+		checkNotNull(evotingFromDate);
+		checkNotNull(evotingToDate);
+		checkArgument(evotingFromDate.before(evotingToDate) || evotingFromDate.equals(evotingToDate),
+				"The evotingFromDate must not be after the evotingToDate.");
+		this.evotingFromDate = evotingFromDate;
+		this.evotingToDate = evotingToDate;
 		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
 		this.gracePeriod = gracePeriod;
 		checkArgument(voterTotal > 0, "There must be at least one voter.");
@@ -77,6 +86,7 @@ public class ConfigurationSummary {
 		this.votes = checkNotNull(votes);
 		this.authorizations = checkNotNull(authorizations);
 		this.preconfigureSummary = preconfigureSummary;
+		this.configurationSignature = checkNotNull(configurationSignature);
 	}
 
 	public String getContestId() {
@@ -232,8 +242,10 @@ public class ConfigurationSummary {
 		}
 
 		public ConfigurationSummary build() {
-			return new ConfigurationSummary(contestId, contestDescription, contestDate, electionEventSeed, evotingFromDate, evotingToDate, gracePeriod,
-					voterTotal, extendedAuthenticationType, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary, configurationSignature);
+			return new ConfigurationSummary(contestId, contestDescription, contestDate, electionEventSeed, evotingFromDate, evotingToDate,
+					gracePeriod,
+					voterTotal, extendedAuthenticationType, electoralBoard, electionGroups, votes, authorizations, preconfigureSummary,
+					configurationSignature);
 		}
 	}
 }

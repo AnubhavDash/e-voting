@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary.preconfigure;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -31,10 +34,16 @@ public class PreconfigureSummary {
 			final int maximumNumberOfWriteInsPlusOne, final ImmutableList<VerificationCardSetSummary> verificationCardSets) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		checkArgument(maximumNumberOfVotingOptions > 0, "The maximum number of voting options must be greater than 0.");
+		checkArgument(maximumNumberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+				"The maximum number of voting options must be smaller or equal to the maximum supported number of voting options.");
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be greater than 0.");
+		checkArgument(maximumNumberOfSelections <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The maximum number of selections must be smaller or equal to the maximum supported number of selections.");
 		this.maximumNumberOfSelections = maximumNumberOfSelections;
-		checkArgument(maximumNumberOfWriteInsPlusOne > 0, "The maximum number of write-ins plus one must be greater than 0.");
+		checkArgument(maximumNumberOfWriteInsPlusOne > 0, "The maximum number of write-ins + 1 must be greater than 0.");
+		checkArgument(maximumNumberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+				"The maximum number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1.");
 		this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
 		this.verificationCardSets = checkNotNull(verificationCardSets);
 	}

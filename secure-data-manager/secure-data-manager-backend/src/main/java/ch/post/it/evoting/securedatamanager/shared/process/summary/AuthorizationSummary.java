@@ -3,6 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -15,20 +20,24 @@ public class AuthorizationSummary {
 	private final String authorizationName;
 	private final boolean isTest;
 	private final Date fromDate;
-	private final java.util.Date toDate;
+	private final Date toDate;
 	private final long numberOfVoters;
 	private final ImmutableList<AuthorizationObjectSummary> authorizationObjects;
 
 	private AuthorizationSummary(final String authorizationId, final String authorizationName, final boolean isTest,
 			final Date fromDate, final Date toDate, final long numberOfVoters,
 			final ImmutableList<AuthorizationObjectSummary> authorizationObjects) {
-		this.authorizationId = authorizationId;
-		this.authorizationName = authorizationName;
+		this.authorizationId = validateXsToken(authorizationId);
+		this.authorizationName = validateNonBlankUCS(authorizationName);
 		this.isTest = isTest;
+		checkNotNull(fromDate);
+		checkNotNull(toDate);
+		checkArgument(fromDate.before(toDate) || fromDate.equals(toDate), "The fromDate must not be after the toDate.");
 		this.fromDate = fromDate;
 		this.toDate = toDate;
+		checkArgument(numberOfVoters > 0, "The number of voters must be strictly positive.");
 		this.numberOfVoters = numberOfVoters;
-		this.authorizationObjects = authorizationObjects;
+		this.authorizationObjects = checkNotNull(authorizationObjects);
 	}
 
 	public String getAuthorizationId() {
