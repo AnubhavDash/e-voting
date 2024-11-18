@@ -20,7 +20,8 @@ import {
 } from '@vp/util-types';
 import {FAQService} from '@vp/feature-faq';
 import {ChooseFormService} from '../choose-form.service';
-import {debounceTime, distinctUntilChanged, map, Observable, of} from 'rxjs';
+import {debounceTime, distinctUntilChanged, Observable} from 'rxjs';
+import {getRawValueObservable} from "@vp/util-helpers";
 
 @Component({
 	selector: 'vp-choose-election',
@@ -220,11 +221,7 @@ export class ChooseElectionComponent
 	private observeChosenCandidatesChanges(
 		electionInformationAnswerFormGroup: FormGroupFrom<ElectionInformationAnswers>,
 	): Observable<ChosenCandidate[]> {
-		const chosenCandidatesFormArray =
-			electionInformationAnswerFormGroup.controls.chosenCandidates;
-		return chosenCandidatesFormArray.valueChanges.pipe(
-			map(() => chosenCandidatesFormArray.getRawValue()),
-		);
+		return getRawValueObservable(electionInformationAnswerFormGroup, 'chosenCandidates');
 	}
 
 	/**
@@ -233,14 +230,9 @@ export class ChooseElectionComponent
 	private observeChosenWriteInCandidatesChanges(
 		electionInformationAnswerFormGroup: FormGroupFrom<ElectionInformationAnswers>,
 	): Observable<ChosenWriteInCandidate[] | undefined> {
-		const chosenWriteInCandidatesFormArray =
-			electionInformationAnswerFormGroup.controls.chosenWriteInCandidates;
-		return (
-			chosenWriteInCandidatesFormArray?.valueChanges.pipe(
-				debounceTime(200),
-				distinctUntilChanged(),
-				map(() => chosenWriteInCandidatesFormArray?.getRawValue()),
-			) ?? of(undefined)
+		return getRawValueObservable(electionInformationAnswerFormGroup, 'chosenWriteInCandidates').pipe(
+			debounceTime(200),
+			distinctUntilChanged(),
 		);
 	}
 }

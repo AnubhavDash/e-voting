@@ -6,3 +6,4 @@ export * from './lib/ballot-type-checkers';
 export * from './lib/get-accumulation';
 export * from './lib/is-eligible';
 export * from './lib/texts-type-checkers';
+export * from './lib/get-raw-value-observer';
