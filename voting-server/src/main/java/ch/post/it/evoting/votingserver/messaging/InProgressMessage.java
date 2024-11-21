@@ -12,7 +12,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.domain.converters.BooleanConverter;
 import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
