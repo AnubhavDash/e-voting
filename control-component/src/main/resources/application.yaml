@@ -56,3 +56,6 @@ management:
     jmx:
       exposure:
         exclude: "*"
+
+heartbeat:
+  cron: 0 */30 * * * *
