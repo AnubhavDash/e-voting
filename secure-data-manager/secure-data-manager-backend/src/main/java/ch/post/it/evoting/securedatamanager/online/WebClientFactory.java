@@ -42,6 +42,7 @@ import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.pattern.PathPatternRouteMatcher;
 
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.dataformat.cbor.databind.CBORMapper;
@@ -126,6 +127,11 @@ public class WebClientFactory {
 				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
 				.addModule(module)
 				.build();
+
+		cborMapper.tokenStreamFactory().setStreamReadConstraints(StreamReadConstraints
+				.builder()
+				.maxStringLength(Integer.MAX_VALUE)
+				.build());
 
 		final MediaType supportedMediaType = MediaType.APPLICATION_CBOR;
 
