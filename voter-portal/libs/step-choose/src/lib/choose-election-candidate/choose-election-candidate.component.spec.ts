@@ -6,7 +6,7 @@ import {ChooseElectionCandidateComponent} from './choose-election-candidate.comp
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {TranslateTextPipe, UiPipesModule} from '@vp/ui-pipes';
-import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, EmptyPosition,} from '@vp/util-types';
+import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, EmptyPosition} from 'electoral-model';
 import {DebugElement, DestroyRef, SimpleChange} from '@angular/core';
 import {ChooseElectionComponent} from '../choose-election/choose-election.component';
 import {ChooseFormService} from '../choose-form.service';

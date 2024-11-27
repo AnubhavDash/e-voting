@@ -11,7 +11,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {DestroyRef, SimpleChange} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {CandidatePosition, Eligibility, List} from '@vp/util-types';
+import {CandidatePosition, Eligibility, List} from 'electoral-model';
 import {ModalCandidateSelectorComponent} from '../modal-candidate-selector/modal-candidate-selector.component';
 
 describe('ModalCandidateComponent', () => {

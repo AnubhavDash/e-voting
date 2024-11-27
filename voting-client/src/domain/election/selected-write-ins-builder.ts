@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {VoterAnswers} from "../electoral-model/voter-answers.types";
+import {VoterAnswers} from "../electoral-model";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {LATIN_ALPHABET} from "../latin-alphabet";

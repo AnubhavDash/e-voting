@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ElectionTexts, VoteTexts} from "@vp/util-types";
+import {ElectionTexts, VoteTexts} from 'electoral-model';
 
 export function isVoteTexts(texts: VoteTexts | ElectionTexts): texts is VoteTexts {
 	return 'voteIdentification' in texts;

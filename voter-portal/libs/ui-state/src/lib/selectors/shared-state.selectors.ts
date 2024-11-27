@@ -2,7 +2,8 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {createFeatureSelector, createSelector} from '@ngrx/store';
-import {CandidateShortChoiceReturnCode, SHARED_FEATURE_KEY, SharedState, VoterAnswers, VoteShortChoiceReturnCode} from "@vp/util-types";
+import {CandidateShortChoiceReturnCode, SHARED_FEATURE_KEY, SharedState, VoteShortChoiceReturnCode} from "@vp/util-types";
+import {VoterAnswers} from 'electoral-model';
 
 export const getSharedState =
 	createFeatureSelector<SharedState>(SHARED_FEATURE_KEY);

@@ -1,8 +1,8 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ElectionTexts, VoteTexts} from "./texts";
-import {ShortChoiceReturnCode} from "./short-choice-return-code";
+import {ElectionTexts, VoteTexts} from 'electoral-model';
+import {ShortChoiceReturnCode} from './short-choice-return-code';
 
 export type AuthenticateVoterResponse =
 	| AuthenticateVoterResponseForUnsentVote

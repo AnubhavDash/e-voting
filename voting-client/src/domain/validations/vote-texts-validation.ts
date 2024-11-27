@@ -7,8 +7,6 @@ import {
 	AnswerType,
 	Ballot,
 	BallotQuestion,
-	isStandardBallot,
-	isVariantBallot,
 	StandardAnswer,
 	StandardBallot,
 	StandardQuestion,
@@ -16,7 +14,7 @@ import {
 	TieBreakQuestion,
 	VariantBallot,
 	VoteTexts
-} from "../electoral-model/texts.types";
+} from "../electoral-model";
 import {validateNonBlankUCS, validateTranslatableText, validateXsToken} from "./validations";
 
 /**
@@ -108,4 +106,12 @@ function validateTieBreakAnswer(tieBreakAnswer: TieBreakAnswer): TieBreakAnswer 
 	checkArgument(tieBreakAnswer.hiddenAnswer === undefined || tieBreakAnswer.hiddenAnswer, "The hidden answer must be either undefined or true.");
 	validateTranslatableText(tieBreakAnswer.answerInformation);
 	return tieBreakAnswer;
+}
+
+function isStandardBallot(ballot: Ballot): ballot is StandardBallot {
+	return !!(ballot as StandardBallot).questionIdentification;
+}
+
+function isVariantBallot(ballot: Ballot): ballot is VariantBallot {
+	return !!(ballot as VariantBallot).standardQuestions;
 }

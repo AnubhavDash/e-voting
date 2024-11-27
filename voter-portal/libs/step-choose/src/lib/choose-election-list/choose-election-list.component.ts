@@ -2,7 +2,8 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, DestroyRef, EventEmitter, inject, Input, Output,} from '@angular/core';
-import {ChosenList, ConfirmationModalConfig, ElectionInformation, FormGroupFrom, List,} from '@vp/util-types';
+import {ConfirmationModalConfig, FormGroupFrom} from '@vp/util-types';
+import {ChosenList, ElectionInformation, List} from 'electoral-model';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ChooseFormService} from '../choose-form.service';
 import {filter} from 'rxjs/operators';

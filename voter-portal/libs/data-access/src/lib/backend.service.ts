@@ -1,13 +1,8 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {
-	AuthenticateVoterResponse,
-	ShortChoiceReturnCode,
-	Voter,
-	VoterAnswers,
-	VoterPortalConfig
-} from '@vp/util-types';
+import {AuthenticateVoterResponse, ShortChoiceReturnCode, Voter, VoterPortalConfig} from '@vp/util-types';
+import {VoterAnswers} from 'electoral-model';
 
 export abstract class BackendService {
 	/**

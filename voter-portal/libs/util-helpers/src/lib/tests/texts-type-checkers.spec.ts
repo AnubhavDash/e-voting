@@ -1,8 +1,8 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ElectionTexts, VoteTexts} from "@vp/util-types";
-import {isElectionTexts, isVoteTexts} from "@vp/util-helpers";
+import {ElectionTexts, VoteTexts} from 'electoral-model';
+import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
 
 const voteTexts = {
 	voteIdentification: 'test-vote-id'

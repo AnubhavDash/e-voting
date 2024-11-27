@@ -3,7 +3,7 @@
  */
 import {VerifyVoteQuestionComponent} from './verify-vote-question.component';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {QuestionBase, StandardAnswer, TieBreakAnswer} from '@vp/util-types';
+import {QuestionBase, StandardAnswer, TieBreakAnswer} from 'electoral-model';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
 import {MarkdownPipe, TranslateTextPipe} from '@vp/ui-pipes';
 import {MockStandardAnswer, MockStandardQuestion, mockTranslateText,} from '@vp/util-testing';

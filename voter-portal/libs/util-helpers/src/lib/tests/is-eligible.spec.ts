@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Candidate, Eligibility} from '@vp/util-types';
+import {Candidate, Eligibility} from 'electoral-model';
 import {isEligible} from '@vp/util-helpers';
 
 const candidate = {

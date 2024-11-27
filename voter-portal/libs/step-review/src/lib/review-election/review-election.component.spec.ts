@@ -5,7 +5,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
 import {SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
-import {ElectionInformation, ElectionInformationAnswers,} from '@vp/util-types';
+import {ElectionInformation, ElectionInformationAnswers} from 'electoral-model';
 import {MockElectionInformation, MockElectionTexts, mockSortBy, RandomInt,} from '@vp/util-testing';
 import {ReviewElectionComponent} from './review-election.component';
 import {ContestAccordionComponent, IconComponent} from '@vp/ui-components';

@@ -12,7 +12,7 @@ import {ExtendedFactor, FAQSection, VoterPortalConfig} from '@vp/util-types';
 import {MockDirective, MockPipe, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
-import {FAQModalComponent} from './faq-modal.component';
+import {FAQModalComponent} from '@vp/feature-faq';
 
 describe('FAQModalComponent', () => {
 	let component: FAQModalComponent;

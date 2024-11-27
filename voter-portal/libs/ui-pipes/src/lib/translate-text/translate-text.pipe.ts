@@ -1,9 +1,9 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Pipe, PipeTransform, inject} from '@angular/core';
+import {inject, Pipe, PipeTransform} from '@angular/core';
 import {TranslateService} from "@ngx-translate/core";
-import {TranslatableText} from "@vp/util-types";
+import {TranslatableText} from "electoral-model";
 import {map, startWith} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {environment} from "@vp/data-access";

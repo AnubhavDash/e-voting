@@ -3,6 +3,7 @@
  */
 import {inject, Injectable} from '@angular/core';
 import {ControlContainer, FormArray, FormBuilder, FormGroup,} from '@angular/forms';
+import {FormGroupFrom} from '@vp/util-types';
 import {
 	AnswerBase,
 	ChosenAnswer,
@@ -14,12 +15,11 @@ import {
 	ElectionInformationAnswers,
 	ElectionTexts,
 	EmptyPositionId,
-	FormGroupFrom,
 	QuestionBase,
 	VoteAnswers,
 	VoterAnswers,
 	VoteTexts,
-} from '@vp/util-types';
+} from 'electoral-model';
 
 @Injectable()
 export class ChooseFormService {

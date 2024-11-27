@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AuthenticateVoterResponse} from './authenticate-voter-response';
-import {VoterAnswers} from "./voter-answers";
+import {VoterAnswers} from 'electoral-model/voter-answers.types';
 import {ShortChoiceReturnCode} from "./short-choice-return-code";
 import {VoterPortalConfig} from "./voter-portal-config";
 

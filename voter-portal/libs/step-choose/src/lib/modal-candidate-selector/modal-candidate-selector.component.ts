@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, Input} from '@angular/core';
-import {Candidate, ChosenCandidate, ElectionInformation,} from '@vp/util-types';
+import {Candidate, ChosenCandidate, ElectionInformation} from 'electoral-model';
 import {getAccumulation, isEligible} from '@vp/util-helpers';
 
 @Component({

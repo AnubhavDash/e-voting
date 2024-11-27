@@ -7,7 +7,7 @@ import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {ReviewVoteComponent} from './review-vote.component';
 import {ReviewVoteQuestionComponent} from '../review-vote-question/review-vote-question.component';
 import {ConcatPipe, SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
-import {StandardAnswer, StandardBallot, VariantBallot, VoteTexts,} from '@vp/util-types';
+import {StandardAnswer, StandardBallot, VariantBallot, VoteTexts} from 'electoral-model';
 import {By} from '@angular/platform-browser';
 import {mockConcat, mockSortBy, mockTranslateText} from '@vp/util-testing';
 import {DebugElement} from '@angular/core';

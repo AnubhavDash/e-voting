@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {TranslatableText} from "./texts";
+import {TranslatableText} from 'electoral-model';
 
 export interface Environment {
 	production: boolean;

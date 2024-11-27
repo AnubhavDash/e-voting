@@ -2,13 +2,13 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ListChoiceComponent} from './list-choice.component';
+import {ListChoiceComponent, ListContainerComponent, ListTitleComponent} from '@vp/feature-list';
 import {MockElectionInformation, MockEmptyList, MockList, mockTranslateText, RandomItem, RandomString} from "@vp/util-testing";
-import {ElectionInformationAnswers, ShortChoiceReturnCode} from "@vp/util-types";
+import {ShortChoiceReturnCode} from "@vp/util-types";
+import {ElectionInformationAnswers} from "electoral-model";
 import {MockComponent, MockPipe, MockProvider} from "ng-mocks";
 import {Store} from "@ngrx/store";
 import {signal} from "@angular/core";
-import {ListContainerComponent, ListTitleComponent} from "@vp/feature-list";
 import {TranslateTextPipe} from "@vp/ui-pipes";
 import {TranslatePipe} from "@ngx-translate/core";
 

@@ -6,11 +6,11 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslatePipe} from "@ngx-translate/core";
 import {Store} from "@ngrx/store";
 import {MockComponent, MockPipe, MockProvider} from "ng-mocks";
-import {CandidateShortChoiceReturnCode, ElectionInformationAnswers} from "@vp/util-types";
+import {CandidateShortChoiceReturnCode} from "@vp/util-types";
+import {ElectionInformationAnswers} from "electoral-model";
 import {TranslateTextPipe} from "@vp/ui-pipes";
 import {MockCandidate, MockElectionInformation, mockTranslateText, RandomArray, RandomItem, RandomString} from "@vp/util-testing";
-import {CandidateContainerComponent, CandidateTitleComponent} from "@vp/feature-candidate";
-import {CandidateChoiceComponent} from './candidate-choice.component';
+import {CandidateChoiceComponent, CandidateContainerComponent, CandidateTitleComponent} from "@vp/feature-candidate";
 
 describe('CandidateChoiceComponent', () => {
 	let component: CandidateChoiceComponent;

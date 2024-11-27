@@ -2,9 +2,10 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, inject, Input, Signal} from '@angular/core';
-import {Candidate, CandidateShortChoiceReturnCode, ElectionInformation, ElectionInformationAnswers, EmptyPosition} from "@vp/util-types";
-import {getCandidateShortChoiceReturnCode} from "@vp/ui-state";
-import {Store} from "@ngrx/store";
+import {CandidateShortChoiceReturnCode} from '@vp/util-types';
+import {Candidate, ElectionInformation, ElectionInformationAnswers, EmptyPosition} from 'electoral-model';
+import {getCandidateShortChoiceReturnCode} from '@vp/ui-state';
+import {Store} from '@ngrx/store';
 
 @Component({
 	selector: 'vp-candidate-choice',

@@ -5,7 +5,8 @@ import {AfterContentInit, Component, ElementRef, inject, Input, OnChanges, OnDes
 import {FormControl, ValidatorFn} from '@angular/forms';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/feature-faq';
-import {ChosenWriteInCandidate, ElectionInformation, EmptyPosition, FAQSection,} from '@vp/util-types';
+import {FAQSection} from '@vp/util-types';
+import {ChosenWriteInCandidate, ElectionInformation, EmptyPosition} from 'electoral-model';
 import {WriteInValidators} from './choose-election-candidate-write-in.validators';
 import {getDefinedWriteInAlphabet} from '@vp/ui-state';
 import {take} from 'rxjs/operators';

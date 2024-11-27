@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AbstractControl, ValidationErrors, ValidatorFn} from '@angular/forms';
-import {ChosenWriteInCandidate} from '@vp/util-types';
+import {ChosenWriteInCandidate} from 'electoral-model';
 
 const WRITE_IN_MAX_LENGTH = 95;
 

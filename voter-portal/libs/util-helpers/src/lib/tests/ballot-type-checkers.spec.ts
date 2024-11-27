@@ -1,8 +1,8 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {isStandardBallot, isVariantBallot} from '../ballot-type-checkers';
-import {StandardBallot, VariantBallot} from "@vp/util-types";
+import {isStandardBallot, isVariantBallot} from '@vp/util-helpers';
+import {StandardBallot, VariantBallot} from 'electoral-model';
 
 const standardBallot = {
 	ballotIdentification: 'test-standard-ballot-id',

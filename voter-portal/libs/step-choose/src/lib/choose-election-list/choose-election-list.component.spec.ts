@@ -6,7 +6,7 @@ import {ChooseElectionListComponent} from './choose-election-list.component';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {TranslateTextPipe} from '@vp/ui-pipes';
-import {List} from '@vp/util-types';
+import {List} from 'electoral-model';
 import {DestroyRef} from '@angular/core';
 import {ChooseElectionComponent} from '../choose-election/choose-election.component';
 import {ChooseFormService} from '../choose-form.service';

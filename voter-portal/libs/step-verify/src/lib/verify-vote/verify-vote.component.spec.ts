@@ -3,7 +3,7 @@
  */
 import {VerifyVoteComponent} from './verify-vote.component';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {StandardBallot, VariantBallot, VoteTexts} from '@vp/util-types';
+import {StandardBallot, VariantBallot, VoteTexts} from 'electoral-model';
 import {MockComponent, MockModule, MockPipe} from 'ng-mocks';
 import {VerifyVoteQuestionComponent} from '../verify-vote-question/verify-vote-question.component';
 import {ConcatPipe, SortByPipe} from '@vp/ui-pipes';

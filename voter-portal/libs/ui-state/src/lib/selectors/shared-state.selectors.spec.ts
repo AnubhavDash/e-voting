@@ -1,7 +1,8 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {ElectionTexts, Eligibility, SharedState, VoteTexts} from '@vp/util-types';
+import {SharedState} from '@vp/util-types';
+import {AnswerType, ElectionTexts, Eligibility, VoteTexts} from 'electoral-model';
 import * as SharedStateSelectors from '@vp/ui-state';
 import {initialState} from '@vp/ui-state';
 
@@ -41,7 +42,7 @@ describe('SharedState Selectors', () => {
 								{
 									answerIdentification: "3aa38c9e-6e93-3159-91e1-c3da90681572",
 									answerPosition: 1,
-									answerType: "YES",
+									answerType: AnswerType.YES,
 									answerInformation: {
 										DE: "Ja",
 										FR: "Oui",
@@ -52,7 +53,7 @@ describe('SharedState Selectors', () => {
 								{
 									answerIdentification: "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
 									answerPosition: 2,
-									answerType: "NO",
+									answerType: AnswerType.NO,
 									answerInformation: {
 										DE: "Nein",
 										FR: "Non",
@@ -63,7 +64,7 @@ describe('SharedState Selectors', () => {
 								{
 									answerIdentification: "fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
 									answerPosition: 3,
-									answerType: "EMPTY",
+									answerType: AnswerType.EMPTY,
 									answerInformation: {
 										DE: "Leer",
 										FR: "Blanc",

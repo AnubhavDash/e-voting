@@ -3,8 +3,7 @@
  */
 import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
 import {getSelectedActualVotingOptions} from "../../../src/domain/election/selected-actual-voting-options-builder";
-import {ElectionAnswers, VoteAnswers, VoterAnswers} from "../../../src/domain/electoral-model/voter-answers.types";
-import {ElectionTexts, isStandardBallot, VoteTexts} from "../../../src/domain/electoral-model/texts.types";
+import {Ballot, ElectionAnswers, ElectionTexts, StandardBallot, VoteAnswers, VoterAnswers, VoteTexts} from "../../../src/domain/electoral-model";
 import {PrimesMappingTable} from "../../../src/domain/election/primes-mapping-table";
 import {parsePrimitivesParams} from "../../../src/domain/primitives-params-parser";
 import {
@@ -105,3 +104,7 @@ describe('Selected actual voting options builder', function (): void {
 		}));
 	}
 });
+
+function isStandardBallot(ballot: Ballot): ballot is StandardBallot {
+	return !!(ballot as StandardBallot).questionIdentification;
+}

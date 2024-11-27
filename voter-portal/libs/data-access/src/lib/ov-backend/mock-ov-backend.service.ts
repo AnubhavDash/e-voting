@@ -2,19 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {RandomInt} from '@vp/util-testing';
-import {
-	AuthenticateVoterResponse,
-	BackendError,
-	ElectionTexts,
-	ErrorStatus,
-	ShortChoiceReturnCode,
-	Texts,
-	Voter,
-	VoterAnswers,
-	VoterPortalConfig,
-	VoteTexts,
-	VotingCardState,
-} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendError, ErrorStatus, ShortChoiceReturnCode, Voter, VoterPortalConfig, VotingCardState} from '@vp/util-types';
 import {firstValueFrom, of} from 'rxjs';
 import {delay, map} from 'rxjs/operators';
 import {BackendService} from '@vp/data-access';
@@ -22,6 +10,7 @@ import * as mockVoteTexts from './mock-vote-texts.json';
 import * as mockElectionTexts from './mock-election-texts.json';
 import * as mockVoterPortalConfig from './mock-voter-portal-config.json';
 import {isStandardBallot, isVoteTexts} from "@vp/util-helpers";
+import {ElectionTexts, Texts, VoterAnswers, VoteTexts} from 'electoral-model';
 
 function generateId(length: number) {
 	return Array.from({length}, () => RandomInt(10)).join('');

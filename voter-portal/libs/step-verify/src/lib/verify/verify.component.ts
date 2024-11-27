@@ -1,9 +1,10 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, ElementRef, Signal, ViewChild, inject} from '@angular/core';
+import {Component, ElementRef, inject, Signal, ViewChild} from '@angular/core';
 import {Store} from '@ngrx/store';
-import {ElectionTexts, ErrorStatus, FAQSection, VoteTexts,} from '@vp/util-types';
+import {ErrorStatus, FAQSection} from '@vp/util-types';
+import {ElectionTexts, VoteTexts} from 'electoral-model';
 import {getBackendError, getElectionsTexts, getLoading, getSentButNotCast, getVotesTexts, VerifyActions,} from '@vp/ui-state';
 import {FormBuilder, FormControl, FormGroup, Validators,} from '@angular/forms';
 import {ProcessCancellationService} from '@vp/ui-services';
@@ -21,6 +22,12 @@ export class VerifyComponent {
 	private readonly fb = inject(FormBuilder);
 	private readonly cancelProcessService = inject(ProcessCancellationService);
 	private readonly faqService = inject(FAQService);
+
+	protected readonly FAQSection = FAQSection;
+	protected readonly ErrorMessage = ErrorStatus;
+	protected readonly isVoteTexts = isVoteTexts;
+	protected readonly isElectionTexts = isElectionTexts;
+
 	readonly translate = inject(TranslateService);
 
 	@ViewChild('confirmationKeyInput')
@@ -34,11 +41,6 @@ export class VerifyComponent {
 	confirmationKeyForm: FormGroup<{
 		confirmationKey: FormControl<string>;
 	}>;
-
-	protected readonly FAQSection = FAQSection;
-	protected readonly ErrorMessage = ErrorStatus;
-	protected readonly isVoteTexts = isVoteTexts;
-	protected readonly isElectionTexts = isElectionTexts;
 
 	constructor() {
 		this.confirmationKeyForm = this.fb.nonNullable.group({

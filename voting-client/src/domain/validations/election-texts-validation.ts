@@ -14,7 +14,7 @@ import {
 	List,
 	ReferencedElectionInformation,
 	WriteInCandidate
-} from "../electoral-model/texts.types";
+} from "../electoral-model";
 import {validateTranslatableText, validateXsToken} from "./validations";
 
 /**

@@ -11,7 +11,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {DestroyRef} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {List} from '@vp/util-types';
+import {List} from 'electoral-model';
 import {ModalListSelectorComponent} from '../modal-list-selector/modal-list-selector.component';
 
 describe('ModalListComponent', () => {

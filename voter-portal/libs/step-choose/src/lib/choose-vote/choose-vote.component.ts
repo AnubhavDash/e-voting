@@ -2,7 +2,8 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, inject, Input} from '@angular/core';
-import {FormGroupFrom, VoteAnswers, VoteTexts} from '@vp/util-types';
+import {FormGroupFrom} from '@vp/util-types';
+import {VoteAnswers, VoteTexts} from 'electoral-model';
 import {isVariantBallot} from '@vp/util-helpers';
 import {ChooseFormService} from '../choose-form.service';
 

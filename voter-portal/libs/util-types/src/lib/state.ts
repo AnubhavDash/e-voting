@@ -1,11 +1,10 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {BackendError} from "./backend-error";
-import {ElectionTexts, VoteTexts} from "./texts";
-import {ElectionAnswers, VoteAnswers} from "./voter-answers";
-import {ShortChoiceReturnCode} from "./short-choice-return-code";
-import {VoterPortalConfig} from "./voter-portal-config";
+import {BackendError} from './backend-error';
+import {ElectionAnswers, ElectionTexts, VoteAnswers, VoteTexts} from "electoral-model";
+import {ShortChoiceReturnCode} from './short-choice-return-code';
+import {VoterPortalConfig} from './voter-portal-config';
 
 export const SHARED_FEATURE_KEY = 'sharedState';
 

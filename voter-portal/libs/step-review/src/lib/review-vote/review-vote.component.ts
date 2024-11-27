@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {VoteTexts} from '@vp/util-types';
+import {VoteTexts} from 'electoral-model';
 import {isVariantBallot} from '@vp/util-helpers';
 
 @Component({

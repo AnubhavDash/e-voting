@@ -2,8 +2,8 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-import {Candidate} from "@vp/util-types";
-import {getAccumulation} from "@vp/util-helpers";
+import {Candidate} from 'electoral-model';
+import {getAccumulation} from '@vp/util-helpers';
 
 const candidate = {candidateIdentification: 'test-candidate-identification'} as Candidate;
 

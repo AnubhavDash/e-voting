@@ -2,8 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import authenticateVoterResponseJson from "../../tools/data/authenticate-voter-response.json";
-import {ElectionAnswers, VoterAnswers} from "../../../src/domain/electoral-model/voter-answers.types";
-import {ElectionTexts} from "../../../src/domain/electoral-model/texts.types";
+import {ElectionAnswers, ElectionTexts, VoterAnswers} from "../../../src/domain/electoral-model";
 import {getSelectedWriteIns} from "../../../src/domain/election/selected-write-ins-builder";
 
 describe('Selected write-ins builder', function (): void {

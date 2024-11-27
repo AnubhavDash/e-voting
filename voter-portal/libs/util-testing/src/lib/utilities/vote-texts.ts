@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-import {AnswerType, StandardAnswer, StandardQuestion, VoteTexts} from '@vp/util-types';
+import {AnswerType, StandardAnswer, StandardQuestion, VoteTexts} from 'electoral-model';
 
 let votePosition = 0;
 let questionPosition = 0;

@@ -2,8 +2,9 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {TestBed} from '@angular/core/testing';
-import {BackendError, OvApi, Voter, VoterAnswers, VoterPortalConfig,} from '@vp/util-types';
+import {BackendError, OvApi, Voter, VoterPortalConfig} from '@vp/util-types';
 import {OvBackendService} from './ov-backend.service';
+import {VoterAnswers} from 'electoral-model';
 
 const mockVoter: Voter = {
 	startVotingKey: '',

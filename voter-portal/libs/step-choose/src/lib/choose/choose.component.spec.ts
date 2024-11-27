@@ -10,7 +10,7 @@ import {ChooseElectionGroupComponent} from '../choose-election-group/choose-elec
 import {ConcatPipe, SortByPipe} from '@vp/ui-pipes';
 import {By} from '@angular/platform-browser';
 import {mockConcat, MockElectionTexts, mockSortBy, MockStoreProvider, MockVoteTexts, RandomArray,} from '@vp/util-testing';
-import {ElectionTexts, VoteTexts} from '@vp/util-types';
+import {ElectionTexts, VoteTexts} from 'electoral-model';
 import {IconComponent} from '@vp/ui-components';
 import {ProcessCancellationService} from '@vp/ui-services';
 import {TranslateModule} from '@ngx-translate/core';

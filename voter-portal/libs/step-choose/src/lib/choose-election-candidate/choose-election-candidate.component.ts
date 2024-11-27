@@ -2,6 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, DestroyRef, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges,} from '@angular/core';
+import {FormGroupFrom} from '@vp/util-types';
 import {
 	Candidate,
 	CandidatePosition,
@@ -9,10 +10,9 @@ import {
 	ChosenWriteInCandidate,
 	ElectionInformation,
 	EmptyPosition,
-	FormGroupFrom,
 	TranslatableText,
 	WriteInCandidate,
-} from '@vp/util-types';
+} from 'electoral-model';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ChooseFormService} from '../choose-form.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';

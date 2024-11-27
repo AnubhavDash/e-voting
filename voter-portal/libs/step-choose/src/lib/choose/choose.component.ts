@@ -3,12 +3,13 @@
  */
 import {AfterViewInit, Component, computed, inject, Signal,} from '@angular/core';
 import {Store} from '@ngrx/store';
-import {ElectionTexts, FormGroupFrom, VoterAnswers, VoteTexts,} from '@vp/util-types';
+import {FormGroupFrom} from '@vp/util-types';
 import {ChooseActions, getAnswers, getElectionsTexts, getVotesTexts,} from '@vp/ui-state';
 import {ProcessCancellationService} from '@vp/ui-services';
 import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
 import {take} from 'rxjs/operators';
 import {ChooseFormService} from '../choose-form.service';
+import {ElectionTexts, VoterAnswers, VoteTexts} from 'electoral-model';
 
 @Component({
 	selector: 'vp-choose',

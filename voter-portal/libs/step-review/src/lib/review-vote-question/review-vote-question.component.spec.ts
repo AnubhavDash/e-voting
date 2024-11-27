@@ -3,7 +3,7 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReviewVoteQuestionComponent} from './review-vote-question.component';
-import {QuestionBase, StandardAnswer, TieBreakAnswer} from '@vp/util-types';
+import {QuestionBase, StandardAnswer, TieBreakAnswer} from 'electoral-model';
 import {ControlContainer, FormArray, FormBuilder, ReactiveFormsModule,} from '@angular/forms';
 import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
 import {UiPipesModule} from '@vp/ui-pipes';

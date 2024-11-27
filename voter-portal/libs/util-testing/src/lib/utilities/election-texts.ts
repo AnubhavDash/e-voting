@@ -13,8 +13,8 @@ import {
 	List,
 	TranslatableText,
 	WriteInCandidate
-} from '@vp/util-types';
-import {RandomArray, RandomInt} from "./random";
+} from 'electoral-model';
+import {RandomArray, RandomInt} from './random';
 
 let electionGroupPosition = 0;
 let electionInformationPosition = 0;

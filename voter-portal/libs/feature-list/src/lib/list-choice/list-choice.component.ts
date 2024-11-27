@@ -4,7 +4,8 @@
 import {AfterContentInit, Component, inject, Input, Signal} from '@angular/core';
 import {Store} from "@ngrx/store";
 import {getListShortChoiceReturnCode} from "@vp/ui-state";
-import {ElectionInformation, ElectionInformationAnswers, List, ShortChoiceReturnCode} from "@vp/util-types";
+import {ShortChoiceReturnCode} from "@vp/util-types";
+import {ElectionInformation, ElectionInformationAnswers, List} from "electoral-model";
 
 @Component({
 	selector: 'vp-list-choice',

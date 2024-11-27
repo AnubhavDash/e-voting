@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-export interface TextsTypes {
+export interface Texts {
 	votesTexts: VoteTexts[];
 	electionsTexts: ElectionTexts[];
 }
@@ -17,22 +17,14 @@ export interface VoteTexts {
 
 export type Ballot = StandardBallot | VariantBallot;
 
-export interface StandardBallot extends BallotBase {
-	questionIdentification: string;
-	questionNumber: string;
-	ballotQuestion: BallotQuestion;
-	answers: StandardAnswer[];
-}
+export type StandardBallot = BallotBase & QuestionBase<StandardAnswer>;
 
 export interface BallotQuestion {
 	question: TranslatableText;
 }
 
-export interface StandardAnswer {
-	answerIdentification: string;
-	answerPosition: number;
-	answerType: string;
-	answerInformation: TranslatableText;
+export interface StandardAnswer extends AnswerBase {
+	answerType: AnswerType;
 }
 
 export interface VariantBallot extends BallotBase {
@@ -40,32 +32,34 @@ export interface VariantBallot extends BallotBase {
 	tieBreakQuestions?: TieBreakQuestion[];
 }
 
-export interface StandardQuestion {
-	questionIdentification: string;
+export interface StandardQuestion extends QuestionBase<StandardAnswer> {
 	questionPosition: number;
-	questionNumber: string;
-	ballotQuestion: BallotQuestion;
-	answers: StandardAnswer[];
 }
 
-export interface TieBreakQuestion {
-	questionIdentification: string;
+export interface TieBreakQuestion extends QuestionBase<TieBreakAnswer> {
 	questionPosition: number;
-	questionNumber: string;
-	ballotQuestion: BallotQuestion;
-	answers: TieBreakAnswer[];
 }
 
-export interface TieBreakAnswer {
-	answerIdentification: string;
-	answerPosition: number;
+export interface TieBreakAnswer extends AnswerBase {
 	hiddenAnswer?: boolean;
-	answerInformation: TranslatableText;
 }
 
 export interface BallotBase {
 	ballotIdentification: string;
 	ballotPosition: number;
+}
+
+export interface QuestionBase<TAnswer extends AnswerBase> {
+	questionIdentification: string;
+	questionNumber: string;
+	ballotQuestion: BallotQuestion;
+	answers: TAnswer[];
+}
+
+export interface AnswerBase {
+	answerIdentification: string;
+	answerPosition: number;
+	answerInformation: TranslatableText;
 }
 
 export interface ElectionTexts {
@@ -81,7 +75,7 @@ export interface ElectionInformation {
 	lists: List[];
 	emptyList: EmptyList;
 	writeInCandidates: WriteInCandidate[];
-	implicitWriteInCandidates: string[];
+	implicitWriteInCandidates: string[] | null;
 }
 
 export interface Election {
@@ -155,26 +149,18 @@ export interface TranslatableText {
 	RM: string
 }
 
-export enum ElectionRelation {
+export const enum ElectionRelation {
 	PRIMARY = 1,
 	SECONDARY = 2,
 }
 
-export enum Eligibility {
+export const enum Eligibility {
 	EXPLICIT = 'EXPLICIT',
-	IMPLICIT = 'IMPLICIT',
+	IMPLICIT = 'IMPLICIT'
 }
 
-export enum AnswerType {
+export const enum AnswerType {
 	YES = 'YES',
 	NO = 'NO',
 	EMPTY = 'EMPTY'
-}
-
-export function isStandardBallot(ballot: Ballot): ballot is StandardBallot {
-	return !!(ballot as StandardBallot).questionIdentification;
-}
-
-export function isVariantBallot(ballot: Ballot): ballot is VariantBallot {
-	return !!(ballot as VariantBallot).standardQuestions;
 }

@@ -4,6 +4,7 @@
 import {AfterContentInit, AfterViewInit, Component, DestroyRef, inject, Input,} from '@angular/core';
 import {ControlContainer} from '@angular/forms';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {FAQSection, FormArrayFrom, FormGroupFrom} from '@vp/util-types';
 import {
 	Candidate,
 	CandidatePosition,
@@ -12,12 +13,9 @@ import {
 	ElectionInformation,
 	ElectionInformationAnswers,
 	ElectionRelation,
-	FAQSection,
-	FormArrayFrom,
-	FormGroupFrom,
 	List,
 	ReferencedElectionInformation,
-} from '@vp/util-types';
+} from 'electoral-model';
 import {FAQService} from '@vp/feature-faq';
 import {ChooseFormService} from '../choose-form.service';
 import {debounceTime, distinctUntilChanged, Observable} from 'rxjs';

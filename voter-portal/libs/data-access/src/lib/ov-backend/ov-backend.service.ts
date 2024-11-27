@@ -2,16 +2,9 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
-import {
-	AuthenticateVoterResponse,
-	BackendError,
-	OvApi,
-	ShortChoiceReturnCode,
-	Voter,
-	VoterAnswers,
-	VoterPortalConfig,
-} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendError, OvApi, ShortChoiceReturnCode, Voter, VoterPortalConfig} from '@vp/util-types';
 import {BackendService} from '@vp/data-access';
+import {VoterAnswers} from 'electoral-model';
 
 declare global {
 	const OvApi: () => OvApi;

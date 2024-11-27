@@ -5,7 +5,7 @@ import {AfterContentInit, Component, DestroyRef, inject, Input, OnChanges, Simpl
 import {TranslateTextPipe} from '@vp/ui-pipes';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {FormControl, FormGroup} from '@angular/forms';
-import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, List,} from '@vp/util-types';
+import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, List} from 'electoral-model';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 
 @Component({

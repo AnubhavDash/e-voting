@@ -1,8 +1,8 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AnswerType, StandardAnswer, TieBreakAnswer} from "@vp/util-types";
-import {isEmptyAnswer} from "@vp/util-helpers";
+import {AnswerType, StandardAnswer, TieBreakAnswer} from 'electoral-model';
+import {isEmptyAnswer} from '@vp/util-helpers';
 
 const nonEmptyStandardAnswer = {
 	answerType: AnswerType.YES,

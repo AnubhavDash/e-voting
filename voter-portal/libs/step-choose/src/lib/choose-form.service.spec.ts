@@ -22,13 +22,13 @@ import {
 	ElectionInformation,
 	ElectionInformationAnswers,
 	ElectionTexts,
-	FormGroupFrom,
 	StandardAnswer,
 	StandardQuestion,
 	VoteAnswers,
 	VoteTexts,
 	WriteInCandidate,
-} from '@vp/util-types';
+} from 'electoral-model';
+import {FormGroupFrom} from '@vp/util-types';
 import {MockProvider} from 'ng-mocks';
 
 import {ChooseFormService} from './choose-form.service';

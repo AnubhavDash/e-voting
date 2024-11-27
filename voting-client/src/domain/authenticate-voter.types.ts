@@ -3,7 +3,7 @@
  */
 
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
-import {ElectionTexts, VoteTexts} from "./electoral-model/texts.types";
+import {ElectionTexts, VoteTexts} from "./electoral-model";
 import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
 
 /**

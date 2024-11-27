@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AnswerBase, AnswerType} from "@vp/util-types";
+import {AnswerBase, AnswerType} from 'electoral-model';
 
 export function isEmptyAnswer<TAnswer extends AnswerBase>(answer: TAnswer): boolean {
 	const isHiddenAnswer: boolean = 'hiddenAnswer' in answer && answer.hiddenAnswer === true;

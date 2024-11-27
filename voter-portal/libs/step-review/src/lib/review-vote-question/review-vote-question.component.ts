@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, inject, Input} from '@angular/core';
-import {AnswerBase, QuestionBase} from '@vp/util-types';
+import {AnswerBase, QuestionBase} from 'electoral-model';
 import {isEmptyAnswer} from '@vp/util-helpers';
 import {Store} from '@ngrx/store';
 import {getChosenAnswer} from '@vp/ui-state';

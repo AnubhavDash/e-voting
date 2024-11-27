@@ -2,7 +2,8 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {createActionGroup, emptyProps, props} from '@ngrx/store';
-import {BackendError, ElectionTexts, ShortChoiceReturnCode, Voter, VoterAnswers, VoterPortalConfig, VoteTexts,} from '@vp/util-types';
+import {BackendError, ShortChoiceReturnCode, Voter, VoterPortalConfig} from '@vp/util-types';
+import {ElectionTexts, VoterAnswers, VoteTexts} from 'electoral-model';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
