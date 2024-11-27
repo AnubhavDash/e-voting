@@ -209,8 +209,9 @@ class VerifyAuthenticationChallengeServiceTest {
 				() -> verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, authenticationStep,
 						authenticationChallenge));
 
-		final String expected = String.format("Verification of authentication challenge failed. [electionEventId: %s, credentialId: %s, reason: %s]",
-				electionEventId, authenticationChallenge.derivedVoterIdentifier(), errorMessage);
+		final String expected = String.format(
+				"Verification of authentication challenge failed. [electionEventId: %s, credentialId: %s, authenticationStep: %s, reason: %s]",
+				electionEventId, authenticationChallenge.derivedVoterIdentifier(), authenticationStep, errorMessage);
 		assertEquals(expected, exception.getErrorMessage());
 		assertEquals(chosenErrorOutput.getStatus(), exception.getErrorStatus());
 	}
