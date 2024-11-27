@@ -16,6 +16,7 @@ import {ReviewElectionComponent} from './review-election/review-election.compone
 import {SendVoteModalComponent} from './send-vote-modal/send-vote-modal.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
 import {UiPipesModule} from '@vp/ui-pipes';
+import {RouterLink} from "@angular/router";
 
 @NgModule({
 	imports: [
@@ -27,6 +28,7 @@ import {UiPipesModule} from '@vp/ui-pipes';
 		UiComponentsModule,
 		UiDirectivesModule,
 		UiPipesModule,
+		RouterLink,
 	],
 	declarations: [
 		ReviewComponent,

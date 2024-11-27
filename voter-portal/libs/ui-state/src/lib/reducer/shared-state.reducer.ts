@@ -159,6 +159,7 @@ const stateReducer = createReducer(
 		...initialState,
 		config: state.config,
 		error: state.error,
+		hasAcceptedLegalTerms: true,
 	})),
 	on(SharedActions.serverErrorCleared, (state) => ({
 		...state,
