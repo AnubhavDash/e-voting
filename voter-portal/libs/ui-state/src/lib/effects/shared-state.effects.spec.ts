@@ -14,6 +14,7 @@ import {StartVotingActions} from '@vp/ui-state';
 import {SharedStateEffects} from './shared-state.effects';
 import {MockProvider} from "ng-mocks";
 import {ConfigurationService} from "@vp/ui-services";
+import {RandomElectionEventId} from "@vp/util-testing";
 
 describe('SharedStateEffects', () => {
 	let actions$: Observable<Action>;
@@ -33,9 +34,11 @@ describe('SharedStateEffects', () => {
 				confirmVote: 120000
 			},
 			header: {
-				logoPath: {desktop: '', mobile: ''},
+				logo: '',
 				logoHeight: {desktop: 0, mobile: 0},
 			},
+			electionEventId: RandomElectionEventId(),
+			favicon: ''
 		};
 
 		TestBed.configureTestingModule({

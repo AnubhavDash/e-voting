@@ -27,7 +27,7 @@ describe('areLegalTermsAccepted', () => {
 		store = TestBed.inject(MockStore);
 	});
 
-	it('should return true if configIdentification is truthy', () => {
+	it('should return true if hasAcceptedLegalTerms is truthy', () => {
 		setState(store, {hasAcceptedLegalTerms: true});
 
 		TestBed.runInInjectionContext(() => {
@@ -37,7 +37,7 @@ describe('areLegalTermsAccepted', () => {
 		});
 	});
 
-	it('should return a UrlTree if configIdentification is falsy', () => {
+	it('should return a UrlTree if hasAcceptedLegalTerms is falsy', () => {
 		setState(store, {hasAcceptedLegalTerms: false});
 
 		TestBed.runInInjectionContext(() => {

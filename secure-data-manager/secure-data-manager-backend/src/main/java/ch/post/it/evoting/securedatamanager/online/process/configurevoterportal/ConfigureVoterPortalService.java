@@ -41,7 +41,7 @@ public class ConfigureVoterPortalService {
 		this.webClientFactory = webClientFactory;
 	}
 
-	@Cacheable("voterPortalConfig")
+	@Cacheable(value = "voterPortalConfiguration")
 	public VoterPortalConfigPayload getVoterPortalConfiguration(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -49,7 +49,7 @@ public class ConfigureVoterPortalService {
 						String.format("Request for uploading voter portal configuration payload failed. [electionEventId: %s]", electionEventId))
 				.get()
 				.uri(uriBuilder -> uriBuilder.path(
-						"api/v1/configuration/voterportalconfig/electionevent/{electionEventId}").build(electionEventId))
+						"api/v1/configuration/configurevoterportal/electionevent/{electionEventId}").build(electionEventId))
 				.exchangeToMono(res -> {
 					if (res.statusCode() == HttpStatus.OK) {
 						return res.bodyToMono(VoterPortalConfigPayload.class);
@@ -64,7 +64,7 @@ public class ConfigureVoterPortalService {
 		return response.orElse(null);
 	}
 
-	@CacheEvict(value = "voterPortalConfig", key = "#electionEventId")
+	@CacheEvict(value = "voterPortalConfiguration", key = "#electionEventId")
 	public void setVoterPortalConfiguration(final String electionEventId, final VoterPortalConfigPayload voterPortalConfigPayload) {
 		validateUUID(electionEventId);
 		checkNotNull(voterPortalConfigPayload);
@@ -85,7 +85,7 @@ public class ConfigureVoterPortalService {
 						String.format("Request for uploading voter portal configuration payload failed. [electionEventId: %s]", electionEventId))
 				.post()
 				.uri(uriBuilder -> uriBuilder.path(
-						"api/v1/configuration/voterportalconfig/electionevent/{electionEventId}").build(electionEventId))
+						"api/v1/configuration/configurevoterportal/electionevent/{electionEventId}").build(electionEventId))
 				.body(Mono.just(voterPortalConfigPayload), VoterPortalConfigPayload.class)
 				.exchangeToMono(res -> {
 					if (res.statusCode() == HttpStatus.PRECONDITION_FAILED) {

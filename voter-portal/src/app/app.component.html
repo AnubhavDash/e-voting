@@ -1,10 +1,10 @@
 <!--
   ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
-
-<vp-header/>
-
-<div [class.invisible]="showHeaderOnly">
+@if (!noHeader) {
+	<vp-header/>
+}
+<div [class.invisible]="showHeaderOnly || noHeader">
 	<vp-compatibility-check/>
 	<vp-stepper [childRouteSnapshot]="childRouteSnapshot"/>
 </div>

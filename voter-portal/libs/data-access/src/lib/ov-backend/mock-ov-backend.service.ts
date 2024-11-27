@@ -4,7 +4,6 @@
 import {RandomInt} from '@vp/util-testing';
 import {
 	AuthenticateVoterResponse,
-	BackendConfig,
 	BackendError,
 	ElectionTexts,
 	ErrorStatus,
@@ -12,6 +11,7 @@ import {
 	Texts,
 	Voter,
 	VoterAnswers,
+	VoterPortalConfig,
 	VoteTexts,
 	VotingCardState,
 } from '@vp/util-types';
@@ -20,6 +20,7 @@ import {delay, map} from 'rxjs/operators';
 import {BackendService} from '@vp/data-access';
 import * as mockVoteTexts from './mock-vote-texts.json';
 import * as mockElectionTexts from './mock-election-texts.json';
+import * as mockVoterPortalConfig from './mock-voter-portal-config.json';
 import {isStandardBallot, isVoteTexts} from "@vp/util-helpers";
 
 function generateId(length: number) {
@@ -94,7 +95,7 @@ class MockOvBackendService implements BackendService {
 	async authenticateVoter(
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		voter: Voter,
-		config: BackendConfig
+		config: VoterPortalConfig
 	): Promise<AuthenticateVoterResponse> {
 		if (voter.startVotingKey.startsWith('s')) {
 			const verifyResponse$ = of({
@@ -179,6 +180,24 @@ class MockOvBackendService implements BackendService {
 
 	isBrowserCompatible(): Promise<boolean> {
 		return Promise.resolve(false);
+	}
+
+	configureVoterPortal(electionEventId: string): Promise<VoterPortalConfig> {
+		const voterPortalConfig$ = of(
+			Object.assign({}, mockVoterPortalConfig as VoterPortalConfig, {electionEventId: electionEventId})
+		).pipe(
+			delay(1500),
+			map((voterPortalConfig) => {
+				if (electionEventId.startsWith('9')) {
+					throwBackendError({
+						errorStatus: ErrorStatus.ConnectionError,
+					});
+				}
+				return voterPortalConfig;
+			})
+		);
+
+		return firstValueFrom(voterPortalConfig$);
 	}
 }
 

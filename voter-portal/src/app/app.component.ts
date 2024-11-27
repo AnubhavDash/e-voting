@@ -31,6 +31,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 	@ViewChild(RouterOutlet) routerOutlet!: RouterOutlet;
 	childRouteSnapshot!: ActivatedRouteSnapshot;
 	showHeaderOnly = false;
+	noHeader = false;
 
 	get isCurrentlyAuthenticated$(): Observable<boolean> {
 		return this.store.select(getIsAuthenticated).pipe(take(1));
@@ -57,6 +58,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 		this.routerOutlet.activateEvents.subscribe(() => {
 			this.childRouteSnapshot = this.routerOutlet.activatedRoute.snapshot;
 			this.showHeaderOnly = !!this.childRouteSnapshot.data['headerOnly'];
+			this.noHeader = !!this.childRouteSnapshot.data['noHeader'];
 		})
 	}
 

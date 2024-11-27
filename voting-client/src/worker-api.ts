@@ -10,6 +10,7 @@ import {AuthenticateVoterProcess} from "./process/authenticate-voter.process";
 import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
 import {VoterAnswers} from "./domain/electoral-model/voter-answers.types";
 import {CompatibilityCheckProcess} from "./process/compatibility-check.process";
+import {ConfigureVoterPortalProcess} from "./process/configure-voter-portal.process";
 
 /**
  * Provides an api for the worker calls.
@@ -33,6 +34,11 @@ class WorkerApi {
 	public static isBrowserCompatible(): Promise<boolean> {
 		const compatibilityCheckProcess: CompatibilityCheckProcess = new CompatibilityCheckProcess();
 		return compatibilityCheckProcess.isBrowserCompatible();
+	}
+
+	public static configureVoterPortal(electionEventId: string): Promise<{}> {
+		const configureVoterPortalProcess: ConfigureVoterPortalProcess = new ConfigureVoterPortalProcess();
+		return configureVoterPortalProcess.configureVoterPortal(electionEventId);
 	}
 }
 

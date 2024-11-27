@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {TestBed} from '@angular/core/testing';
-import {BackendConfig, BackendError, OvApi, Voter, VoterAnswers,} from '@vp/util-types';
+import {BackendError, OvApi, Voter, VoterAnswers, VoterPortalConfig,} from '@vp/util-types';
 import {OvBackendService} from './ov-backend.service';
 
 const mockVoter: Voter = {
@@ -15,6 +15,7 @@ class MockOvApi implements OvApi {
 	sendVote = jest.fn().mockReturnValue(Promise.resolve([]));
 	confirmVote = jest.fn().mockReturnValue(Promise.resolve(''));
 	isBrowserCompatible = jest.fn().mockReturnValue(Promise.resolve(true));
+	configureVoterPortal = jest.fn().mockReturnValue(Promise.resolve({}));
 }
 
 describe('BackendService', () => {
@@ -48,7 +49,7 @@ describe('BackendService', () => {
 			mockOvApi.authenticateVoter.mockReturnValueOnce(mockOvApiResponse);
 			const authenticateVoterResponse = await backendService.authenticateVoter(
 				mockVoter,
-				{} as BackendConfig
+				{} as VoterPortalConfig
 			);
 
 			expect(authenticateVoterResponse).toBe(mockOvApiResponse);
@@ -58,7 +59,7 @@ describe('BackendService', () => {
 			mockOvApi.authenticateVoter.mockImplementationOnce(throwError);
 
 			await expect(
-				backendService.authenticateVoter(mockVoter, {} as BackendConfig)
+				backendService.authenticateVoter(mockVoter, {} as VoterPortalConfig)
 			).rejects.toBeInstanceOf(BackendError);
 		});
 	});

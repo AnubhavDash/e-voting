@@ -90,6 +90,16 @@ export const getConfig = createSelector(
 	(state: SharedState) => state?.config
 );
 
+export const getElectionEventId = createSelector(
+	getSharedState,
+	(state: SharedState) => state.config.electionEventId
+);
+
+export const getCurrentLanguage = createSelector(
+	getSharedState,
+	(state: SharedState) => state?.currentLanguage
+);
+
 export const getHasAcceptedLegalTerms = createSelector(
 	getSharedState,
 	(state: SharedState) => state?.hasAcceptedLegalTerms
@@ -138,11 +148,6 @@ export const getSentButNotCast = createSelector(
 export const getVoteCastedInPreviousSession = createSelector(
 	getSharedState,
 	(state: SharedState) => state.cast
-);
-
-export const getElectionEventId = createSelector(
-	getSharedState,
-	(state: SharedState) => state.config.electionEventId
 );
 
 export const getWriteInAlphabet = createSelector(

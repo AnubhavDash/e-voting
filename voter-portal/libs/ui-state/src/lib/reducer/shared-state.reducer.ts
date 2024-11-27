@@ -2,9 +2,10 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Action, createReducer, on} from '@ngrx/store';
-import {SharedState} from '@vp/util-types';
+import {ExtendedFactor, SharedState} from '@vp/util-types';
 import {
 	ChooseActions,
+	InitializationActions,
 	LanguageSelectorActions,
 	LegalTermsActions,
 	ReviewActions,
@@ -20,23 +21,44 @@ export const initialState: SharedState = {
 	loading: false,
 	error: null,
 	config: {
-		lang: '',
 		electionEventId: '',
-		identification: ''
+		identification: ExtendedFactor.DateOfBirth,
+		contestsCapabilities: {
+			writeIns: false,
+		},
+		requestTimeout: {
+			authenticateVoter: 30000,
+			sendVote: 30000,
+			confirmVote: 30000,
+		},
+		header: {
+			logo: '',
+			logoHeight: {desktop: 0, mobile: 0},
+		},
+		favicon: ''
 	},
+	currentLanguage: '',
 	sentButNotCast: false,
 	cast: false,
 };
 
 const stateReducer = createReducer(
 	initialState,
-	on(LanguageSelectorActions.languageClicked, (state, {lang}) => ({
-		...state,
-		config: {...state.config, lang},
-	})),
-	on(LegalTermsActions.agreeClicked, (state, {config}) => ({
+	on(InitializationActions.initializationLoaded, (state, {config}) => ({
 		...state,
 		config,
+	})),
+	on(InitializationActions.initializationFailed, (state, {error}) => ({
+		...state,
+		error,
+		loading: false,
+	})),
+	on(LanguageSelectorActions.languageClicked, (state, {lang}) => ({
+		...state,
+		currentLanguage: lang,
+	})),
+	on(LegalTermsActions.agreeClicked, (state) => ({
+		...state,
 		hasAcceptedLegalTerms: true,
 	})),
 	on(StartVotingActions.startClicked, (state) => ({

@@ -8,7 +8,7 @@ import localeEnGB from '@angular/common/locales/en-GB';
 import localeFrCH from '@angular/common/locales/fr-CH';
 import localeItCH from '@angular/common/locales/it-CH';
 import localeRm from '@angular/common/locales/rm';
-import {APP_INITIALIZER, NgModule} from '@angular/core';
+import {NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 import {NgbCollapseModule, NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n,} from '@ng-bootstrap/ng-bootstrap';
 import {EffectsModule} from '@ngrx/effects';
@@ -35,6 +35,7 @@ import {FinalizationPageComponent} from "./finalization-page/finalization-page.c
 import {StepperComponent} from './stepper/stepper.component';
 import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
 import {UiPipesModule} from "@vp/ui-pipes";
+import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
 
 registerLocaleData(localeDeCH, 'de');
 registerLocaleData(localeItCH, 'it');
@@ -53,6 +54,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 		StepperComponent,
 		CompatibilityCheckComponent,
 		PageNotFoundComponent,
+		InitializationPageComponent,
 		FinalizationPageComponent,
 	],
 	imports: [
@@ -99,13 +101,6 @@ export function HttpLoaderFactory(http: HttpClient) {
 		// keep after all page modules for correct rooting
 	],
 	providers: [
-		{
-			provide: APP_INITIALIZER,
-			useFactory: (configService: ConfigurationService) => () =>
-				configService.fetchPortalConfiguration(),
-			deps: [ConfigurationService],
-			multi: true,
-		},
 		{provide: NgbDateAdapter, useClass: SwpDateAdapter},
 		{provide: NgbDateParserFormatter, useClass: SwpDateParserFormatter},
 		{provide: NgbDatepickerI18n, useClass: SwpDatepickerI18n},

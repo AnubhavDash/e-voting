@@ -15,7 +15,7 @@ import {
 } from '@vp/util-types';
 import {from, merge, of} from 'rxjs';
 import {catchError, exhaustMap, filter, map, share} from 'rxjs/operators';
-import {LegalTermsActions, ReviewActions, SharedActions, StartVotingActions, VerifyActions,} from '@vp/ui-state';
+import {InitializationActions, LegalTermsActions, ReviewActions, SharedActions, StartVotingActions, VerifyActions,} from '@vp/ui-state';
 import {catchConnectionError} from '../operators/catch-connection-error.operator';
 
 import * as SharedOperators from '../operators/shared-state.operators';
@@ -29,7 +29,18 @@ export class SharedStateEffects {
 	private readonly backendService = inject(BackendService);
 	private readonly configuration = inject(ConfigurationService);
 
-
+	configureVoterPortal$ = createEffect(() =>
+		this.actions$.pipe(
+			ofType(InitializationActions.initializationLoading),
+			exhaustMap((action) =>
+				from(this.backendService.configureVoterPortal(action.electionEventId)).pipe(
+					map((voterPortalConfig) => InitializationActions.initializationLoaded({config: voterPortalConfig})),
+					catchConnectionError(30000),
+					catchError((error) => of(InitializationActions.initializationFailed({error})))
+				)
+			)
+		)
+	);
 	clearBackendError$ = createEffect(() =>
 		this.actions$.pipe(
 			ofType(LegalTermsActions.agreeClicked),

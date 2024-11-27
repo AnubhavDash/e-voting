@@ -8,7 +8,7 @@ import {Router, RouterModule, RouterOutlet} from '@angular/router';
 import {AppRoutingModule, routes} from './app-routing.module';
 import {LegalTermsComponent} from "@vp/step-legal-terms";
 import {MockComponent} from "ng-mocks";
-import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isElectionEventIdValid} from "@vp/ui-guards";
+import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/ui-guards";
 import {VotingStep} from "@vp/util-types";
 import {RandomElectionEventId, RandomString} from "@vp/util-testing";
 import {Component} from "@angular/core";
@@ -16,6 +16,7 @@ import {By} from "@angular/platform-browser";
 import {PageNotFoundComponent} from "./page-not-found/page-not-found.component";
 
 jest.mock('@vp/ui-guards', () => ({
+	isConfigLoaded: jest.fn(),
 	isElectionEventIdValid: jest.fn(),
 	areLegalTermsAccepted: jest.fn(),
 	confirmDeactivationIfNeeded: jest.fn(),
@@ -51,7 +52,8 @@ describe('AppRoutingModule', () => {
 
 	const canActivate = async (path: string) => {
 		await router.navigate([path]);
-		return location.path() === `/${path}`;
+		const locationPath = location.path();
+		return locationPath === `/${path}`;
 	};
 
 	const canDeactivate = async (path: string) => {
@@ -61,14 +63,26 @@ describe('AppRoutingModule', () => {
 	};
 
 	describe('isElectionEventIdValid', () => {
-		it('should prevent navigation to "legal-terms" when the election event ID is invalid', async () => {
+		it('should prevent navigation to initialization page when the election event ID is invalid', async () => {
 			(isElectionEventIdValid as jest.Mock).mockReturnValueOnce(false);
-			expect(await canActivate(`legal-terms/${RandomElectionEventId()}`)).toBeFalsy();
+			expect(await canActivate(`init/${RandomElectionEventId()}`)).toBeFalsy();
 		});
 
-		it('should allow navigation to "legal-terms" when the election event ID is valid', async () => {
+		it('should allow navigation to initialization page when the election event ID is valid', async () => {
 			(isElectionEventIdValid as jest.Mock).mockReturnValueOnce(true);
-			expect(await canActivate(`legal-terms/${RandomElectionEventId()}`)).toBeTruthy();
+			expect(await canActivate(`init/${RandomElectionEventId()}`)).toBeTruthy();
+		});
+	});
+
+	describe('isConfigLoaded', () => {
+		it('should prevent navigation to "legal-terms" when the config is not loaded', async () => {
+			(isConfigLoaded as jest.Mock).mockReturnValueOnce(false);
+			expect(await canActivate(VotingStep.LegalTerms)).toBeFalsy();
+		});
+
+		it('should allow navigation to "legal-terms" when the config is loaded', async () => {
+			(isConfigLoaded as jest.Mock).mockReturnValueOnce(true);
+			expect(await canActivate(VotingStep.LegalTerms)).toBeTruthy();
 		});
 	});
 
@@ -95,7 +109,7 @@ describe('AppRoutingModule', () => {
 		const guardedSteps = Object.values(VotingStep);
 
 		guardedSteps.forEach(step => {
-			const path = step === VotingStep.LegalTerms ? `${step}/${RandomElectionEventId()}` : step;
+			const path = step;
 
 			it(`should prevent navigation away from "${step}" when a confirmation is needed`, async () => {
 				(confirmDeactivationIfNeeded as jest.Mock).mockReturnValueOnce(false);

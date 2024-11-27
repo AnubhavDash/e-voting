@@ -7,7 +7,7 @@ import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {ConfigurationService} from '@vp/ui-services';
 import {getHasAcceptedLegalTerms, LegalTermsActions} from '@vp/ui-state';
-import {AdditionalLegalTerms, BackendConfig, LegalTerms} from '@vp/util-types';
+import {AdditionalLegalTerms, LegalTerms} from '@vp/util-types';
 import {map, startWith} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
@@ -80,12 +80,6 @@ export class LegalTermsComponent implements OnInit {
 	}
 
 	agree(): void {
-		const config: BackendConfig = {
-			lang: this.translate.currentLang,
-			electionEventId: this.electionEventId,
-			identification: this.configuration.identification
-		};
-
-		this.store.dispatch(LegalTermsActions.agreeClicked({config}));
+		this.store.dispatch(LegalTermsActions.agreeClicked());
 	}
 }

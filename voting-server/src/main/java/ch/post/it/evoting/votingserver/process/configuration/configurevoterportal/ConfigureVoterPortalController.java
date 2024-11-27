@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process.configuration.voterportalconfig;
+package ch.post.it.evoting.votingserver.process.configuration.configurevoterportal;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -18,19 +18,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.domain.configuration.VoterPortalConfigPayload;
-import ch.post.it.evoting.votingserver.process.VoterPortalConfigurationService;
+import ch.post.it.evoting.votingserver.process.ConfigureVoterPortalService;
 
 @RestController
-@RequestMapping("api/v1/configuration/voterportalconfig")
-public class VoterPortalConfigController {
+@RequestMapping("api/v1/configuration/configurevoterportal")
+public class ConfigureVoterPortalController {
 
-	private final VoterPortalConfigurationService voterPortalConfigurationService;
+	private final ConfigureVoterPortalService configureVoterPortalService;
 
-	public VoterPortalConfigController(final VoterPortalConfigurationService voterPortalConfigurationService) {
-		this.voterPortalConfigurationService = voterPortalConfigurationService;
+	public ConfigureVoterPortalController(final ConfigureVoterPortalService configureVoterPortalService) {
+		this.configureVoterPortalService = configureVoterPortalService;
 	}
 
-	@PostMapping("/electionevent/{electionEventId}")
+	@PostMapping("electionevent/{electionEventId}")
 	public void saveVoterPortalConfiguration(
 			@PathVariable
 			final String electionEventId,
@@ -40,16 +40,16 @@ public class VoterPortalConfigController {
 		checkNotNull(voterPortalConfigPayload);
 		checkState(electionEventId.equals(voterPortalConfigPayload.electionEventId()));
 
-		voterPortalConfigurationService.saveVoterPortalConfiguration(electionEventId, voterPortalConfigPayload);
+		configureVoterPortalService.saveVoterPortalConfiguration(electionEventId, voterPortalConfigPayload);
 	}
 
-	@GetMapping("/electionevent/{electionEventId}")
+	@GetMapping("electionevent/{electionEventId}")
 	public ResponseEntity<VoterPortalConfigPayload> getVoterPortalConfiguration(
 			@PathVariable
 			final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Optional<VoterPortalConfigPayload> voterPortalConfiguration = voterPortalConfigurationService.getVoterPortalConfiguration(
+		final Optional<VoterPortalConfigPayload> voterPortalConfiguration = configureVoterPortalService.getVoterPortalConfiguration(
 				electionEventId);
 
 		return voterPortalConfiguration.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());

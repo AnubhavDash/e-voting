@@ -7,7 +7,7 @@ import {NgbAccordionModule, NgbActiveModal, NgbModal,} from '@ng-bootstrap/ng-bo
 import {TranslationListDirective} from '@vp/ui-directives';
 import {MarkdownPipe} from '@vp/ui-pipes';
 import {ConfigurationService} from '@vp/ui-services';
-import {RandomKey} from '@vp/util-testing';
+import {RandomElectionEventId, RandomKey} from '@vp/util-testing';
 import {ExtendedFactor, FAQSection, VoterPortalConfig} from '@vp/util-types';
 import {MockDirective, MockPipe, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
@@ -32,9 +32,11 @@ describe('FAQModalComponent', () => {
 				confirmVote: 120000
 			},
 			header: {
-				logoPath: {desktop: '', mobile: ''},
+				logo: '',
 				logoHeight: {desktop: 0, mobile: 0},
 			},
+			electionEventId: RandomElectionEventId(),
+			favicon: ''
 		};
 
 		await TestBed.configureTestingModule({

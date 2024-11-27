@@ -61,6 +61,16 @@ export class OnlineVotingApi {
 		// @ts-ignore
 		return this.workerWrapper.invoke("isBrowserCompatible");
 	}
+
+	/**
+	 * Gets the Voter Portal configuration.
+	 *
+	 * @returns {Promise<{}>} - the configuration.
+	 */
+	static configureVoterPortal(electionEventId: string): Promise<{}> {
+		// @ts-ignore
+		return this.workerWrapper.invoke("configureVoterPortal", electionEventId);
+	}
 }
 
 (window as any).OvApi = OnlineVotingApi;

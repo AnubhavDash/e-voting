@@ -3,6 +3,7 @@
  */
 
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {validateUUID} from "../domain/validations/validations";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {BASE16_ALPHABET} from "crypto-primitives-ts/lib/esm/math/base16-alphabet";
 import {VotingServerResponseError} from "../domain/voting-server-response-error";
@@ -10,6 +11,7 @@ import {VotingServerConnectionError} from "../domain/voting-server-connection-er
 import {SendVoteRequestPayload, SendVoteResponsePayload} from "../domain/send-vote.types";
 import {ConfirmVoteRequestPayload, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
 import {AuthenticateVoterRequestPayload, AuthenticateVoterResponsePayload} from "../domain/authenticate-voter.types";
+import {ConfigureVoterPortalResponsePayload} from "../domain/configure-voter-portal.types";
 
 export class VotingServerService {
 	private static readonly host: string = "/vs-ws-rest/api/v1/processor/voting";
@@ -74,6 +76,22 @@ export class VotingServerService {
 	}
 
 	/**
+	 * Retrieves the Voter Portal Config from the Voting-Server.
+	 *
+	 * @param {string} electionEventId - the election event id.
+	 *
+	 * @returns {Promise<ConfigureVoterPortalResponsePayload>}- the Voter Portal Config response payload produced by the Voting-Server.
+	 */
+	public async configureVoterPortal(electionEventId: string): Promise<ConfigureVoterPortalResponsePayload> {
+		validateUUID(electionEventId);
+
+		// Prepare endpoint
+		const configureVoterPortalEndpoint: string = this.getConfigureVoterPortalEndpoint(electionEventId);
+
+		return this.getRequest(configureVoterPortalEndpoint);
+	}
+
+	/**
 	 * Provides the 'authenticateVoter' rest endpoint.
 	 * @param {string} electionEventId - the election event id.
 	 * @param {string} credentialId - the credential id.
@@ -111,10 +129,20 @@ export class VotingServerService {
 	}
 
 	/**
+	 * Provides the 'configureVoterPortal' rest endpoint.
+	 * @param {string} electionEventId - the election event id.
+	 * @returns {string} - the 'configureVoterPortal' endpoint.
+	 */
+	private getConfigureVoterPortalEndpoint(electionEventId: string): string {
+		const endpoint: string = `configurevoterportal/electionevent/${electionEventId}`;
+		return `${VotingServerService.host}/${endpoint}`;
+	}
+
+	/**
 	 * Post a request payload to the specified endpoint.
 	 * @param {string} endpoint - the voting server endpoint.
 	 * @param {AuthenticateVoterRequestPayload | SendVoteRequestPayload | ConfirmVoteRequestPayload} requestPayload - the request payload.
-	 * @returns {Promise<>} - the 'sendVote' endpoint.
+	 * @returns {Promise<any>} - the response payload.
 	 */
 	private async postRequest(endpoint: string, requestPayload: AuthenticateVoterRequestPayload | SendVoteRequestPayload | ConfirmVoteRequestPayload): Promise<any> {
 
@@ -140,6 +168,54 @@ export class VotingServerService {
 			throw new VotingServerConnectionError(error);
 		}
 
+		// Check if the response contains an error.
+		if (!response.ok) {
+			let errorJson: {};
+			try {
+				errorJson = await response.json();
+			} catch {
+				// The parsing as JSON of the response failed because is empty or HTML.
+				// Provide an empty error json.
+				errorJson = {};
+			}
+			throw new VotingServerResponseError(response.status, errorJson);
+		}
+
+		return await this.handleResponse(response);
+	}
+
+	/**
+	 * Get a payload from the specified endpoint.
+	 * @param {string} endpoint - the voting server endpoint.
+	 * @returns {Promise<any>} - the response payload.
+	 */
+	private async getRequest(endpoint: string): Promise<any> {
+
+		// Generate an idempotency key.
+		const randomService: RandomService = new RandomService()
+		const idempotencyKey: string = randomService.genRandomString(32, BASE16_ALPHABET);
+
+		let response: Response;
+		try {
+			response = await fetch(endpoint,
+				{
+					method: "GET",
+					headers: {
+						"Accept": "application/json",
+						"Content-Type": "application/json;charset=UTF-8",
+						"Idempotency-Key": idempotencyKey // Unique key for each request.
+					},
+					cache: "no-store",  // Prevent browser from caching or prefetching the request.
+				}
+			);
+		} catch (error){
+			throw new VotingServerConnectionError(error);
+		}
+
+		return await this.handleResponse(response);
+	}
+
+	private async handleResponse(response: Response): Promise<any> {
 		// Check if the response contains an error.
 		if (!response.ok) {
 			let errorJson: {};

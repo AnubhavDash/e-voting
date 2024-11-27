@@ -2,7 +2,6 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 export * from './lib/authenticate-voter-response';
-export * from './lib/backend-config';
 export * from './lib/backend-error';
 export * from './lib/environment';
 export * from './lib/error-status';

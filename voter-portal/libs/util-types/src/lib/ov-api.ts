@@ -4,6 +4,7 @@
 import {AuthenticateVoterResponse} from './authenticate-voter-response';
 import {VoterAnswers} from "./voter-answers";
 import {ShortChoiceReturnCode} from "./short-choice-return-code";
+import {VoterPortalConfig} from "./voter-portal-config";
 
 export interface OvApi {
 	authenticateVoter(
@@ -20,4 +21,6 @@ export interface OvApi {
 	confirmVote(confirmationKey: string): Promise<{ voteCastReturnCode: string }>;
 
 	isBrowserCompatible(): Promise<boolean>;
+
+	configureVoterPortal(electionEventId: string): Promise<VoterPortalConfig>;
 }

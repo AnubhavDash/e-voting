@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-/* global require */
 
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
 import {SessionService} from "../session.service";

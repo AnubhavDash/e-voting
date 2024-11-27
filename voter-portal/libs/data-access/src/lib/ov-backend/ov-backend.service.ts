@@ -2,7 +2,15 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Injectable} from '@angular/core';
-import {AuthenticateVoterResponse, BackendConfig, BackendError, OvApi, ShortChoiceReturnCode, Voter, VoterAnswers,} from '@vp/util-types';
+import {
+	AuthenticateVoterResponse,
+	BackendError,
+	OvApi,
+	ShortChoiceReturnCode,
+	Voter,
+	VoterAnswers,
+	VoterPortalConfig,
+} from '@vp/util-types';
 import {BackendService} from '@vp/data-access';
 
 declare global {
@@ -24,7 +32,7 @@ export class OvBackendService implements BackendService {
 
 	async authenticateVoter(
 		voter: Voter,
-		config: BackendConfig
+		config: VoterPortalConfig
 	): Promise<AuthenticateVoterResponse> {
 		let authenticateVoterResponse: AuthenticateVoterResponse;
 		try {
@@ -66,6 +74,14 @@ export class OvBackendService implements BackendService {
 	async isBrowserCompatible(): Promise<boolean> {
 		try {
 			return await this.ovApi.isBrowserCompatible();
+		} catch (error) {
+			throw new BackendError(error);
+		}
+	}
+
+	async configureVoterPortal(electionEventId: string): Promise<VoterPortalConfig> {
+		try {
+			return await this.ovApi.configureVoterPortal(electionEventId);
 		} catch (error) {
 			throw new BackendError(error);
 		}

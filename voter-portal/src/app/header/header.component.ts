@@ -8,8 +8,8 @@ import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
 import {environment} from '@vp/data-access';
 import {FAQService} from '@vp/feature-faq';
-import {ConfigurationService} from '@vp/ui-services';
-import {getConfig, LanguageSelectorActions} from '@vp/ui-state';
+import {ConfigurationService, FaviconService} from '@vp/ui-services';
+import {getCurrentLanguage, LanguageSelectorActions} from '@vp/ui-state';
 import {Observable} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 
@@ -24,6 +24,7 @@ export class HeaderComponent {
 	private readonly faqService = inject(FAQService);
 	private readonly route = inject(ActivatedRoute);
 	private readonly router = inject(Router);
+	private readonly faviconService = inject(FaviconService);
 
 	availableLanguages = environment.availableLanguages;
 	currentLang$: Observable<string>;
@@ -33,11 +34,13 @@ export class HeaderComponent {
 	constructor() {
 		const translate = this.translate;
 
-		this.currentLang$ = this.store.select(getConfig).pipe(
-			map((config) => config?.lang || translate.defaultLang),
+		this.currentLang$ = this.store.select(getCurrentLanguage).pipe(
+			map((currentLanguage) =>  currentLanguage || translate.defaultLang),
 			tap((lang) => translate.use(lang)),
 			tap((lang) => (document.documentElement.lang = lang))
 		);
+
+		this.faviconService.setFavicon(this.configuration.favicon);
 
 		this.skipLink$ = this.route.fragment.pipe(
 			map((fragment) =>

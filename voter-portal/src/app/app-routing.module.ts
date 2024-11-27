@@ -5,8 +5,9 @@ import {NgModule} from '@angular/core';
 import {PreloadAllModules, RouterModule, Routes} from '@angular/router';
 import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
 import {FinalizationPageComponent} from "./finalization-page/finalization-page.component";
+import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
 import {BackAction, RouteData, VotingStep} from "@vp/util-types";
-import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isElectionEventIdValid} from "@vp/ui-guards";
+import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/ui-guards";
 import {ChooseComponent} from "@vp/new-step-choose";
 import {ConfirmComponent} from "@vp/step-confirm";
 import {LegalTermsComponent} from "@vp/step-legal-terms";
@@ -22,11 +23,21 @@ export const routes: Routes = [
 		data: {headerOnly: true}
 	},
 	{
-		path: `${VotingStep.LegalTerms}/:electionEventId`,
+		path: `init/:electionEventId`,
+		data: {
+			reachableSteps: [VotingStep.LegalTerms],
+			noHeader: true
+		} as RouteData,
+		canActivate: [isElectionEventIdValid],
+		canDeactivate: [confirmDeactivationIfNeeded],
+		component: InitializationPageComponent,
+	},
+	{
+		path: VotingStep.LegalTerms,
 		data: {
 			reachableSteps: [VotingStep.StartVoting],
 		} as RouteData,
-		canActivate: [isElectionEventIdValid],
+		canActivate: [isConfigLoaded],
 		canDeactivate: [confirmDeactivationIfNeeded],
 		component: LegalTermsComponent,
 	},

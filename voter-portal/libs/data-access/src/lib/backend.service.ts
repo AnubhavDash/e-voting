@@ -1,7 +1,13 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {AuthenticateVoterResponse, BackendConfig, ShortChoiceReturnCode, Voter, VoterAnswers} from '@vp/util-types';
+import {
+	AuthenticateVoterResponse,
+	ShortChoiceReturnCode,
+	Voter,
+	VoterAnswers,
+	VoterPortalConfig
+} from '@vp/util-types';
 
 export abstract class BackendService {
 	/**
@@ -9,7 +15,7 @@ export abstract class BackendService {
 	 */
 	abstract authenticateVoter(
 		voter: Voter,
-		config: BackendConfig
+		config: VoterPortalConfig
 	): Promise<AuthenticateVoterResponse>;
 
 	abstract sendVote(
@@ -19,4 +25,6 @@ export abstract class BackendService {
 	abstract confirmVote(confirmationKey: string): Promise<string>;
 
 	abstract isBrowserCompatible(): Promise<boolean>;
+
+	abstract configureVoterPortal(electionEventId: string): Promise<VoterPortalConfig>;
 }

@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {createActionGroup, emptyProps, props} from '@ngrx/store';
-import {BackendConfig, BackendError, ElectionTexts, ShortChoiceReturnCode, Voter, VoterAnswers, VoteTexts,} from '@vp/util-types';
+import {BackendError, ElectionTexts, ShortChoiceReturnCode, Voter, VoterAnswers, VoterPortalConfig, VoteTexts,} from '@vp/util-types';
 
 export const LanguageSelectorActions = createActionGroup({
 	source: 'Language Selector',
@@ -11,10 +11,19 @@ export const LanguageSelectorActions = createActionGroup({
 	},
 });
 
+export const InitializationActions = createActionGroup({
+	source: 'Initialization Page',
+	events: {
+		'Initialization Loading': props<{ electionEventId: string }>(),
+		'Initialization Loaded': props<{ config: VoterPortalConfig}>(),
+		'Initialization Failed': props<{ error: BackendError }>(),
+	},
+});
+
 export const LegalTermsActions = createActionGroup({
 	source: 'Legal Terms Page',
 	events: {
-		'Agree Clicked': props<{ config: BackendConfig }>(),
+		'Agree Clicked': emptyProps(),
 	},
 });
 

@@ -14,15 +14,14 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.configuration.VoterPortalConfigPayload;
 
 @Service
-public class VoterPortalConfigurationService {
+public class ConfigureVoterPortalService {
 	private final VoterPortalConfigurationRepository voterPortalConfigurationRepository;
 	private final ImageDetectionService imageDetectionService;
 
-	public VoterPortalConfigurationService(
+	public ConfigureVoterPortalService(
 			final VoterPortalConfigurationRepository voterPortalConfigurationRepository,
 			final ImageDetectionService imageDetectionService) {
 		this.voterPortalConfigurationRepository = voterPortalConfigurationRepository;
@@ -30,8 +29,7 @@ public class VoterPortalConfigurationService {
 	}
 
 	@Transactional
-	@CacheEvict(cacheNames = { "voterPortalConfiguration.logo", "voterPortalConfiguration.favicon",
-			"voterPortalConfiguration.config" }, key = "#electionEventId")
+	@CacheEvict(value = "voterPortalConfiguration", key = "#electionEventId")
 	public void saveVoterPortalConfiguration(final String electionEventId, final VoterPortalConfigPayload voterPortalConfigPayload) {
 		validateUUID(electionEventId);
 		checkNotNull(voterPortalConfigPayload);
@@ -51,30 +49,10 @@ public class VoterPortalConfigurationService {
 		voterPortalConfigurationRepository.save(voterPortalConfiguration);
 	}
 
+	@Cacheable(value = "voterPortalConfiguration", key = "#electionEventId")
 	public Optional<VoterPortalConfigPayload> getVoterPortalConfiguration(final String electionEventId) {
 		validateUUID(electionEventId);
 		return voterPortalConfigurationRepository.findById(electionEventId)
 				.map(vpc -> new VoterPortalConfigPayload(vpc.getElectionEventId(), vpc.getConfig(), vpc.getFavicon(), vpc.getLogo()));
-	}
-
-	@Cacheable("voterPortalConfiguration.logo")
-	public ImmutableByteArray getLogo(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return voterPortalConfigurationRepository.findById(electionEventId).map(VoterPortalConfiguration::getLogo).orElse(null);
-	}
-
-	@Cacheable("voterPortalConfiguration.favicon")
-	public ImmutableByteArray getFavicon(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return voterPortalConfigurationRepository.findById(electionEventId).map(VoterPortalConfiguration::getFavicon).orElse(null);
-	}
-
-	@Cacheable("voterPortalConfiguration.config")
-	public ImmutableByteArray getConfig(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return voterPortalConfigurationRepository.findById(electionEventId).map(VoterPortalConfiguration::getConfig).orElse(null);
 	}
 }

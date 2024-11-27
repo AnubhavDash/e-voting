@@ -5,12 +5,43 @@ import {inject, Injectable} from '@angular/core';
 import {Router} from '@angular/router';
 import {Actions, createEffect, ofType} from '@ngrx/effects';
 import {tap} from 'rxjs/operators';
-import {ChooseActions, ConfirmActions, LegalTermsActions, ReviewActions, SharedActions, StartVotingActions, VerifyActions,} from '@vp/ui-state';
+import {
+	ChooseActions,
+	ConfirmActions,
+	InitializationActions,
+	LegalTermsActions,
+	ReviewActions,
+	SharedActions,
+	StartVotingActions,
+	VerifyActions,
+} from '@vp/ui-state';
 
 @Injectable()
 export class NavigationEffects {
 	private readonly actions$ = inject(Actions);
 	private readonly router = inject(Router);
+
+	navigateToError$ = createEffect(
+		() =>
+			this.actions$.pipe(
+				ofType(InitializationActions.initializationFailed),
+				tap(() => {
+					void this.router.navigate([''])
+				})
+			),
+		{dispatch: false}
+	);
+
+	navigateToLegalTerms$ = createEffect(
+		() =>
+			this.actions$.pipe(
+				ofType(InitializationActions.initializationLoaded),
+				tap(() => {
+					void this.router.navigate(['/legal-terms'])
+				})
+			),
+		{dispatch: false}
+	);
 
 	navigateToStartVoting$ = createEffect(
 		() =>

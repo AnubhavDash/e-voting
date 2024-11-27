@@ -1,18 +1,19 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {BackendConfig} from "./backend-config";
 import {BackendError} from "./backend-error";
 import {ElectionTexts, VoteTexts} from "./texts";
 import {ElectionAnswers, VoteAnswers} from "./voter-answers";
 import {ShortChoiceReturnCode} from "./short-choice-return-code";
+import {VoterPortalConfig} from "./voter-portal-config";
 
 export const SHARED_FEATURE_KEY = 'sharedState';
 
 export interface SharedState {
 	hasAcceptedLegalTerms: boolean;
 	isAuthenticated: boolean;
-	config: BackendConfig;
+	config: VoterPortalConfig;
+	currentLanguage?: string;
 	error?: BackendError | null; // last known error (if any)
 	startVotingKey?: string;
 	votesTexts?: VoteTexts[] | null;

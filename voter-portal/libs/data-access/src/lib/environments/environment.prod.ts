@@ -5,7 +5,6 @@ import {Environment} from '@vp/util-types';
 
 export const environment: Environment = {
 	production: true,
-	voterPortalConfig: './assets/configuration/portalConfig.json',
 	defaultLang: 'de',
 	availableLanguages: [
 		{ id: 'de', label: 'Deutsch' },
