@@ -149,12 +149,16 @@ public class WebClientFactory {
 
 		final int port = uri.getPort() != -1 ? uri.getPort() : 443;
 
-		final RSocketRequester rSocketRequester = sslEnabled ?
-				builder.transport(WebsocketClientTransport.create(HttpClient.create()
-						.secure(sslContextSpec -> sslContextSpec.sslContext(getSslContext()))
-						.host(uri.getHost())
-						.port(port), uri.getPath())) :
-				builder.websocket(uri);
+		HttpClient httpClient = HttpClient.create()
+				.host(uri.getHost())
+				.port(port)
+				.proxyWithSystemProperties();
+
+		if (sslEnabled) {
+			httpClient = httpClient.secure(sslContextSpec -> sslContextSpec.sslContext(getSslContext()));
+		}
+
+		final RSocketRequester rSocketRequester = builder.transport(WebsocketClientTransport.create(httpClient, uri.getPath()));
 
 		this.rSocketServiceProxyFactory = RSocketServiceProxyFactory.builder(rSocketRequester)
 				.blockTimeout(Duration.ofMillis(5000))
@@ -195,7 +199,8 @@ public class WebClientFactory {
 						.addHandlerFirst(new ReadTimeoutHandler(responseTimeout, TimeUnit.SECONDS))
 						.addHandlerFirst(new WriteTimeoutHandler(responseTimeout, TimeUnit.SECONDS))
 				)
-				.responseTimeout(Duration.ofSeconds(responseTimeout));
+				.responseTimeout(Duration.ofSeconds(responseTimeout))
+				.proxyWithSystemProperties();
 
 		if (sslEnabled) {
 			httpClient = httpClient.secure(sslContextSpec -> sslContextSpec.sslContext(getSslContext()));

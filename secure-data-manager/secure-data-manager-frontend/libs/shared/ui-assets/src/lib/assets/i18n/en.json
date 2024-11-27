@@ -582,6 +582,10 @@
 				"choiceCodeGenerationChunkSize": "Maximum number of voting cards for each chunk to be computed",
 				"normalElectionEvent": "100 (Normal election event size)",
 				"bigElectionEvent": "20 (Big election event size)"
+			},
+			"proxy": {
+				"title": "Proxy",
+				"config": "Proxy configuration according to standard Spring settings. One parameter per line. Example: http.proxyHost=proxy.example.com"
 			}
 		}
 	},

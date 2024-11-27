@@ -33,6 +33,7 @@ export class ManageSettingsComponent implements OnInit {
 	startingSDM = false;
 	workspaceValid = true;
 	hidePassword = true;
+	useProxy = false;
 
 	chunkSizes = [
 		{value: '100', label: 'normalElectionEvent'},
@@ -63,6 +64,7 @@ export class ManageSettingsComponent implements OnInit {
 		choiceCodeGenerationChunkSize: FormControl<number>;
 		directTrustLocation: FormControl<string>;
 		directTrustPwdLocation: FormControl<string>;
+		proxyConfig: FormControl<string>;
 	}>;
 
 	constructor(
@@ -92,6 +94,7 @@ export class ManageSettingsComponent implements OnInit {
 				choiceCodeGenerationChunkSize: [100],
 				directTrustLocation: [''],
 				directTrustPwdLocation: [''],
+				proxyConfig: [''],
 			},
 			{validators: this.modeValidator},
 		);
@@ -216,7 +219,9 @@ export class ManageSettingsComponent implements OnInit {
 			directTrustPwdLocation: this.settings?.directTrustPwdLocation,
 			twoWaySSLLocation: this.settings?.twoWaySSLLocation,
 			twoWaySSLPwdLocation: this.settings?.twoWaySSLPwdLocation,
+			proxyConfig: this.settings?.proxyConfig,
 		});
+		this.useProxy = !!this.settings?.proxyConfig;
 	}
 
 	previous() {
@@ -277,6 +282,7 @@ export class ManageSettingsComponent implements OnInit {
 			choiceCodeGenerationChunkSize: this.settingsForm.controls['choiceCodeGenerationChunkSize'].value,
 			directTrustLocation: this.settingsForm.controls['directTrustLocation'].value,
 			directTrustPwdLocation: this.settingsForm.controls['directTrustPwdLocation'].value,
+			proxyConfig: this.useProxy ? this.settingsForm.controls['proxyConfig'].value : '',
 		};
 		window.SettingsApi?.saveSettings(settings, startSDM);
 	}

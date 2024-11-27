@@ -582,6 +582,10 @@
 				"choiceCodeGenerationChunkSize": "Maximale Anzahl Stimmrechtsausweise, die für jeden Chunk berechnet werden sollen",
 				"normalElectionEvent": "100 (Normaler Urnengang)",
 				"bigElectionEvent": "20 (Grosser Urnengang)"
+			},
+			"proxy": {
+				"title": "Proxy",
+				"config": "Proxy-Konfiguration gemäss den üblichen Spring-Einstellungen. Ein Parameter pro Zeile. Beispiel: http.proxyHost=proxy.example.com"
 			}
 		}
 	},

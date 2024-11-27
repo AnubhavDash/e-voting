@@ -201,5 +201,21 @@
 				</div>
 			</div>
 		</div>
+
+		<div *ngIf="mode.value === 'ONLINE'" class="card mb-3">
+			<div class="card-header">
+				{{ 'manageSettings.properties.proxy.title' | translate }}
+				<input type="checkbox" (change)="useProxy = !useProxy" [checked]="useProxy"/>
+			</div>
+			<div class="card-body">
+				<div class="mb-3" [hidden]="!useProxy">
+					<label class="form-label"
+						   for="proxyConfigInput">{{ 'manageSettings.properties.proxy.config' | translate }}</label>
+					<textarea class="form-control form-control" formControlName="proxyConfig" id="proxyConfigInput">
+						{{ this.settingsForm.controls['proxyConfig'].value }}
+					</textarea>
+				</div>
+			</div>
+		</div>
 	</form>
 </sdm-scrollbar>

@@ -108,7 +108,9 @@ function writeApplicationProperties(rawSettings) {
 	rawSettings.properties.forEach((property) => {
 		const debugProperty = debugConfig.properties.filter((debugProperty) => debugProperty.key === property.key,);
 
-		properties += getPropertyLine(property.key, debugProperty.length === 1 ? debugProperty[0].value : property.value,);
+		if (property.key !== 'proxy.config') {
+			properties += getPropertyLine(property.key, debugProperty.length === 1 ? debugProperty[0].value : property.value,);
+		}
 	});
 
 	debugConfig.properties.forEach((property) => {
@@ -118,12 +120,26 @@ function writeApplicationProperties(rawSettings) {
 		}
 	});
 
+	const proxyCmd = generateProxyCommand(
+		rawSettings.properties.filter(rawProperty => rawProperty.key === 'proxy.config')[0].value);
+
 	const file = join(__dirname, '..', '..', `./application-profile_${rawSettings.id}.properties`,);
 	fs.writeFile(file, properties, (err) => {
 		if (err) console.log(err);
-		startupSdmBackend(rawSettings.mode, rawSettings.id);
+		startupSdmBackend(rawSettings.mode, rawSettings.id, proxyCmd);
 	});
 }
+
+function generateProxyCommand(proxyConfig) {
+	return ('\n' + proxyConfig).split('\n').reduce((acc, line) => {
+		if (line.length > 0) {
+			return acc + ' -D' + line
+		} else {
+			return acc;
+		}
+	});
+}
+
 
 function getPropertyLine(key, value) {
 	if (typeof value === 'string') {
@@ -132,10 +148,10 @@ function getPropertyLine(key, value) {
 	return key + '=' + value + '\n';
 }
 
-function startupSdmBackend(mode, id) {
+function startupSdmBackend(mode, id, proxy) {
 	const debugConfig = readDebugConfig();
 	const reply = ipcRenderer.sendSync('startup-sdm-backend', {
-		mode: mode, profileId: id, debug: debugConfig.debug, useWindow: debugConfig.useWindow,
+		mode: mode, profileId: id, debug: debugConfig.debug, useWindow: debugConfig.useWindow, proxy: proxy
 	});
 	if (reply.pid !== null) {
 		checkBackend(mode);

@@ -35,4 +35,5 @@ export interface Settings {
 	directTrustPwdLocation: string;
 	electionEventDescription?: string;
 	electionEventId?: string;
+	proxyConfig?: string;
 }

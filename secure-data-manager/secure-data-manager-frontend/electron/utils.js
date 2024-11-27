@@ -112,6 +112,10 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 		),
 		directTrustLocation: directTrustLocation,
 		directTrustPwdLocation: directTrustPwdLocation,
+		proxyConfig: getValueFromKey(
+			rawSettings.properties,
+			'proxy.config',
+		)
 	};
 };
 
@@ -172,7 +176,7 @@ const convertUISettingsToRawSettings = (UISettings) => {
 			key: 'voting-server.host',
 			value: UISettings.votingServerHost,
 		});
-
+		rawSettings.properties.push({key: 'proxy.config', value: UISettings.proxyConfig});
 		if (
 			UISettings.twoWaySSLLocation &&
 			UISettings.twoWaySSLLocation.trim() !== '' &&
