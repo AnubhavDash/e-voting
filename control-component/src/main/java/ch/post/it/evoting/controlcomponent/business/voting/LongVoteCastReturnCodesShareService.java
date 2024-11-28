@@ -37,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
@@ -111,7 +111,7 @@ public class LongVoteCastReturnCodesShareService {
 	 * @throws IllegalArgumentException if {@code nodeId} is not part of {@link ControlComponentNode#ids()}.
 	 * @throws IllegalStateException    if no long Vote Cast Return Code Share is found for the given confirmation key.
 	 */
-	public LongVoteCastReturnCodesShare load(final ConfirmationKey confirmationKey, final int nodeId) {
+	public LongVoteCastReturnCodeShare load(final ConfirmationKey confirmationKey, final int nodeId) {
 		checkNotNull(confirmationKey);
 		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
@@ -138,7 +138,7 @@ public class LongVoteCastReturnCodesShareService {
 		final GqElement longVoteCastReturnCodeShare = deserializeLongVoteCastReturnCodeShare(
 				longVoteCastReturnCodesShareEntity.getLongVoteCastReturnCodeShare(), contextIds, encryptionGroup);
 
-		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare);
+		return new LongVoteCastReturnCodeShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare);
 	}
 
 	public boolean exists(final String verificationCardId, final ConfirmationKey confirmationKey) {

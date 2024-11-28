@@ -26,8 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -128,7 +128,7 @@ public class VoteCastReturnCodeService {
 
 	@Transactional
 	public void onControlComponenthlVCCPayload(final String correlationId,
-			final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+			final ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads) {
 		checkNotNull(correlationId);
 		validate(controlComponenthlVCCPayloads);
 
@@ -199,14 +199,14 @@ public class VoteCastReturnCodeService {
 		return serializer.deserialize(bytes, ControlComponentlVCCSharePayload.class);
 	}
 
-	public ControlComponenthlVCCPayload deserializeControlComponenthlVCCPayload(final ImmutableByteArray bytes) {
+	public ControlComponenthlVCCSharePayload deserializeControlComponenthlVCCPayload(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		return serializer.deserialize(bytes, ControlComponenthlVCCPayload.class);
+		return serializer.deserialize(bytes, ControlComponenthlVCCSharePayload.class);
 	}
 
-	public int extractNodeId(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
-		checkNotNull(controlComponenthlVCCPayload);
-		return controlComponenthlVCCPayload.getNodeId();
+	public int extractNodeId(final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload) {
+		checkNotNull(controlComponenthlVCCSharePayload);
+		return controlComponenthlVCCSharePayload.getNodeId();
 	}
 
 	public int extractNodeId(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {

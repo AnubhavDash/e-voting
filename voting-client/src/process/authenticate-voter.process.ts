@@ -9,7 +9,7 @@ import {PrimitivesParams} from "../domain/primitives-params.types";
 import {VotingServerService} from "./voting-server.service";
 import {parsePrimitivesParams} from "../domain/primitives-params-parser";
 import {VoterPortalInputError} from "../domain/voter-portal-input-error";
-import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
+import {AuthenticationChallengeOutput} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 import {AuthenticateVoterRequestPayload, AuthenticateVoterResponse, AuthenticateVoterResponsePayload} from "../domain/authenticate-voter.types";
 import {validateSVK} from "../domain/validations/start-voting-key-validation";
@@ -20,6 +20,7 @@ import {validateVoteTexts} from "../domain/validations/vote-texts-validation";
 import {validateElectionTexts} from "../domain/validations/election-texts-validation";
 import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {serializeImmutableBigInteger} from "../domain/primitives-serializer";
 
 export class AuthenticateVoterProcess {
 
@@ -59,7 +60,7 @@ export class AuthenticateVoterProcess {
 		const extendedAuthenticationFactorLength = validateIdentificationAndConvert(identification);
 
 		// Call GetAuthenticationChallenge algorithm.
-		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
+		const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 			{
 				electionEventId: electionEventId,
 				extendedAuthenticationFactorLength: extendedAuthenticationFactorLength
@@ -73,11 +74,8 @@ export class AuthenticateVoterProcess {
 		this.sessionService.startVotingKey(startVotingKey);
 		this.sessionService.extendedAuthenticationFactor(extendedAuthenticationFactor);
 
-		// Prepare and post payload to the Voting Server.
-		const authenticateVoterRequestPayload: AuthenticateVoterRequestPayload = {
-			electionEventId: electionEventId,
-			authenticationChallenge: authenticationChallenge
-		};
+		// Prepare and post payload to the Voting-Server.
+		const authenticateVoterRequestPayload: AuthenticateVoterRequestPayload = this.prepareAuthenticateVoterRequestPayload(electionEventId, authenticationChallengeOutput);
 		const authenticateVoterResponsePayload: AuthenticateVoterResponsePayload = await this.votingServerService.authenticateVoter(authenticateVoterRequestPayload);
 
 		// If the verification card is already CONFIRMED (happens in a re-login), there is nothing left to calculate.
@@ -148,6 +146,25 @@ export class AuthenticateVoterProcess {
 		} catch (_error) {
 			throw new VoterPortalInputError(AuthenticateVoterProcess.START_VOTING_KEY_INVALID_ERROR_CODE, _error.message);
 		}
+	}
+
+	/**
+	 * Prepares the authenticateVoter request payload expected by the Voting-Server.
+	 *
+	 * @param {string} electionEventId - the election event id.
+	 * @param {AuthenticationChallengeOutput} authenticationChallengeOutput - the output of the authentication challenge algorithm.
+	 *
+	 * @returns {AuthenticateVoterRequestPayload} - the authenticateVoter request payload expected by the Voting-Server.
+	 */
+	private prepareAuthenticateVoterRequestPayload(electionEventId: string, authenticationChallengeOutput: AuthenticationChallengeOutput): AuthenticateVoterRequestPayload {
+		return {
+			electionEventId: electionEventId,
+			authenticationChallenge: {
+				derivedVoterIdentifier: authenticationChallengeOutput.derivedVoterIdentifier,
+				derivedAuthenticationChallenge: authenticationChallengeOutput.derivedAuthenticationChallenge,
+				authenticationNonce: serializeImmutableBigInteger(authenticationChallengeOutput.authenticationNonce)
+			}
+		};
 	}
 }
 

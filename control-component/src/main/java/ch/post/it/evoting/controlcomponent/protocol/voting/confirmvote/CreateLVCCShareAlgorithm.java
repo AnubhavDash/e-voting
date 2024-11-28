@@ -112,17 +112,17 @@ public class CreateLVCCShareAlgorithm {
 
 		final GqElement hCK_id = hash.hashAndSquare(CK_id.getValue(), CK_id.getGroup());
 
-		final GqElement lVCC_id_j = hCK_id.exponentiate(kc_j_id);
+		final GqElement lVCC_j_id = hCK_id.exponentiate(kc_j_id);
 
 		final ImmutableList<String> i_aux = ImmutableList.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(j));
 		final HashableList i_aux_hashable = i_aux.stream().map(HashableString::from).collect(toHashableList());
 
-		final String hlVCC_id_j = base64.base64Encode(hash.recursiveHash(i_aux_hashable, lVCC_id_j));
+		final String hlVCC_j_id = base64.base64Encode(hash.recursiveHash(i_aux_hashable, lVCC_j_id));
 
 		// Corresponds to L_confirmationAttempts,j(vc_id) ← attempts_id + 1
 		verificationCardStateService.incrementConfirmationAttempts(vc_id);
 
 		// Output.
-		return new CreateLVCCShareOutput(lVCC_id_j, hlVCC_id_j, attempts_id);
+		return new CreateLVCCShareOutput(lVCC_j_id, hlVCC_j_id, attempts_id);
 	}
 }

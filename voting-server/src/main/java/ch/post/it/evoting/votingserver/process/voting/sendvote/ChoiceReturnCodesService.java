@@ -25,8 +25,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -143,7 +143,7 @@ public class ChoiceReturnCodesService {
 
 	@Transactional
 	public void onLongChoiceReturnCodesSharesResponse(final String correlationId,
-			final ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+			final ImmutableList<ControlComponentlCCSharePayload> controlComponentLCCSharePayloads) {
 
 		checkNotNull(correlationId);
 		validate(controlComponentLCCSharePayloads);
@@ -181,14 +181,14 @@ public class ChoiceReturnCodesService {
 		return serializer.deserialize(bytes, ControlComponentPartialDecryptPayload.class);
 	}
 
-	public int extractNodeId(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
+	public int extractNodeId(final ControlComponentlCCSharePayload controlComponentLCCSharePayload) {
 		checkNotNull(controlComponentLCCSharePayload);
-		return controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().nodeId();
+		return controlComponentLCCSharePayload.getLongChoiceReturnCodeShare().nodeId();
 	}
 
-	public ControlComponentLCCSharePayload deserializeLCCSharePayload(final ImmutableByteArray bytes) {
+	public ControlComponentlCCSharePayload deserializeLCCSharePayload(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
-		return serializer.deserialize(bytes, ControlComponentLCCSharePayload.class);
+		return serializer.deserialize(bytes, ControlComponentlCCSharePayload.class);
 	}
 
 	private CryptoPrimitivesSignature getPayloadSignature(final ContextIds contextIds, final VotingServerEncryptedVotePayload payload) {
@@ -225,19 +225,19 @@ public class ChoiceReturnCodesService {
 	}
 
 	/**
-	 * Verifies the encryption group and signatures of the received {@link ControlComponentLCCSharePayload}s.
+	 * Verifies the encryption group and signatures of the received {@link ControlComponentlCCSharePayload}s.
 	 */
 	private void verifySharePayloads(final GqGroup encryptionGroup, final ContextIds contextIds,
-			final ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+			final ImmutableList<ControlComponentlCCSharePayload> controlComponentLCCSharePayloads) {
 
-		for (final ControlComponentLCCSharePayload payload : controlComponentLCCSharePayloads) {
+		for (final ControlComponentlCCSharePayload payload : controlComponentLCCSharePayloads) {
 			// Verify encryption group.
 			checkArgument(payload.getEncryptionGroup().equals(encryptionGroup),
 					"The group of the Control Component LCC Share payload must be equal to the encryption group.");
 
 			// Verify signatures.
-			final int nodeId = payload.getLongChoiceReturnCodesShare().nodeId();
-			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentLCCShare(nodeId, contextIds.electionEventId(),
+			final int nodeId = payload.getLongChoiceReturnCodeShare().nodeId();
+			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentlCCShare(nodeId, contextIds.electionEventId(),
 					contextIds.verificationCardSetId(), contextIds.verificationCardId());
 
 			final CryptoPrimitivesSignature signature = payload.getSignature();
@@ -256,7 +256,7 @@ public class ChoiceReturnCodesService {
 			}
 
 			if (!isSignatureValid) {
-				throw new InvalidPayloadSignatureException(ControlComponentLCCSharePayload.class,
+				throw new InvalidPayloadSignatureException(ControlComponentlCCSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}
 		}

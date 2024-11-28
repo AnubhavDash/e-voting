@@ -24,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
@@ -69,7 +69,7 @@ public class LongChoiceReturnCodesShareService {
 	 * @return the Long Choice Return Codes share.
 	 */
 	@Transactional
-	public LongChoiceReturnCodesShare computeLCCShares(
+	public LongChoiceReturnCodeShare computeLCCShares(
 			final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 
 		checkNotNull(controlComponentPartialDecryptPayloads);
@@ -100,7 +100,7 @@ public class LongChoiceReturnCodesShareService {
 		combinedPartiallyDecryptedPCCService.save(verificationCardId, controlComponentPartialDecryptPayloads);
 		LOGGER.debug("Combined partially decrypted PCCs saved. [contextIds: {}]", contextIds);
 
-		return new LongChoiceReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
+		return new LongChoiceReturnCodeShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
 				createLCCShareOutput.longChoiceReturnCodeShare());
 	}
 }

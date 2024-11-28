@@ -10,15 +10,15 @@ import java.util.Comparator;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-public record ControlComponenthlVCCRequestPayload(ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+public record ControlComponenthlVCCRequestPayload(ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads) {
 
-	public ControlComponenthlVCCRequestPayload{
+	public ControlComponenthlVCCRequestPayload {
 		validate(controlComponenthlVCCPayloads);
 	}
 
-	public ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads() {
+	public ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads() {
 		return controlComponenthlVCCPayloads.stream()
-				.sorted(Comparator.comparingInt(ControlComponenthlVCCPayload::getNodeId))
+				.sorted(Comparator.comparingInt(ControlComponenthlVCCSharePayload::getNodeId))
 				.collect(toImmutableList());
 	}
 }

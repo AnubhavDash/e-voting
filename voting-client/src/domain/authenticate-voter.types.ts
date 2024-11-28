@@ -2,7 +2,6 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {ElectionTexts, VoteTexts} from "./electoral-model";
 import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
 
@@ -30,6 +29,17 @@ export interface AuthenticateVoterResponse {
 export interface AuthenticateVoterRequestPayload {
 	electionEventId: string;
 	authenticationChallenge: AuthenticationChallenge;
+}
+
+/**
+ * @property {string} derivedVoterIdentifier - credentialID_id, The derived voter identifier.
+ * @property {string} derivedAuthenticationChallenge - hhAuth_id, The derived authentication challenge.
+ * @property {string} authenticationNonce - nonce, The authentication nonce.
+ */
+export interface AuthenticationChallenge {
+	derivedVoterIdentifier: string;
+	derivedAuthenticationChallenge: string;
+	authenticationNonce: string;
 }
 
 /**

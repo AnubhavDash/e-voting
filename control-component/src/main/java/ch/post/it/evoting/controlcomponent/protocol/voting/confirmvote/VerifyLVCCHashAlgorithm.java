@@ -69,9 +69,9 @@ public class VerifyLVCCHashAlgorithm {
 
 		// Input.
 		final LongVoteCastReturnCodesAllowList L_lVCC = input.getLongVoteCastReturnCodesAllowList();
-		final String h_lVCC_id_j = input.getCcrjHashedLongVoteCastReturnCode();
-		final ImmutableList<String> h_lVCC_id_j_hat = input.getOtherCCRsHashedLongVoteCastReturnCodes();
-		final ImmutableList<String> hlVCC_id = getOrderedhlVCC(j, h_lVCC_id_j, h_lVCC_id_j_hat);
+		final String h_lVCC_j_id = input.getCcrjHashedLongVoteCastReturnCode();
+		final ImmutableList<String> h_lVCC_j_id_hat = input.getOtherCCRsHashedLongVoteCastReturnCodes();
+		final ImmutableList<String> hlVCC_id = getOrderedhlVCC(j, h_lVCC_j_id, h_lVCC_j_id_hat);
 
 		//Require.
 		// vc_id ∈ L_sentVotes,j.
@@ -104,12 +104,12 @@ public class VerifyLVCCHashAlgorithm {
 	/**
 	 * Orders by node id the list containing all the hashed Long Vote Cast Return Codes.
 	 */
-	private ImmutableList<String> getOrderedhlVCC(final int j, final String h_lVCC_id_j, final ImmutableList<String> h_lVCC_id_j_hat) {
-		final List<String> hlVCC = new ArrayList<>(h_lVCC_id_j_hat.asList());
+	private ImmutableList<String> getOrderedhlVCC(final int j, final String h_lVCC_j_id, final ImmutableList<String> h_lVCC_j_id_hat) {
+		final List<String> hlVCC = new ArrayList<>(h_lVCC_j_id_hat.asList());
 		if (j > hlVCC.size()) {
-			hlVCC.add(h_lVCC_id_j);
+			hlVCC.add(h_lVCC_j_id);
 		} else {
-			hlVCC.add(j - 1, h_lVCC_id_j);
+			hlVCC.add(j - 1, h_lVCC_j_id);
 		}
 		return ImmutableList.from(hlVCC);
 	}

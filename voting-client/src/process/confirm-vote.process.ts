@@ -7,11 +7,13 @@ import {SessionService} from "../session.service";
 import {VotingServerService} from "./voting-server.service";
 import {createConfirmMessage} from "../protocol/voting-phase/confirm-vote/create-confirm-message.algorithm";
 import {VoterPortalInputError} from "../domain/voter-portal-input-error";
-import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
+import {AuthenticationChallengeOutput} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 import {validateBallotCastingKey} from "../domain/validations/validations";
-import {serializeGqGroup, serializeGroupElement} from "../domain/primitives-serializer";
+import {serializeGqGroup, serializeGroupElement, serializeImmutableBigInteger} from "../domain/primitives-serializer";
 import {ConfirmVoteRequestPayload, ConfirmVoteResponse, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
+import {VoterAuthenticationData} from "../domain/authenticate-voter.types";
+import {PrimitivesParams} from "../domain/primitives-params.types";
 
 export class ConfirmVoteProcess {
 
@@ -53,10 +55,10 @@ export class ConfirmVoteProcess {
 			this.sessionService.verificationCardSecretKey()
 		);
 
-		const extendedAuthenticationFactor : string = this.sessionService.extendedAuthenticationFactor();
+		const extendedAuthenticationFactor: string = this.sessionService.extendedAuthenticationFactor();
 
 		// Call GetAuthenticationChallenge algorithm
-		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
+		const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 			{
 				electionEventId: voterAuthenticationData.electionEventId,
 				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
@@ -67,16 +69,7 @@ export class ConfirmVoteProcess {
 		);
 
 		// Prepare and post payload to the Voting Server
-		const confirmVoteRequestPayload: ConfirmVoteRequestPayload = {
-			contextIds: {
-				electionEventId: voterAuthenticationData.electionEventId,
-				verificationCardSetId: voterAuthenticationData.verificationCardSetId,
-				verificationCardId: voterAuthenticationData.verificationCardId
-			},
-			authenticationChallenge: authenticationChallenge,
-			confirmationKey: serializeGroupElement(confirmationKey),
-			encryptionGroup: JSON.parse(serializeGqGroup(primitivesParams.encryptionGroup))
-		};
+		const confirmVoteRequestPayload: ConfirmVoteRequestPayload = this.prepareConfirmVoteRequestPayload(voterAuthenticationData, authenticationChallengeOutput, confirmationKey, primitivesParams);
 		const confirmVoteResponsePayload: ConfirmVoteResponsePayload = await this.votingServerService.confirmVote(confirmVoteRequestPayload);
 
 		return {
@@ -94,6 +87,33 @@ export class ConfirmVoteProcess {
 		} catch (_error) {
 			throw new VoterPortalInputError(ConfirmVoteProcess.CONFIRMATION_KEY_INCORRECT_ERROR_CODE, _error.message);
 		}
+	}
+
+	/**
+	 * Prepares the confirmVote request payload expected by the Voting-Server.
+	 *
+	 * @param {VoterAuthenticationData} voterAuthenticationData - the voter authentication data.
+	 * @param {AuthenticationChallengeOutput} authenticationChallengeOutput - the output of the authentication challenge algorithm.
+	 * @param {GqElement} confirmationKey - the confirmation key.
+	 * @param {PrimitivesParams} primitivesParams - the primitives parameters.
+	 *
+	 * @returns {ConfirmVoteRequestPayload} - the confirmVote request payload expected by the Voting-Server.
+	 */
+	private prepareConfirmVoteRequestPayload(voterAuthenticationData: VoterAuthenticationData, authenticationChallengeOutput: AuthenticationChallengeOutput, confirmationKey: GqElement, primitivesParams: PrimitivesParams): ConfirmVoteRequestPayload {
+		return {
+			contextIds: {
+				electionEventId: voterAuthenticationData.electionEventId,
+				verificationCardSetId: voterAuthenticationData.verificationCardSetId,
+				verificationCardId: voterAuthenticationData.verificationCardId
+			},
+			authenticationChallenge: {
+				derivedVoterIdentifier: authenticationChallengeOutput.derivedVoterIdentifier,
+				derivedAuthenticationChallenge: authenticationChallengeOutput.derivedAuthenticationChallenge,
+				authenticationNonce: serializeImmutableBigInteger(authenticationChallengeOutput.authenticationNonce)
+			},
+			confirmationKey: serializeGroupElement(confirmationKey),
+			encryptionGroup: JSON.parse(serializeGqGroup(primitivesParams.encryptionGroup))
+		};
 	}
 
 }

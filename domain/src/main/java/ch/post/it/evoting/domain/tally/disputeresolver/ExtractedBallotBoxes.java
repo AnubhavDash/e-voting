@@ -24,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
-@JsonDeserialize(using = ExtractedBallotBoxesPayloadDeserializer.class)
+@JsonDeserialize(using = ExtractedBallotBoxesDeserializer.class)
 public record ExtractedBallotBoxes(GqGroup encryptionGroup,
 								   String electionEventId,
 								   ElGamalMultiRecipientPublicKey electionPublicKey,

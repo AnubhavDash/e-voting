@@ -38,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -75,11 +75,11 @@ class ExtractVCCServiceTest {
 		controlComponentlVCCSharePayloads = ControlComponentNode.ids().stream()
 				.map(nodeId -> {
 					final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-					final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(contextIds.electionEventId(),
+					final LongVoteCastReturnCodeShare longVoteCastReturnCodeShare = new LongVoteCastReturnCodeShare(contextIds.electionEventId(),
 							contextIds.verificationCardSetId(), contextIds.verificationCardId(), nodeId, randomGqElement);
 					final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(
 							contextIds.electionEventId(), contextIds.verificationCardSetId(), contextIds.verificationCardId(), nodeId,
-							encryptionGroup, longVoteCastReturnCodesShare, true, new ConfirmationKey(contextIds, randomGqElement));
+							encryptionGroup, longVoteCastReturnCodeShare, new ConfirmationKey(contextIds, randomGqElement), true);
 
 					final Hash hash = createHash();
 					controlComponentlVCCSharePayload.setSignature(

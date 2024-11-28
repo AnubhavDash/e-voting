@@ -15,7 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
@@ -70,9 +70,9 @@ public class ExtractVCCService {
 
 		// Retrieve short codes by combining CCR shares and looking up the CMTable.
 		final GroupVector<GqElement, GqGroup> lVCCShares = controlComponentlVCCSharePayloads.stream()
-				.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodesShare)
+				.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodeShare)
 				.map(o -> o.orElseThrow(() -> new IllegalStateException("We should not reach this state.")))
-				.map(LongVoteCastReturnCodesShare::longVoteCastReturnCodeShare)
+				.map(LongVoteCastReturnCodeShare::longVoteCastReturnCodeShare)
 				.collect(GroupVector.toGroupVector());
 		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
 		final ExtractVCCInput extractVCCInput = new ExtractVCCInput(lVCCShares, returnCodesMappingTable);

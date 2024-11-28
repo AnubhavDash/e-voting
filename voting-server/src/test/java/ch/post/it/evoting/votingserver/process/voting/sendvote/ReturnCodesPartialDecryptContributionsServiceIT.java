@@ -33,8 +33,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -130,7 +130,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(120, SECONDS);
 
 		final Resource ccLCCSharePayloadsResource = new ClassPathResource("/process/voting/sendvote/control-component-LCC-share-payloads.json");
-		final ImmutableList<ControlComponentLCCSharePayload> ccLCCSharePayloads = objectMapper
+		final ImmutableList<ControlComponentlCCSharePayload> ccLCCSharePayloads = objectMapper
 				.readValue(ccLCCSharePayloadsResource.getFile(), new TypeReference<>() {
 				});
 

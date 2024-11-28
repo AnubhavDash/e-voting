@@ -39,9 +39,9 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -178,11 +178,11 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		assertTrue(serviceCountDownLatch.await(30, SECONDS));
 	}
 
-	private ControlComponenthlVCCPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
+	private ControlComponenthlVCCSharePayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
 		final int unsuccessfulConfirmationAttemptCount = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
 				new ImmutableByteArray("randomSignatureContents".getBytes(StandardCharsets.UTF_8)));
-		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey,
+		return new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey,
 				unsuccessfulConfirmationAttemptCount,
 				signature);
 	}
@@ -195,18 +195,18 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(final Integer nodeId) {
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(electionEventId,
+		final LongVoteCastReturnCodeShare longVoteCastReturnCodeShare = new LongVoteCastReturnCodeShare(electionEventId,
 				verificationCardSetId, verificationCardId, nodeId, randomGqElement);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
-				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, true, confirmationKey);
+				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodeShare, confirmationKey, true);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY);
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayloadNotVerified(final Integer nodeId) {
-		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId,
-				verificationCardSetId, verificationCardId, nodeId, confirmationKey, false);
+		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
+				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, confirmationKey, false);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY);
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;

@@ -14,7 +14,7 @@ import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8A
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {deriveBaseAuthenticationChallenge} from "../../voter-authentication/derive-base-authentication-challenge.algorithm";
 import {integerToByteArray, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
-import {AuthenticationChallenge, AuthenticationChallengeContext} from "./get-authentication-challenge.types";
+import {AuthenticationChallengeContext, AuthenticationChallengeOutput} from "./get-authentication-challenge.types";
 import {validateExtendedAuthenticationFactor, validateUUID} from "../../../domain/validations/validations";
 import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
 
@@ -29,14 +29,14 @@ const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.ONE.shiftLeft(256);
  * @param {string} startVotingKey - svk_id, the start voting key.
  * @param {string} extendedAuthenticationFactor - EA_id, the extended authentication factor.
  *
- * @returns {AuthenticationChallenge} - the vote object.
+ * @returns {AuthenticationChallengeOutput} - the AuthenticationChallenge output.
  */
 export async function getAuthenticationChallenge(
 	context: AuthenticationChallengeContext,
 	authenticationStep: string,
 	startVotingKey: string,
 	extendedAuthenticationFactor: string
-): Promise<AuthenticationChallenge> {
+): Promise<AuthenticationChallengeOutput> {
 	checkNotNull(context);
 
 	// Context.
@@ -68,7 +68,7 @@ export async function getAuthenticationChallenge(
 	return {
 		derivedVoterIdentifier: credentialID_id,
 		derivedAuthenticationChallenge: hhAuth_id,
-		authenticationNonce: nonce.toString(10)
+		authenticationNonce: nonce
 	};
 }
 

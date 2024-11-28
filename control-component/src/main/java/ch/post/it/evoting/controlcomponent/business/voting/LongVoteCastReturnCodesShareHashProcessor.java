@@ -32,7 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -76,7 +76,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	}
 
 	@Transactional
-	public ControlComponenthlVCCPayload onRequest(final VotingServerConfirmPayload votingServerConfirmPayload) {
+	public ControlComponenthlVCCSharePayload onRequest(final VotingServerConfirmPayload votingServerConfirmPayload) {
 		checkNotNull(votingServerConfirmPayload);
 
 		verifyPayloadSignature(votingServerConfirmPayload);
@@ -124,7 +124,8 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		return isSignatureValid;
 	}
 
-	private ControlComponenthlVCCPayload generateControlComponenthlVCCPayload(final VotingServerConfirmPayload unsignedVotingServerConfirmPayload) {
+	private ControlComponenthlVCCSharePayload generateControlComponenthlVCCPayload(
+			final VotingServerConfirmPayload unsignedVotingServerConfirmPayload) {
 		final ConfirmationKey confirmationKey = unsignedVotingServerConfirmPayload.getConfirmationKey();
 		final int unsuccessfulConfirmationAttemptCount = unsignedVotingServerConfirmPayload.getUnsuccessfulConfirmationAttemptCount();
 		final ContextIds contextIds = confirmationKey.contextIds();
@@ -145,7 +146,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 
-		final ControlComponenthlVCCPayload payload = new ControlComponenthlVCCPayload(encryptionGroup, nodeId,
+		final ControlComponenthlVCCSharePayload payload = new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId,
 				createLVCCShareOutput.hashedLongVoteCastReturnCodeShare(), confirmationKey, unsuccessfulConfirmationAttemptCount);
 
 		payload.setSignature(getPayloadSignature(payload));
@@ -153,9 +154,9 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		return payload;
 	}
 
-	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponenthlVCCPayload payload) {
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponenthlVCCSharePayload payload) {
 		final ContextIds contextIds = payload.getConfirmationKey().contextIds();
-		final Hashable additionalContextData = ChannelSecurityContextData.controlComponenthlVCC(nodeId, contextIds.electionEventId(),
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, contextIds.electionEventId(),
 				contextIds.verificationCardSetId(), contextIds.verificationCardId());
 
 		final ImmutableByteArray signature;
@@ -177,10 +178,10 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		}
 	}
 
-	public ImmutableByteArray serializeResponse(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
-		checkNotNull(controlComponenthlVCCPayload);
+	public ImmutableByteArray serializeResponse(final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload) {
+		checkNotNull(controlComponenthlVCCSharePayload);
 		try {
-			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponenthlVCCPayload));
+			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponenthlVCCSharePayload));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}

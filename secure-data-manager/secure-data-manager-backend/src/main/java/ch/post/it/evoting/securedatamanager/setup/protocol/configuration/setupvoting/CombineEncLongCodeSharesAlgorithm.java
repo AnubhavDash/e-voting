@@ -142,18 +142,18 @@ public class CombineEncLongCodeSharesAlgorithm {
 						c_pC_id = c_pC_id.getCiphertextProduct(C_expPCC.get(id, j));
 
 						final ElGamalMultiRecipientCiphertext C_expCK_j_id = C_expCK.get(id, j);
-						final GqElement lVCC_id_j = getMessage(C_expCK_j_id, sk_setup);
+						final GqElement lVCC_j_id = getMessage(C_expCK_j_id, sk_setup);
 
 						final HashableList i_aux_1 = HashableList.of(HashableString.from("CreateLVCCShare"), HashableString.from(ee),
 								HashableString.from(vcs), HashableString.from(vc_id), HashableString.from(integerToString(j + 1)));
 
-						final HashableString hlVCC_id_j = HashableString.from(base64.base64Encode(hash.recursiveHash(i_aux_1, lVCC_id_j)));
+						final HashableString hlVCC_j_id = HashableString.from(base64.base64Encode(hash.recursiveHash(i_aux_1, lVCC_j_id)));
 
-						lVCC_id.add(lVCC_id_j);
-						hlVCC_id.add(hlVCC_id_j);
+						lVCC_id.add(lVCC_j_id);
+						hlVCC_id.add(hlVCC_j_id);
 					}
 
-					// pVCC_id ← ∏ lVCC_id_j
+					// pVCC_id ← ∏ lVCC_j_id
 					final GqElement pVCC_id = lVCC_id.stream()
 							.parallel()
 							.reduce(p_q_g.getIdentity(), GqElement::multiply);

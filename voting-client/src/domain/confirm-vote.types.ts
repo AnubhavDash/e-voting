@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 
-import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
+import {AuthenticationChallenge} from "./authenticate-voter.types";
 
 /**
  * @property {string} voteCastReturnCode - the vote cast return code.

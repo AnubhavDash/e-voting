@@ -35,8 +35,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -58,7 +58,7 @@ class ExtractCRCServiceTest {
 
 	private static ExtractCRCService extractCRCService;
 	private static ContextIds contextIds;
-	private static ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads;
+	private static ImmutableList<ControlComponentlCCSharePayload> controlComponentLCCSharePayloads;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -82,10 +82,10 @@ class ExtractCRCServiceTest {
 		controlComponentLCCSharePayloads = ControlComponentNode.ids().stream()
 				.map(nodeId -> {
 					final GroupVector<GqElement, GqGroup> longChoiceCodes = SerializationUtils.getLongChoiceCodes(numberOfSelections);
-					final LongChoiceReturnCodesShare longChoiceReturnCodesShare = new LongChoiceReturnCodesShare(contextIds.electionEventId(),
+					final LongChoiceReturnCodeShare longChoiceReturnCodeShare = new LongChoiceReturnCodeShare(contextIds.electionEventId(),
 							contextIds.verificationCardSetId(), contextIds.verificationCardId(), nodeId, longChoiceCodes);
-					final ControlComponentLCCSharePayload controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(
-							longChoiceCodes.getGroup(), longChoiceReturnCodesShare);
+					final ControlComponentlCCSharePayload controlComponentLCCSharePayload = new ControlComponentlCCSharePayload(
+							longChoiceCodes.getGroup(), longChoiceReturnCodeShare);
 
 					final Hash hash = createHash();
 					controlComponentLCCSharePayload.setSignature(new CryptoPrimitivesSignature(hash.recursiveHash(controlComponentLCCSharePayload)));
@@ -120,7 +120,7 @@ class ExtractCRCServiceTest {
 	@MethodSource("provideNullParameters")
 	@DisplayName("null parameters throws NullPointerException")
 	void extractCRCWithNullParametersThrows(final ContextIds contextIds,
-			final ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+			final ImmutableList<ControlComponentlCCSharePayload> controlComponentLCCSharePayloads) {
 		assertThrows(NullPointerException.class,
 				() -> extractCRCService.extractCRC(contextIds, controlComponentLCCSharePayloads));
 	}

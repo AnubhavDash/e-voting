@@ -26,7 +26,7 @@ import ch.post.it.evoting.controlcomponent.repository.HashedLVCCSharesRepository
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Service
@@ -49,14 +49,14 @@ public class HashedLVCCSharesService {
 	}
 
 	@Transactional // Required otherwise foreign entity is detached during the save operation.
-	public void save(final String verificationCardId, final ImmutableList<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+	public void save(final String verificationCardId, final ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads) {
 		validateUUID(verificationCardId);
 		checkNotNull(controlComponenthlVCCPayloads);
 		checkArgument(controlComponenthlVCCPayloads.size() == ControlComponentNode.ids().size(),
 				"There must be %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.ids().size());
 
 		final ImmutableList<String> hashedLVCCShares = controlComponenthlVCCPayloads.stream()
-				.map(ControlComponenthlVCCPayload::getHashLongVoteCastCodeShare)
+				.map(ControlComponenthlVCCSharePayload::getHashLongVoteCastReturnCodeShare)
 				.collect(toImmutableList());
 
 		final ImmutableByteArray serializedHashedLVCCShares;

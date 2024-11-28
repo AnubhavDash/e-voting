@@ -8,7 +8,7 @@ import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
 import {FailedValidationError} from "../../../../src/domain/validations/failed-validation-error";
-import {AuthenticationChallenge} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
+import {AuthenticationChallengeOutput} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 
 import getAuthenticationChallengeJson from "./get-authentication-challenge.json";
@@ -24,7 +24,7 @@ describe("Get authentication challenge", function (): void {
 	describe("should return expected credential id when given valid input", function (): void {
 
 		test("long extended authentication factor", async function (): Promise<void> {
-			const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
+			const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 				{
 					electionEventId: electionEventId,
 					extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
@@ -34,11 +34,11 @@ describe("Get authentication challenge", function (): void {
 				extendedAuthenticationFactor
 			)
 
-			expect(authenticationChallenge.derivedVoterIdentifier).toBe(credentialId);
+			expect(authenticationChallengeOutput.derivedVoterIdentifier).toBe(credentialId);
 		});
 
 		test("short extended authentication factor", async function (): Promise<void> {
-			const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
+			const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 				{
 					electionEventId: electionEventId,
 					extendedAuthenticationFactorLength: extendedAuthenticationFactor.substring(4).length
@@ -48,7 +48,7 @@ describe("Get authentication challenge", function (): void {
 				extendedAuthenticationFactor.substring(4)
 			);
 
-			expect(authenticationChallenge.derivedVoterIdentifier).toBe(credentialId);
+			expect(authenticationChallengeOutput.derivedVoterIdentifier).toBe(credentialId);
 		});
 
 	});
@@ -228,7 +228,7 @@ describe("Get authentication challenge", function (): void {
 			const extendedAuthenticationFactor = x.input.EA_id;
 			const expectedDerivedVoterIdentifier = x.output.credentialID_id;
 			const expectedDerivedAuthenticationChallenge = x.output.hhAuth_id;
-			const expectedNonceValue = ImmutableBigInteger.fromString(x.output.nonce).toString(10);
+			const expectedNonceValue = ImmutableBigInteger.fromString(x.output.nonce);
 
 			const mockedNonceValue = ImmutableBigInteger.fromString(x.mocked.nonce);
 			const mockedTimestampValue = x.mocked.t;
@@ -239,7 +239,7 @@ describe("Get authentication challenge", function (): void {
 				// Set the mock to return the correct timestamp value for this test
 				dateNowMock.mockReturnValueOnce(mockedTimestampValue);
 
-				const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
+				const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 					{
 						electionEventId: electionEventId,
 						extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
@@ -249,9 +249,9 @@ describe("Get authentication challenge", function (): void {
 					extendedAuthenticationFactor
 				);
 
-				expect(authenticationChallenge.derivedVoterIdentifier).toEqual(expectedDerivedVoterIdentifier);
-				expect(authenticationChallenge.derivedAuthenticationChallenge).toEqual(expectedDerivedAuthenticationChallenge);
-				expect(authenticationChallenge.authenticationNonce).toEqual(expectedNonceValue);
+				expect(authenticationChallengeOutput.derivedVoterIdentifier).toEqual(expectedDerivedVoterIdentifier);
+				expect(authenticationChallengeOutput.derivedAuthenticationChallenge).toEqual(expectedDerivedAuthenticationChallenge);
+				expect(authenticationChallengeOutput.authenticationNonce).toEqual(expectedNonceValue);
 			});
 		});
 	});

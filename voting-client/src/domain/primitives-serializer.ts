@@ -13,6 +13,7 @@ import {PlaintextEqualityProof} from "crypto-primitives-ts/lib/esm/zeroknowledge
 import {ElGamalMultiRecipientMessage} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_message";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 
 const base64Service: Base64Service = new Base64Service();
 
@@ -120,4 +121,17 @@ export function serializePlaintextEqualityProof(proof: PlaintextEqualityProof): 
 	};
 
 	return JSON.stringify(object);
+}
+
+/**
+ * Serializes a {@link ImmutableBigInteger} to a standalone string, i.e. by itself it does not return a valid JSON. We consider the ImmutableBigInteger as a
+ * primitive and not an object, hence it cannot be directly serialized to a JSON with this method.
+ *
+ * @param {ImmutableBigInteger} element - the element to serialize. Must be not null.
+ *
+ * @returns {string} the serialized element.
+ */
+export function serializeImmutableBigInteger(element: ImmutableBigInteger): string {
+	checkNotNull(element);
+	return base64Service.base64Encode(integerToByteArray(element).value());
 }

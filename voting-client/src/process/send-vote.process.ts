@@ -9,7 +9,7 @@ import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {SessionService} from "../session.service";
 import {PrimitivesParams} from "../domain/primitives-params.types";
 import {VotingServerService} from "./voting-server.service";
-import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
+import {AuthenticationChallengeOutput} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {VoterAuthenticationData} from "../domain/authenticate-voter.types";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 import {SendVoteRequestPayload, SendVoteResponse, SendVoteResponsePayload} from "../domain/send-vote.types";
@@ -17,6 +17,7 @@ import {
 	serializeElGamalCiphertext,
 	serializeExponentiationProof,
 	serializeGqGroup,
+	serializeImmutableBigInteger,
 	serializePlaintextEqualityProof
 } from "../domain/primitives-serializer";
 import {VoterAnswers} from "../domain/electoral-model";
@@ -74,7 +75,7 @@ export class SendVoteProcess {
 		const extendedAuthenticationFactor: string = this.sessionService.extendedAuthenticationFactor();
 
 		// Call GetAuthenticationChallenge algorithm
-		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
+		const authenticationChallengeOutput: AuthenticationChallengeOutput = await getAuthenticationChallenge(
 			{
 				electionEventId: voterAuthenticationData.electionEventId,
 				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
@@ -85,7 +86,7 @@ export class SendVoteProcess {
 		);
 
 		// Prepare and post payload to the Voting Server
-		const sendVoteRequestPayload: SendVoteRequestPayload = this.prepareSendVoteRequestPayload(createVoteOutput, authenticationChallenge);
+		const sendVoteRequestPayload: SendVoteRequestPayload = this.prepareSendVoteRequestPayload(createVoteOutput, authenticationChallengeOutput);
 		const sendVoteResponsePayload: SendVoteResponsePayload = await this.votingServerService.sendVote(sendVoteRequestPayload);
 
 		return {
@@ -94,14 +95,14 @@ export class SendVoteProcess {
 	}
 
 	/**
-	 * Prepares the sendVote payload expected by the Voting-Server.
+	 * Prepares the sendVote request payload expected by the Voting-Server.
 	 *
 	 * @param {Vote} createVoteOutput - the output of the createVote algorithm.
-	 * @param {AuthenticationChallenge} authenticationChallenge - the authentication challenge.
+	 * @param {AuthenticationChallengeOutput} authenticationChallengeOutput - the output of the authentication challenge algorithm.
 	 *
 	 * @returns {SendVoteRequestPayload} - the sendVote request payload expected by the Voting-Server.
 	 */
-	private prepareSendVoteRequestPayload(createVoteOutput: Vote, authenticationChallenge: AuthenticationChallenge): SendVoteRequestPayload {
+	private prepareSendVoteRequestPayload(createVoteOutput: Vote, authenticationChallengeOutput: AuthenticationChallengeOutput): SendVoteRequestPayload {
 		// Serialize vote elements for payload
 		const serializedEncryptedVote: string = serializeElGamalCiphertext(createVoteOutput.encryptedVote);
 		const serializedExponentiatedEncryptedVote: string = serializeElGamalCiphertext(createVoteOutput.exponentiatedEncryptedVote);
@@ -132,7 +133,11 @@ export class SendVoteProcess {
 				exponentiationProof: JSON.parse(serializedExponentiationProof),
 				plaintextEqualityProof: JSON.parse(serializedPlaintextEqualityProof)
 			},
-			authenticationChallenge: authenticationChallenge
+			authenticationChallenge: {
+				derivedVoterIdentifier: authenticationChallengeOutput.derivedVoterIdentifier,
+				derivedAuthenticationChallenge: authenticationChallengeOutput.derivedAuthenticationChallenge,
+				authenticationNonce: serializeImmutableBigInteger(authenticationChallengeOutput.authenticationNonce)
+			}
 		};
 	}
 }

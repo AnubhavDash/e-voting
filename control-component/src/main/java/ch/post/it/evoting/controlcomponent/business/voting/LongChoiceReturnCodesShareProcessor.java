@@ -28,9 +28,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodeShare;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -118,7 +118,7 @@ public class LongChoiceReturnCodesShareProcessor {
 	}
 
 	@Transactional
-	public ControlComponentLCCSharePayload generateControlComponentLCCSharePayload(
+	public ControlComponentlCCSharePayload generateControlComponentlCCSharePayload(
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 
 		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
@@ -133,13 +133,13 @@ public class LongChoiceReturnCodesShareProcessor {
 				nodeId, expectedState, electionEventState);
 
 		// Perform LCC share computation.
-		final LongChoiceReturnCodesShare longReturnCodesShare = longChoiceReturnCodesShareService.computeLCCShares(
+		final LongChoiceReturnCodeShare longReturnCodesShare = longChoiceReturnCodesShareService.computeLCCShares(
 				controlComponentPartialDecryptPayloads);
 		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
 
 		// Create and sign response payload.
 		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
-		final ControlComponentLCCSharePayload controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
+		final ControlComponentlCCSharePayload controlComponentLCCSharePayload = new ControlComponentlCCSharePayload(gqGroup, longReturnCodesShare);
 
 		controlComponentLCCSharePayload.setSignature(getPayloadSignature(controlComponentLCCSharePayload));
 		LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);
@@ -147,13 +147,13 @@ public class LongChoiceReturnCodesShareProcessor {
 		return controlComponentLCCSharePayload;
 	}
 
-	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentLCCSharePayload payload) {
-		final LongChoiceReturnCodesShare longChoiceReturnCodesShare = payload.getLongChoiceReturnCodesShare();
-		final String electionEventId = longChoiceReturnCodesShare.electionEventId();
-		final String verificationCardSetId = longChoiceReturnCodesShare.verificationCardSetId();
-		final String verificationCardId = longChoiceReturnCodesShare.verificationCardId();
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentlCCSharePayload payload) {
+		final LongChoiceReturnCodeShare longChoiceReturnCodeShare = payload.getLongChoiceReturnCodeShare();
+		final String electionEventId = longChoiceReturnCodeShare.electionEventId();
+		final String verificationCardSetId = longChoiceReturnCodeShare.verificationCardSetId();
+		final String verificationCardId = longChoiceReturnCodeShare.verificationCardId();
 
-		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId, verificationCardSetId,
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, verificationCardSetId,
 				verificationCardId);
 
 		try {
@@ -176,7 +176,7 @@ public class LongChoiceReturnCodesShareProcessor {
 		}
 	}
 
-	public ImmutableByteArray serializeResponse(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
+	public ImmutableByteArray serializeResponse(final ControlComponentlCCSharePayload controlComponentLCCSharePayload) {
 		checkNotNull(controlComponentLCCSharePayload);
 		try {
 			return new ImmutableByteArray(objectMapper.writeValueAsBytes(controlComponentLCCSharePayload));

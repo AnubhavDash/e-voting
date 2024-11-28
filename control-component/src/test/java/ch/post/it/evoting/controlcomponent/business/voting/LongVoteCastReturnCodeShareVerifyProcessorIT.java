@@ -57,10 +57,10 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -171,20 +171,21 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		));
 	}
 
-	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
+	private static ControlComponenthlVCCSharePayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
 			final Integer unsuccessfulConfirmationAttemptCount, final int nodeId, final String hashLongVoteCastCodeShare)
 			throws IOException, SignatureException {
 
-		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
-				new ControlComponenthlVCCPayload(gqGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey, unsuccessfulConfirmationAttemptCount);
+		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload =
+				new ControlComponenthlVCCSharePayload(gqGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey,
+						unsuccessfulConfirmationAttemptCount);
 
 		final TestSigner controlComponentByNodeIdSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
 				Alias.getControlComponentByNodeId(nodeId));
-		controlComponentByNodeIdSigner.sign(controlComponenthlVCCPayload,
-				ChannelSecurityContextData.controlComponenthlVCC(nodeId, contextIds.electionEventId(), contextIds.verificationCardSetId(),
+		controlComponentByNodeIdSigner.sign(controlComponenthlVCCSharePayload,
+				ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, contextIds.electionEventId(), contextIds.verificationCardSetId(),
 						contextIds.verificationCardId()));
 
-		return controlComponenthlVCCPayload;
+		return controlComponenthlVCCSharePayload;
 	}
 
 	@Test
@@ -208,14 +209,14 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		assertEquals(gqGroup, responsePayload.getEncryptionGroup());
 		assertNotNull(responsePayload.getSignature());
 
-		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = responsePayload.getLongVoteCastReturnCodesShare()
+		final LongVoteCastReturnCodeShare longVoteCastReturnCodeShare = responsePayload.getLongVoteCastReturnCodeShare()
 				.orElseThrow(() -> new IllegalStateException("We checked is verified, shouldn't reach here"));
-		assertNotNull(longVoteCastReturnCodesShare);
+		assertNotNull(longVoteCastReturnCodeShare);
 
-		assertEquals(1, longVoteCastReturnCodesShare.nodeId());
-		assertEquals(contextIds.electionEventId(), longVoteCastReturnCodesShare.electionEventId());
-		assertEquals(contextIds.verificationCardSetId(), longVoteCastReturnCodesShare.verificationCardSetId());
-		assertEquals(contextIds.verificationCardId(), longVoteCastReturnCodesShare.verificationCardId());
+		assertEquals(1, longVoteCastReturnCodeShare.nodeId());
+		assertEquals(contextIds.electionEventId(), longVoteCastReturnCodeShare.electionEventId());
+		assertEquals(contextIds.verificationCardSetId(), longVoteCastReturnCodeShare.verificationCardSetId());
+		assertEquals(contextIds.verificationCardId(), longVoteCastReturnCodeShare.verificationCardId());
 	}
 }
 

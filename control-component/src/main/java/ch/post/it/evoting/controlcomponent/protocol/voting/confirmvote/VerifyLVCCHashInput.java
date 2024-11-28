@@ -18,8 +18,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *
  * <ul>
  *     <li>L<sub>lVCC</sub>, the long Vote Case Return Codes allow list. Not null and not empty.</li>
- *     <li>hlVCC<sub>id,j</sub>, the CCRj's hashed long Vote Cast Return Code share. Not null.</li>
- *     <li>(hlVCC<sub>id, j&#770;_1</sub>, hlVCC<sub>id, j&#770;_2</sub>, hlVCC<sub>id, j&#770;_3</sub>), the other CCRj's hashed long Vote Cast Return Code shares. Not null.</li>
+ *     <li>hlVCC<sub>j,id</sub>, the CCRj's hashed long Vote Cast Return Code share. Not null.</li>
+ *     <li>(hlVCC<sub>j&#770;_1,id</sub>, hlVCC<sub>j&#770;_2,id</sub>, hlVCC<sub>j&#770;_3,id</sub>), the other CCRj's hashed long Vote Cast Return Code shares. Not null.</li>
  * </ul>
  */
 public class VerifyLVCCHashInput {

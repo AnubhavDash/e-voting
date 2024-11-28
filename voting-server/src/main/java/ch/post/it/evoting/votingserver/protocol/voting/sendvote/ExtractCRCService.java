@@ -15,8 +15,8 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentlCCSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
@@ -65,7 +65,8 @@ public class ExtractCRCService {
 	 *                                   <li>the context ids are invalid.</li>
 	 *                                  </ul>
 	 */
-	public ExtractCRCOutput extractCRC(final ContextIds contextIds, final ImmutableList<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+	public ExtractCRCOutput extractCRC(final ContextIds contextIds,
+			final ImmutableList<ControlComponentlCCSharePayload> controlComponentLCCSharePayloads) {
 		checkNotNull(contextIds);
 		validate(controlComponentLCCSharePayloads);
 
@@ -81,8 +82,8 @@ public class ExtractCRCService {
 		final ImmutableList<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(primesMappingTable);
 
 		final ImmutableList<GroupVector<GqElement, GqGroup>> lCCShares = controlComponentLCCSharePayloads.stream()
-				.map(ControlComponentLCCSharePayload::getLongChoiceReturnCodesShare)
-				.map(LongChoiceReturnCodesShare::longChoiceReturnCodeShare)
+				.map(ControlComponentlCCSharePayload::getLongChoiceReturnCodeShare)
+				.map(LongChoiceReturnCodeShare::longChoiceReturnCodeShare)
 				.collect(toImmutableList());
 
 		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);

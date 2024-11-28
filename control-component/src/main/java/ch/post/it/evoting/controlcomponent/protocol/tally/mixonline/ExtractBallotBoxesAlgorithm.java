@@ -103,9 +103,9 @@ public class ExtractBallotBoxesAlgorithm {
 								final ElGamalMultiRecipientCiphertext E1 = confirmedVote.encryptedVote();
 								final ElGamalMultiRecipientCiphertext E1_tilde = confirmedVote.exponentiatedEncryptedVote();
 								final ElGamalMultiRecipientCiphertext E2 = confirmedVote.encryptedPartialChoiceReturnCodes();
-								final ImmutableList<String> hlVCC_id_j = hashedLVCCSharesService.getHashedLVCCShares(vc_id);
+								final ImmutableList<String> hlVCC_j_id = hashedLVCCSharesService.getHashedLVCCShares(vc_id);
 
-								return new ExtractedVerificationCard(vc_id, d_j, pi_decPCC_j, E1, E1_tilde, E2, hlVCC_id_j);
+								return new ExtractedVerificationCard(vc_id, d_j, pi_decPCC_j, E1, E1_tilde, E2, hlVCC_j_id);
 							})
 							.collect(toImmutableList());
 

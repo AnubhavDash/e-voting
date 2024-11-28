@@ -51,7 +51,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -141,11 +141,11 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
 		assertNotNull(responseMessage);
 
-		final ControlComponenthlVCCPayload responsePayload = objectMapper.readValue(responseMessage.getBody(byte[].class),
-				ControlComponenthlVCCPayload.class);
+		final ControlComponenthlVCCSharePayload responsePayload = objectMapper.readValue(responseMessage.getBody(byte[].class),
+				ControlComponenthlVCCSharePayload.class);
 
 		assertEquals(contextIds, responsePayload.getConfirmationKey().contextIds());
-		assertNotNull(responsePayload.getHashLongVoteCastCodeShare());
+		assertNotNull(responsePayload.getHashLongVoteCastReturnCodeShare());
 	}
 }
 

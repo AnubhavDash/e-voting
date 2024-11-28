@@ -14,7 +14,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  * Regroups the input needed by the ConfirmVoteAgreement algorithm.
  *
  * <ul>
- *     <li>(hlVCC<sub>id, 1</sub>, hlVCC<sub>id, 2</sub>, hlVCC<sub>id, 3</sub>, hlVCC<sub>id, 4</sub>), the ordered list of CCR's hashed long Vote Cast Return Code shares. Not null.</li>
+ *     <li>(hlVCC<sub>1,id</sub>, hlVCC<sub>2,id</sub>, hlVCC<sub>3,id</sub>, hlVCC<sub>4,id</sub>), the ordered list of CCR's hashed long Vote Cast Return Code shares. Not null.</li>
  * </ul>
  */
 public record ConfirmVoteAgreementInput(ImmutableList<String> ccrHashedLongVoteCastReturnCodeShares) {
@@ -22,7 +22,7 @@ public record ConfirmVoteAgreementInput(ImmutableList<String> ccrHashedLongVoteC
 	public ConfirmVoteAgreementInput {
 		checkArgument(ccrHashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.ids().size(),
 				"There must be as many CCR's hashed long Vote Cast Return Code shares as node ids.");
-		checkArgument(ccrHashedLongVoteCastReturnCodeShares.stream().allMatch(hlVCC_id_j -> hlVCC_id_j.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH),
+		checkArgument(ccrHashedLongVoteCastReturnCodeShares.stream().allMatch(share -> share.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH),
 				"The length of the CCR's hashed long Vote Cast Return Code shares elements must be equal to l_HB64. [l_HB64: %s]",
 				BASE64_ENCODED_HASH_OUTPUT_LENGTH);
 		ccrHashedLongVoteCastReturnCodeShares.forEach(Validations::validateBase64Encoded);
