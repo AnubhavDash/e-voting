@@ -16,11 +16,11 @@
 		"crypto-primitives-ts": "file:vendor/crypto-primitives-ts"
 	},
 	"devDependencies": {
-		"@types/jest": "29.5.13",
+		"@types/jest": "29.5.14",
 		"ts-jest": "29.2.5",
 		"ts-loader": "9.5.1",
-		"typescript": "5.6.2",
-		"webpack": "5.95.0",
+		"typescript": "5.6.3",
+		"webpack": "5.96.1",
 		"webpack-cli": "5.1.4"
 	},
 	"browser": {
