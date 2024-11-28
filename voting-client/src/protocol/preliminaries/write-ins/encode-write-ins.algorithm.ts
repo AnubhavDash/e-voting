@@ -26,6 +26,7 @@ export function encodeWriteIns(
 	selectedWriteIns: ImmutableArray<string>
 ): GroupVector<GqElement, GqGroup> {
 	// Context.
+	checkNotNull(context);
 	const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
 	const delta: number = context.numberOfAllowedWriteInsPlusOne;
 	checkArgument(delta <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
