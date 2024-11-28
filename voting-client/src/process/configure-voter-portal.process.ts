@@ -3,9 +3,9 @@
  */
 
 import {validateUUID} from "../domain/validations/validations";
+import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {VotingServerService} from "./voting-server.service";
 import {ConfigureVoterPortalResponsePayload} from "../domain/configure-voter-portal.types";
-import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 
 export class ConfigureVoterPortalProcess {
 
@@ -23,7 +23,9 @@ export class ConfigureVoterPortalProcess {
 		validateUUID(electionEventId);
 
 		const configureVoterPortalResponsePayload: ConfigureVoterPortalResponsePayload = await this.votingServerService.configureVoterPortal(electionEventId);
-		const config = JSON.parse(atob(configureVoterPortalResponsePayload.config));
+		const base64Config = configureVoterPortalResponsePayload.config;
+		const decodedConfig = this.atobUTF8(base64Config);
+		const config = JSON.parse(decodedConfig);
 
 		checkArgument(electionEventId === configureVoterPortalResponsePayload.electionEventId,
 			`The election event id in the response does not match the request. [expected: ${electionEventId}, received: ${configureVoterPortalResponsePayload.electionEventId}]`);
@@ -34,6 +36,16 @@ export class ConfigureVoterPortalProcess {
 		config.favicon = configureVoterPortalResponsePayload.favicon;
 
 		return config;
+	}
+
+	private atobUTF8(data: string): string {
+		const decodedData = atob(data);
+		const utf8data = new Uint8Array(decodedData.length);
+		const decoder = new TextDecoder("utf-8");
+		for (let i = 0; i < decodedData.length; i++) {
+			utf8data[i] = decodedData.charCodeAt(i);
+		}
+		return decoder.decode(utf8data);
 	}
 
 }
