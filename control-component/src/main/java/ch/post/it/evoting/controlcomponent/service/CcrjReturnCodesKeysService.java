@@ -73,7 +73,7 @@ public class CcrjReturnCodesKeysService {
 	public CcrjReturnCodesKeys getCcrjReturnCodesKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final CcrjReturnCodesKeysEntity ccrjReturnCodesKeysEntity = ccrjReturnCodesKeysRepository.findByElectionEventId(electionEventId)
+		final CcrjReturnCodesKeysEntity ccrjReturnCodesKeysEntity = ccrjReturnCodesKeysRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("The ccrj Return Codes Keys are missing. [electionEventId: %s]", electionEventId)));
 

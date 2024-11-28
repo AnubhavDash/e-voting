@@ -121,8 +121,8 @@ public class LongVoteCastReturnCodesShareService {
 		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
 
 		final ImmutableList<LongVoteCastReturnCodesShareEntity> longVoteCastReturnCodesShares = ImmutableList.from(
-				longVoteCastReturnCodesShareRepository.findByVerificationCardIdAndConfirmationKey(
-						verificationCardId, confirmationKey.element().getValue().toString()));
+				longVoteCastReturnCodesShareRepository.findAllByVerificationCardIdAndConfirmationKey(verificationCardId,
+						confirmationKey.element().getValue().toString()));
 
 		if (longVoteCastReturnCodesShares.isEmpty()) {
 			throw new IllegalStateException(

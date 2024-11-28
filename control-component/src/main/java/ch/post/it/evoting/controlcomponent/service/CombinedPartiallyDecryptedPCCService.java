@@ -101,7 +101,7 @@ public class CombinedPartiallyDecryptedPCCService {
 	public ImmutableList<PartiallyDecryptedEncryptedPCC> getCombinedPartiallyDecryptedPCC(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final CombinedPartiallyDecryptedPCCEntity combinedPartiallyDecryptedPCCEntity = combinedPartiallyDecryptedPCCRepository.findByVerificationCardId(
+		final CombinedPartiallyDecryptedPCCEntity combinedPartiallyDecryptedPCCEntity = combinedPartiallyDecryptedPCCRepository.findById(
 						verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Combined partially decrypted PCC not found. [verificationCardId: %s]", verificationCardId)));

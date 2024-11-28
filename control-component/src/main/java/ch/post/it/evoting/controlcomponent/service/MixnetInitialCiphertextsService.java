@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.MixnetInitialCiphertextsEntity;
 import ch.post.it.evoting.controlcomponent.repository.MixnetInitialCiphertextsRepository;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -46,6 +47,7 @@ public class MixnetInitialCiphertextsService {
 
 	public void save(final String electionEventId, final String ballotBoxId,
 			final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput) {
+
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 		checkNotNull(getMixnetInitialCiphertextsOutput);
@@ -60,8 +62,10 @@ public class MixnetInitialCiphertextsService {
 							ballotBoxId), e);
 		}
 
-		final MixnetInitialCiphertextsEntity mixnetInitialCiphertextsEntity = new MixnetInitialCiphertextsEntity(electionEventId, ballotBoxId,
-				getMixnetInitialCiphertextsOutput.encryptedConfirmedVotesHash(), serializedMixnetInitialCiphertexts);
+		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
+
+		final MixnetInitialCiphertextsEntity mixnetInitialCiphertextsEntity = new MixnetInitialCiphertextsEntity(ballotBoxId,
+				electionEventEntity, getMixnetInitialCiphertextsOutput.encryptedConfirmedVotesHash(), serializedMixnetInitialCiphertexts);
 
 		mixnetInitialCiphertextsRepository.save(mixnetInitialCiphertextsEntity);
 

@@ -22,11 +22,11 @@ import ch.post.it.evoting.domain.converters.BooleanConverter;
 public class VerificationCardStateEntity {
 
 	@Id
-	private Long id;
+	private String verificationCardId;
 
-	@OneToOne(fetch = FetchType.LAZY)
 	@MapsId
-	@JoinColumn(name = "VERIFICATION_CARD_FK_ID")
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_ID", referencedColumnName = "VERIFICATION_CARD_ID")
 	private VerificationCardEntity verificationCardEntity;
 
 	@Convert(converter = BooleanConverter.class)

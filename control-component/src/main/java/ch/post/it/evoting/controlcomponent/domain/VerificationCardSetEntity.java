@@ -11,15 +11,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Objects;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -31,19 +28,19 @@ import ch.post.it.evoting.domain.converters.ImmutableListConverter;
 public class VerificationCardSetEntity {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "VERIFICATION_CARD_SET_SEQ_GENERATOR")
-	@SequenceGenerator(sequenceName = "VERIFICATION_CARD_SET_SEQ", allocationSize = 1, name = "VERIFICATION_CARD_SET_SEQ_GENERATOR")
-	private Long id;
-
+	@Column(name = "VERIFICATION_CARD_SET_ID")
 	private String verificationCardSetId;
+
+	@ManyToOne
+	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ELECTION_EVENT_ID")
+	private ElectionEventEntity electionEventEntity;
+
 	private String verificationCardSetAlias;
+
 	private String verificationCardSetDescription;
+
 	@Convert(converter = ImmutableListConverter.class)
 	private ImmutableList<String> domainsOfInfluence;
-
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ID")
-	private ElectionEventEntity electionEventEntity;
 
 	@Version
 	private Integer changeControlId;
@@ -93,17 +90,15 @@ public class VerificationCardSetEntity {
 			return false;
 		}
 		final VerificationCardSetEntity that = (VerificationCardSetEntity) o;
-		return Objects.equals(id, that.id) && Objects.equals(verificationCardSetId, that.verificationCardSetId)
-				&& Objects.equals(verificationCardSetAlias, that.verificationCardSetAlias) && Objects.equals(
-				verificationCardSetDescription, that.verificationCardSetDescription) && Objects.equals(domainsOfInfluence,
-				that.domainsOfInfluence) && Objects.equals(electionEventEntity, that.electionEventEntity) && Objects.equals(
-				changeControlId, that.changeControlId);
+		return Objects.equals(verificationCardSetId, that.verificationCardSetId) && Objects.equals(electionEventEntity,
+				that.electionEventEntity) && Objects.equals(verificationCardSetAlias, that.verificationCardSetAlias)
+				&& Objects.equals(verificationCardSetDescription, that.verificationCardSetDescription) && Objects.equals(
+				domainsOfInfluence, that.domainsOfInfluence) && Objects.equals(changeControlId, that.changeControlId);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(id, verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, domainsOfInfluence,
-				electionEventEntity,
+		return Objects.hash(verificationCardSetId, electionEventEntity, verificationCardSetAlias, verificationCardSetDescription, domainsOfInfluence,
 				changeControlId);
 	}
 

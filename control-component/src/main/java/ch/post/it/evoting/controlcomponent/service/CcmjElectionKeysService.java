@@ -61,7 +61,7 @@ public class CcmjElectionKeysService {
 	public ElGamalMultiRecipientKeyPair getCcmjElectionKeyPair(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final CcmjElectionKeysEntity ccmjElectionKeysEntity = ccmjElectionKeysRepository.findByElectionEventId(electionEventId)
+		final CcmjElectionKeysEntity ccmjElectionKeysEntity = ccmjElectionKeysRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("The ccmj election key pair are missing. [electionEventId: %s]", electionEventId)));
 

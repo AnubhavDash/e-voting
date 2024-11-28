@@ -167,8 +167,7 @@ public class SetupComponentPublicKeysService {
 	public SetupComponentPublicKeysEntity getSetupComponentPublicKeysEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Optional<SetupComponentPublicKeysEntity> setupComponentPublicKeysEntity = setupComponentPublicKeysRepository.findByElectionEventId(
-				electionEventId);
+		final Optional<SetupComponentPublicKeysEntity> setupComponentPublicKeysEntity = setupComponentPublicKeysRepository.findById(electionEventId);
 
 		return setupComponentPublicKeysEntity.orElseThrow(
 				() -> new IllegalStateException(

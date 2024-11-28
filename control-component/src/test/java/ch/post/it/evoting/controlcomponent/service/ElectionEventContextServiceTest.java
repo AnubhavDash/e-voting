@@ -112,8 +112,7 @@ class ElectionEventContextServiceTest {
 		});
 
 		when(electionContextRepository.save(any())).thenReturn(electionContextEntity);
-		when(electionContextRepository.findByElectionEventId(electionEventContext.electionEventId()))
-				.thenReturn(Optional.ofNullable(electionContextEntity));
+		when(electionContextRepository.findById(electionEventContext.electionEventId())).thenReturn(Optional.ofNullable(electionContextEntity));
 
 		final ElectionEventService electionEventService = mock(ElectionEventService.class);
 		when(electionEventService.getElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);

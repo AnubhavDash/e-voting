@@ -11,11 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional(readOnly = true)
-public interface EncLongCodeShareRepository extends CrudRepository<EncLongCodeShareEntity, Long> {
+public interface EncLongCodeShareRepository extends CrudRepository<EncLongCodeShareEntity, EncLongCodeSharePrimaryKey> {
 
-	long countByElectionEventIdAndVerificationCardSetId(final String electionEventId, final String verificationCardSetId);
+	long countByVerificationCardSetId(final String verificationCardSetId);
 
-	List<EncLongCodeShareEntity> findByElectionEventIdAndVerificationCardSetIdAndChunkId(final String electionEventId,
-			final String verificationCardSetId, int chunkId);
+	List<EncLongCodeShareEntity> findByVerificationCardSetIdAndChunkId(final String verificationCardSetId, int chunkId);
 
 }

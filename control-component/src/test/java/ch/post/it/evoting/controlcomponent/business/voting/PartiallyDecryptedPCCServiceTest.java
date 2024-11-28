@@ -152,7 +152,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("partially decrypted pcc not found throws IllegalStateException")
 		void partiallyDecryptedPCCNotFoundThrows() {
-			when(partiallyDecryptedPCCRepository.findByVerificationCardId(verificationCardId)).thenReturn(Optional.empty());
+			when(partiallyDecryptedPCCRepository.findById(verificationCardId)).thenReturn(Optional.empty());
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> partiallyDecryptedPCCService.get(verificationCardId));
@@ -178,7 +178,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 					ImmutableByteArray.EMPTY);
 			final PartiallyDecryptedPCCEntity partiallyDecryptedPCCEntity = new PartiallyDecryptedPCCEntity(verificationCardEntity,
 					ImmutableByteArray.EMPTY);
-			when(partiallyDecryptedPCCRepository.findByVerificationCardId(verificationCardId)).thenReturn(Optional.of(partiallyDecryptedPCCEntity));
+			when(partiallyDecryptedPCCRepository.findById(verificationCardId)).thenReturn(Optional.of(partiallyDecryptedPCCEntity));
 
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
 					() -> partiallyDecryptedPCCService.get(verificationCardId));

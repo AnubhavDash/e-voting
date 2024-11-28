@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional(readOnly = true)
-public interface ControlComponentVotesHashPayloadRepository extends CrudRepository<ControlComponentVotesHashPayloadEntity, Long> {
+public interface ControlComponentVotesHashPayloadRepository extends CrudRepository<ControlComponentVotesHashPayloadEntity, String> {
 
 	List<ControlComponentVotesHashPayloadEntity> findByElectionEventIdAndBallotBoxId(final String electionEventId, final String ballotBoxId);
 

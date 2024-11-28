@@ -96,7 +96,7 @@ class ElectionEventServiceIT {
 			final GqGroup loadedGroup = electionEventService.getEncryptionGroup(electionEventId);
 			assertEquals(encryptionGroup, loadedGroup);
 
-			verify(electionEventRepository).findByElectionEventId(electionEventId);
+			verify(electionEventRepository).findById(electionEventId);
 		}
 
 		@Test
@@ -107,7 +107,7 @@ class ElectionEventServiceIT {
 			electionEventService.getEncryptionGroup(electionEventId);
 			electionEventService.getEncryptionGroup(electionEventId);
 
-			verify(electionEventRepository, times(1)).findByElectionEventId(electionEventId);
+			verify(electionEventRepository, times(1)).findById(electionEventId);
 		}
 
 		@Test

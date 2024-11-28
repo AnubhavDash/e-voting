@@ -14,11 +14,7 @@ import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 
 @Repository
 @Transactional(readOnly = true)
-public interface BallotBoxRepository extends CrudRepository<BallotBoxEntity, Long> {
-
-	Optional<BallotBoxEntity> findByBallotBoxId(final String ballotBoxId);
-
-	boolean existsByBallotBoxId(final String ballotBoxId);
+public interface BallotBoxRepository extends CrudRepository<BallotBoxEntity, String> {
 
 	@Query("select e from BallotBoxEntity e where e.verificationCardSetEntity.verificationCardSetId = ?1")
 	Optional<BallotBoxEntity> findByVerificationCardSetId(final String verificationCardSetId);

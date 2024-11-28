@@ -126,7 +126,7 @@ public class ElectionEventContextService {
 	private ElectionContextEntity getElectionContextEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Optional<ElectionContextEntity> electionContextEntity = electionContextRepository.findByElectionEventId(electionEventId);
+		final Optional<ElectionContextEntity> electionContextEntity = electionContextRepository.findById(electionEventId);
 
 		return electionContextEntity.orElseThrow(
 				() -> new IllegalStateException(String.format("Election context entity not found. [electionEventId: %s]", electionEventId)));

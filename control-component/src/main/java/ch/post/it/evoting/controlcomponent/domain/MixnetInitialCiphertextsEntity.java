@@ -11,10 +11,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -26,13 +25,11 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 public class MixnetInitialCiphertextsEntity {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "MIXNET_INITIAL_CIPHERTEXTS_SEQ_GENERATOR")
-	@SequenceGenerator(sequenceName = "MIXNET_INITIAL_CIPHERTEXTS_SEQ", allocationSize = 1, name = "MIXNET_INITIAL_CIPHERTEXTS_SEQ_GENERATOR")
-	private Long id;
-
-	private String electionEventId;
-
 	private String ballotBoxId;
+
+	@ManyToOne
+	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ELECTION_EVENT_ID")
+	private ElectionEventEntity electionEventEntity;
 
 	private String encryptedConfirmedVotesHash;
 
@@ -46,19 +43,16 @@ public class MixnetInitialCiphertextsEntity {
 		// Intentionally left blank.
 	}
 
-	public MixnetInitialCiphertextsEntity(final String electionEventId, final String ballotBoxId,
+	public MixnetInitialCiphertextsEntity(final String ballotBoxId, final ElectionEventEntity electionEventEntity,
 			final String encryptedConfirmedVotesHash, final ImmutableByteArray mixnetInitialCiphertexts) {
-		this.electionEventId = validateUUID(electionEventId);
+
 		this.ballotBoxId = validateUUID(ballotBoxId);
+		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.encryptedConfirmedVotesHash = checkNotNull(encryptedConfirmedVotesHash);
 		checkArgument(this.encryptedConfirmedVotesHash.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
 				"The hash of the encrypted, confirmed votes must be of size %s.", BASE64_ENCODED_HASH_OUTPUT_LENGTH);
 		validateBase64Encoded(this.encryptedConfirmedVotesHash);
 		this.mixnetInitialCiphertexts = checkNotNull(mixnetInitialCiphertexts);
-	}
-
-	public String getElectionEventId() {
-		return electionEventId;
 	}
 
 	public String getBallotBoxId() {

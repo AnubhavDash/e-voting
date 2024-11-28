@@ -70,7 +70,7 @@ public class PartiallyDecryptedPCCService {
 	public PartiallyDecryptedEncryptedPCC get(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final PartiallyDecryptedPCCEntity partiallyDecryptedPCCEntity = partiallyDecryptedPCCRepository.findByVerificationCardId(verificationCardId)
+		final PartiallyDecryptedPCCEntity partiallyDecryptedPCCEntity = partiallyDecryptedPCCRepository.findById(verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Partially decrypted encrypted pcc not found. [verificationCardId: %s]", verificationCardId)));
 		final GqGroup encryptionGroup = partiallyDecryptedPCCEntity.getVerificationCardEntity().getVerificationCardSetEntity()

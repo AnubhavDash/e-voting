@@ -73,7 +73,7 @@ public class ElectionEventStateService {
 	}
 
 	private ElectionEventStateEntity getElectionEventStateEntity(final String electionEventId) {
-		final ElectionEventStateEntity electionEventStateEntity = electionEventStateRepository.findByElectionEventId(electionEventId)
+		final ElectionEventStateEntity electionEventStateEntity = electionEventStateRepository.findById(electionEventId)
 				.orElseThrow(
 						() -> new IllegalStateException(String.format("Election event state not found. [electionEventId: %s]", electionEventId)));
 		LOGGER.debug("Retrieved election event state. [electionEventId: {}]", electionEventId);

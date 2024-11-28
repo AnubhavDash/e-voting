@@ -153,7 +153,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	void getEncLongCodeSharesWithBadNumberOfGenEncLongCodeSharesThrows() {
 		doReturn(List.of(Mockito.mock(EncLongCodeShareEntity.class)))
 				.when(encLongCodeShareRepository)
-				.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId);
+				.findByVerificationCardSetIdAndChunkId(verificationCardSetId, chunkId);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeShares(electionEventId, verificationCardSetId, chunkId));
 		final String expectedErrorMessage = "The number of enc long code shares doesn't match the number of nodes. [numberOfEncLongCodeShares: 1, numberOfControlComponents: 4]";
@@ -177,15 +177,14 @@ class EncryptedLongReturnCodeSharesServiceTest {
 					try {
 						final ImmutableByteArray controlComponentCodeSharesPayloadBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(
 								controlComponentCodeSharesPayload));
-						return new EncLongCodeShareEntity(electionEventId, verificationCardSetId, chunkId, nodeId,
-								controlComponentCodeSharesPayloadBytes);
+						return new EncLongCodeShareEntity(verificationCardSetId, chunkId, nodeId, controlComponentCodeSharesPayloadBytes);
 					} catch (final JsonProcessingException e) {
 						throw new RuntimeException(e);
 					}
 				})
 				.collect(toImmutableList());
 		doReturn(encLongCodeShareEntities.asList()).when(encLongCodeShareRepository)
-				.findByElectionEventIdAndVerificationCardSetIdAndChunkId(electionEventId, verificationCardSetId, chunkId);
+				.findByVerificationCardSetIdAndChunkId(verificationCardSetId, chunkId);
 
 		final ImmutableList<ImmutableByteArray> controlComponentCodeSharesPayloadsBytes = assertDoesNotThrow(
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeShares(electionEventId, verificationCardSetId, chunkId));
@@ -224,7 +223,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@DisplayName("getEncLongCodeSharesComputingStatus when actual count is smaller than expected count returns COMPUTING")
 	@Test
 	void getEncLongCodeSharesComputingStatusWhenActualCountSmallerThanExpectedCountReturnsComputing() {
-		doReturn(19L).when(encLongCodeShareRepository).countByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
+		doReturn(19L).when(encLongCodeShareRepository).countByVerificationCardSetId(verificationCardSetId);
 		final ComputingStatus computingStatus = assertDoesNotThrow(
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeSharesComputingStatus(electionEventId, verificationCardSetId, chunkCount));
 		assertEquals(ComputingStatus.COMPUTING, computingStatus);
@@ -233,7 +232,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@DisplayName("getEncLongCodeSharesComputingStatus when actual count is equal to expected count returns COMPUTED")
 	@Test
 	void getEncLongCodeSharesComputingStatusWhenActualCountEqualToExpectedCountReturnsComputed() {
-		doReturn(20L).when(encLongCodeShareRepository).countByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
+		doReturn(20L).when(encLongCodeShareRepository).countByVerificationCardSetId(verificationCardSetId);
 		final ComputingStatus computingStatus = assertDoesNotThrow(
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeSharesComputingStatus(electionEventId, verificationCardSetId, chunkCount));
 		assertEquals(ComputingStatus.COMPUTED, computingStatus);
@@ -242,7 +241,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@DisplayName("getEncLongCodeSharesComputingStatus when actual count is greater than expected count returns COMPUTING_ERROR")
 	@Test
 	void getEncLongCodeSharesComputingStatusWhenActualCountGreaterThanExpectedCountReturnsComputingError() {
-		doReturn(21L).when(encLongCodeShareRepository).countByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
+		doReturn(21L).when(encLongCodeShareRepository).countByVerificationCardSetId(verificationCardSetId);
 		final ComputingStatus computingStatus = assertDoesNotThrow(
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeSharesComputingStatus(electionEventId, verificationCardSetId, chunkCount));
 		assertEquals(ComputingStatus.COMPUTING_ERROR, computingStatus);

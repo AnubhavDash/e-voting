@@ -11,9 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional(readOnly = true)
-public interface ShufflePayloadRepository extends CrudRepository<ShufflePayloadEntity, Long> {
+public interface ControlComponentShufflePayloadRepository extends CrudRepository<ControlComponentShufflePayloadEntity, String> {
 
-	List<ShufflePayloadEntity> findByElectionEventIdAndBallotBoxIdOrderByNodeId(final String electionEventId, final String ballotBoxId);
+	List<ControlComponentShufflePayloadEntity> findByElectionEventIdAndBallotBoxIdOrderByNodeId(final String electionEventId,
+			final String ballotBoxId);
 
 	Integer countByElectionEventIdAndBallotBoxId(final String electionEventId, final String ballotBoxId);
 

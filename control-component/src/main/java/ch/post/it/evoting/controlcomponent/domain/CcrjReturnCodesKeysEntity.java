@@ -23,11 +23,11 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 public class CcrjReturnCodesKeysEntity {
 
 	@Id
-	private Long id;
+	private String electionEventId;
 
-	@OneToOne(fetch = FetchType.LAZY)
 	@MapsId
-	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "ELECTION_EVENT_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
 	@Version

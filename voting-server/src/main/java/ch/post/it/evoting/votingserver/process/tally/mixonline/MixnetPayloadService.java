@@ -31,17 +31,17 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBo
 public class MixnetPayloadService {
 
 	private final ObjectMapper objectMapper;
-	private final ShufflePayloadRepository shufflePayloadRepository;
+	private final ControlComponentShufflePayloadRepository controlComponentShufflePayloadRepository;
 	private final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository;
 	private final ControlComponentVotesHashPayloadRepository controlComponentVotesHashPayloadRepository;
 
 	public MixnetPayloadService(
 			final ObjectMapper objectMapper,
-			final ShufflePayloadRepository shufflePayloadRepository,
+			final ControlComponentShufflePayloadRepository controlComponentShufflePayloadRepository,
 			final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository,
 			final ControlComponentVotesHashPayloadRepository controlComponentVotesHashPayloadRepository) {
 		this.objectMapper = objectMapper;
-		this.shufflePayloadRepository = shufflePayloadRepository;
+		this.controlComponentShufflePayloadRepository = controlComponentShufflePayloadRepository;
 		this.controlComponentBallotBoxPayloadRepository = controlComponentBallotBoxPayloadRepository;
 		this.controlComponentVotesHashPayloadRepository = controlComponentVotesHashPayloadRepository;
 	}
@@ -101,9 +101,10 @@ public class MixnetPayloadService {
 		try {
 			final ImmutableByteArray payload = new ImmutableByteArray(objectMapper.writeValueAsBytes(mixnetShufflePayload));
 
-			final ShufflePayloadEntity shufflePayloadEntity = new ShufflePayloadEntity(electionEventId, ballotBoxId, nodeId, payload);
+			final ControlComponentShufflePayloadEntity controlComponentShufflePayloadEntity = new ControlComponentShufflePayloadEntity(
+					electionEventId, ballotBoxId, nodeId, payload);
 
-			shufflePayloadRepository.save(shufflePayloadEntity);
+			controlComponentShufflePayloadRepository.save(controlComponentShufflePayloadEntity);
 		} catch (final JsonProcessingException ex) {
 			throw new UncheckedIOException("Failed to process the mixing DTO", ex);
 		}
@@ -113,7 +114,7 @@ public class MixnetPayloadService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		return shufflePayloadRepository.countByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId);
+		return controlComponentShufflePayloadRepository.countByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId);
 	}
 
 	public Optional<MixDecryptOnlinePayload> getMixnetPayloads(final String electionEventId, final String ballotBoxId) {
@@ -129,8 +130,8 @@ public class MixnetPayloadService {
 			return Optional.empty();
 		}
 
-		final ImmutableList<ShufflePayloadEntity> shufflePayloadEntities =
-				shufflePayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId).stream()
+		final ImmutableList<ControlComponentShufflePayloadEntity> shufflePayloadEntities =
+				controlComponentShufflePayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId).stream()
 						.collect(toImmutableList());
 
 		if (shufflePayloadEntities.size() != ControlComponentNode.ids().size()) {
@@ -146,9 +147,9 @@ public class MixnetPayloadService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		return shufflePayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId)
+		return controlComponentShufflePayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId)
 				.stream()
-				.map(ShufflePayloadEntity::getShufflePayload)
+				.map(ControlComponentShufflePayloadEntity::getShufflePayload)
 				.map(ImmutableByteArray::elements)
 				.map(bytes -> {
 					try {
@@ -180,7 +181,7 @@ public class MixnetPayloadService {
 
 	private MixDecryptOnlinePayload createMixDecryptOnlinePayload(final String electionEventId, final String ballotBoxId,
 			final ImmutableList<ControlComponentBallotBoxPayloadEntity> controlComponentBallotBoxPayloadEntities,
-			final ImmutableList<ShufflePayloadEntity> shufflePayloadEntities) {
+			final ImmutableList<ControlComponentShufflePayloadEntity> shufflePayloadEntities) {
 
 		final ImmutableList<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = controlComponentBallotBoxPayloadEntities.stream()
 				.map(ControlComponentBallotBoxPayloadEntity::getControlComponentBallotBoxPayload)
@@ -195,7 +196,7 @@ public class MixnetPayloadService {
 				.collect(toImmutableList());
 
 		final ImmutableList<ControlComponentShufflePayload> controlComponentShufflePayloads = shufflePayloadEntities.stream()
-				.map(ShufflePayloadEntity::getShufflePayload)
+				.map(ControlComponentShufflePayloadEntity::getShufflePayload)
 				.map(ImmutableByteArray::elements)
 				.map(bytes -> {
 					try {

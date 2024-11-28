@@ -9,12 +9,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -26,15 +24,14 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 public class LongVoteCastReturnCodesShareEntity {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "LONG_VOTE_CAST_RETURN_CODES_SHARE_SEQ_GENERATOR")
-	@SequenceGenerator(sequenceName = "LONG_VOTE_CAST_RETURN_CODES_SHARE_SEQ", allocationSize = 1, name = "LONG_VOTE_CAST_RETURN_CODES_SHARE_SEQ_GENERATOR")
-	private Long id;
+	private String verificationCardId;
+
+	@MapsId
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_ID", referencedColumnName = "VERIFICATION_CARD_ID")
+	private VerificationCardEntity verificationCardEntity;
 
 	private String confirmationKey;
-
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "VERIFICATION_CARD_FK_ID", referencedColumnName = "ID")
-	private VerificationCardEntity verificationCardEntity;
 
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray longVoteCastReturnCodeShare;

@@ -3,9 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.repository;
 
-import java.util.Optional;
-
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,9 +11,5 @@ import ch.post.it.evoting.controlcomponent.domain.ElectionContextEntity;
 
 @Repository
 @Transactional(readOnly = true)
-public interface ElectionContextRepository extends CrudRepository<ElectionContextEntity, Long> {
-
-	@Query("select e from ElectionContextEntity e where e.electionEventEntity.electionEventId = ?1")
-	Optional<ElectionContextEntity> findByElectionEventId(final String electionEventId);
-
+public interface ElectionContextRepository extends CrudRepository<ElectionContextEntity, String> {
 }

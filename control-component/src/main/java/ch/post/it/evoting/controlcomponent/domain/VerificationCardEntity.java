@@ -10,14 +10,11 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrimaryKeyJoinColumn;
-import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -29,20 +26,16 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 public class VerificationCardEntity {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "VERIFICATION_CARD_SEQ_GENERATOR")
-	@SequenceGenerator(sequenceName = "VERIFICATION_CARD_SEQ", allocationSize = 1, name = "VERIFICATION_CARD_SEQ_GENERATOR")
-	private Long id;
-
 	private String verificationCardId;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID", referencedColumnName = "ID")
+	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID", referencedColumnName = "VERIFICATION_CARD_SET_ID")
 	private VerificationCardSetEntity verificationCardSetEntity;
 
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray verificationCardPublicKey;
 
-	@OneToOne(mappedBy = "verificationCardEntity", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
+	@OneToOne(mappedBy = "verificationCardEntity", cascade = CascadeType.ALL, optional = false)
 	@PrimaryKeyJoinColumn
 	private VerificationCardStateEntity verificationCardStateEntity;
 

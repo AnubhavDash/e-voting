@@ -14,7 +14,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
@@ -29,13 +28,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidat
 public class BallotBoxEntity {
 
 	@Id
-	private Long id;
-
 	private String ballotBoxId;
 
 	@OneToOne(fetch = FetchType.LAZY)
-	@MapsId
-	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID")
+	@JoinColumn(name = "VERIFICATION_CARD_SET_FK_ID", referencedColumnName = "VERIFICATION_CARD_SET_ID")
 	private VerificationCardSetEntity verificationCardSetEntity;
 
 	private LocalDateTime ballotBoxStartTime;
@@ -80,10 +76,6 @@ public class BallotBoxEntity {
 		this.gracePeriod = GracePeriodValidation.validate(gracePeriod);
 
 		this.primesMappingTable = checkNotNull(primesMappingTable);
-	}
-
-	public Long getId() {
-		return id;
 	}
 
 	public String getBallotBoxId() {

@@ -96,8 +96,7 @@ public class EncryptedVerifiableVoteService {
 	public EncryptedVerifiableVote getEncryptedVerifiableVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = encryptedVerifiableVoteRepository.findByVerificationCardId(
-						verificationCardId)
+		final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = encryptedVerifiableVoteRepository.findById(verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Encrypted verifiable vote not found. [verificationCardId: %s]", verificationCardId)));
 

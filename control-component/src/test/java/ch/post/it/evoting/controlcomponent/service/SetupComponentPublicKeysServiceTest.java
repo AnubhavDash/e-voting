@@ -69,7 +69,7 @@ class SetupComponentPublicKeysServiceTest {
 				.build();
 
 		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.save(any())).thenReturn(new SetupComponentPublicKeysEntity());
-		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEventId(electionEventId)).thenReturn(
+		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findById(electionEventId)).thenReturn(
 				Optional.ofNullable(electionContextEntity));
 		when(electionEventService.getElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 		doNothing().when(ballotBoxService).saveFromContexts(any());

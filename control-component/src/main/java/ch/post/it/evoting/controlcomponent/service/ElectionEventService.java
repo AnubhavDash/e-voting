@@ -74,7 +74,7 @@ public class ElectionEventService {
 	public boolean exists(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final boolean exists = electionEventRepository.existsByElectionEventId(electionEventId);
+		final boolean exists = electionEventRepository.existsById(electionEventId);
 		LOGGER.debug("Checked election event existence. [electionEventId: {}]", electionEventId);
 
 		return exists;
@@ -91,7 +91,7 @@ public class ElectionEventService {
 	public ElectionEventEntity getElectionEventEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final ElectionEventEntity electionEventEntity = electionEventRepository.findByElectionEventId(electionEventId)
+		final ElectionEventEntity electionEventEntity = electionEventRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)));
 		LOGGER.debug("Retrieved election event entity. [electionEventId: {}]", electionEventId);
 

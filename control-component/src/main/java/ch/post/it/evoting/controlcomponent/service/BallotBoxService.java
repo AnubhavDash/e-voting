@@ -114,7 +114,7 @@ public class BallotBoxService {
 		validateUUID(ballotBoxId);
 		validateUUID(electionEventId);
 
-		if (!ballotBoxRepository.existsByBallotBoxId(ballotBoxId)) {
+		if (!ballotBoxRepository.existsById(ballotBoxId)) {
 			return false;
 		}
 		final String ballotBoxElectionEventId = getBallotBoxByBallotBoxId(ballotBoxId).getVerificationCardSetEntity().getElectionEventEntity()
@@ -125,7 +125,7 @@ public class BallotBoxService {
 	public BallotBoxEntity getBallotBoxByBallotBoxId(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 
-		return ballotBoxRepository.findByBallotBoxId(ballotBoxId)
+		return ballotBoxRepository.findById(ballotBoxId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Ballot box not found. [ballotBoxId: %s]", ballotBoxId)));
 	}
 

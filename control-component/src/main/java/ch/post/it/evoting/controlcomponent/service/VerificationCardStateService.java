@@ -124,7 +124,7 @@ public class VerificationCardStateService {
 	private VerificationCardStateEntity getVerificationCardState(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		return verificationCardStateRepository.findByVerificationCardId(verificationCardId)
+		return verificationCardStateRepository.findById(verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("No verification card state found. [verificationCardId: %s]", verificationCardId)));
 	}

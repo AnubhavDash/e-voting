@@ -79,18 +79,17 @@ public class VerificationCardService {
 	}
 
 	public int countNumberOfVerificationCards(final String electionEventId, final String verificationCardSetId) {
-		validateUUID(verificationCardSetId);
 		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
 
-		return verificationCardRepository.countAllByVerificationCardSetEntity_VerificationCardSetIdAndVerificationCardSetEntity_ElectionEventEntity_ElectionEventId(
-				verificationCardSetId, electionEventId);
+		return verificationCardRepository.countByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
 	}
 
 	@Transactional // Required due to the lazy loading of entities.
 	public VerificationCard getVerificationCard(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVerificationCardId(verificationCardId)
+		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findById(verificationCardId)
 				.orElseThrow(
 						() -> new IllegalStateException(String.format("Verification card not found. [verificationCardId: %s]", verificationCardId)));
 
@@ -114,7 +113,7 @@ public class VerificationCardService {
 	public VerificationCardEntity getVerificationCardEntity(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		return verificationCardRepository.findByVerificationCardId(verificationCardId)
+		return verificationCardRepository.findById(verificationCardId)
 				.orElseThrow(() -> new IllegalStateException("No corresponding verificationCard found. [verificationCardId: %s]"));
 	}
 

@@ -10,10 +10,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -22,18 +20,20 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 @Entity
-@Table(name = "SHUFFLE_PAYLOAD")
-public class ShufflePayloadEntity {
+@IdClass(BallotBoxPrimaryKey.class)
+@Table(name = "CONTROL_COMPONENT_SHUFFLE_PAYLOAD")
+public class ControlComponentShufflePayloadEntity {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO, generator = "shufflePayloadSeq")
-	@SequenceGenerator(name = "shufflePayloadSeq", sequenceName = "SHUFFLE_PAYLOAD_SEQ", allocationSize = 1)
-	private Long id;
-
+	@Column(name = "ELECTION_EVENT_ID")
 	private String electionEventId;
 
+	@Id
+	@Column(name = "BALLOT_BOX_ID")
 	private String ballotBoxId;
 
+	@Id
+	@Column(name = "NODE_ID")
 	private int nodeId;
 
 	@Column(name = "PAYLOAD")
@@ -43,11 +43,12 @@ public class ShufflePayloadEntity {
 	@Version
 	private int changeControlId;
 
-	protected ShufflePayloadEntity() {
+	protected ControlComponentShufflePayloadEntity() {
 		// No-argument constructor to keep JPA happy.
 	}
 
-	public ShufflePayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId, final ImmutableByteArray shufflePayload) {
+	public ControlComponentShufflePayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId,
+			final ImmutableByteArray shufflePayload) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;

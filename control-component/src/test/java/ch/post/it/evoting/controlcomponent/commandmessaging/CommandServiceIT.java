@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 @SpringBootTest
 @ActiveProfiles("test")
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
-class CommandServiceTest {
+class CommandServiceIT {
 
 	private static final String CONTEXT_KEY_GENERATION = "key-generation";
 	private static final String CONTEXT_ID_ONE = "context-id-1";

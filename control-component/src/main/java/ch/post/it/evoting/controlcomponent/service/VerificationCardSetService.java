@@ -54,7 +54,7 @@ public class VerificationCardSetService {
 	public VerificationCardSetEntity getVerificationCardSet(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		return verificationCardSetRepository.findByVerificationCardSetId(verificationCardSetId)
+		return verificationCardSetRepository.findById(verificationCardSetId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Verification card set not found. [verificationCardSetId: %s]", verificationCardSetId)));
 	}
@@ -108,7 +108,7 @@ public class VerificationCardSetService {
 		checkNotNull(longVoteCastReturnCodesAllowList);
 
 		final VerificationCardSetEntity verificationCardSetEntity =
-				verificationCardSetRepository.findByVerificationCardSetId(verificationCardSetId)
+				verificationCardSetRepository.findById(verificationCardSetId)
 						.orElseThrow(() -> new IllegalStateException(
 								String.format("Could not find any matching verification card set [verificationCardSetId: %s]",
 										verificationCardSetId)));

@@ -36,21 +36,30 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 public class ElectionContextEntity {
 
 	@Id
-	private Long id;
+	private String electionEventId;
 
-	@OneToOne(fetch = FetchType.LAZY)
 	@MapsId
-	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "ELECTION_EVENT_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
+
 	private String electionEventAlias;
+
 	private String electionEventDescription;
+
 	private LocalDateTime startTime;
+
 	private LocalDateTime finishTime;
+
 	private int maxNumberOfVotingOptions;
+
 	private int maxNumberOfSelections;
+
 	private int maxNumberOfWriteInsPlusOne;
+
 	@Convert(converter = VotesTextsConverter.class)
 	private ImmutableList<VoteTexts> votesTexts;
+
 	@Convert(converter = ElectionsTextsConverter.class)
 	private ImmutableList<ElectionTexts> electionsTexts;
 
@@ -59,7 +68,6 @@ public class ElectionContextEntity {
 	private Integer changeControlId;
 
 	public ElectionContextEntity() {
-
 	}
 
 	private ElectionContextEntity(final ElectionEventEntity electionEventEntity, final String electionEventAlias,
@@ -146,17 +154,18 @@ public class ElectionContextEntity {
 		}
 		final ElectionContextEntity that = (ElectionContextEntity) o;
 		return maxNumberOfVotingOptions == that.maxNumberOfVotingOptions && maxNumberOfSelections == that.maxNumberOfSelections
-				&& maxNumberOfWriteInsPlusOne == that.maxNumberOfWriteInsPlusOne && Objects.equals(id, that.id) && Objects.equals(
-				electionEventEntity, that.electionEventEntity) && Objects.equals(electionEventAlias, that.electionEventAlias)
-				&& Objects.equals(electionEventDescription, that.electionEventDescription) && Objects.equals(startTime,
-				that.startTime) && Objects.equals(finishTime, that.finishTime) && Objects.equals(votesTexts, that.votesTexts)
-				&& Objects.equals(electionsTexts, that.electionsTexts) && Objects.equals(changeControlId, that.changeControlId);
+				&& maxNumberOfWriteInsPlusOne == that.maxNumberOfWriteInsPlusOne && Objects.equals(electionEventId, that.electionEventId)
+				&& Objects.equals(electionEventEntity, that.electionEventEntity) && Objects.equals(electionEventAlias,
+				that.electionEventAlias) && Objects.equals(electionEventDescription, that.electionEventDescription) && Objects.equals(
+				startTime, that.startTime) && Objects.equals(finishTime, that.finishTime) && Objects.equals(votesTexts,
+				that.votesTexts) && Objects.equals(electionsTexts, that.electionsTexts) && Objects.equals(changeControlId,
+				that.changeControlId);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(id, electionEventEntity, electionEventAlias, electionEventDescription, startTime, finishTime, maxNumberOfVotingOptions,
-				maxNumberOfSelections, maxNumberOfWriteInsPlusOne, votesTexts, electionsTexts, changeControlId);
+		return Objects.hash(electionEventId, electionEventEntity, electionEventAlias, electionEventDescription, startTime, finishTime,
+				maxNumberOfVotingOptions, maxNumberOfSelections, maxNumberOfWriteInsPlusOne, votesTexts, electionsTexts, changeControlId);
 	}
 
 	public static class Builder {

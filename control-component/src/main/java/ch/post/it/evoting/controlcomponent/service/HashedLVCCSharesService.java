@@ -67,7 +67,7 @@ public class HashedLVCCSharesService {
 		}
 
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(verificationCardId);
-		final HashedLVCCSharesEntity hashedLVCCSharesEntity = hashedLVCCSharesRepository.findByVerificationCardId(verificationCardId)
+		final HashedLVCCSharesEntity hashedLVCCSharesEntity = hashedLVCCSharesRepository.findById(verificationCardId)
 				.orElseGet(() -> {
 					final HashedLVCCSharesEntity result = new HashedLVCCSharesEntity();
 					result.setVerificationCardEntity(verificationCardEntity);
@@ -82,7 +82,7 @@ public class HashedLVCCSharesService {
 	public ImmutableList<String> getHashedLVCCShares(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final HashedLVCCSharesEntity hashedLVCCSharesEntity = hashedLVCCSharesRepository.findByVerificationCardId(verificationCardId)
+		final HashedLVCCSharesEntity hashedLVCCSharesEntity = hashedLVCCSharesRepository.findById(verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Hashed Long Vote Cast Return Code shares not found. [verificationCardId: %s]", verificationCardId)));
 

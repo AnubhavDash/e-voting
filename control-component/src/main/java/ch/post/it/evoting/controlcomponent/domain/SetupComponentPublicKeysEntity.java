@@ -22,12 +22,13 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 @Entity
 @Table(name = "SETUP_COMPONENT_PUBLIC_KEYS")
 public class SetupComponentPublicKeysEntity {
-	@Id
-	private Long id;
 
-	@OneToOne(fetch = FetchType.LAZY)
+	@Id
+	private String electionEventId;
+
 	@MapsId
-	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
+	@OneToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "ELECTION_EVENT_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
 	@Convert(converter = ImmutableByteArrayConverter.class)

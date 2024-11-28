@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.repository;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -15,10 +14,7 @@ import ch.post.it.evoting.controlcomponent.domain.EncryptedVerifiableVoteEntity;
 
 @Repository
 @Transactional(readOnly = true)
-public interface EncryptedVerifiableVoteRepository extends CrudRepository<EncryptedVerifiableVoteEntity, Long> {
-
-	@Query("select e from EncryptedVerifiableVoteEntity e where e.verificationCardEntity.verificationCardId = ?1")
-	Optional<EncryptedVerifiableVoteEntity> findByVerificationCardId(final String verificationCardId);
+public interface EncryptedVerifiableVoteRepository extends CrudRepository<EncryptedVerifiableVoteEntity, String> {
 
 	@Query("select e from EncryptedVerifiableVoteEntity e "
 			+ "where e.verificationCardEntity.verificationCardSetEntity.verificationCardSetId = ?1 "

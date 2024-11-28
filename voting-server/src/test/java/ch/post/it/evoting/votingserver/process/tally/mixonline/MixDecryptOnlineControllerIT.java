@@ -29,6 +29,7 @@ import java.util.stream.IntStream;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -64,7 +65,9 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
+import ch.post.it.evoting.votingserver.TestDatabaseCleanUpService;
 import ch.post.it.evoting.votingserver.TestSigner;
+import ch.post.it.evoting.votingserver.process.ElectionEventService;
 
 @DisplayName("MixDecryptOnlineController end to end integration test")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -94,7 +97,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 	private ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository;
 
 	@Autowired
-	private ShufflePayloadRepository shufflePayloadRepository;
+	private ControlComponentShufflePayloadRepository controlComponentShufflePayloadRepository;
 
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
@@ -102,8 +105,14 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 	@Autowired
 	private JmsTemplate jmsTemplate;
 
+	@Autowired
+	private ElectionEventService electionEventService;
+
 	@BeforeAll
-	public static void setup() {
+	public static void setup(
+			@Autowired
+			final ElectionEventService electionEventService) {
+
 		domainMapper = DomainObjectMapper.getNewInstance();
 
 		// Responses for each node
@@ -118,19 +127,27 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 		final int numberOfWriteInsPlusOne = controlComponentBallotBoxPayload.getConfirmedEncryptedVotes().get(0).encryptedVote().size();
 		responseControlComponentShufflePayloads = controlComponentShufflePayloadGenerator.generate(electionEventId, ballotBoxId,
 				numberOfMixedVotes, numberOfWriteInsPlusOne);
+
+		electionEventService.save(electionEventId, controlComponentBallotBoxPayload.getEncryptionGroup());
 	}
 
 	@AfterEach
 	void cleanUpDatabase() {
-		shufflePayloadRepository.deleteAll();
+		controlComponentShufflePayloadRepository.deleteAll();
 		controlComponentBallotBoxPayloadRepository.deleteAll();
+	}
+
+	@AfterAll
+	static void cleanUpElectionEvent(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test
 	@Order(1)
 	@DisplayName("mix happy path")
 	void happyPath() throws Exception {
-
 		final CompletableFuture<WebTestClient.ResponseSpec> resultFuture = new CompletableFuture<>();
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
