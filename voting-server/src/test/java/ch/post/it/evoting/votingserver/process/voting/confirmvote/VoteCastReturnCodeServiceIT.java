@@ -182,7 +182,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		final int unsuccessfulConfirmationAttemptCount = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
 				new ImmutableByteArray("randomSignatureContents".getBytes(StandardCharsets.UTF_8)));
-		return new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey,
+		return new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId, "vC2rMev+BFaS8l2apryuSJEEmV5B/9xU0DeYuxpKUrc=", confirmationKey,
 				unsuccessfulConfirmationAttemptCount,
 				signature);
 	}
@@ -199,7 +199,8 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 				verificationCardSetId, verificationCardId, nodeId, randomGqElement);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodeShare, confirmationKey, true);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
+				new ImmutableByteArray("randomSignatureContents".getBytes(StandardCharsets.UTF_8)));
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}
@@ -207,7 +208,8 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayloadNotVerified(final Integer nodeId) {
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, confirmationKey, false);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
+				new ImmutableByteArray("randomSignatureContents".getBytes(StandardCharsets.UTF_8)));
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}

@@ -11,6 +11,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import java.math.BigInteger;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -21,8 +22,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * @param derivedAuthenticationChallenge the derived authentication challenge. Must be a valid base64 encoded string.
  * @param authenticationNonce            the authentication nonce. Must be in range [0, 2<sup>256</sup>).
  */
-@JsonDeserialize(using = AuthenticationChallengeDeserializer.class)
-public record AuthenticationChallenge(String derivedVoterIdentifier, String derivedAuthenticationChallenge, BigInteger authenticationNonce) {
+public record AuthenticationChallenge(String derivedVoterIdentifier, String derivedAuthenticationChallenge,
+									  @JsonSerialize(using = BigIntegerSerializer.class)
+									  @JsonDeserialize(using = BigIntegerDeserializer.class)
+									  BigInteger authenticationNonce) {
 
 	private static final int l_HB64 = 44;
 
