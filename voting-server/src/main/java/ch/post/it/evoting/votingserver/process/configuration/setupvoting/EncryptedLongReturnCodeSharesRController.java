@@ -65,9 +65,9 @@ public class EncryptedLongReturnCodeSharesRController {
 					return controlComponentCodeSharesPayloadsBytes;
 				})
 				.limitRate(1)
-				.doOnNext(i -> LOGGER.info("Memory ({}): {} MB", counter.incrementAndGet(),
+				.doOnNext(i -> LOGGER.debug("Memory ({}): {} MB", counter.incrementAndGet(),
 						(Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / MEGA_BYTE))
-				.doFinally(signal -> LOGGER.info("Maximum memory used: {} MB", getPeakMemUsage() / MEGA_BYTE));
+				.doFinally(signal -> LOGGER.debug("Maximum memory used: {} MB", getPeakMemUsage() / MEGA_BYTE));
 	}
 
 	private static long getPeakMemUsage() {

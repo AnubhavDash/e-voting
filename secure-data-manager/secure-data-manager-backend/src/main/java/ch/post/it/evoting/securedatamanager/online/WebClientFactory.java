@@ -4,15 +4,11 @@
 package ch.post.it.evoting.securedatamanager.online;
 
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
@@ -26,7 +22,6 @@ import jakarta.annotation.PostConstruct;
 
 import javax.net.ssl.KeyManagerFactory;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -42,19 +37,12 @@ import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.pattern.PathPatternRouteMatcher;
 
-import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.dataformat.cbor.databind.CBORMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArrayDeserializer;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArrayMixIn;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArraySerializer;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableListMixIn;
-import ch.post.it.evoting.securedatamanager.shared.Constants;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.CBORObjectMapper;
 
 import io.netty.channel.ChannelOption;
 import io.netty.handler.ssl.SslContext;
@@ -70,6 +58,7 @@ import reactor.netty.http.client.HttpClient;
 public class WebClientFactory {
 
 	private static final String COMMUNICATION_ERROR_MESSAGE = "Unable to communicate with voting server.";
+
 	private final ObjectMapper objectMapper;
 	private final String votingServerUrl;
 	private final long responseTimeout;
@@ -78,66 +67,39 @@ public class WebClientFactory {
 	private final String keystorePasswordLocation;
 	private final String rsocketPath;
 	private final int connectionTimeout;
+	private final int rsocketMtu;
 	private final boolean keepAlive;
 	private final boolean sslEnabled;
+	private final long blockTimeout;
+
 	private RSocketServiceProxyFactory rSocketServiceProxyFactory;
 
 	public WebClientFactory(
 			final ObjectMapper objectMapper,
-			@Value("${voting-server.url}")
-			final String votingServerUrl,
-			@Value("${voting-server.rsocket.path}")
-			final String rsocketPath,
-			@Value("${voting-server.connection.timeout}")
-			final int connectionTimeout,
-			@Value("${voting-server.response.timeout}")
-			final long responseTimeout,
-			@Value("${voting-server.connection.max-message-size:1024}")
-			final int maximumMessageSize,
-			@Value("${voting-server.connection.keep-alive}")
-			final boolean keepAlive,
-			@Value("${voting-server.connection.client-keystore-location:}")
-			final String keystoreLocation,
-			@Value("${voting-server.connection.client-keystore-password-location:}")
-			final String keystorePasswordLocation) throws IOException {
+			final VotingServerProperties votingServerProperties) {
 		this.objectMapper = objectMapper;
-		this.rsocketPath = rsocketPath;
-		this.connectionTimeout = connectionTimeout;
-		this.votingServerUrl = votingServerUrl;
-		this.responseTimeout = responseTimeout;
-		this.maximumMessageSize = maximumMessageSize;
-		this.keepAlive = keepAlive;
-		this.keystoreLocation = keystoreLocation;
-		this.keystorePasswordLocation = keystorePasswordLocation;
+		this.votingServerUrl = votingServerProperties.url();
+		this.responseTimeout = votingServerProperties.response().timeout();
+		this.maximumMessageSize = votingServerProperties.connection().maxMessageSize();
+		this.keystoreLocation = votingServerProperties.connection().clientKeystoreLocation();
+		this.keystorePasswordLocation = votingServerProperties.connection().clientKeystorePasswordLocation();
+		this.rsocketPath = votingServerProperties.rsocket().path();
+		this.connectionTimeout = votingServerProperties.connection().timeout();
+		this.rsocketMtu = votingServerProperties.rsocket().mtu();
+		this.blockTimeout = votingServerProperties.rsocket().blockTimeout();
+		this.keepAlive = votingServerProperties.connection().keepAlive();
 		this.sslEnabled = !this.keystoreLocation.isBlank();
-
-		if (sslEnabled) {
-			validateKeystoreLocations();
-		}
 	}
 
 	@PostConstruct
 	void postConstruct() {
-		final SimpleModule module = new SimpleModule();
-		module.addSerializer(ImmutableByteArray.class, new ImmutableByteArraySerializer());
-		module.addDeserializer(ImmutableByteArray.class, new ImmutableByteArrayDeserializer());
-
-		final CBORMapper cborMapper = CBORMapper.builder()
-				.addMixIn(ImmutableList.class, ImmutableListMixIn.class)
-				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
-				.addModule(module)
-				.build();
-
-		cborMapper.tokenStreamFactory().setStreamReadConstraints(StreamReadConstraints
-				.builder()
-				.maxStringLength(Integer.MAX_VALUE)
-				.build());
+		final CBORMapper cborMapper = CBORObjectMapper.getNewInstance();
 
 		final MediaType supportedMediaType = MediaType.APPLICATION_CBOR;
 
 		final RSocketRequester.Builder builder = RSocketRequester.builder()
 				.rsocketConnector(connector -> connector
-						.fragment(10485760)
+						.fragment(rsocketMtu)
 						.payloadDecoder(PayloadDecoder.ZERO_COPY))
 				.rsocketStrategies(RSocketStrategies.builder()
 						.encoder(new Jackson2CborEncoder(cborMapper, supportedMediaType))
@@ -161,7 +123,7 @@ public class WebClientFactory {
 		final RSocketRequester rSocketRequester = builder.transport(WebsocketClientTransport.create(httpClient, uri.getPath()));
 
 		this.rSocketServiceProxyFactory = RSocketServiceProxyFactory.builder(rSocketRequester)
-				.blockTimeout(Duration.ofMillis(5000))
+				.blockTimeout(Duration.ofMillis(blockTimeout))
 				.build();
 	}
 
@@ -235,22 +197,4 @@ public class WebClientFactory {
 		}
 	}
 
-	private void validateKeystoreLocations() throws IOException {
-		checkNotNull(keystoreLocation, "The Two-Way SSL keystore location is null.");
-		checkNotNull(keystorePasswordLocation, "The Two-Way SSL keystore password location is null.");
-
-		checkArgument(!keystoreLocation.isBlank(), "The Two-Way SSL keystore location is empty.");
-		checkArgument(!keystorePasswordLocation.isBlank(), "The Two-Way SSL keystore password location is empty.");
-
-		final Path keystoreLocationPath = Paths.get(keystoreLocation).toRealPath(LinkOption.NOFOLLOW_LINKS);
-		checkArgument(Files.isRegularFile(keystoreLocationPath), "The given Two-Way SSL keystore location is not a file. [path: %s]",
-				keystoreLocationPath);
-		checkArgument(keystoreLocation.endsWith(Constants.P12),
-				"The given Two-Way SSL keystore location does not have the correct extension. [path: %s]", keystoreLocationPath);
-		final Path keystorePasswordLocationPath = Paths.get(keystorePasswordLocation).toRealPath(LinkOption.NOFOLLOW_LINKS);
-		checkArgument(Files.isRegularFile(keystorePasswordLocationPath), "The given Two-Way SSL keystore password location is not a file. [path: %s]",
-				keystorePasswordLocationPath);
-		checkArgument(keystorePasswordLocation.endsWith(Constants.TXT),
-				"The given Two-Way SSL keystore password location does not have the correct extension. [path: %s]", keystorePasswordLocationPath);
-	}
 }

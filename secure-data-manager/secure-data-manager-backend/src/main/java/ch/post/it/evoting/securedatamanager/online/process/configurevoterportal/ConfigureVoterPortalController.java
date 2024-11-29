@@ -34,8 +34,7 @@ public class ConfigureVoterPortalController {
 			final ElectionEventService electionEventService,
 			final ConfigureVoterPortalService configureVoterPortalService,
 			@Value("${voter-portal.url}")
-			final String voterPortalUrl
-			) {
+			final String voterPortalUrl) {
 		this.electionEventService = electionEventService;
 		this.configureVoterPortalService = configureVoterPortalService;
 		this.voterPortalUrl = checkNotNull(voterPortalUrl);
@@ -48,8 +47,8 @@ public class ConfigureVoterPortalController {
 		checkNotNull(configureVoterPortalSdmPayload);
 		final String electionEventId = electionEventService.findElectionEventId();
 
-		final VoterPortalConfigPayload voterPortalConfigPayload = new VoterPortalConfigPayload(electionEventId, configureVoterPortalSdmPayload.config(),
-				configureVoterPortalSdmPayload.favicon(), configureVoterPortalSdmPayload.logo());
+		final VoterPortalConfigPayload voterPortalConfigPayload = new VoterPortalConfigPayload(electionEventId,
+				configureVoterPortalSdmPayload.config(), configureVoterPortalSdmPayload.favicon(), configureVoterPortalSdmPayload.logo());
 
 		configureVoterPortalService.setVoterPortalConfiguration(electionEventId, voterPortalConfigPayload);
 	}

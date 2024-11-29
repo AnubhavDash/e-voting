@@ -33,14 +33,10 @@ import org.springframework.jms.support.converter.MessageConverter;
 import org.springframework.jms.support.destination.DestinationResolver;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 
-import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.dataformat.cbor.databind.CBORMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -54,11 +50,8 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.CBORObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArrayDeserializer;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArrayMixIn;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableByteArraySerializer;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.ImmutableListMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.votingserver.messaging.MessageErrorHandler;
@@ -192,20 +185,7 @@ public class VotingServerConfig {
 	@Bean
 	@Order(Ordered.HIGHEST_PRECEDENCE)
 	public RSocketStrategiesCustomizer rSocketStrategiesCustomizer() {
-		final SimpleModule module = new SimpleModule();
-		module.addSerializer(ImmutableByteArray.class, new ImmutableByteArraySerializer());
-		module.addDeserializer(ImmutableByteArray.class, new ImmutableByteArrayDeserializer());
-
-		final CBORMapper cborMapper = CBORMapper.builder()
-				.addMixIn(ImmutableList.class, ImmutableListMixIn.class)
-				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
-				.addModule(module)
-				.build();
-
-		cborMapper.tokenStreamFactory().setStreamReadConstraints(StreamReadConstraints
-				.builder()
-				.maxStringLength(Integer.MAX_VALUE)
-				.build());
+		final CBORMapper cborMapper = CBORObjectMapper.getNewInstance();
 
 		final MediaType supportedMediaType = MediaType.APPLICATION_CBOR;
 
@@ -216,8 +196,9 @@ public class VotingServerConfig {
 
 	@Bean
 	public RSocketServerCustomizer rSocketServerCustomizer() {
+
 		return rSocketServer -> rSocketServer
-				.fragment(10485760)
+				// The MTU is already set in the application.yaml.
 				.payloadDecoder(PayloadDecoder.ZERO_COPY);
 	}
 
