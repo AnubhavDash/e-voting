@@ -29,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.votingserver.cardmanagementapi.TooManyVerificationCardsException;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput;
@@ -328,7 +329,7 @@ class VerificationCardServiceTest {
 		@DisplayName("with state INITIAL blocks the voting card")
 		void blockVotingCardWhenStateIsInitialBlocksTheVotingCard() {
 			final VotingCardDto votingCardDto = assertDoesNotThrow(() -> verificationCardService.blockVotingCard(votingCardId));
-			assertEquals(VerificationCardState.BLOCKED, votingCardDto.votingCardState());
+			assertEquals(VerificationCardState.BLOCKED, votingCardDto.verificationCardState());
 		}
 
 		@Test
@@ -338,7 +339,7 @@ class VerificationCardServiceTest {
 			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
 			final VotingCardDto votingCardDto = assertDoesNotThrow(() -> verificationCardService.blockVotingCard(votingCardId));
-			assertEquals(VerificationCardState.BLOCKED, votingCardDto.votingCardState());
+			assertEquals(VerificationCardState.BLOCKED, votingCardDto.verificationCardState());
 		}
 	}
 

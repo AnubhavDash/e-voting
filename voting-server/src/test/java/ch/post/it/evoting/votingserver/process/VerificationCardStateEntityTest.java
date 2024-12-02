@@ -14,6 +14,8 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
+
 class VerificationCardStateEntityTest {
 
 	@Test

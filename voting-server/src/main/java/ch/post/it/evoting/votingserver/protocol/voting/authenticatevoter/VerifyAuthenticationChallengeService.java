@@ -14,10 +14,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
-import ch.post.it.evoting.votingserver.process.VerificationCardState;
+import ch.post.it.evoting.votingserver.process.VerificationCardStateValidator;
 import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
@@ -64,7 +65,7 @@ public class VerifyAuthenticationChallengeService {
 
 		// Check that verification card is not blocked or in an incoherent state with respect to the current authenticationStep.
 		final VerificationCardState verificationCardState = verificationCardService.getVerificationCardState(credentialId);
-		VerificationCardState.validateVerificationCardState(authenticationStep, verificationCardState);
+		VerificationCardStateValidator.validateVerificationCardState(authenticationStep, verificationCardState);
 
 		// Check that the ballot box is still opened.
 		validateBallotBoxTime(authenticationStep, credentialId);

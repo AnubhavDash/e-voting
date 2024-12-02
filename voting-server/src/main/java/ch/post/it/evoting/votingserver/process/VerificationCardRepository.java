@@ -28,7 +28,7 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 			+ "vcst.stateDate) "
 			+ "from VerificationCardStateEntity vcst "
 			+ "join VerificationCardEntity vc on vcst.verificationCardId = vc.verificationCardId "
-			+ "where vc.verificationCardSetEntity.electionEventEntity.electionEventId like ?1% and vcst.state <> ch.post.it.evoting.votingserver.process.VerificationCardState.INITIAL")
+			+ "where vc.verificationCardSetEntity.electionEventEntity.electionEventId like ?1% and vcst.state <> ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState.INITIAL")
 	List<UsedVotingCardDTO> findAllUsedByElectionEventId(final String electionEventId);
 
 	Optional<VerificationCardEntity> findByCredentialId(final String credentialId);

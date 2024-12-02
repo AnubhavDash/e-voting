@@ -6,18 +6,11 @@ package ch.post.it.evoting.votingserver.process;
 import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
 
-public enum VerificationCardState {
-
-	INITIAL,
-	SENT,
-	CONFIRMING,
-	CONFIRMED,
-	BLOCKED,
-	AUTHENTICATION_ATTEMPTS_EXCEEDED,
-	CONFIRMATION_ATTEMPTS_EXCEEDED;
+public class VerificationCardStateValidator {
 
 	private static final String ERROR_TEMPLATE = "The verification card state is not coherent with the current step. [step: %s, verificationCardState: %s]";
 
@@ -26,10 +19,6 @@ public enum VerificationCardState {
 			VerificationCardState.SENT,
 			VerificationCardState.CONFIRMING,
 			VerificationCardState.CONFIRMED);
-
-	public boolean isInactive() {
-		return BLOCKED.equals(this) || AUTHENTICATION_ATTEMPTS_EXCEEDED.equals(this) || CONFIRMATION_ATTEMPTS_EXCEEDED.equals(this);
-	}
 
 	public static void validateVerificationCardState(final AuthenticationStep authenticationStep, final VerificationCardState verificationCardState) {
 		// Prepare error message in case of error.
@@ -59,5 +48,4 @@ public enum VerificationCardState {
 		}
 		}
 	}
-
 }

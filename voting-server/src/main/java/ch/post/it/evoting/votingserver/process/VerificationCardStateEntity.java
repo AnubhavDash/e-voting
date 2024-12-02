@@ -16,6 +16,7 @@ import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.converters.ImmutableListConverter;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_STATE")

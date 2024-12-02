@@ -10,6 +10,7 @@ import static com.google.common.base.Preconditions.checkState;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 
 @Service
 public class VerificationCardStateService {
