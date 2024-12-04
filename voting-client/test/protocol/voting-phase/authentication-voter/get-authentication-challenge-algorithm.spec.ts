@@ -165,7 +165,7 @@ describe("Get authentication challenge", function (): void {
 
 		test("non digit", async function (): Promise<void> {
 			const nonCompliantExtendedAuthenticationFactor: string = "a106";
-			const expectedErrorMessage: string = "The given string does not comply with the required format. [string: a106, format: ^(\\d{4})(\\d{4})?$].";
+			const expectedErrorMessage: string = "The extended authentication factor must be a digit of correct size.";
 
 			await getAuthenticationChallenge(
 				{
@@ -183,7 +183,7 @@ describe("Get authentication challenge", function (): void {
 
 		test("incorrect size", async function (): Promise<void> {
 			const nonCompliantExtendedAuthenticationFactor: string = "010644";
-			const expectedErrorMessage: string = "The given string does not comply with the required format. [string: 010644, format: ^(\\d{4})(\\d{4})?$].";
+			const expectedErrorMessage: string = `Unsupported extended authentication factor length provided. [length: ${nonCompliantExtendedAuthenticationFactor.length}]`;
 
 			await getAuthenticationChallenge(
 				{
@@ -194,7 +194,7 @@ describe("Get authentication challenge", function (): void {
 				startVotingKey,
 				nonCompliantExtendedAuthenticationFactor
 			).catch(error => {
-				expect(error).toBeInstanceOf(FailedValidationError);
+				expect(error).toBeInstanceOf(IllegalArgumentError);
 				expect(error.message).toEqual(expectedErrorMessage);
 			});
 		});

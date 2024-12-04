@@ -6,7 +6,7 @@ import {ElectionTexts, VoteTexts} from "./electoral-model";
 import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
 
 /**
- * @property {string} votingCardState - the voting card state.
+ * @property {VerificationCardState} verificationCardState - the verification card state.
  * @property {VoteTexts[]} [votesTexts] - the votes texts for the voter.
  * @property {ElectionTexts[]} [electionsTexts] - the elections texts for the voter.
  * @property {string} [writeInAlphabet] - the write-in alphabet.
@@ -14,7 +14,7 @@ import {ShortChoiceReturnCode} from "./short-choice-return-code.types";
  * @property {string} [voteCastReturnCode] - the short vote cast return code.
  */
 export interface AuthenticateVoterResponse {
-	votingCardState: string;
+	verificationCardState: VerificationCardState;
 	votesTexts?: VoteTexts[];
 	electionsTexts?: ElectionTexts[];
 	writeInAlphabet?: string;
@@ -124,17 +124,23 @@ export interface PrimesMappingTableRaw {
 }
 
 /**
- * @property {string} verificationCardState - the verification card state.
+ * @property {VerificationCardState} verificationCardState - the verification card state.
+ * @property {VoterMaterial} voterMaterial - the voter material.
  * @property {VoterAuthenticationData} voterAuthenticationData - the voter context ids.
  * @property {VerificationCardKeystore} verificationCardKeystore - the verification card keystore.
  * @property {VotingClientPublicKeys} votingClientPublicKeys - contains the public keys.
- * @property {VoterMaterial} voterMaterial - the voter material.
  */
 export interface AuthenticateVoterResponsePayload {
-	verificationCardState: string;
+	verificationCardState: VerificationCardState;
+	voterMaterial: VoterMaterial;
 	voterAuthenticationData: VoterAuthenticationData;
 	verificationCardKeystore: VerificationCardKeystore;
 	votingClientPublicKeys: VotingClientPublicKeys;
-	voterMaterial: VoterMaterial;
 	primesMappingTable: PrimesMappingTableRaw;
+}
+
+export enum VerificationCardState {
+	INITIAL = 'INITIAL',
+	SENT = 'SENT',
+	CONFIRMED = 'CONFIRMED',
 }

@@ -11,7 +11,12 @@ import {parsePrimitivesParams} from "../domain/primitives-params-parser";
 import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallengeOutput} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
-import {AuthenticateVoterRequestPayload, AuthenticateVoterResponse, AuthenticateVoterResponsePayload} from "../domain/authenticate-voter.types";
+import {
+	AuthenticateVoterRequestPayload,
+	AuthenticateVoterResponse,
+	AuthenticateVoterResponsePayload,
+	VerificationCardState
+} from "../domain/authenticate-voter.types";
 import {validateSVK} from "../domain/validations/start-voting-key-validation";
 import {validateIdentificationAndConvert} from "../domain/validations/extended-authentication-factor-validation";
 import {validateUUID} from "../domain/validations/validations";
@@ -20,6 +25,7 @@ import {validateVoteTexts} from "../domain/validations/vote-texts-validation";
 import {validateElectionTexts} from "../domain/validations/election-texts-validation";
 import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {validateAuthenticateVoterResponsePayload} from "../domain/validations/authenticate-voter-response-validation";
 import {serializeImmutableBigInteger} from "../domain/primitives-serializer";
 
 export class AuthenticateVoterProcess {
@@ -78,15 +84,17 @@ export class AuthenticateVoterProcess {
 		const authenticateVoterRequestPayload: AuthenticateVoterRequestPayload = this.prepareAuthenticateVoterRequestPayload(electionEventId, authenticationChallengeOutput);
 		const authenticateVoterResponsePayload: AuthenticateVoterResponsePayload = await this.votingServerService.authenticateVoter(authenticateVoterRequestPayload);
 
+		validateAuthenticateVoterResponsePayload(authenticateVoterResponsePayload);
+
 		// If the verification card is already CONFIRMED (happens in a re-login), there is nothing left to calculate.
-		const verificationCardState: string = authenticateVoterResponsePayload.verificationCardState;
+		const verificationCardState: VerificationCardState = authenticateVoterResponsePayload.verificationCardState;
 
 		// Prepare the response
 		const authenticateVoterResponse: AuthenticateVoterResponse = {
-			votingCardState: verificationCardState
+			verificationCardState: verificationCardState
 		};
 
-		if (verificationCardState === "INITIAL" || verificationCardState === "SENT") {
+		if (verificationCardState === VerificationCardState.INITIAL || verificationCardState === VerificationCardState.SENT) {
 			authenticateVoterResponsePayload.voterMaterial.votesTexts?.forEach(voteTexts => validateVoteTexts(voteTexts));
 			authenticateVoterResponsePayload.voterMaterial.electionsTexts?.forEach(electionTexts => validateElectionTexts(electionTexts));
 
@@ -121,14 +129,14 @@ export class AuthenticateVoterProcess {
 			authenticateVoterResponse.writeInAlphabet = LATIN_ALPHABET.join("");
 
 			// In the SENT state, we also have the Choice Return Codes to return.
-			if (verificationCardState === "SENT") {
+			if (verificationCardState === VerificationCardState.SENT) {
 				authenticateVoterResponse.shortChoiceReturnCodes = getShortChoiceReturnCodes(primitivesParams.primesMappingTable,
 					ImmutableArray.from(authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes));
 			}
 		}
 
 		// In the CONFIRMED state, we do not need to perform getKey algorithm. Only the Cast Return Code is needed.
-		if (verificationCardState === "CONFIRMED") {
+		if (verificationCardState === VerificationCardState.CONFIRMED) {
 			authenticateVoterResponse.voteCastReturnCode = authenticateVoterResponsePayload.voterMaterial.shortVoteCastReturnCode;
 		}
 

@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {RandomInt} from '@vp/util-testing';
-import {AuthenticateVoterResponse, BackendError, ErrorStatus, ShortChoiceReturnCode, Voter, VoterPortalConfig, VotingCardState} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendError, ErrorStatus, ShortChoiceReturnCode, VerificationCardState, Voter, VoterPortalConfig, VotingCardState} from '@vp/util-types';
 import {firstValueFrom, of} from 'rxjs';
 import {delay, map} from 'rxjs/operators';
 import {BackendService} from '@vp/data-access';
@@ -88,7 +88,7 @@ class MockOvBackendService implements BackendService {
 	): Promise<AuthenticateVoterResponse> {
 		if (voter.startVotingKey.startsWith('s')) {
 			const verifyResponse$ = of({
-				votingCardState: VotingCardState.Sent,
+				verificationCardState: VerificationCardState.SENT,
 				votesTexts: this.texts.votesTexts,
 				electionsTexts: this.texts.electionsTexts,
 				writeInAlphabet: this.writeInAlphabet,
@@ -100,7 +100,7 @@ class MockOvBackendService implements BackendService {
 
 		if (voter.startVotingKey.startsWith('c')) {
 			const confirmResponse$ = of({
-				votingCardState: VotingCardState.Confirmed,
+				verificationCardState: VerificationCardState.CONFIRMED,
 				voteCastReturnCode: generateId(8),
 			}).pipe(delay(500));
 
@@ -108,7 +108,7 @@ class MockOvBackendService implements BackendService {
 		}
 
 		const chooseResponse$ = of({
-			votingCardState: VotingCardState.Initial,
+			verificationCardState: VerificationCardState.INITIAL,
 			votesTexts: this.texts.votesTexts,
 			electionsTexts: this.texts.electionsTexts,
 			writeInAlphabet: this.writeInAlphabet,

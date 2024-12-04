@@ -14,6 +14,7 @@ import {serializeGqGroup, serializeGroupElement, serializeImmutableBigInteger} f
 import {ConfirmVoteRequestPayload, ConfirmVoteResponse, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
 import {VoterAuthenticationData} from "../domain/authenticate-voter.types";
 import {PrimitivesParams} from "../domain/primitives-params.types";
+import {validateConfirmVoteResponsePayload} from "../domain/validations/confirm-vote-validation";
 
 export class ConfirmVoteProcess {
 
@@ -71,6 +72,8 @@ export class ConfirmVoteProcess {
 		// Prepare and post payload to the Voting Server
 		const confirmVoteRequestPayload: ConfirmVoteRequestPayload = this.prepareConfirmVoteRequestPayload(voterAuthenticationData, authenticationChallengeOutput, confirmationKey, primitivesParams);
 		const confirmVoteResponsePayload: ConfirmVoteResponsePayload = await this.votingServerService.confirmVote(confirmVoteRequestPayload);
+
+		validateConfirmVoteResponsePayload(confirmVoteResponsePayload);
 
 		return {
 			voteCastReturnCode: confirmVoteResponsePayload.shortVoteCastReturnCode

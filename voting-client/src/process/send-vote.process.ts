@@ -25,6 +25,7 @@ import {getSelectedActualVotingOptions} from "../domain/election/selected-actual
 import {PrimesMappingTable} from "../domain/election/primes-mapping-table";
 import {getSelectedWriteIns} from "../domain/election/selected-write-ins-builder";
 import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-builder";
+import {validateSendVoteResponsePayload} from "../domain/validations/send-vote-validation";
 
 export class SendVoteProcess {
 	private sessionService: SessionService;
@@ -88,6 +89,8 @@ export class SendVoteProcess {
 		// Prepare and post payload to the Voting Server
 		const sendVoteRequestPayload: SendVoteRequestPayload = this.prepareSendVoteRequestPayload(createVoteOutput, authenticationChallengeOutput);
 		const sendVoteResponsePayload: SendVoteResponsePayload = await this.votingServerService.sendVote(sendVoteRequestPayload);
+
+		validateSendVoteResponsePayload(sendVoteResponsePayload);
 
 		return {
 			shortChoiceReturnCodes: getShortChoiceReturnCodes(primesMappingTable, ImmutableArray.from(sendVoteResponsePayload.shortChoiceReturnCodes))

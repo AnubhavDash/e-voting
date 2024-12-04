@@ -6,7 +6,7 @@ import {provideMockActions} from '@ngrx/effects/testing';
 import {Action} from '@ngrx/store';
 import {provideMockStore} from '@ngrx/store/testing';
 import {BackendService} from '@vp/data-access';
-import {AuthenticateVoterResponse, BackendError, ExtendedFactor, Voter, VoterPortalConfig, VotingCardState,} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendError, ExtendedFactor, VerificationCardState, Voter, VoterPortalConfig,} from '@vp/util-types';
 import {cold, hot} from 'jasmine-marbles';
 import {Observable} from 'rxjs';
 import {StartVotingActions} from '@vp/ui-state';
@@ -69,7 +69,7 @@ describe('SharedStateEffects', () => {
 
 		it('should load the texts when the voting card is in its initial state', () => {
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
-				votingCardState: VotingCardState.Initial,
+				verificationCardState: VerificationCardState.INITIAL,
 				votesTexts: [],
 				electionsTexts: [],
 				writeInAlphabet: '',
@@ -92,7 +92,7 @@ describe('SharedStateEffects', () => {
 				shortChoiceReturnCode: 'mockChoiceReturnCode'
 			}];
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
-				votingCardState: VotingCardState.Sent,
+				verificationCardState: VerificationCardState.SENT,
 				votesTexts: [],
 				electionsTexts: [],
 				writeInAlphabet: '',
@@ -118,7 +118,7 @@ describe('SharedStateEffects', () => {
 		it('should load the vote cast return code when the vote is confirmed', () => {
 			const mockVoteCastReturnCode = 'mockVoteCastReturnCode';
 			const mockAuthenticateVoterResponse: AuthenticateVoterResponse = {
-				votingCardState: VotingCardState.Confirmed,
+				verificationCardState: VerificationCardState.CONFIRMED,
 				voteCastReturnCode: mockVoteCastReturnCode,
 			};
 

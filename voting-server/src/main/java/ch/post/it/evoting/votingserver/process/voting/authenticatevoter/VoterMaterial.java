@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.authenticatevoter;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -36,7 +38,14 @@ public record VoterMaterial(ImmutableList<VoteTexts> votesTexts, ImmutableList<E
 	 */
 	public VoterMaterial {
 		if (shortChoiceReturnCodes != null) {
-			checkArgument(!shortChoiceReturnCodes.isEmpty(), "The list of short Choice Return Codes can not be empty.");
+			checkArgument(!shortChoiceReturnCodes.isEmpty(), "There must be at least one short Choice Return Code.");
+			checkArgument(shortChoiceReturnCodes.stream().parallel()
+							.allMatch(shortChoiceReturnCode -> shortChoiceReturnCode.matches("^[0-9]{" + SHORT_CHOICE_RETURN_CODE_LENGTH + "}$")),
+					"The short Choice Return Codes must be only digits and have a length of " + SHORT_CHOICE_RETURN_CODE_LENGTH);
+		}
+		if (shortVoteCastReturnCode != null) {
+			checkArgument(shortVoteCastReturnCode.matches("^[0-9]{" + SHORT_VOTE_CAST_RETURN_CODE_LENGTH + "}$"),
+					"The short Vote Cast Return Code must be only digits and have a length of " + SHORT_VOTE_CAST_RETURN_CODE_LENGTH);
 		}
 	}
 

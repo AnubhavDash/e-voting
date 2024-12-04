@@ -12,7 +12,6 @@ import {
 	validateActualVotingOptions,
 	validateBallotCastingKey,
 	validateBase64String,
-	validateExtendedAuthenticationFactor,
 	validateNonBlankUCS,
 	validateSemanticInformation,
 	validateUUID,
@@ -48,24 +47,6 @@ describe('Validations methods', function (): void {
 
 		test('with valid argument should validate and return a base64 string', function (): void {
 			expect(() => validateBase64String(authenticateVoterResponseJson.verificationCardKeystore.verificationCardKeystore)).not.toThrow();
-		});
-	});
-
-
-	describe('validateExtendedAuthenticationFactor', function (): void {
-		test('with null argument should throw a NullPointerError', function (): void {
-			expect(() => validateExtendedAuthenticationFactor(null)).toThrow(new NullPointerError());
-		});
-
-		test('with argument not in alphabet should throw a FailedValidationError', function (): void {
-			expect(() => validateExtendedAuthenticationFactor("040494")).toThrow(FailedValidationError);
-		});
-
-		test('with valid extended authentication factor should validate and return', function (): void {
-			const shortFactor = '1994';
-			expect(validateExtendedAuthenticationFactor(shortFactor)).toBe(shortFactor);
-			const longFactor = '04041994';
-			expect(validateExtendedAuthenticationFactor(longFactor)).toBe(longFactor);
 		});
 	});
 

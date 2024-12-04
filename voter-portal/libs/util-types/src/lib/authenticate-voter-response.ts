@@ -30,11 +30,11 @@ export interface AuthenticateVoterResponseForCastVote
 }
 
 interface AuthenticateVoterResponseBase {
-	votingCardState: VotingCardState;
+	verificationCardState: VerificationCardState;
 }
 
-export enum VotingCardState {
-	Initial = 'INITIAL',
-	Sent = 'SENT',
-	Confirmed = 'CONFIRMED',
+export enum VerificationCardState {
+	INITIAL = 'INITIAL',
+	SENT = 'SENT',
+	CONFIRMED = 'CONFIRMED',
 }

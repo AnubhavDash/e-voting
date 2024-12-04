@@ -12,7 +12,7 @@ import {
 	AuthenticateVoterResponseForUnsentVote,
 	BackendError,
 	SharedState,
-	VotingCardState,
+	VerificationCardState,
 } from '@vp/util-types';
 import {from, merge, of} from 'rxjs';
 import {catchError, exhaustMap, filter, map, share} from 'rxjs/operators';
@@ -68,7 +68,7 @@ export class SharedStateEffects {
 
 		const textsLoaded$ = authenticateVoter$.pipe(
 			filter((response): response is AuthenticateVoterResponseForUnsentVote => {
-				return response.votingCardState === VotingCardState.Initial;
+				return response.verificationCardState === VerificationCardState.INITIAL;
 			}),
 			map(({votesTexts, electionsTexts, writeInAlphabet}) => {
 				return StartVotingActions.textsLoaded({
@@ -81,7 +81,7 @@ export class SharedStateEffects {
 
 		const shortChoiceReturnCodesLoaded$ = authenticateVoter$.pipe(
 			filter((response): response is AuthenticateVoterResponseForSentVote => {
-				return response.votingCardState === VotingCardState.Sent;
+				return response.verificationCardState === VerificationCardState.SENT;
 			}),
 			map(({shortChoiceReturnCodes, votesTexts, electionsTexts, writeInAlphabet}) => {
 				return StartVotingActions.shortChoiceReturnCodesLoaded({
@@ -95,7 +95,7 @@ export class SharedStateEffects {
 
 		const voteCastReturnCodeLoaded$ = authenticateVoter$.pipe(
 			filter((response): response is AuthenticateVoterResponseForCastVote => {
-				return response.votingCardState === VotingCardState.Confirmed;
+				return response.verificationCardState === VerificationCardState.CONFIRMED;
 			}),
 			map(({voteCastReturnCode}) => {
 				return StartVotingActions.voteCastReturnCodeLoaded({

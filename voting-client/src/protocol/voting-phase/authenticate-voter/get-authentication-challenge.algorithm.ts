@@ -15,8 +15,9 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
 import {deriveBaseAuthenticationChallenge} from "../../voter-authentication/derive-base-authentication-challenge.algorithm";
 import {integerToByteArray, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {AuthenticationChallengeContext, AuthenticationChallengeOutput} from "./get-authentication-challenge.types";
-import {validateExtendedAuthenticationFactor, validateUUID} from "../../../domain/validations/validations";
+import {validateUUID} from "../../../domain/validations/validations";
 import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
+import {validateEA} from "../../../domain/validations/extended-authentication-factor-validation";
 
 const AUTHENTICATION_STEPS: string[] = ["authenticateVoter", "sendVote", "confirmVote"];
 const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.ONE.shiftLeft(256);
@@ -47,7 +48,7 @@ export async function getAuthenticationChallenge(
 	const authStep: string = checkNotNull(authenticationStep);
 	checkArgument(AUTHENTICATION_STEPS.includes(authStep), "The authentication step must be one of the valid values.");
 	const SVK_id: string = validateSVK(startVotingKey);
-	const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
+	const EA_id: string = validateEA(extendedAuthenticationFactor, l_EA);
 
 	const hashService: HashService = new HashService();
 	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);

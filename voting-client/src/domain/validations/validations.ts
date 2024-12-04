@@ -55,17 +55,6 @@ export function validateBase64String(toValidate: string): string {
 }
 
 /**
- * Validates the extended authentication factor. Must be non-null.
- *
- * @param {string} toValidate - the extended authentication factor.
- * @returns {string} - the validated extended authentication factor.
- */
-export function validateExtendedAuthenticationFactor(toValidate: string): string {
-	checkNotNull(toValidate);
-	return validateInAlphabet(toValidate, "^(\\d{4})(\\d{4})?$");
-}
-
-/**
  * Validates all actual voting options are a valid xml xs:token.
  * @param {ImmutableArray<string>} actualVotingOptions - the list of actual voting options. Must be non-null.
  *
