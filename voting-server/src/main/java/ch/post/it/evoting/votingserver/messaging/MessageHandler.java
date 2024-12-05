@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -37,6 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 @Component
 public class MessageHandler {
@@ -47,6 +49,7 @@ public class MessageHandler {
 	private final InProgressMessageService inProgressMessageService;
 	private final EntityManager entityManager;
 	private final MessageHandler self;
+	private final ContextHolder contextHolder;
 	private final JmsTemplate mutlicastJmsTemplate;
 	private final Serializer serializer;
 
@@ -59,13 +62,15 @@ public class MessageHandler {
 			final InProgressMessageService inProgressMessageService,
 			final EntityManager entityManager,
 			@Lazy
-			final MessageHandler messageHandler) {
+			final MessageHandler messageHandler,
+			final ContextHolder contextHolder) {
 		this.mutlicastJmsTemplate = multicastJmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
 		this.inProgressMessageService = inProgressMessageService;
 		this.entityManager = entityManager;
 		this.self = messageHandler;
+		this.contextHolder = contextHolder;
 	}
 
 	public String generateCorrelationId() {
@@ -141,6 +146,7 @@ public class MessageHandler {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
 			jmsMessage.setStringProperty(HDR_DUPLICATE_DETECTION_ID.toString(), UUID.randomUUID().toString());
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			// Mixing case.
 			if (!configuration.broadcastRequest()) {
 				jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, String.valueOf(nodes.iterator().next()));
@@ -153,23 +159,29 @@ public class MessageHandler {
 
 	@JmsListener(destination = VOTING_SERVER_ADDRESS, containerFactory = "customFactory")
 	public <T, U> void onMessage(final Message message) throws JMSException {
-		checkNotNull(message);
-		final String messageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
-		final String correlationId = checkNotNull(message.getJMSCorrelationID());
+		try {
+			checkNotNull(message);
+			contextHolder.setTenantId(checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
+			final String messageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
-		LOGGER.info("Received new response. [messageType: {}, correlationId: {}]", messageType, correlationId);
+			LOGGER.info("Received new response. [messageType: {}, correlationId: {}]", messageType, correlationId);
 
-		final ImmutableByteArray messageBody = new ImmutableByteArray(message.getBody(byte[].class));
+			final ImmutableByteArray messageBody = new ImmutableByteArray(message.getBody(byte[].class));
 
-		@SuppressWarnings("unchecked")
-		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
+			@SuppressWarnings("unchecked")
+			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
 
-		final U payload = configuration.responseDeserializer().apply(messageBody);
-		final int nodeId = configuration.nodeIdExtractor().apply(payload);
-		final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
-		final boolean aggregateResults = configuration.aggregateResponseResults();
+			final U payload = configuration.responseDeserializer().apply(messageBody);
+			final int nodeId = configuration.nodeIdExtractor().apply(payload);
+			final BiConsumer<String, ImmutableList<U>> responseHandler = configuration.ResponseHandler();
+			final boolean aggregateResults = configuration.aggregateResponseResults();
 
-		self.processMessage(aggregateResults, correlationId, nodeId, messageBody, messageType, responseHandler, payload);
+			self.processMessage(aggregateResults, correlationId, nodeId, messageBody, messageType, responseHandler, payload);
+		}
+		finally {
+			contextHolder.clear();
+		}
 	}
 
 	@Transactional

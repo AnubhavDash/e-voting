@@ -24,7 +24,6 @@
 		<module>tools/xml-signature</module>
 		<module>tools/file-cryptor</module>
 		<module>tools/dispute-resolver</module>
-		<module>database</module>
 		<module>architecture-rules</module>
 	</modules>
 

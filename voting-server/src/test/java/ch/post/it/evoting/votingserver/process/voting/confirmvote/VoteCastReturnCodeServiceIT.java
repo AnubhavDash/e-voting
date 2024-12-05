@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process.voting.confirmvote;
 
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -133,6 +134,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 		// Call the service in a separate thread and wait for the results.
 		executorService.execute(() -> {
+			contextHolder.setTenantId(TEST_TENANT_ID);
 			voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, votingServerConfirmPayload.getConfirmationKey().element()).get();
 			serviceCountDownLatch.countDown();
 		});
@@ -161,6 +163,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
+			contextHolder.setTenantId(TEST_TENANT_ID);
 			final ResponseCompletionCompletableFuture<String> retrieveShortVoteCastCodeFuture = voteCastReturnCodeService.retrieveShortVoteCastCode(
 					contextIds, confirmationKeyElement);
 			assertThrows(ConfirmationKeyInvalidException.class, retrieveShortVoteCastCodeFuture::get);

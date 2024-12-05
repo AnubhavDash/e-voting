@@ -37,6 +37,9 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
+
 /**
  * Consumes the messages for saving the Setup Component public keys.
  */
@@ -84,9 +87,9 @@ public class SetupComponentPublicKeysProcessor {
 
 		// Verify number of saved verification cards.
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
-		verificationCardSetService.findAllByElectionEventId(electionEventId).stream()
-				.parallel()
-				.forEach(verificationCardSetEntity -> {
+		Flux.fromIterable(verificationCardSetService.findAllByElectionEventId(electionEventId))
+				.publishOn(Schedulers.boundedElastic())
+				.doOnNext(verificationCardSetEntity -> {
 					final String verificationCardSetId = verificationCardSetEntity.getVerificationCardSetId();
 					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId);
 					final int numberOfEligibleVoters = ballotBoxEntity.getNumberOfEligibleVoters();
@@ -97,7 +100,9 @@ public class SetupComponentPublicKeysProcessor {
 							"The number of eligible voters should be equal to the number of verification cards saved for the given election event and verification card set id. "
 									+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfEligibleVoters: %s, savedNumberOfVerificationCards: %s]",
 							electionEventId, nodeId, verificationCardSetId, numberOfEligibleVoters, savedNumberOfVerificationCards);
-				});
+				})
+				.then()
+				.block();
 
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 

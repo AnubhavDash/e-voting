@@ -7,11 +7,15 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
+import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -44,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -51,10 +56,14 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 
-@WebFluxTest(SetupComponentPublicKeysController.class)
+@WebFluxTest(value = SetupComponentPublicKeysController.class)
 class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
@@ -76,12 +85,21 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 	@MockBean
 	private IdempotenceService<IdempotenceContext> idempotenceService;
 
+	@MockBean
+	private ContextHolder contextHolder;
+
+	@MockBean
+	private TenantLookupService tenantLookupService;
+
 	@BeforeEach
 	void setup() {
 		reset(setupComponentPublicKeysService, signatureKeystore, idempotenceService);
 
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		setupComponentPublicKeysPayload = createSetupComponentPublicKeysPayload();
+
+		when(tenantLookupService.lookupTenantFromElectionEventId(electionEventId))
+				.thenReturn(Optional.of(new Tenant(TenantConstants.TEST_TENANT_ID, mock(DataSource.class), mock(KeystoreRepository.class))));
 	}
 
 	@Test

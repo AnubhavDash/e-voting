@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -20,7 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 
+import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
@@ -35,10 +38,12 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 @SpringBootTest
 @ActiveProfiles("test")
 @DisplayName("BallotBoxService")
+@ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 class BallotBoxServiceIT {
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
@@ -54,6 +59,9 @@ class BallotBoxServiceIT {
 
 	@Autowired
 	private VerificationCardSetService verificationCardSetService;
+
+	@Autowired
+	private ContextHolder contextHolder;
 
 	// This test does not need keystore functionality
 	@MockBean
@@ -76,6 +84,7 @@ class BallotBoxServiceIT {
 
 	@BeforeEach
 	void setup() {
+		contextHolder.setTenantId(TEST_TENANT_ID);
 		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);

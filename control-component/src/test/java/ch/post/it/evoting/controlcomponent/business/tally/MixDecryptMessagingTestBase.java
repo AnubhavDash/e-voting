@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.io.IOException;
@@ -59,6 +60,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHa
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
@@ -105,7 +107,11 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 			@Autowired
 			final MixnetInitialCiphertextsService mixnetInitialCiphertextsService,
 			@Autowired
-			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm) {
+			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm,
+			@Autowired
+			final ContextHolder contextHolder) {
+
+		contextHolder.setTenantId(TEST_TENANT_ID);
 
 		// Save election event.
 		final String electionEventId = electionEventContext.electionEventId();

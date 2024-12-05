@@ -11,12 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.math.BigInteger;
 import java.time.Instant;
+import java.util.Optional;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,9 +42,14 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
+import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
@@ -50,7 +59,7 @@ import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChalle
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
-@WebFluxTest(ConfirmVoteController.class)
+@WebFluxTest(value = ConfirmVoteController.class)
 class ConfirmVoteControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
@@ -77,6 +86,12 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 	@MockBean
 	private VoteCastReturnCodeService voteCastReturnCodeService;
 
+	@MockBean
+	private ContextHolder contextHolder;
+
+	@MockBean
+	private TenantLookupService tenantLookupService;
+
 	@BeforeEach
 	void setup() {
 		reset(identifierValidationService, verifyAuthenticationChallengeService, voteCastReturnCodeService);
@@ -88,6 +103,9 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		confirmVotePayload = confirmVotePayload();
+
+		when(tenantLookupService.lookupTenantFromElectionEventId(electionEventId))
+				.thenReturn(Optional.of(new Tenant(TenantConstants.TEST_TENANT_ID, mock(DataSource.class), mock(KeystoreRepository.class))));
 	}
 
 	@Test

@@ -8,6 +8,7 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -91,6 +92,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
 			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
 
@@ -109,6 +111,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
 			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
 		final Message firstResponseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
@@ -118,6 +121,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
 			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
 		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
@@ -139,6 +143,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
 			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
 		LOGGER.info("waiting for response");
@@ -153,6 +158,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
 			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
 		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_ADDRESS);
@@ -185,6 +191,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 			jmsMessage.setJMSCorrelationID(correlationId);
 			jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
 			jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+			jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 			return jmsMessage;
 		});
 

@@ -3,7 +3,7 @@
 #
 spring:
   flyway:
-    locations: filesystem:src/test/resources/db/migration/
+    enabled: true
 
   # HikariCP
   datasource:
@@ -37,3 +37,14 @@ direct:
       location: NA
       password:
         location: NA
+
+multitenancy:
+  tenants:
+    test:
+      datasource:
+        url: ${SPRING_DATASOURCE_URL}
+        username: ${SPRING_DATASOURCE_USERNAME}
+        password: ${SPRING_DATASOURCE_PASSWORD}
+      direct-trust:
+        keystore-location: ${DIRECT_TRUST_KEYSTORE_LOCATION}
+        password-location: ${DIRECT_TRUST_KEYSTORE_PASSWORD_LOCATION}

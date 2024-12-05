@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.disputeresolver;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.security.SignatureException;
@@ -23,6 +24,7 @@ import ch.post.it.evoting.domain.tally.disputeresolver.ExtractedBallotBoxes;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 /**
  * Endpoint used only for the dispute resolution process under exceptional circumstances. Not accessible under normal operation.
@@ -36,36 +38,48 @@ public class DisputeResolverController {
 	private final int nodeId;
 	private final DisputeResolverService disputeResolverService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ContextHolder contextHolder;
 
 	public DisputeResolverController(
 			@Value("${nodeID}")
 			final int nodeId,
 			final DisputeResolverService disputeResolverService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ContextHolder contextHolder) {
 		this.nodeId = nodeId;
 		this.disputeResolverService = disputeResolverService;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.contextHolder = contextHolder;
 	}
 
-	@GetMapping("electionEvents/{electionEventId}/extractBallotBoxes")
+	@GetMapping("tenants/{tenantId}/electionEvents/{electionEventId}/extractBallotBoxes")
 	public void extractBallotBoxes(
 			@PathVariable
+			final String tenantId,
+			@PathVariable
 			final String electionEventId) {
-
+		validateTenantId(tenantId);
 		validateUUID(electionEventId);
 
-		final ExtractedBallotBoxes extractedBallotBoxes = disputeResolverService.extract(electionEventId);
-		LOGGER.info("Extracted ballot boxes. [electionEventId: {}]", electionEventId);
+		try {
+			contextHolder.setTenantId(tenantId);
 
-		final ControlComponentExtractedBallotBoxesPayload controlComponentExtractedBallotBoxesPayload = new ControlComponentExtractedBallotBoxesPayload(
-				nodeId, extractedBallotBoxes);
+			final ExtractedBallotBoxes extractedBallotBoxes = disputeResolverService.extract(electionEventId);
+			LOGGER.info("Extracted ballot boxes. [electionEventId: {}]", electionEventId);
 
-		final CryptoPrimitivesSignature cryptoPrimitivesSignature = generateSignature(electionEventId, controlComponentExtractedBallotBoxesPayload);
-		controlComponentExtractedBallotBoxesPayload.setSignature(cryptoPrimitivesSignature);
-		LOGGER.debug("Generated ballot boxes payload signature. [electionEventId: {}]", electionEventId);
+			final ControlComponentExtractedBallotBoxesPayload controlComponentExtractedBallotBoxesPayload = new ControlComponentExtractedBallotBoxesPayload(
+					nodeId, extractedBallotBoxes);
 
-		disputeResolverService.writeBallotBoxesPayload(controlComponentExtractedBallotBoxesPayload);
-		LOGGER.info("Wrote ballot boxes payload to file. [electionEventId: {}]", electionEventId);
+			final CryptoPrimitivesSignature cryptoPrimitivesSignature = generateSignature(electionEventId,
+					controlComponentExtractedBallotBoxesPayload);
+			controlComponentExtractedBallotBoxesPayload.setSignature(cryptoPrimitivesSignature);
+			LOGGER.debug("Generated ballot boxes payload signature. [electionEventId: {}]", electionEventId);
+
+			disputeResolverService.writeBallotBoxesPayload(controlComponentExtractedBallotBoxesPayload);
+			LOGGER.info("Wrote ballot boxes payload to file. [electionEventId: {}]", electionEventId);
+		} finally {
+			contextHolder.clear();
+		}
 	}
 
 	private CryptoPrimitivesSignature generateSignature(final String electionEventId,

@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.process.tally.mixonline;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.votingserver.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
@@ -63,6 +64,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.TestDatabaseCleanUpService;
@@ -294,6 +296,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 				jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, responsePayload, jmsMessage -> {
 					jmsMessage.setJMSCorrelationID(correlationId);
 					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, MixDecryptOnlineResponsePayload.class.getName());
+					jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 					return jmsMessage;
 				});
 				LOGGER.debug("Response sent. [correlationId: {}]", correlationId);

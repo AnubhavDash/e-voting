@@ -24,6 +24,9 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
+
 @Service
 public class ElectionEventContextService {
 
@@ -79,10 +82,11 @@ public class ElectionEventContextService {
 		validateUUID(electionEventId);
 
 		final ElectionContextEntity electionContextEntity = getElectionContextEntity(electionEventId);
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = verificationCardSetService.findAllByElectionEventId(
-						electionEventId)
-				.stream()
-				.parallel()
+
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = Flux.fromIterable(
+						verificationCardSetService.findAllByElectionEventId(
+								electionEventId))
+				.publishOn(Schedulers.boundedElastic())
 				.map(verificationCardSetEntity -> {
 					final String verificationCardSetId = verificationCardSetEntity.getVerificationCardSetId();
 					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBoxByVerificationCardSetId(verificationCardSetId);
@@ -102,7 +106,8 @@ public class ElectionEventContextService {
 							.setDomainsOfInfluence(verificationCardSetEntity.getDomainsOfInfluence())
 							.build();
 				})
-				.collect(toImmutableList());
+				.collect(toImmutableList())
+				.block();
 
 		return new ElectionEventContext(electionEventId, electionContextEntity.getElectionEventAlias(),
 				electionContextEntity.getElectionEventDescription(), verificationCardSetContexts, electionContextEntity.getStartTime(),

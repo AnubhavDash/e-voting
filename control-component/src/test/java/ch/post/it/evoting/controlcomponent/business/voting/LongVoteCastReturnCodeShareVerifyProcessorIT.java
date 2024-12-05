@@ -9,6 +9,7 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
@@ -196,6 +197,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 					jmsMessage.setJMSCorrelationID(correlationId);
 					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, controlComponenthlVCCRequestPayload.getClass().getName());
 					jmsMessage.setStringProperty(MESSAGE_HEADER_NODE_ID, "1");
+					jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 					return jmsMessage;
 				});
 

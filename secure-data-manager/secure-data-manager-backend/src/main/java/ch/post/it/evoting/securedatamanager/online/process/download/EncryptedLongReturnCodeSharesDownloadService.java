@@ -132,7 +132,7 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 
 		final RSocketDownloadClient rSocketClient = webClientFactory.createRSocketClient(RSocketDownloadClient.class);
 
-		return rSocketClient.downloadGenEncLongCodeShares(Mono.just(downloadRequestPayload))
+		return rSocketClient.downloadGenEncLongCodeShares(electionEventId, Mono.just(downloadRequestPayload))
 				.limitRate(1)
 				.parallel()
 				.runOn(Schedulers.boundedElastic())

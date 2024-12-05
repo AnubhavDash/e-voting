@@ -5,8 +5,11 @@
 server:
   port: 8025
 
-# HikariCP settings
 spring:
+  flyway:
+    enabled: false
+
+  # HikariCP settings
   datasource:
     hikari:
       minimumIdle: 5
@@ -36,14 +39,6 @@ jms:
   listener:
     concurrency: 4
 
-# App settings
-direct:
-  trust:
-    keystore:
-      location: ${DIRECT_TRUST_KEYSTORE_LOCATION}
-      password:
-        location: ${DIRECT_TRUST_KEYSTORE_PASSWORD_LOCATION}
-
 # Actuator
 management:
   endpoints:
@@ -56,6 +51,10 @@ management:
     jmx:
       exposure:
         exclude: "*"
+
+logging:
+  pattern:
+    correlation: "%clr([tenantId: %X{tenantId:---}]){faint} "
 
 heartbeat:
   cron: 0 */30 * * * *

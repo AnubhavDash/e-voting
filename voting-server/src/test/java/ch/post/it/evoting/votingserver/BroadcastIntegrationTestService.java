@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT_QUEUE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -36,7 +37,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
+import ch.post.it.evoting.domain.multitenancy.TenantConstants;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageRepository;
 import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 
@@ -60,6 +63,9 @@ public class BroadcastIntegrationTestService {
 
 	@SpyBean
 	private InProgressMessageService inProgressMessageService;
+
+	@Autowired
+	private ContextHolder contextHolder;
 
 	@PostConstruct
 	public void initialize() {
@@ -108,6 +114,7 @@ public class BroadcastIntegrationTestService {
 			jmsTemplate.convertAndSend(VOTING_SERVER_ADDRESS, payloadBytes, jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
 				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, payloadClass);
+				jmsMessage.setStringProperty(MESSAGE_HEADER_TENANT_ID, contextHolder.getTenantId());
 				return jmsMessage;
 			});
 
@@ -128,6 +135,7 @@ public class BroadcastIntegrationTestService {
 		final CompletableFuture<Boolean> future = new CompletableFuture<>();
 		try (final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1)) {
 			final ScheduledFuture<?> poller = scheduler.scheduleAtFixedRate(() -> {
+				contextHolder.setTenantId(TenantConstants.TEST_TENANT_ID);
 				final long count = StreamSupport.stream(inProgressMessageRepository.findAll().spliterator(), false)
 						.filter(ipm -> ipm.getCorrelationId().equals(correlationId))
 						.count();

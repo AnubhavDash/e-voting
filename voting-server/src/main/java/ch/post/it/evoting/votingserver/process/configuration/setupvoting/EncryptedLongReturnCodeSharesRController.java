@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
+
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryType;
@@ -11,12 +14,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.stereotype.Controller;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.setupvoting.DownloadRequestPayload;
+import ch.post.it.evoting.votingserver.multitenancy.RSocketTenantWrapper;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -30,26 +35,35 @@ public class EncryptedLongReturnCodeSharesRController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesRController.class);
 
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
+	private final RSocketTenantWrapper rSocketTenantWrapper;
 
-	public EncryptedLongReturnCodeSharesRController(final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
+	public EncryptedLongReturnCodeSharesRController(
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
+			final RSocketTenantWrapper rSocketTenantWrapper) {
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
+		this.rSocketTenantWrapper = rSocketTenantWrapper;
 	}
 
-	@MessageMapping("downloadEncLongCodeShares")
-	public Flux<ImmutableList<ImmutableByteArray>> downloadGenEncLongCodeShares(final Mono<DownloadRequestPayload> downloadRequestPayloadMono) {
-
+	@MessageMapping("electionEvents/{electionEventId}/downloadEncLongCodeShares")
+	public Flux<ImmutableList<ImmutableByteArray>> downloadGenEncLongCodeShares(
+			@DestinationVariable("electionEventId")
+			final String eeId, final Mono<DownloadRequestPayload> downloadRequestPayloadMono) {
+		validateUUID(eeId);
 		final AtomicInteger counter = new AtomicInteger(0);
 
-		return downloadRequestPayloadMono
+		return rSocketTenantWrapper.wrapWithTenantContext(downloadRequestPayloadMono
 				.flatMapMany(downloadRequestPayload ->
 						Flux.fromStream(downloadRequestPayload.chunkIds().stream()
-								.map(chunkId -> Tuples.of(downloadRequestPayload.electionEventId(), downloadRequestPayload.verificationCardSetId(),
+								.map(chunkId -> Tuples.of(downloadRequestPayload.electionEventId(),
+										downloadRequestPayload.verificationCardSetId(),
 										chunkId))))
 				.publishOn(Schedulers.boundedElastic())
 				.map(tuple -> {
 					final String electionEventId = tuple.getT1();
 					final String verificationCardSetId = tuple.getT2();
 					final int chunkId = tuple.getT3();
+
+					checkState(eeId.equals(electionEventId), "Election event id mismatch. [expected: %s, actual: %s]", eeId, electionEventId);
 
 					LOGGER.debug(
 							"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
@@ -67,7 +81,7 @@ public class EncryptedLongReturnCodeSharesRController {
 				.limitRate(1)
 				.doOnNext(i -> LOGGER.debug("Memory ({}): {} MB", counter.incrementAndGet(),
 						(Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / MEGA_BYTE))
-				.doFinally(signal -> LOGGER.debug("Maximum memory used: {} MB", getPeakMemUsage() / MEGA_BYTE));
+				.doFinally(signal -> LOGGER.debug("Maximum memory used: {} MB", getPeakMemUsage() / MEGA_BYTE)), eeId);
 	}
 
 	private static long getPeakMemUsage() {
@@ -81,5 +95,4 @@ public class EncryptedLongReturnCodeSharesRController {
 		}
 		return total;
 	}
-
 }

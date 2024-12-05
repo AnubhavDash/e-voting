@@ -13,6 +13,9 @@ spring:
   codec:
     max-in-memory-size: 10GB
 
+  flyway:
+    enabled: false
+
   # HikariCP settings
   datasource:
     hikari:
@@ -34,14 +37,6 @@ spring:
           batch_size: 1000
           batch_versioned_data: true
 
-# Direct trust
-direct:
-  trust:
-    keystore:
-      location: ${DIRECT_TRUST_KEYSTORE_LOCATION}
-      password:
-        location: ${DIRECT_TRUST_KEYSTORE_PASSWORD_LOCATION}
-
 # Actuator
 management:
   endpoints:
@@ -59,6 +54,11 @@ management:
 voting-card:
   limit:
     number: 5
+
+logging:
+  pattern:
+    correlation: "%clr([tenantId: %X{tenantId:---}]){faint} "
+
 
 heartbeat:
   cron: 0 0/30 * * * *

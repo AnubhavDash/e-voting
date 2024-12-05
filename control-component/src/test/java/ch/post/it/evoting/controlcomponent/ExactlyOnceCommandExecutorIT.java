@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,6 +28,7 @@ import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
@@ -49,6 +51,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
@@ -74,6 +77,9 @@ class ExactlyOnceCommandExecutorIT {
 	@SpyBean
 	private ExactlyOnceCommandExecutor processor;
 
+	@Autowired
+	private ContextHolder contextHolder;
+
 	private String correlationId;
 	private String contextId;
 	private String context;
@@ -87,6 +93,8 @@ class ExactlyOnceCommandExecutorIT {
 
 		contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
 		context = random.genRandomString(ID_LENGTH, base16Alphabet);
+
+		contextHolder.setTenantId(TEST_TENANT_ID);
 	}
 
 	@Test
@@ -259,7 +267,10 @@ class ExactlyOnceCommandExecutorIT {
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
-		final Runnable firstProcess = () -> processor.process(firstExactlyOnceCommand);
+		final Runnable firstProcess = () -> {
+			contextHolder.setTenantId(TEST_TENANT_ID);
+			processor.process(firstExactlyOnceCommand);
+		};
 
 		// 2. Call
 		final Callable<ImmutableByteArray> secondTask = () -> {
@@ -277,7 +288,10 @@ class ExactlyOnceCommandExecutorIT {
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
-		final Runnable secondProcess = () -> processor.process(secondExactlyOnceCommand);
+		final Runnable secondProcess = () -> {
+			contextHolder.setTenantId(TEST_TENANT_ID);
+			processor.process(secondExactlyOnceCommand);
+		};
 
 		// Execute the two process asynchronously.
 		final ExecutorService executorService = Executors.newFixedThreadPool(2);

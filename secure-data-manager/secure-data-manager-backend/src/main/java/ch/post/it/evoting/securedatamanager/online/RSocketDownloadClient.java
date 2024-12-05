@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.online;
 
+import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.rsocket.service.RSocketExchange;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -14,7 +15,7 @@ import reactor.core.publisher.Mono;
 
 public interface RSocketDownloadClient {
 
-	@RSocketExchange("downloadEncLongCodeShares")
-	Flux<ImmutableList<ImmutableByteArray>> downloadGenEncLongCodeShares(final Mono<DownloadRequestPayload> downloadRequestPayloadMono);
+	@RSocketExchange("electionEvents/{electionEventId}/downloadEncLongCodeShares")
+	Flux<ImmutableList<ImmutableByteArray>> downloadGenEncLongCodeShares(@DestinationVariable("electionEventId") final String electionEventId, final Mono<DownloadRequestPayload> downloadRequestPayloadMono);
 
 }

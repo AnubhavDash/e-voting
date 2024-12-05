@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.persistence;
 
+import static ch.post.it.evoting.domain.multitenancy.TenantConstants.TEST_TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -18,6 +19,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,6 +46,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 
 /**
  * These test are here to simulate multiple JVMs accessing the same shared resources on the database. This is the case when the control components are
@@ -77,6 +80,13 @@ class ConcurrentDatabaseAccessIT {
 
 	@Autowired
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
+	@Autowired
+	private ContextHolder contextHolder;
+
+	@BeforeEach
+	void initializeTenant() {
+		contextHolder.setTenantId(TEST_TENANT_ID);
+	}
 
 	@AfterEach
 	void cleanUp() {
@@ -111,6 +121,7 @@ class ConcurrentDatabaseAccessIT {
 	Runnable checkTogetherThenSaveFirst(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
 			try {
+				contextHolder.setTenantId(TEST_TENANT_ID);
 				electionEventService.getElectionEventEntity(electionEventId);
 			} catch (final IllegalStateException ignored) {
 				checkLatch.countDown();
@@ -126,6 +137,7 @@ class ConcurrentDatabaseAccessIT {
 	Runnable checkTogetherThenSaveSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
 			try {
+				contextHolder.setTenantId(TEST_TENANT_ID);
 				electionEventService.getElectionEventEntity(electionEventId);
 			} catch (final IllegalStateException ignored) {
 				checkLatch.countDown();
@@ -171,6 +183,7 @@ class ConcurrentDatabaseAccessIT {
 
 		return () -> {
 			try {
+				contextHolder.setTenantId(TEST_TENANT_ID);
 				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId);
 				checkLatch.countDown();
 
@@ -187,6 +200,7 @@ class ConcurrentDatabaseAccessIT {
 	Runnable getTogetherThenUpdateSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
 			try {
+				contextHolder.setTenantId(TEST_TENANT_ID);
 				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId);
 				checkLatch.countDown();
 

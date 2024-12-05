@@ -39,6 +39,7 @@ import ch.post.it.evoting.evotinglibraries.xml.mapper.ElectionTextsMapper;
 import ch.post.it.evoting.evotinglibraries.xml.mapper.VoteTextsMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.securedatamanager.setup.process.TenantService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
@@ -59,6 +60,7 @@ public class ElectionEventContextPersistenceService {
 	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final TenantService tenantService;
 
 	public ElectionEventContextPersistenceService(
 			final BallotBoxRepository ballotBoxRepository,
@@ -66,13 +68,15 @@ public class ElectionEventContextPersistenceService {
 			final EvotingConfigService evotingConfigService,
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final TenantService tenantService) {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventService = electionEventService;
 		this.evotingConfigService = evotingConfigService;
 		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.tenantService = tenantService;
 	}
 
 	/**
@@ -191,7 +195,7 @@ public class ElectionEventContextPersistenceService {
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimes, final ElectionEventContext electionEventContext) {
 		final String electionEventId = electionEventContext.electionEventId();
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(group, seed, smallPrimes,
-				electionEventContext, "12539");
+				electionEventContext, tenantService.getTenantId());
 
 		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 
