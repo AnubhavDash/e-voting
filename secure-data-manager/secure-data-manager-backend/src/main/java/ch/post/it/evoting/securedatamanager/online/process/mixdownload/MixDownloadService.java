@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode.DEFAULT;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.DOWNLOAD_BALLOT_BOX;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.MIX_BALLOT_BOX;
@@ -97,11 +96,13 @@ public class MixDownloadService {
 									final BallotBoxStatus ballotBoxStatus = ballotBoxService.getBallotBoxStatus(ballotBoxId);
 									// If the ballot box is in MIXED status, then the download step has failed.
 									if (BallotBoxStatus.MIXED.equals(ballotBoxStatus)) {
-										workflowService.notifyError(DOWNLOAD_BALLOT_BOX, ballotBoxId, DEFAULT);
+										final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(DOWNLOAD_BALLOT_BOX, throwable);
+										workflowService.notifyError(DOWNLOAD_BALLOT_BOX, ballotBoxId, exceptionCode);
 									}
 									// Else, the mix step has failed.
 									else {
-										workflowService.notifyError(MIX_BALLOT_BOX, ballotBoxId, DEFAULT);
+										final WorkflowExceptionCode exceptionCode = workflowExceptionHandler.handleException(MIX_BALLOT_BOX, throwable);
+										workflowService.notifyError(MIX_BALLOT_BOX, ballotBoxId, exceptionCode);
 									}
 								}
 							});

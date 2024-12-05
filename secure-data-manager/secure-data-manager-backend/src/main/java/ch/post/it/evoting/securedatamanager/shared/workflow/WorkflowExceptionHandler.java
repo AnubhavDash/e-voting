@@ -15,6 +15,7 @@ import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTE
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_ELECTION_EVENT_SEED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_CONTENT_NOT_MATCH_CURRENT_IMPORT_STEP_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.IMPORT_STEP_NOT_EXIST_MESSAGE;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.MIX_BALLOT_BOX_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.PAYLOAD_SIGNATURE_IS_INVALID;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.START_ONLINE_MIXING_FAILED_MESSAGE;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.UNSUCCESSFUL_RESPONSE_MESSAGE;
@@ -71,6 +72,7 @@ public class WorkflowExceptionHandler {
 			case UPLOAD_CONFIGURATION_1, UPLOAD_CONFIGURATION_2 -> handleConnectionException(toCheck, UNSUCCESSFUL_RESPONSE_MESSAGE);
 			// case CONSTITUTE_ELECTORAL_BOARD treated in default
 			case MIX_DOWNLOAD -> handleMixDownloadException(toCheck);
+			case MIX_BALLOT_BOX -> handleConnectionException(toCheck, MIX_BALLOT_BOX_FAILED_MESSAGE);
 			case DECRYPT -> handleDecryptException(toCheck);
 			default -> DEFAULT;
 		};
