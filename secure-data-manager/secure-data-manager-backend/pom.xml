@@ -16,7 +16,7 @@
 	<name>Secure Data Manager - Backend</name>
 
 	<properties>
-		<orientdb.version>3.2.35</orientdb.version>
+		<orientdb.version>3.2.36</orientdb.version>
 		<zip4j.version>2.11.5</zip4j.version>
 	</properties>
 
