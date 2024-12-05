@@ -48,6 +48,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
@@ -91,6 +92,9 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 
 	@MockBean
 	private TenantLookupService tenantLookupService;
+
+	@MockBean
+	private TenantService tenantService;
 
 	@BeforeEach
 	void setup() {

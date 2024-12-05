@@ -32,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
@@ -59,6 +60,9 @@ class VotingCardManagerControllerIT {
 
 	@MockBean
 	private TenantLookupService tenantLookupService;
+
+	@MockBean
+	private TenantService tenantService;
 
 	@Test
 	void searchHappyPathRest() throws Exception {

@@ -59,6 +59,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.Tenant;
+import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.multitenancy.TenantLookupService;
@@ -90,6 +91,9 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 
 	@MockBean
 	private TenantLookupService tenantLookupService;
+
+	@MockBean
+	private TenantService tenantService;
 
 	@BeforeEach
 	void setup() {

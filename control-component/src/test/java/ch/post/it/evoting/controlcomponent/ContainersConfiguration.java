@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.jms.support.converter.MessageConverter;
 import org.springframework.jms.support.destination.DestinationResolver;
+import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.PostgreSQLContainer;
 
@@ -28,16 +29,20 @@ public class ContainersConfiguration {
 
 	@Bean
 	@ServiceConnection
-	public PostgreSQLContainer<?> postgreSQLContainer(final DynamicPropertyRegistry registry) {
+	public PostgreSQLContainer<?> postgreSQLContainer() {
 		try (final PostgreSQLContainer<?> postgreSQLContainer = new PostgreSQLContainer<>("postgres:17.0")) {
 			postgreSQLContainer.start();
+			return postgreSQLContainer;
+		}
+	}
 
+	@Bean
+	DynamicPropertyRegistrar apiPropertiesRegistrar(final PostgreSQLContainer<?> postgreSQLContainer) {
+		return registry -> {
 			registry.add("multitenancy.tenants." + TenantConstants.TEST_TENANT_ID + ".datasource.url", postgreSQLContainer::getJdbcUrl);
 			registry.add("multitenancy.tenants." + TenantConstants.TEST_TENANT_ID + ".datasource.username", postgreSQLContainer::getUsername);
 			registry.add("multitenancy.tenants." + TenantConstants.TEST_TENANT_ID + ".datasource.password", postgreSQLContainer::getPassword);
-
-			return postgreSQLContainer;
-		}
+		};
 	}
 
 	@Bean
