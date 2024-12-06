@@ -22,7 +22,7 @@ public class VotingServerControllerAdvice {
 	@ExceptionHandler(value = { IllegalStateException.class, FailedValidationException.class, IllegalArgumentException.class,
 			InvalidPayloadSignatureException.class })
 	public ResponseEntity<Void> handleIllegalStateException(final ServerHttpRequest serverHttpRequest, final Exception ex) {
-		LOGGER.error("Failed to process request. [request: {}]", serverHttpRequest.getURI(), ex);
+		LOGGER.info("Failed to process request. [request: {}, exceptionMessage: {}]", serverHttpRequest.getURI(), ex.getMessage());
 		return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
 	}
 }
