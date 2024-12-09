@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,6 +21,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import ch.post.it.evoting.securedatamanager.online.VotingServerProperties;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 
+import reactor.util.retry.Retry;
+
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
 public class VotingServerHealthService {
@@ -29,13 +32,17 @@ public class VotingServerHealthService {
 	private final List<Consumer<VotingServerHealth>> listeners = new LinkedList<>();
 	private final WebClientFactory webClientFactory;
 	private final String votingServerHost;
+	private final int maxAttempts;
 	private final long readTimeout;
 
 	public VotingServerHealthService(
 			final WebClientFactory webClientFactory,
-			final VotingServerProperties votingServerProperties) {
+			final VotingServerProperties votingServerProperties,
+			@Value("${spring.webflux.retry.backoff.max-attempts}")
+			final int maxAttempts) {
 		this.webClientFactory = webClientFactory;
 		this.votingServerHost = votingServerProperties.host();
+		this.maxAttempts = maxAttempts;
 		this.readTimeout = votingServerProperties.healthCheck().readTimeout();
 	}
 
@@ -68,14 +75,13 @@ public class VotingServerHealthService {
 					.retrieve()
 					.bodyToMono(Health.class)
 					.map(Health::isUp)
-					.map(up -> new VotingServerHealth(up, votingServerHost))
-					.block(Duration.ofMillis(readTimeout));
+					.map(isUp -> new VotingServerHealth(isUp, votingServerHost))
+					.timeout(Duration.ofMillis(readTimeout))
+					.retryWhen(Retry.max(maxAttempts))
+					.block();
 		} catch (final Exception e) {
-			final String log = "Unable to get the voting server healthiness. Assuming it's not healthy.";
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug(log, e);
-			} else {
-				LOGGER.warn(log);
+				LOGGER.debug("Unable to get the voting server healthiness. Assuming it's not healthy.", e);
 			}
 		}
 		return new VotingServerHealth(false, votingServerHost);
