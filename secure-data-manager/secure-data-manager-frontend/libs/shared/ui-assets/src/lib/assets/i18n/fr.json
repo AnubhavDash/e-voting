@@ -411,17 +411,15 @@
 				"CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format."
 			}
 		},
-		"config-file" : {
-			"title": "Configuration",
-			"button": "Charger"
-		},
-		"favicon-file" : {
-			"title": "Favicon",
-			"button": "Charger"
-		},
-		"logo-file" : {
-			"title": "Logo",
-			"button": "Charger"
+		"reload": "Recharger",
+		"sourcePath": "Dossier source",
+		"config": "Configuration",
+		"favicon": "Favicon",
+		"logo": "Logo",
+		"state": {
+			"NOT_FOUND": "Non trouvé",
+			"NOT_SYNCHRONIZED": "Non synchronisé",
+			"SYNCHRONIZED": "Synchronisé"
 		}
 	},
 	"mixAndDownload": {
@@ -555,11 +553,17 @@
 						"ruleUnmet": "Non atteint :"
 					}
 				},
-				"mode": "Mode du Secure Data Manager",
+				"mode": "Mode du Secure Data Manager"
+			},
+			"connectionConfigSection": {
+				"title": "Configuration de la connexion",
 				"voterPortalHost": "URL du portail de vote",
 				"votingServerHost": "URL du voting server",
 				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
-				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
+				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)",
+				"useProxy": "Utiliser un proxy",
+				"proxyConfig": "Proxy configuration according to standard Spring settings. One parameter per line.",
+				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
 				"title": "Espace de travail & Échange de données",
@@ -569,6 +573,7 @@
 				"externalConfigurationFolder": "Emplacement du fichier de configuration externe (configuration-anonymized.xml).",
 				"printFolder": "Dossier du fichier d'impression",
 				"verifierFolder": "Dossier des données du Verifier",
+				"voterPortalConfigurationFolder": "Dossier de configuration du portail de vote",
 				"disFolder": "Dossier des données du DIS",
 				"password": "Mot de passe de chiffrement pour la base de données, l'import/export SDM et les datasets du Verifier"
 			},

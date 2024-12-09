@@ -410,17 +410,15 @@
 				"CONFIGURE_VOTER_PORTAL_INVALID": "I file forniti non sono nel formato corretto."
 			}
 		},
-		"config-file" : {
-			"title": "Configurazione",
-			"button": "Carica"
-		},
-		"favicon-file" : {
-			"title": "Favicon",
-			"button": "Carica"
-		},
-		"logo-file" : {
-			"title": "Logo",
-			"button": "Carica"
+		"reload": "Ricarica",
+		"sourcePath": "Cartella sorgente",
+		"config": "Configurazione",
+		"favicon": "Favicon",
+		"logo": "Logo",
+		"state": {
+			"NOT_FOUND": "Non trovato",
+			"NOT_SYNCHRONIZED": "Non sincronizzato",
+			"SYNCHRONIZED": "Sincronizzato"
 		}
 	},
 	"mixAndDownload": {
@@ -554,11 +552,17 @@
 						"ruleUnmet": "Non soddisfatto:"
 					}
 				},
-				"mode": "Modalità del SDM",
+				"mode": "Modalità del SDM"
+			},
+			"connectionConfigSection": {
+				"title": "Configurazione della connessione",
 				"voterPortalHost": "URL del portale di voto",
 				"votingServerHost": "URL del Server di Voto",
 				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
-				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)"
+				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)",
+				"useProxy": "Utilizare un proxy",
+				"proxyConfig": "Configurazione del proxy secondo i parametri standard di Spring. Un parametro per riga.",
+				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
 				"title": "Spazio di Lavoro e Scambio Dati",
@@ -568,6 +572,7 @@
 				"externalConfigurationFolder": "Posizione della configurazione esterna (configuration-anonymized.xml).",
 				"printFolder": "Cartella dei Dati di Stampa",
 				"verifierFolder": "Cartella dei Dati del Verifier",
+				"voterPortalConfigurationFolder": "Cartella della Configurazione del Portale di Voto",
 				"disFolder": "Cartella dei Dati del DIS",
 				"password": "Password di cifratura per database, import/export SDM e insieme di dati del Verifier"
 			},
@@ -581,10 +586,6 @@
 				"choiceCodeGenerationChunkSize": "Numero massimo di schede elettorali da calcolare per ogni chunk",
 				"normalElectionEvent": "100 (Dimensione evento normale)",
 				"bigElectionEvent": "20 (Dimensione evento grande)"
-			},
-			"proxy": {
-				"title": "Proxy",
-				"config": "Configurazione del proxy secondo i parametri standard di Spring. Un parametro per riga. Esempio: http.proxyHost=proxy.example.com"
 			}
 		}
 	},

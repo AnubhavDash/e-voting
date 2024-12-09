@@ -63,7 +63,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysPayloadFileRepositoryTest.class.getResource("/controlComponentPublicKeysTest/"))
 						.toURI());
-		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""));
+		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""), Path.of(""));
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}
 
@@ -80,7 +80,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		void setUpAll(
 				@TempDir
 				final Path tempDir) throws IOException {
-			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""));
+			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""), Path.of(""));
 			controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 		}
 

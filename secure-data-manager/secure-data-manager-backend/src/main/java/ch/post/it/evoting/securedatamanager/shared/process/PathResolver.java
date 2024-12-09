@@ -54,6 +54,20 @@ public abstract class PathResolver {
 	public abstract Path resolvePrintingOutputPath();
 
 	/**
+	 * Provides the external configuration path where the configuration-anonymized file lies.
+	 *
+	 * @return the external configuration directory path.
+	 */
+	public abstract Path resolveExternalConfigurationPath();
+
+	/**
+	 * Provides the voter portal configuration path where the logo, favicon and json config lie.
+	 *
+	 * @return the voter portal configuration path.
+	 */
+	public abstract Path resolveVoterPortalConfigurationPath();
+
+	/**
 	 * Provides the workspace path.
 	 *
 	 * @return the workspace directory path.
@@ -61,13 +75,6 @@ public abstract class PathResolver {
 	public Path resolveWorkspacePath() {
 		return workspace;
 	}
-
-	/**
-	 * Provides the external configuration path where the configuration-anonymized file lies.
-	 *
-	 * @return the external configuration directory path.
-	 */
-	public abstract Path resolveExternalConfigurationPath();
 
 	/**
 	 * Provides the configuration directory path in the workspace.

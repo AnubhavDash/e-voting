@@ -53,7 +53,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""));
+		final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""), Path.of(""));
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(
 				objectMapper, pathResolver);

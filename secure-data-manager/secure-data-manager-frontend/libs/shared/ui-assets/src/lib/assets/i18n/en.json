@@ -406,22 +406,20 @@
 			"instruction": "Please configure the voter portal.",
 			"processCompleted": "Configuration has been successfully uploaded.",
 			"submit": "Upload",
-			"error" : {
+			"error": {
 				"DEFAULT": "The upload of the voter portal configuration failed.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "The files you provided are not in the right format."
 			}
 		},
-		"config-file" : {
-			"title": "Config",
-			"button": "Load"
-		},
-		"favicon-file" : {
-			"title": "Favicon",
-			"button": "Load"
-		},
-		"logo-file" : {
-			"title": "Logo",
-			"button": "Load"
+		"reload": "Reload",
+		"sourcePath": "Source folder",
+		"config": "Config",
+		"favicon": "Favicon",
+		"logo": "Logo",
+		"state": {
+			"NOT_FOUND": "Not found",
+			"NOT_SYNCHRONIZED": "Not synchronized",
+			"SYNCHRONIZED": "Synchronized"
 		}
 	},
 	"mixAndDownload": {
@@ -555,11 +553,17 @@
 						"ruleUnmet": "Unmet:"
 					}
 				},
-				"mode": "Mode of the Secure Data Manager",
+				"mode": "Mode of the Secure Data Manager"
+			},
+			"connectionConfigSection": {
+				"title": "Connection configuration",
 				"voterPortalHost": "Voter Portal URL",
 				"votingServerHost": "Voting Server URL",
 				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
-				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)"
+				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)",
+				"useProxy": "Use a proxy",
+				"proxyConfig": "Proxy configuration according to standard Spring settings. One parameter per line.",
+				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
 				"title": "Workspace & Data Exchange",
@@ -569,6 +573,7 @@
 				"externalConfigurationFolder": "External configuration location (configuration-anonymized.xml).",
 				"printFolder": "Print data folder",
 				"verifierFolder": "Verifier data folder",
+				"voterPortalConfigurationFolder": "Voter Portal configuration folder",
 				"disFolder": "DIS data folder",
 				"password": "Encryption password for database, SDM import/export and verifier dataset"
 			},
@@ -582,10 +587,6 @@
 				"choiceCodeGenerationChunkSize": "Maximum number of voting cards for each chunk to be computed",
 				"normalElectionEvent": "100 (Normal election event size)",
 				"bigElectionEvent": "20 (Big election event size)"
-			},
-			"proxy": {
-				"title": "Proxy",
-				"config": "Proxy configuration according to standard Spring settings. One parameter per line. Example: http.proxyHost=proxy.example.com"
 			}
 		}
 	},

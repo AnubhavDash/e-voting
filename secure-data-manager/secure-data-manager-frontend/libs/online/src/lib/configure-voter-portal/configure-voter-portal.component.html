@@ -10,7 +10,7 @@
 </p>
 
 <sdm-page-actions #pageActionsComponent>
-	<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+	<i onReady aria-hidden="true" class="bi bi-arrow-right-circle"></i>
 	<p onReady>
 		{{ 'configureVoterPortal.pageActions.instruction' | translate }}
 	</p>
@@ -37,6 +37,7 @@
 	</p>
 
 
+	<i onError aria-hidden="true" class="bi bi-x-circle"></i>
 	<p *ngIf="!pageActionsComponent.hasErrorFeedback" onError>
 		{{ 'configureVoterPortal.pageActions.error.DEFAULT' | translate }}
 	</p>
@@ -68,7 +69,7 @@
 
 <sdm-progress [displayMetrics]="false"/>
 
-<div *ngIf="showVoterPortalUrl" class="card mb-5">
+<div *ngIf="workflowStepStatus === WorkflowStatus.Complete" class="card mb-3">
 	<div class="card-header">
 		{{ 'upload.voterPortalUrlSection.title' | translate }}
 	</div>
@@ -79,8 +80,8 @@
 		</p>
 		<div class="input-group mb-3 mt-2">
 			<span class="input-group-text">{{ 'upload.voterPortalUrlSection.url' | translate }}</span>
-			<input aria-describedby="basic-addon2" class="form-control" readonly="readonly" type="text" value="{{ this.voterPortalUrl }}">
-			<button (cbOnSuccess)="setCopied()" [cbContent]="this.voterPortalUrl" class="btn btn-outline-dark" ngxClipboard type="button">
+			<input aria-describedby="basic-addon2" class="form-control" readonly="readonly" type="text" value="{{ this.voterPortalConfig.url }}">
+			<button (cbOnSuccess)="setCopied()" [cbContent]="this.voterPortalConfig.url" class="btn btn-outline-dark" ngxClipboard type="button">
 				<i [ngClass]="!copied ? 'bi-clipboard2' : 'bi-clipboard2-check'" aria-hidden="true" class="bi"></i>
 				{{ 'upload.voterPortalUrlSection.copy' | translate }}
 			</button>
@@ -90,55 +91,83 @@
 
 <div class="card mb-5">
 	<div class="card-header">
-		{{ 'configureVoterPortal.title' | translate }}
+		<div class="row">
+			<div class="col-9 align-content-center">
+				{{ 'configureVoterPortal.title' | translate }}
+			</div>
+			<div class="col-3">
+				<button
+						(click)="fetchConfiguration()"
+						class="btn btn-link float-end"
+						data-test="request"
+						type="button"
+				>
+					<i aria-hidden="true" class="bi bi-arrow-clockwise"></i>
+					Reload
+				</button>
+			</div>
+		</div>
 	</div>
 	<div class="card-body">
 
-		<div class="mb-3">
-			<b>{{ 'configureVoterPortal.config-file.title' | translate }}</b>
-			<input type="file" id="selectedConfigFile" style="display: none;" (change)="onConfigFileSelected($event)" accept="application/json"/>
-			<button class="btn btn-secondary float-end" type="button" onclick="document.getElementById('selectedConfigFile').click();">
-				<i class="bi bi-arrow-right-circle"></i>
-				{{ 'configureVoterPortal.config-file.button' | translate }}
-			</button>
-			<div *ngIf="voterPortalConfigJson !== undefined">
-				<textarea readonly class="form-control" rows="5">{{ voterPortalConfigJson }}</textarea>
-			</div>
+		<div class="row mb-3">
+			<div class="col-3">{{ 'configureVoterPortal.sourcePath' | translate }}</div>
+			<div class="col-9">{{ voterPortalConfig.sourcePath }}</div>
 		</div>
 
-		<div class="mb-3">
-			<b>{{ 'configureVoterPortal.favicon-file.title' | translate }}</b>
-			<input type="file"
-				   id="selectedFaviconFile"
-				   style="display: none;"
-				   (change)="onFaviconFileSelected($event)"
-				   accept="image/vnd.microsoft.icon, image/png"/>
-			<button class="btn btn-secondary float-end" type="button" onclick="document.getElementById('selectedFaviconFile').click();">
-				<i class="bi bi-arrow-right-circle"></i>
-				{{ 'configureVoterPortal.favicon-file.button' | translate }}
-			</button>
-			<div *ngIf="this.voterPortalConfig.favicon !== undefined">
-				<img src="data:image/*;base64,{{this.voterPortalConfig.favicon}}"
+		<div class="row mb-3">
+			<div class="col-3">{{ 'configureVoterPortal.config' | translate }}</div>
+			<div class="col-3">
+				<i [ngClass]="{
+				'bi-exclamation-triangle-fill text-warning' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotSynchronized,
+				'bi-check-circle text-success' : voterPortalConfig.state?.config === voterPortalConfigStatus.Synchronized,
+				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotFound
+				}"
+				   aria-hidden="true" class="bi"></i>
+				{{ 'configureVoterPortal.state.' + voterPortalConfig.state?.config | translate }}
+			</div>
+
+			<div class="col-6">
+				@if (voterPortalConfig.payload?.config) {
+					<textarea readonly class="form-control" rows="5">{{ voterPortalConfigJson }}</textarea>
+				}
+			</div>
+		</div>
+		<hr>
+		<div class="row mb-3">
+			<div class="col-3">{{ 'configureVoterPortal.favicon' | translate }}</div>
+			<div class="col-3">
+				<i [ngClass]="{
+				'bi-exclamation-triangle-fill text-warning' : voterPortalConfig.state?.favicon === voterPortalConfigStatus.NotSynchronized,
+				'bi-check-circle text-success' : voterPortalConfig.state?.favicon === voterPortalConfigStatus.Synchronized,
+				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.favicon === voterPortalConfigStatus.NotFound
+				}"
+				   aria-hidden="true" class="bi"></i>
+				{{ 'configureVoterPortal.state.' + voterPortalConfig.state?.favicon | translate }}
+			</div>
+			<div class="col-6">
+				<img src="data:image/*;base64,{{this.voterPortalConfig.payload?.favicon}}"
 					 alt="the actual favicon"
 					 style="max-height: 100px; max-width: 100px"/>
 			</div>
 		</div>
-
-		<div class="mb-3">
-			<b>{{ 'configureVoterPortal.logo-file.title' | translate }}</b>
-			<input type="file"
-				   id="selectedLogoFile"
-				   style="display: none;"
-				   (change)="onLogoFileSelected($event)"
-				   accept="image/jpeg, image/gif, image/vnd.microsoft.icon, image/png"/>
-			<button class="btn btn-secondary float-end" type="button" onclick="document.getElementById('selectedLogoFile').click();">
-				<i class="bi bi-arrow-right-circle"></i>
-				{{ 'configureVoterPortal.logo-file.button' | translate }}
-			</button>
-			<div *ngIf="this.voterPortalConfig.logo !== undefined">
-				<img src="data:image/*;base64,{{this.voterPortalConfig.logo}}" alt="the actual logo" style="max-height: 100px; max-width: 100px"/>
+		<hr>
+		<div class="row mb-3">
+			<div class="col-3">{{ 'configureVoterPortal.logo' | translate }}</div>
+			<div class="col-3">
+				<i [ngClass]="{
+				'bi-exclamation-triangle-fill text-warning' : voterPortalConfig.state?.logo === voterPortalConfigStatus.NotSynchronized,
+				'bi-check-circle text-success' : voterPortalConfig.state?.logo === voterPortalConfigStatus.Synchronized,
+				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.logo === voterPortalConfigStatus.NotFound
+				}"
+				   aria-hidden="true" class="bi"></i>
+				{{ 'configureVoterPortal.state.' + voterPortalConfig.state?.logo | translate }}
+			</div>
+			<div class="col-6">
+				<img src="data:image/*;base64,{{this.voterPortalConfig.payload?.logo}}"
+					 alt="the actual logo"
+					 style="max-height: 100px; max-width: 100px"/>
 			</div>
 		</div>
-
 	</div>
 </div>

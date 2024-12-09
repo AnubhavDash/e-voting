@@ -5,8 +5,12 @@ package ch.post.it.evoting.securedatamanager.online.process.configurevoterportal
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.domain.configuration.VoterPortalConfigPayload;
 
-@JsonPropertyOrder({ "config", "favicon", "logo" })
-public record VoterPortalConfigurationSdmPayload(ImmutableByteArray config, ImmutableByteArray favicon, ImmutableByteArray logo) {
+@JsonPropertyOrder({ "sourcePath", "payload", "state" })
+public record VoterPortalConfigurationSdmPayload(
+		String sourcePath,
+		String url,
+		VoterPortalConfigPayload payload,
+		VoterPortalConfigurationPayloadState state) {
 }

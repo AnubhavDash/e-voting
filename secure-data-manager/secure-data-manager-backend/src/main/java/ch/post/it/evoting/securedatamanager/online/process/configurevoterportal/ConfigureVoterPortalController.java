@@ -5,8 +5,7 @@ package ch.post.it.evoting.securedatamanager.online.process.configurevoterportal
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.net.URI;
-import java.net.URISyntaxException;
+import java.nio.file.Path;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -14,7 +13,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,38 +39,36 @@ public class ConfigureVoterPortalController {
 	}
 
 	@PostMapping
-	public void configureVoterPortal(
-			@RequestBody
-			final VoterPortalConfigurationSdmPayload configureVoterPortalSdmPayload) {
-		checkNotNull(configureVoterPortalSdmPayload);
+	public void saveVoterPortalConfiguration() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
-		final VoterPortalConfigPayload voterPortalConfigPayload = new VoterPortalConfigPayload(electionEventId,
-				configureVoterPortalSdmPayload.config(), configureVoterPortalSdmPayload.favicon(), configureVoterPortalSdmPayload.logo());
+		final VoterPortalConfigPayload localVoterPortalConfiguration = configureVoterPortalService.getVoterPortalConfigurationFromLocal(
+				electionEventId);
 
-		configureVoterPortalService.setVoterPortalConfiguration(electionEventId, voterPortalConfigPayload);
+		checkNotNull(localVoterPortalConfiguration, "The local voter portal configuration is required.");
+		checkNotNull(localVoterPortalConfiguration.config(), "The config in the voter portal configuration payload is required.");
+		checkNotNull(localVoterPortalConfiguration.favicon(), "The favicon in the voter portal configuration payload is required.");
+		checkNotNull(localVoterPortalConfiguration.logo(), "The logo in the voter portal configuration payload is required.");
+
+		configureVoterPortalService.uploadVoterPortalConfiguration(electionEventId, localVoterPortalConfiguration);
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<VoterPortalConfigurationSdmPayload> getConfig() {
+	public ResponseEntity<VoterPortalConfigurationSdmPayload> getVoterPortalConfiguration() {
 		final String electionEventId = electionEventService.findElectionEventId();
-		final VoterPortalConfigPayload voterPortalConfiguration = configureVoterPortalService.getVoterPortalConfiguration(electionEventId);
+		final Path sourcePath = configureVoterPortalService.getVoterPortalConfigurationPath();
+		final VoterPortalConfigPayload remoteVoterPortalConfiguration = configureVoterPortalService.getVoterPortalConfiguration(electionEventId);
+		final VoterPortalConfigPayload localVoterPortalConfiguration = configureVoterPortalService.getVoterPortalConfigurationFromLocal(
+				electionEventId);
+		final VoterPortalConfigurationPayloadState state = configureVoterPortalService.getPayloadState(localVoterPortalConfiguration,
+				remoteVoterPortalConfiguration);
 
-		if (voterPortalConfiguration == null) {
-			return ResponseEntity.notFound().build();
-		} else {
-			return ResponseEntity.ok(new VoterPortalConfigurationSdmPayload(voterPortalConfiguration.config(), voterPortalConfiguration.favicon(),
-					voterPortalConfiguration.logo()));
-		}
-	}
+		final VoterPortalConfigurationSdmPayload voterPortalConfigurationSdmPayload = new VoterPortalConfigurationSdmPayload(
+				sourcePath.toString(),
+				voterPortalUrl + electionEventId,
+				localVoterPortalConfiguration,
+				state);
 
-	/**
-	 * Returns the voter portal URL after upload of day 2.
-	 */
-	@GetMapping(value = "voter-portal-url", produces = "application/json")
-	public URI getVoterPortalUrl() throws URISyntaxException {
-		final String electionEventId = electionEventService.findElectionEventId();
-
-		return new URI(voterPortalUrl + electionEventId);
+		return ResponseEntity.ok(voterPortalConfigurationSdmPayload);
 	}
 }

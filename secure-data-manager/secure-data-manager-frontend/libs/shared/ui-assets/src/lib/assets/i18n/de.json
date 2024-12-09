@@ -411,17 +411,15 @@
 				"CONFIGURE_VOTER_PORTAL_INVALID": "Die bereitgestellten Dateien haben nicht das richtige Format."
 			}
 		},
-		"config-file" : {
-			"title": "Konfiguration",
-			"button": "Laden"
-		},
-		"favicon-file" : {
-			"title": "Favicon",
-			"button": "Laden"
-		},
-		"logo-file" : {
-			"title": "Logo",
-			"button": "Laden"
+		"reload": "Neu laden",
+		"sourcePath": "Quellordner",
+		"config": "Konfiguration",
+		"favicon": "Favicon",
+		"logo": "Logo",
+		"state": {
+			"NOT_FOUND": "Nicht gefunden",
+			"NOT_SYNCHRONIZED": "Nicht synchronisiert",
+			"SYNCHRONIZED": "Synchronisiert"
 		}
 	},
 	"mixAndDownload": {
@@ -561,6 +559,16 @@
 				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)"
 			},
+			"connectionConfigSection": {
+				"title": "Verbindungskonfiguration",
+				"voterPortalHost": "URL des Wahl- und Abstimmungsportals",
+				"votingServerHost": "URL des Voting Servers",
+				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
+				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)",
+				"useProxy": "Proxy verwenden",
+				"proxyConfig": "Proxy-Konfiguration gemäss den üblichen Spring-Einstellungen. Ein Parameter pro Zeile.",
+				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
+			},
 			"dataSection": {
 				"title": "Arbeitsbereich & Datenaustausch",
 				"workspaceFolder": "Arbeitsbereichsordner",
@@ -569,6 +577,7 @@
 				"externalConfigurationFolder": "Speicherort der externen Konfigurationsdatei (configuration-anonymized.xml).",
 				"printFolder": "Ordner für die Druckdatei",
 				"verifierFolder": "Ordner für Verifier-Daten",
+				"voterPortalConfigurationFolder": "Ordner für die Konfiguration des Abstimmungsportals",
 				"disFolder": "Ordner der DIS-Daten",
 				"password": "Verschlüsselungspasswort für SDM-Datenbank, den SDM Import/Export und das Verifier-Dataset"
 			},
@@ -582,10 +591,6 @@
 				"choiceCodeGenerationChunkSize": "Maximale Anzahl Stimmrechtsausweise, die für jeden Chunk berechnet werden sollen",
 				"normalElectionEvent": "100 (Normaler Urnengang)",
 				"bigElectionEvent": "20 (Grosser Urnengang)"
-			},
-			"proxy": {
-				"title": "Proxy",
-				"config": "Proxy-Konfiguration gemäss den üblichen Spring-Einstellungen. Ein Parameter pro Zeile. Beispiel: http.proxyHost=proxy.example.com"
 			}
 		}
 	},

@@ -155,7 +155,7 @@ public class ContextWebFilter implements WebFilter {
 
 	private void checkTenantValidity(final String tenantId) {
 		validateTenantId(tenantId);
-		checkState(tenantService.existTenant(tenantId), "Tenant non configured or invalid. [tenantId: {}]", tenantId);
+		checkState(tenantService.existTenant(tenantId), "Tenant non configured or invalid. [tenantId: %s]", tenantId);
 	}
 
 	private Optional<String> getElectionEventIdFromRequest(final PathContainer requestPath) {

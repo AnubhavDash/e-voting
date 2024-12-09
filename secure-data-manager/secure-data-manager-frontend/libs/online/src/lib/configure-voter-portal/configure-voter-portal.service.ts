@@ -16,15 +16,11 @@ export class ConfigureVoterPortalService {
 	constructor(private httpClient: HttpClient) {
 	}
 
-	configureVoterPortal(voterPortalSdmConfig: VoterPortalSdmConfig): void {
-		this.httpClient.post(this.url, voterPortalSdmConfig).subscribe();
+	configureVoterPortal(): void {
+		this.httpClient.post(this.url, {}).subscribe();
 	}
 
 	getConfiguration(): Observable<VoterPortalSdmConfig> {
 		return this.httpClient.get<VoterPortalSdmConfig>(this.url);
-	}
-
-	getVoterPortalUrl(): Observable<string> {
-		return this.httpClient.get<string>(`${this.url}/voter-portal-url`);
 	}
 }

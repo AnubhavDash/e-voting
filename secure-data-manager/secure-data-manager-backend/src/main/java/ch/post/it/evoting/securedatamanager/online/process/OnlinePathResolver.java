@@ -22,19 +22,26 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 public class OnlinePathResolver extends PathResolver {
 
 	private final Path output;
+	private final Path voterPortalConfiguration;
 
 	public OnlinePathResolver(
 			@Value("${sdm.workspace}")
 			final Path workspace,
 			@Value("${sdm.output.folder.path}")
-			final Path output) throws IOException {
+			final Path output,
+			@Value("${sdm.voter-portal.configuration.folder.path}")
+			final Path voterPortalConfiguration) throws IOException {
 		super(workspace);
 
 		checkNotNull(output, "The output path is required.");
+		checkNotNull(voterPortalConfiguration, "The voter portal configuration path is required.");
 
 		this.output = output.toRealPath(LinkOption.NOFOLLOW_LINKS);
+		this.voterPortalConfiguration = voterPortalConfiguration.toRealPath(LinkOption.NOFOLLOW_LINKS);
 
 		checkArgument(Files.isDirectory(this.output), "The given output path is not a directory. [path: %s]", this.output);
+		checkArgument(Files.isDirectory(this.voterPortalConfiguration),
+				"The given voter portal configuration path is not a directory. [path: %s]", this.voterPortalConfiguration);
 	}
 
 	@Override
@@ -55,6 +62,11 @@ public class OnlinePathResolver extends PathResolver {
 	@Override
 	public Path resolveExternalConfigurationPath() {
 		throw new UnsupportedOperationException("The external configuration path is not available in the online SDM.");
+	}
+
+	@Override
+	public Path resolveVoterPortalConfigurationPath() {
+		return voterPortalConfiguration;
 	}
 
 }

@@ -38,6 +38,11 @@ public class TallyPathResolver extends PathResolver {
 	}
 
 	@Override
+	public Path resolveVoterPortalConfigurationPath() {
+		throw new UnsupportedOperationException("The voter portal configuration path is not available in the tally SDM.");
+	}
+
+	@Override
 	public Path resolveOutputPath() {
 		throw new UnsupportedOperationException("The output path is not available in the tally SDM.");
 	}

@@ -83,6 +83,7 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 			rawSettings.properties,
 			'voting-server.connection.client-keystore-password-location',
 		),
+		voterPortalConfigurationFolder: getValueFromKey(rawSettings.properties, 'sdm.voter-portal.configuration.folder.path'),
 		outputFolder: outputFolder,
 		externalConfigurationFolder: getValueFromKey(
 			rawSettings.properties,
@@ -175,6 +176,10 @@ const convertUISettingsToRawSettings = (UISettings) => {
 		rawSettings.properties.push({
 			key: 'voting-server.host',
 			value: UISettings.votingServerHost,
+		});
+		rawSettings.properties.push({
+			key: 'sdm.voter-portal.configuration.folder.path',
+			value: UISettings.voterPortalConfigurationFolder,
 		});
 		rawSettings.properties.push({key: 'proxy.config', value: UISettings.proxyConfig});
 		if (

@@ -59,7 +59,7 @@ class ControlComponentPublicKeysServiceTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
-		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""));
+		final OnlinePathResolver pathResolver = new OnlinePathResolver(path, Path.of(""), Path.of(""));
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -81,7 +81,7 @@ class ControlComponentPublicKeysServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""));
+			final OnlinePathResolver pathResolver = new OnlinePathResolver(tempDir, Path.of(""), Path.of(""));
 			final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(
 					objectMapper, pathResolver);
 
