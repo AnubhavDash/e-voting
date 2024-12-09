@@ -2,17 +2,16 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {CommonModule} from '@angular/common';
-import {Component, OnInit, TemplateRef} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router} from '@angular/router';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
 import {BallotBoxListComponent} from '@sdm/shared-feature-ballot-box-list';
 import {WorkflowStateService} from '@sdm/shared-ui-services';
-import {BallotBox, BallotBoxTestVote, WorkflowState, WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
+import {BallotBox, WorkflowState, WorkflowStatus, WorkflowStep} from '@sdm/shared-util-types';
 import {map, merge, Observable, startWith, switchMap, tap} from 'rxjs';
 import {DecryptService} from './decrypt.service';
-import {BallotBoxTestVoteListComponent, NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
+import {NextButtonComponent, PageActionsComponent} from '@sdm/shared-ui-components';
 
 
 @Component({
@@ -23,7 +22,6 @@ import {BallotBoxTestVoteListComponent, NextButtonComponent, PageActionsComponen
 		TranslateModule,
 		BallotBoxListComponent,
 		PageActionsComponent,
-		BallotBoxTestVoteListComponent,
 		NextButtonComponent
 	],
 	templateUrl: './decrypt.component.html',
@@ -35,13 +33,10 @@ export class DecryptComponent implements OnInit {
 	decryptableBallotBoxes = new Set<BallotBox>();
 	selectedBallotBoxes: BallotBox[] = [];
 	ballotBoxById = new Map<BallotBox['id'], BallotBox>();
-	ballotBoxTestVotes: BallotBoxTestVote[] = [];
-	loadingBallotBoxTestVotes = false;
 
 	constructor(
 		private readonly workflowStates: WorkflowStateService,
 		private readonly decryptService: DecryptService,
-		private readonly modalService: NgbModal,
 		private readonly router: Router,
 		private readonly route: ActivatedRoute,
 	) {
@@ -80,19 +75,6 @@ export class DecryptComponent implements OnInit {
 		this.router.navigate(['./authorise'], {
 			relativeTo: this.route,
 			state: {ballotBoxesToDecrypt: this.selectedBallotBoxes},
-		});
-	}
-
-	displayTestVotes(modalTemplate: TemplateRef<null>) {
-		this.loadingBallotBoxTestVotes = true;
-		this.decryptService.getBallotBoxTestVotes().subscribe(ballotBoxTestVotes => {
-			this.ballotBoxTestVotes = ballotBoxTestVotes.sort((a, b) => a.name.localeCompare(b.name));
-			this.loadingBallotBoxTestVotes = false;
-		})
-
-		this.modalService.open(modalTemplate, {
-			ariaLabelledBy: 'testVotes-modal-title',
-			scrollable: true
 		});
 	}
 

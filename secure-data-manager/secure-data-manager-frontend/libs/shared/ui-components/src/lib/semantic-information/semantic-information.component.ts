@@ -33,8 +33,8 @@ export class SemanticInformationComponent {
 
 			// Define mapping for special cases
 			const specialCases = {
-				'EMPTY_CANDIDATE_POSITION-': 'ballotBoxTestVoteList.emptyCandidatePosition',
-				'WRITE_IN_POSITION-': 'ballotBoxTestVoteList.writeInPosition'
+				'EMPTY_CANDIDATE_POSITION-': 'semanticInformation.emptyCandidatePosition',
+				'WRITE_IN_POSITION-': 'semanticInformation.writeInPosition'
 			};
 
 			// Check if first segment matches any special case

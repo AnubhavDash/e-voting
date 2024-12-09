@@ -70,14 +70,4 @@ public class DecryptController {
 		return decryptService.getBallotBoxes(electionEventId);
 	}
 
-	/**
-	 * Returns the list of all decrypted test ballot boxes votes.
-	 */
-	@GetMapping(value = "test-votes", produces = "application/json")
-	public ImmutableList<BallotBoxTestVote> getBallotBoxTestVotes() {
-		final String electionEventId = electionEventService.findElectionEventId();
-
-		return decryptService.getBallotBoxTestVotes(electionEventId);
-	}
-
 }

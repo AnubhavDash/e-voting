@@ -469,18 +469,11 @@
 			}
 		},
 		"tallySection": {
-			"displayTestVotes": "Afficher les votes de test",
 			"fullTallyNotReady": "<strong>{{count}}</strong> sur <strong>{{total}}</strong> urnes déchiffrées. Pour dépouiller le scrutin, veuillez déchiffrer les urnes restantes.",
 			"fullTallyReady": "Toutes les urnes sont déchiffrées, veuillez collecter le dataset de dépouillement du Verifier."
-		},
-		"testVotesModal": {
-			"title": "Votes de test"
 		}
 	},
-	"ballotBoxTestVoteList": {
-		"writeIns": "Votes manuscrits",
-		"vote": "Vote",
-		"emptyBallotBox": "Urne vide",
+	"semanticInformation": {
 		"emptyCandidatePosition": "Position de candidat vide",
 		"writeInPosition": "Vote manuscrit"
 	},
