@@ -2,7 +2,7 @@
  * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {RandomInt} from '@vp/util-testing';
-import {AuthenticateVoterResponse, BackendError, ErrorStatus, ShortChoiceReturnCode, VerificationCardState, Voter, VoterPortalConfig, VotingCardState} from '@vp/util-types';
+import {AuthenticateVoterResponse, BackendError, ErrorStatus, ShortChoiceReturnCode, VerificationCardState, Voter, VoterPortalConfig} from '@vp/util-types';
 import {firstValueFrom, of} from 'rxjs';
 import {delay, map} from 'rxjs/operators';
 import {BackendService} from '@vp/data-access';
