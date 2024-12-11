@@ -49,9 +49,9 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.direct.trust.SignatureKeystoreFactory;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
@@ -371,11 +371,11 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	StreamedEncryptionDecryptionService streamedEncryptionDecryptionService(
+	StreamableSymmetricEncryptionDecryptionService streamableSymmetricEncryptionDecryptionService(
 			final Random random,
 			@Qualifier("argon2Standard")
 			final Argon2 argon2) {
-		return new StreamedEncryptionDecryptionService(random, argon2);
+		return new StreamableSymmetricEncryptionDecryptionService(random, argon2);
 	}
 
 	static class RoleCondition extends AnyNestedCondition {

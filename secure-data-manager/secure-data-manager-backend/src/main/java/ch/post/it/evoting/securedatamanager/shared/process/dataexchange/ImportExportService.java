@@ -16,6 +16,9 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,8 +43,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.CompressionService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventRepository;
@@ -62,7 +65,7 @@ public class ImportExportService {
 	private final CompressionService compressionService;
 	private final ImportExportOrientDbService importExportOrientDbService;
 	private final ImportExportFileSystemService importExportFileSystemService;
-	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
+	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService;
 	private final char[] importExportZipPassword;
 	private final ObjectMapper objectMapper;
 	private final ElectionEventRepository electionEventRepository;
@@ -74,7 +77,7 @@ public class ImportExportService {
 			final CompressionService compressionService,
 			final ImportExportOrientDbService importExportOrientDbService,
 			final ImportExportFileSystemService importExportFileSystemService,
-			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
+			final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService,
 			@Value("${import.export.zip.password}")
 			final char[] importExportZipPassword,
 			final ObjectMapper objectMapper,
@@ -84,7 +87,7 @@ public class ImportExportService {
 		this.compressionService = compressionService;
 		this.importExportOrientDbService = importExportOrientDbService;
 		this.importExportFileSystemService = importExportFileSystemService;
-		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
+		this.symmetricEncryptionDecryptionService = symmetricEncryptionDecryptionService;
 		this.importExportZipPassword = PasswordValidation.validate(importExportZipPassword, "import export zip", StandardCharsets.ISO_8859_1);
 		this.objectMapper = objectMapper;
 		this.electionEventRepository = electionEventRepository;
@@ -95,9 +98,8 @@ public class ImportExportService {
 		checkArgument(Files.exists(importPath), "The import file does not exist.");
 
 		try (final InputStream inputStream = Files.newInputStream(importPath);
-				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword,
-						ASSOCIATED_DATA)) {
-
+			final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream, importExportZipPassword,
+					ASSOCIATED_DATA)) {
 			final Path unzipDirectory = unzip(decryptedStream);
 
 			final ImportExportManifest manifest = readManifest(unzipDirectory);
@@ -161,7 +163,7 @@ public class ImportExportService {
 					}
 				});
 				t.start();
-				streamedEncryptionDecryptionService.encrypt(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
+				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);

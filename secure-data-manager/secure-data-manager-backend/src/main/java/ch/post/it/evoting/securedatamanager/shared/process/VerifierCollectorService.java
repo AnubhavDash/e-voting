@@ -32,8 +32,8 @@ import org.springframework.util.FileSystemUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 
 @Service
 public class VerifierCollectorService {
@@ -45,7 +45,7 @@ public class VerifierCollectorService {
 	private final PathResolver pathResolver;
 	private final CompressionService compressionService;
 	private final ImportExportFileSystemService importExportFileSystemService;
-	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
+	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService;
 
 	private final char[] verifierExportZipPassword;
 	private final String electionEventSeed;
@@ -56,7 +56,7 @@ public class VerifierCollectorService {
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
 			final ImportExportFileSystemService importExportFileSystemService,
-			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
+			final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService,
 			@Value("${verifier.export.zip.password}")
 			final char[] verifierExportZipPassword,
 			@Value("${sdm.election.event.seed}")
@@ -67,7 +67,7 @@ public class VerifierCollectorService {
 		this.pathResolver = pathResolver;
 		this.compressionService = compressionService;
 		this.importExportFileSystemService = importExportFileSystemService;
-		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
+		this.symmetricEncryptionDecryptionService = symmetricEncryptionDecryptionService;
 		this.verifierExportZipPassword = PasswordValidation.validate(verifierExportZipPassword, "verifier export zip", StandardCharsets.ISO_8859_1);
 		this.electionEventSeed = validateSeed(electionEventSeed);
 		this.buildVersion = buildVersion;
@@ -100,7 +100,7 @@ public class VerifierCollectorService {
 				});
 				t.start();
 
-				streamedEncryptionDecryptionService.encrypt(outputStream, zipPipedInputStream, verifierExportZipPassword, ASSOCIATED_DATA);
+				symmetricEncryptionDecryptionService.genStreamCiphertext(outputStream, zipPipedInputStream, verifierExportZipPassword, ASSOCIATED_DATA);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);
