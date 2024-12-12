@@ -30,12 +30,7 @@ export const initialState: SharedState = {
 			authenticateVoter: 30000,
 			sendVote: 30000,
 			confirmVote: 30000,
-		},
-		header: {
-			logo: '',
-			logoHeight: {desktop: 0, mobile: 0},
-		},
-		favicon: ''
+		}
 	},
 	currentLanguage: '',
 	sentButNotCast: false,

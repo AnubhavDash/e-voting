@@ -25,11 +25,11 @@ export class ConfigurationService implements VoterPortalConfig {
 	identification!: ExtendedFactor;
 	contestsCapabilities!: ContestsCapabilities;
 	requestTimeout!: RequestTimeout;
-	header!: HeaderConfig;
+	header?: HeaderConfig;
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
-	favicon!: string;
+	favicon?: string;
 
 	constructor() {
 		this.store.select(getConfig).subscribe((config) => {

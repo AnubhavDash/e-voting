@@ -40,7 +40,9 @@ export class HeaderComponent {
 			tap((lang) => (document.documentElement.lang = lang))
 		);
 
-		this.faviconService.setFavicon(this.configuration.favicon);
+		if (this.configuration.favicon) {
+			this.faviconService.setFavicon(this.configuration.favicon);
+		}
 
 		this.skipLink$ = this.route.fragment.pipe(
 			map((fragment) =>

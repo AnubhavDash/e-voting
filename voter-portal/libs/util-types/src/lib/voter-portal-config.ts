@@ -9,11 +9,11 @@ export interface VoterPortalConfig {
 	identification: ExtendedFactor;
 	contestsCapabilities: ContestsCapabilities;
 	requestTimeout: RequestTimeout;
-	header: HeaderConfig;
+	header?: HeaderConfig;
 	translatePlaceholders?: TranslatePlaceholders;
 	additionalLegalTerms?: AdditionalLegalTerms;
 	additionalFAQs?: AdditionalFAQs;
-	favicon: string;
+	favicon?: string;
 }
 
 // Contests capabilities
