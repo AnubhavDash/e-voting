@@ -53,7 +53,7 @@ const stateReducer = createReducer(
 		error,
 		loading: false,
 	})),
-	on(LanguageSelectorActions.languageClicked, (state, {lang}) => ({
+	on(LanguageSelectorActions.languageSelected, (state, {lang}) => ({
 		...state,
 		currentLanguage: lang,
 	})),
