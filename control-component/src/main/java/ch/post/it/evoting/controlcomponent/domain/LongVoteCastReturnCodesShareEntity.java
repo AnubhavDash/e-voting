@@ -6,13 +6,15 @@ package ch.post.it.evoting.controlcomponent.domain;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -21,14 +23,16 @@ import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
 @Table(name = "LONG_VOTE_CAST_RETURN_CODES_SHARE")
+@IdClass(LongVoteCastReturnCodesShareEntityKey.class)
 public class LongVoteCastReturnCodesShareEntity {
 
 	@Id
+	@Column(name = "VERIFICATION_CARD_ID")
 	private String verificationCardId;
 
-	@MapsId
-	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "VERIFICATION_CARD_ID", referencedColumnName = "VERIFICATION_CARD_ID")
+	@MapsId("verificationCardId")
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "VERIFICATION_CARD_ID")
 	private VerificationCardEntity verificationCardEntity;
 
 	private String confirmationKey;
@@ -36,6 +40,7 @@ public class LongVoteCastReturnCodesShareEntity {
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray longVoteCastReturnCodeShare;
 
+	@Id
 	private int confirmationAttempts = 1;
 
 	@Version
