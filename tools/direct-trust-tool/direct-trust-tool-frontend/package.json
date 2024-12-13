@@ -8,7 +8,8 @@
   "scripts": {
     "test": "ng test",
     "build": "npm ci && ng build && run-script-os",
-    "build:darwin:linux": "USE_HARD_LINKS=false BUILD_NUMBER=0 electron-builder build -w --publish=never",
+    "build:darwin": "USE_HARD_LINKS=false BUILD_NUMBER=0 electron-builder build -mw --publish=never",
+    "build:linux": "USE_HARD_LINKS=false BUILD_NUMBER=0 electron-builder build -w --publish=never",
     "build:win32": "electron-builder build -w --publish=never",
     "local_dev": "ng serve --proxy-config proxy-config.json"
   },
@@ -33,8 +34,8 @@
     "@angular/cli": "18.2.11",
     "@angular/compiler-cli": "18.2.11",
     "@types/jasmine": "5.1.4",
-    "electron": "33.1.0",
-    "electron-builder": "25.1.8",
+    "electron": "32.1.2",
+    "electron-builder": "25.0.5",
     "jasmine-core": "5.4.0",
     "karma": "6.4.4",
     "karma-chrome-launcher": "3.2.0",
