@@ -9,6 +9,9 @@ import static ch.post.it.evoting.votingserver.process.Constants.PARAMETER_VALUE_
 import static ch.post.it.evoting.votingserver.process.Constants.VOTING_CARD_ID;
 import static ch.post.it.evoting.votingserver.process.VerificationCardService.MIN_PARTIAL_UUID_LENGTH;
 
+import java.time.LocalDateTime;
+import java.util.Optional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -113,14 +116,17 @@ public class VotingCardManagerController {
 	/**
 	 * Lists all used voting cards for a given election event id.
 	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @return The list of used voting cards for a given election event id.
+	 * @param electionEventId   the election event id. Must be non-null and a valid UUID.
+	 * @param fromLocalDateTime the date and time from which to list the used voting cards. Optional.
+	 * @return The list of used voting cards for a given election event id and, if provided, from a given date and time.
 	 */
-	@GetMapping(value = "electionevents/{" + PARAMETER_VALUE_ELECTION_EVENT_ID + "}/votingcards/used", produces = "application/json")
+	@PostMapping(value = "electionevents/{" + PARAMETER_VALUE_ELECTION_EVENT_ID + "}/votingcards/used", produces = "application/json")
 	@ResponseStatus(HttpStatus.OK)
 	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
 			@PathVariable(PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId) {
+			final String electionEventId,
+			@RequestBody(required = false)
+			final LocalDateTime fromLocalDateTime) {
 
 		try {
 			validateUUID(electionEventId);
@@ -134,6 +140,7 @@ public class VotingCardManagerController {
 					String.format("The election event id does not correspond to any existing event. [electionEventId: %s]", electionEventId));
 		}
 
-		return verificationCardService.getUsedVotingCardsByElectionEventId(electionEventId);
+		return verificationCardService.getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(electionEventId,
+				Optional.ofNullable(fromLocalDateTime));
 	}
 }

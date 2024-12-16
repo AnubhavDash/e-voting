@@ -13,6 +13,9 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.time.LocalDateTime;
+import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -348,10 +351,22 @@ public class VerificationCardService {
 				verificationCardStateEntity.getStateDate());
 	}
 
-	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(final String electionEventId) {
+	/**
+	 * Lists all used voting cards for a given election event id and, if provided, from a given local date time.
+	 *
+	 * @param electionEventId      the election event id. Must be non-null and a valid UUID.
+	 * @param optionalFromDateTime the date and time from which to list the used voting cards. Optional.
+	 * @return The list of used voting cards for a given election event id and, if provided, from a given date and time.
+	 * @throws NullPointerException      if {@code electionEventId} or {@code optionalFromDateTime} is null.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 */
+	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(final String electionEventId,
+			final Optional<LocalDateTime> optionalFromDateTime) {
 		validateUUID(electionEventId);
+		checkNotNull(optionalFromDateTime);
 
-		return ImmutableList.from(verificationCardRepository.findAllUsedByElectionEventId(electionEventId));
+		return ImmutableList.from(
+				verificationCardRepository.findAllUsedByElectionEventIdAndFromLocalDateTime(electionEventId, optionalFromDateTime.orElse(null)));
 	}
 
 	@Transactional // Required due to the lazy loading of entities.
