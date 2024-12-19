@@ -26,14 +26,23 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.domain.generators.ControlComponentBallotBoxPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -153,17 +162,9 @@ class GetMixnetInitialCiphertextsServiceTest {
 	@Test
 	@DisplayName("different group payloads throws IllegalArgumentException")
 	void getMixnetInitialCiphertextsWithDifferentGroupPayloadsThrows() {
-		final ImmutableList<ControlComponentBallotBoxPayload> differentGroupControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.stream()
-				.map(controlComponentBallotBoxPayload ->
-						new ControlComponentBallotBoxPayload(
-								controlComponentBallotBoxPayload.getNodeId() == ControlComponentNode.last().id() ?
-										GroupTestData.getDifferentGqGroup(controlComponentBallotBoxPayload.getEncryptionGroup()) :
-										controlComponentBallotBoxPayload.getEncryptionGroup(),
-								controlComponentBallotBoxPayload.getElectionEventId(),
-								controlComponentBallotBoxPayload.getBallotBoxId(),
-								controlComponentBallotBoxPayload.getNodeId(),
-								controlComponentBallotBoxPayload.getConfirmedEncryptedVotes()))
-				.collect(toImmutableList());
+		final ControlComponentBallotBoxPayload lastControlComponentBallotBoxPayload = controlComponentBallotBoxPayloads.getLast();
+		final ImmutableList<ControlComponentBallotBoxPayload> differentGroupControlComponentBallotBoxPayloads = controlComponentBallotBoxPayloads.subList(0, 3)
+				.append(generateControlComponentBallotBoxPayloadWithDifferentGroup(lastControlComponentBallotBoxPayload));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,
@@ -224,5 +225,28 @@ class GetMixnetInitialCiphertextsServiceTest {
 	void getMixnetInitialCiphertextsWithValidParametersDoesNotThrow() {
 		assertDoesNotThrow(() -> getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(electionEventId, verificationCardSetContext,
 				setupComponentPublicKeys, controlComponentBallotBoxPayloads));
+	}
+
+	private ControlComponentBallotBoxPayload generateControlComponentBallotBoxPayloadWithDifferentGroup(final ControlComponentBallotBoxPayload payload) {
+		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(payload.getEncryptionGroup());
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(differentGqGroup);
+		final Random randomGenerator = RandomFactory.createRandom();
+		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(differentGqGroup);
+		final ImmutableList<EncryptedVerifiableVote> differentConfirmedEncryptedVotes = payload.getConfirmedEncryptedVotes().stream()
+				.map(vote -> new EncryptedVerifiableVote(vote.contextIds(),
+						elGamalGenerator.genRandomCiphertext(vote.encryptedVote().size()),
+						elGamalGenerator.genRandomCiphertext(vote.exponentiatedEncryptedVote().size()),
+						elGamalGenerator.genRandomCiphertext(vote.encryptedPartialChoiceReturnCodes().size()),
+						new ExponentiationProof(ZqElement.create(2, zqGroup), ZqElement.create(3, zqGroup)),
+						new PlaintextEqualityProof(ZqElement.create(4, zqGroup), vote.plaintextEqualityProof().get_z().stream()
+								.map(zqElement -> ZqElement.create(zqElement.getValue().mod(zqGroup.getQ()), zqGroup))
+								.collect(GroupVector.toGroupVector()))))
+				.collect(toImmutableList());
+		return new ControlComponentBallotBoxPayload(
+				differentGqGroup,
+				payload.getElectionEventId(),
+				payload.getBallotBoxId(),
+				payload.getNodeId(),
+				differentConfirmedEncryptedVotes);
 	}
 }
