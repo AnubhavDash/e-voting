@@ -63,16 +63,18 @@ export class ExportComponent {
 
 	// @ts-ignore
 	public importToExportLaptop(): string {
-		if (
-			this.exchangeIndex === '1' ||
-			this.exchangeIndex === '3' ||
-			this.exchangeIndex === '4'
-		) {
-			return 'assets/setup-online.gif';
-		} else if (this.exchangeIndex === '2') {
-			return 'assets/online-setup.gif';
-		} else if (this.exchangeIndex === '5') {
-			return 'assets/online-tally.gif';
+		switch (this.exchangeIndex) {
+			case '1':
+			case '3':
+			case '4':
+				return 'assets/setup-online.gif';
+			case '2':
+				return 'assets/online-setup.gif';
+			case '5':
+				return 'assets/online-tally.gif';
+			default:
+				console.error('Exchange index is out of range. [exchangeIndex=' + this.exchangeIndex + ']');
+				return '';
 		}
 	}
 }
