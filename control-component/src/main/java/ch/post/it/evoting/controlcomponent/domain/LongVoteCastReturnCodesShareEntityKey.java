@@ -3,18 +3,26 @@
  */
 package ch.post.it.evoting.controlcomponent.domain;
 
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.Objects;
 
 public class LongVoteCastReturnCodesShareEntityKey {
+
 	private String verificationCardId;
-	private int confirmationAttempts = 1;
+	private int confirmationAttemptId = 0;
 
 	public LongVoteCastReturnCodesShareEntityKey() {
 	}
 
-	public LongVoteCastReturnCodesShareEntityKey(final String verificationCardId, final int confirmationAttempts) {
-		this.verificationCardId = verificationCardId;
-		this.confirmationAttempts = confirmationAttempts;
+	public LongVoteCastReturnCodesShareEntityKey(final String verificationCardId, final int confirmationAttemptId) {
+		this.verificationCardId = validateUUID(verificationCardId);
+		this.confirmationAttemptId = confirmationAttemptId;
+
+		checkArgument(confirmationAttemptId >= 0 && confirmationAttemptId < MAX_CONFIRMATION_ATTEMPTS,
+				"The confirmation attempt id must be in range [0,%s).", MAX_CONFIRMATION_ATTEMPTS);
 	}
 
 	@Override
@@ -26,11 +34,11 @@ public class LongVoteCastReturnCodesShareEntityKey {
 			return false;
 		}
 		final LongVoteCastReturnCodesShareEntityKey that = (LongVoteCastReturnCodesShareEntityKey) o;
-		return confirmationAttempts == that.confirmationAttempts && Objects.equals(verificationCardId, that.verificationCardId);
+		return confirmationAttemptId == that.confirmationAttemptId && Objects.equals(verificationCardId, that.verificationCardId);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(verificationCardId, confirmationAttempts);
+		return Objects.hash(verificationCardId, confirmationAttemptId);
 	}
 }

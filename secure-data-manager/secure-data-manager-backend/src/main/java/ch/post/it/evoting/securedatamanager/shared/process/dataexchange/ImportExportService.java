@@ -16,9 +16,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -98,8 +95,8 @@ public class ImportExportService {
 		checkArgument(Files.exists(importPath), "The import file does not exist.");
 
 		try (final InputStream inputStream = Files.newInputStream(importPath);
-			final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream, importExportZipPassword,
-					ASSOCIATED_DATA)) {
+				final InputStream decryptedStream = symmetricEncryptionDecryptionService.getStreamPlaintext(inputStream, importExportZipPassword,
+						ASSOCIATED_DATA)) {
 			final Path unzipDirectory = unzip(decryptedStream);
 
 			final ImportExportManifest manifest = readManifest(unzipDirectory);

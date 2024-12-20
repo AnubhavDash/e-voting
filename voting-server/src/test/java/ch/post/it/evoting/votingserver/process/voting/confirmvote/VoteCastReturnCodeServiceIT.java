@@ -115,7 +115,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		doNothing().when(verificationCardService).saveConfirmingState(any());
 		doNothing().when(verificationCardService).saveConfirmedState(any(), any());
 		doReturn(5).when(verificationCardService).incrementConfirmationAttempts(any());
-		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
+		doReturn(0).when(verificationCardStateService).getNextConfirmationAttemptId(anyString());
 
 		voteCastReturnCodeService = new VoteCastReturnCodeService(serializer, messageHandler, extractVCCService, electionEventService,
 				workflowShelfService, verificationCardService, signatureKeystore, responseCompletionService);
@@ -182,18 +182,17 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	}
 
 	private ControlComponenthlVCCSharePayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
-		final int unsuccessfulConfirmationAttemptCount = 0;
+		final int confirmationAttemptId = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
 				new ImmutableByteArray("randomSignatureContents".getBytes(StandardCharsets.UTF_8)));
 		return new ControlComponenthlVCCSharePayload(encryptionGroup, nodeId, "vC2rMev+BFaS8l2apryuSJEEmV5B/9xU0DeYuxpKUrc=", confirmationKey,
-				unsuccessfulConfirmationAttemptCount,
-				signature);
+				confirmationAttemptId, signature);
 	}
 
 	private VotingServerConfirmPayload genRequestPayload() {
-		final int unsuccessfulConfirmationAttemptCount = 0;
+		final int confirmationAttemptId = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8)));
-		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
+		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, confirmationAttemptId, signature);
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(final Integer nodeId) {

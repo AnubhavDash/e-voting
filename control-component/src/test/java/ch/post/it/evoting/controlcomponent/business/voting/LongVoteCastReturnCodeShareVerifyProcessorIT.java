@@ -159,26 +159,26 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		final CreateLVCCShareOutput createLVCCShareOutput = new CreateLVCCShareOutput(longVoteCastReturnCodeShare, "hash", 1);
 		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 
-		final int unsuccessfulConfirmationAttemptCount = 0;
+		final int confirmationAttemptId = 0;
 
 		controlComponenthlVCCRequestPayload = new ControlComponenthlVCCRequestPayload(ImmutableList.of(
-				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 1, hashedLongVoteCastReturnCode),
-				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 2,
+				getSignedControlComponenthlVCCPayload(confirmationKey, confirmationAttemptId, 1, hashedLongVoteCastReturnCode),
+				getSignedControlComponenthlVCCPayload(confirmationKey, confirmationAttemptId, 2,
 						otherCCRsHashedLongVoteCastReturnCodes.get(0)),
-				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 3,
+				getSignedControlComponenthlVCCPayload(confirmationKey, confirmationAttemptId, 3,
 						otherCCRsHashedLongVoteCastReturnCodes.get(1)),
-				getSignedControlComponenthlVCCPayload(confirmationKey, unsuccessfulConfirmationAttemptCount, 4,
+				getSignedControlComponenthlVCCPayload(confirmationKey, confirmationAttemptId, 4,
 						otherCCRsHashedLongVoteCastReturnCodes.get(2))
 		));
 	}
 
 	private static ControlComponenthlVCCSharePayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
-			final Integer unsuccessfulConfirmationAttemptCount, final int nodeId, final String hashLongVoteCastCodeShare)
+			final Integer confirmationAttemptId, final int nodeId, final String hashLongVoteCastCodeShare)
 			throws IOException, SignatureException {
 
 		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload =
 				new ControlComponenthlVCCSharePayload(gqGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey,
-						unsuccessfulConfirmationAttemptCount);
+						confirmationAttemptId);
 
 		final TestSigner controlComponentByNodeIdSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
 				Alias.getControlComponentByNodeId(nodeId));

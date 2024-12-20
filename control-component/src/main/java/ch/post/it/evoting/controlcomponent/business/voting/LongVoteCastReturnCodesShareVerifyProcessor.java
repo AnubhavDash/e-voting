@@ -101,8 +101,8 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
 
-		final int confirmationAttempts = verificationCardStateService.getConfirmationAttempts(verificationCardId);
-		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId, String.valueOf(confirmationAttempts));
+		final int confirmationAttemptId = verificationCardStateService.getNextConfirmationAttemptId(verificationCardId);
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId, String.valueOf(confirmationAttemptId));
 		LOGGER.info("Received Long Vote Cast Return Codes Share verify request. [contextId: {}]", contextId);
 
 		return generateControlComponentlVCCSharePayload(controlComponenthlVCCPayloads);

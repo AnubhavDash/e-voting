@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.domain;
 
+import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -41,21 +42,21 @@ public class LongVoteCastReturnCodesShareEntity {
 	private ImmutableByteArray longVoteCastReturnCodeShare;
 
 	@Id
-	private int confirmationAttempts = 1;
+	private int confirmationAttemptId = 0;
 
 	@Version
 	private Integer changeControlId;
 
 	public LongVoteCastReturnCodesShareEntity(final VerificationCardEntity verificationCardEntity,
 			final ImmutableByteArray longVoteCastReturnCodeShare,
-			final String confirmationKey, final int confirmationAttempts) {
+			final String confirmationKey, final int confirmationAttemptId) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.longVoteCastReturnCodeShare = checkNotNull(longVoteCastReturnCodeShare);
 		this.confirmationKey = checkNotNull(confirmationKey);
 
-		// When saving a share, it means at least 1 confirmation attempt has been made.
-		checkArgument(confirmationAttempts >= 1 && confirmationAttempts <= 5);
-		this.confirmationAttempts = confirmationAttempts;
+		checkArgument(confirmationAttemptId >= 0 && confirmationAttemptId < MAX_CONFIRMATION_ATTEMPTS,
+				"The confirmation attempt id must be in range [0,%s).", MAX_CONFIRMATION_ATTEMPTS);
+		this.confirmationAttemptId = confirmationAttemptId;
 	}
 
 	public LongVoteCastReturnCodesShareEntity() {
@@ -73,7 +74,7 @@ public class LongVoteCastReturnCodesShareEntity {
 		return confirmationKey;
 	}
 
-	public int getConfirmationAttempts() {
-		return confirmationAttempts;
+	public int getConfirmationAttemptId() {
+		return confirmationAttemptId;
 	}
 }

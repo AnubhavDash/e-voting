@@ -6,8 +6,6 @@ package ch.post.it.evoting.votingserver.cardmanagementapi;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
@@ -28,7 +26,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -150,7 +147,8 @@ class VotingCardManagerControllerIT {
 							VerificationCardState.CONFIRMED,
 							LocalDateTime.now())
 			);
-			when(verificationCardService.getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(electionEventId, Optional.empty())).thenReturn(usedVotingCards);
+			when(verificationCardService.getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(electionEventId, Optional.empty())).thenReturn(
+					usedVotingCards);
 
 			final String URL = String.format(targetUrl, electionEventId);
 
@@ -186,7 +184,8 @@ class VotingCardManagerControllerIT {
 							VerificationCardState.CONFIRMED,
 							now)
 			);
-			when(verificationCardService.getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(electionEventId, Optional.of(now))).thenReturn(usedVotingCards);
+			when(verificationCardService.getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(electionEventId, Optional.of(now))).thenReturn(
+					usedVotingCards);
 
 			final String URL = String.format(targetUrl, electionEventId);
 

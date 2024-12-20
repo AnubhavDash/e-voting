@@ -87,10 +87,8 @@ public class LongVoteCastReturnCodesShareService {
 
 		final BigInteger confirmationKeySerialised = confirmationKey.element().getValue();
 
-		// The createLVCCShareOutput returns the not yet incremented confirmation attempts.
-		final int confirmationAttempts = createLVCCShareOutput.confirmationAttempts() + 1;
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
-				longVoteCastReturnCodeShareSerialised, confirmationKeySerialised.toString(), confirmationAttempts);
+				longVoteCastReturnCodeShareSerialised, confirmationKeySerialised.toString(), createLVCCShareOutput.confirmationAttemptId());
 
 		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);
 		LOGGER.info("Saved the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
