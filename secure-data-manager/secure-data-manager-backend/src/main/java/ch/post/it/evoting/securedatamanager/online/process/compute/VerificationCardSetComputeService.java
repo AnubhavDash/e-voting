@@ -47,7 +47,7 @@ public class VerificationCardSetComputeService {
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VerificationCardSetComputeService(
-			@Value("${compute.max-request-size}")
+			@Value("${sdm.process.compute.max-request-size}")
 			final long maxRequestBodySize,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec,

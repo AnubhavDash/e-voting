@@ -31,7 +31,7 @@ public class DownloadService {
 	private final VerificationCardSetDownloadService verificationCardSetDownloadService;
 
 	public DownloadService(
-			@Value("${download-genenclongcodeshares.sequential}")
+			@Value("${sdm.process.download.sequential}")
 			final boolean sequential,
 			final WorkflowStepRunner workflowStepRunner,
 			final VerificationCardSetRepository verificationCardSetRepository,

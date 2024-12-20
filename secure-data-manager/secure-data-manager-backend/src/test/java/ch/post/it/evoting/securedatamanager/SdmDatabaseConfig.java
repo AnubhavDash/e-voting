@@ -33,7 +33,7 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRe
 @Profile("test")
 public class SdmDatabaseConfig {
 
-	@Value("${sdm.workspace}")
+	@Value("${sdm.path.workspace}")
 	private String workspace;
 
 	@Bean

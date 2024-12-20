@@ -271,13 +271,13 @@ public class SecureDataManagerConfig {
 	@Bean
 	@ConditionalOnProperty("role.isSetup")
 	KeystoreRepository keystoreConfigRepository(
-			@Value("${direct.trust.keystore.location:}")
+			@Value("${direct-trust.keystore.location:}")
 			final Path keystoreLocation,
-			@Value("${direct.trust.keystore.password.location:}")
+			@Value("${direct-trust.password.location:}")
 			final Path keystorePasswordLocation,
-			@Value("${direct.trust.keystore.filename-pattern}")
+			@Value("${direct-trust.keystore.filename-pattern}")
 			final String directTrustKeystoreFilenamePattern,
-			@Value("${direct.trust.keystore.password.filename-pattern}")
+			@Value("${direct-trust.password.filename-pattern}")
 			final String directTrustPasswordFilenamePattern) throws IOException {
 		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_CONFIG, directTrustKeystoreFilenamePattern,
 				directTrustPasswordFilenamePattern);
@@ -286,13 +286,13 @@ public class SecureDataManagerConfig {
 	@Bean
 	@ConditionalOnProperty("role.isTally")
 	KeystoreRepository keystoreTallyRepository(
-			@Value("${direct.trust.keystore.location:}")
+			@Value("${direct-trust.keystore.location:}")
 			final Path keystoreLocation,
-			@Value("${direct.trust.keystore.password.location:}")
+			@Value("${direct-trust.password.location:}")
 			final Path keystorePasswordLocation,
-			@Value("${direct.trust.keystore.filename-pattern}")
+			@Value("${direct-trust.keystore.filename-pattern}")
 			final String directTrustKeystoreFilenamePattern,
-			@Value("${direct.trust.keystore.password.filename-pattern}")
+			@Value("${direct-trust.password.filename-pattern}")
 			final String directTrustPasswordFilenamePattern) throws IOException {
 		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation, Alias.SDM_TALLY, directTrustKeystoreFilenamePattern,
 				directTrustPasswordFilenamePattern);

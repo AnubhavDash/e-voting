@@ -60,14 +60,14 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public EncryptedLongReturnCodeSharesDownloadService(
-			@Value("${download-genenclongcodeshares.split-concurrency}")
+			@Value("${sdm.process.download.split.split-concurrency}")
 			final int splitConcurrency,
-			@Value("${download-genenclongcodeshares.rsocket}")
+			@Value("${sdm.process.download.rsocket}")
 			final boolean downloadRSocket,
-			@Value("${compute.max-request-size}")
+			@Value("${sdm.process.download.split.max-request-size}")
 			final long maxRequestBodySize,
 			final ObjectMapper objectMapper,
-			@Value("${download-genenclongcodeshares.delete}")
+			@Value("${sdm.process.download.delete}")
 			final boolean deleteControlComponentCodeShares,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec,
@@ -97,30 +97,12 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 		if (downloadRSocket) {
 			return downloadGenEncLongCodeSharesRSocket(electionEventId, verificationCardSetId, chunkCount);
 		} else {
-			final AtomicLong consumedBytes = new AtomicLong(0);
-
-			return Flux.range(0, chunkCount)
-					.filter(chunkId -> deleteControlComponentCodeShares || !controlComponentCodeSharesPayloadFileRepository.exists(electionEventId,
-							verificationCardSetId, chunkId))
-					.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
-					.flatMap(chunkIds -> downloadControlComponentCodeSharesPayloads(electionEventId, verificationCardSetId, chunkIds),
-							splitConcurrency)
-					.parallel()
-					.runOn(Schedulers.boundedElastic())
-					.map(controlComponentCodeSharesPayloadsBytes -> controlComponentCodeSharesPayloadsBytes.stream()
-							.map(this::deserializePayload)
-							.collect(toImmutableList()))
-					.map(controlComponentCodeSharesPayloads -> checkPayloadsConsistency(electionEventId, verificationCardSetId,
-							controlComponentCodeSharesPayloads));
+			return downloadGenEncLongCodeSharesSplit(electionEventId, verificationCardSetId, chunkCount);
 		}
 	}
 
-	public ParallelFlux<ImmutableList<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeSharesRSocket(final String electionEventId,
+	private ParallelFlux<ImmutableList<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeSharesRSocket(final String electionEventId,
 			final String verificationCardSetId, final int chunkCount) {
-
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		checkArgument(chunkCount > 0);
 
 		final ImmutableList<Integer> chunkIds = IntStream.range(0, chunkCount)
 				.filter(chunkId ->
@@ -144,19 +126,24 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 						checkPayloadsConsistency(electionEventId, verificationCardSetId, controlComponentCodeSharesPayloads));
 	}
 
-	private ControlComponentCodeSharesPayload deserializePayload(final ImmutableByteArray bytes) {
-		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload;
-		try {
-			controlComponentCodeSharesPayload = objectMapper.readValue(bytes.elements(), ControlComponentCodeSharesPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
+	private ParallelFlux<ImmutableList<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeSharesSplit(final String electionEventId,
+			final String verificationCardSetId, final int chunkCount) {
 
-		LOGGER.debug("Control Component Code Shares Payload deserialized. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, nodeId: {}]",
-				controlComponentCodeSharesPayload.getElectionEventId(), controlComponentCodeSharesPayload.getVerificationCardSetId(),
-				controlComponentCodeSharesPayload.getChunkId(), controlComponentCodeSharesPayload.getNodeId());
+		final AtomicLong consumedBytes = new AtomicLong(0);
 
-		return controlComponentCodeSharesPayload;
+		return Flux.range(0, chunkCount)
+				.filter(chunkId -> deleteControlComponentCodeShares || !controlComponentCodeSharesPayloadFileRepository.exists(electionEventId,
+						verificationCardSetId, chunkId))
+				.transform(flux -> splitFluxBySize(flux, electionEventId, verificationCardSetId, consumedBytes, maxRequestBodySize))
+				.flatMap(chunkIds -> downloadControlComponentCodeSharesPayloads(electionEventId, verificationCardSetId, chunkIds),
+						splitConcurrency)
+				.parallel()
+				.runOn(Schedulers.boundedElastic())
+				.map(controlComponentCodeSharesPayloadsBytes -> controlComponentCodeSharesPayloadsBytes.stream()
+						.map(this::deserializePayload)
+						.collect(toImmutableList()))
+				.map(controlComponentCodeSharesPayloads -> checkPayloadsConsistency(electionEventId, verificationCardSetId,
+						controlComponentCodeSharesPayloads));
 	}
 
 	private Flux<ImmutableList<Integer>> splitFluxBySize(final Flux<Integer> flux, final String electionEventId, final String verificationCardSetId,
@@ -194,6 +181,21 @@ public class EncryptedLongReturnCodeSharesDownloadService {
 				})
 				.retryWhen(retryBackoffSpec)
 				.map(Box::boxed);
+	}
+
+	private ControlComponentCodeSharesPayload deserializePayload(final ImmutableByteArray bytes) {
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload;
+		try {
+			controlComponentCodeSharesPayload = objectMapper.readValue(bytes.elements(), ControlComponentCodeSharesPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
+
+		LOGGER.debug("Control Component Code Shares Payload deserialized. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, nodeId: {}]",
+				controlComponentCodeSharesPayload.getElectionEventId(), controlComponentCodeSharesPayload.getVerificationCardSetId(),
+				controlComponentCodeSharesPayload.getChunkId(), controlComponentCodeSharesPayload.getNodeId());
+
+		return controlComponentCodeSharesPayload;
 	}
 
 	private static ImmutableList<ControlComponentCodeSharesPayload> checkPayloadsConsistency(final String electionEventId,

@@ -92,7 +92,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VerificationCardSetPreComputationPersistenceService(
-			@Value("${voting-card-id.suffix}")
+			@Value("${sdm.voting-card-id-suffix}")
 			final String votingCardIdSuffix,
 			final ElectionEventService electionEventService,
 			final EvotingConfigService evotingConfigService,
@@ -124,7 +124,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 	/**
 	 * Persists the payloads containing the information from the output of the GenVerDat algorithm.
 	 */
-	public void persistPreComputationPayloads(final VerificationCardSet precomputeContext, final ImmutableList<GenVerDatOutput> genVerDatOutputs,
+	public void persistPreComputationPayloads(final PrecomputeContext precomputeContext, final ImmutableList<GenVerDatOutput> genVerDatOutputs,
 			final String ballotBoxesByElectionEvent) {
 
 		checkNotNull(precomputeContext);
@@ -181,7 +181,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 				verificationCardSetId);
 	}
 
-	private void persistSetupComponentVerificationData(final VerificationCardSet precomputeContext, final GqGroup encryptionGroup,
+	private void persistSetupComponentVerificationData(final PrecomputeContext precomputeContext, final GqGroup encryptionGroup,
 			final ImmutableList<GenVerDatOutput> genVerDatOutputs) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
@@ -217,7 +217,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 				});
 	}
 
-	private void persistVerificationCardSecretKeyPayload(final VerificationCardSet precomputeContext, final GqGroup encryptionGroup,
+	private void persistVerificationCardSecretKeyPayload(final PrecomputeContext precomputeContext, final GqGroup encryptionGroup,
 			final ImmutableList<String> verificationCardIds, final ImmutableList<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
@@ -235,7 +235,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 
 	}
 
-	private void persistVoterInitialCodesPayload(final VerificationCardSet precomputeContext, final ImmutableList<GenVerDatOutput> genVerDatOutputs,
+	private void persistVoterInitialCodesPayload(final PrecomputeContext precomputeContext, final ImmutableList<GenVerDatOutput> genVerDatOutputs,
 			final ImmutableList<String> verificationCardIds, final ImmutableList<String> startVotingKeys, final ImmutableList<VoterType> voters,
 			final ImmutableList<String> extendedAuthenticationFactors) {
 		final String electionEventId = precomputeContext.electionEventId();
@@ -306,7 +306,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 		return extendedAuthenticationKeyTypeValue;
 	}
 
-	private void persistSetupComponentTallyDataPayload(final VerificationCardSet precomputeContext, final GqGroup encryptionGroup,
+	private void persistSetupComponentTallyDataPayload(final PrecomputeContext precomputeContext, final GqGroup encryptionGroup,
 			final ImmutableList<String> verificationCardIds, final ImmutableList<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs,
 			final String ballotBoxesByElectionEvent) {
 		final String electionEventId = precomputeContext.electionEventId();
@@ -338,7 +338,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 				electionEventId, verificationCardSetId);
 	}
 
-	private void persistVoterAuthenticationData(final VerificationCardSet precomputeContext,
+	private void persistVoterAuthenticationData(final PrecomputeContext precomputeContext,
 			final ElectionEventContextPayload electionEventContextPayload, final ImmutableList<String> verificationCardIds,
 			final ImmutableList<String> startVotingKeys, final ImmutableList<String> extendedAuthenticationFactors,
 			final Configuration configuration) {

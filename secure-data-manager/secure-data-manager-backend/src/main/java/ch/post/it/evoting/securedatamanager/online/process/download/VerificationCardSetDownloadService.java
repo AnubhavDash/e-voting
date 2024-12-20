@@ -38,7 +38,7 @@ public class VerificationCardSetDownloadService {
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VerificationCardSetDownloadService(
-			@Value("${download-genenclongcodeshares.delete}")
+			@Value("${sdm.process.download.delete}")
 			final boolean deleteControlComponentCodeShares,
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,

@@ -68,14 +68,14 @@ public class ImportExportService {
 	private final ElectionEventRepository electionEventRepository;
 
 	public ImportExportService(
-			@Value("${sdm.election.event.seed}")
+			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed,
 			final PathResolver pathResolver,
 			final CompressionService compressionService,
 			final ImportExportOrientDbService importExportOrientDbService,
 			final ImportExportFileSystemService importExportFileSystemService,
 			final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService,
-			@Value("${import.export.zip.password}")
+			@Value("${sdm.process.data-exchange.zip-password}")
 			final char[] importExportZipPassword,
 			final ObjectMapper objectMapper,
 			final ElectionEventRepository electionEventRepository) {
