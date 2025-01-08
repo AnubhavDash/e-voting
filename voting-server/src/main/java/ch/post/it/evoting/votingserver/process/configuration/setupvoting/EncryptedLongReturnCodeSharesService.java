@@ -118,6 +118,7 @@ public class EncryptedLongReturnCodeSharesService {
 		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
 
 		idempotenceService.execute(IdempotenceContext.COMPUTE_CHUNK, String.format("%s-%s-%s", electionEventId, verificationCardSetId, chunkId),
+				setupComponentVerificationDataPayload,
 				() -> {
 					queuedComputeChunkIdsService.saveQueuedComputeChunkId(electionEventId, verificationCardSetId, chunkId);
 					messageHandler.sendMessage(setupComponentVerificationDataPayload);

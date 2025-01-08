@@ -87,7 +87,7 @@ public class ReturnCodesMappingTableController {
 
 					idempotenceService.execute(IdempotenceContext.SAVE_RETURN_CODES_MAPPING_TABLE,
 							String.format("%s-%s-%s", electionEventId, verificationCardSetId, setupComponentCMTablePayload.getChunkId()),
-							() -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
+							setupComponentCMTablePayload, () -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
 					LOGGER.info("Successfully saved the return codes mapping table. [electionEventId: {}, verificationCardSetId: {}]",
 							electionEventId, verificationCardSetId);
 				})

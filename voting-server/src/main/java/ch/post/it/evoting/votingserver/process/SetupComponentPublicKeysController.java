@@ -48,7 +48,7 @@ public class SetupComponentPublicKeysController {
 		setupComponentPublicKeysService.verifyPayloadSignature(setupComponentPublicKeysPayload);
 
 		LOGGER.debug("Saving the setup component public keys. [electionEventId: {}]", electionEventId);
-		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_PUBLIC_KEYS, electionEventId,
+		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_PUBLIC_KEYS, electionEventId, setupComponentPublicKeysPayload,
 				() -> setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload));
 
 		final String correlationId = setupComponentPublicKeysService.onRequest(setupComponentPublicKeysPayload);

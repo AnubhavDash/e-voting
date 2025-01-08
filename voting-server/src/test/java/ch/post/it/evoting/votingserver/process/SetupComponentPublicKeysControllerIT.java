@@ -109,7 +109,7 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("save returns 200 with correct response body")
 	void happyPathSave() throws Exception {
-		doNothing().when(idempotenceService).execute(any(), any(), any());
+		doNothing().when(idempotenceService).execute(any(), any(), any(), any());
 
 		doNothing().when(setupComponentPublicKeysService).saveSetupComponentPublicKeys(any());
 

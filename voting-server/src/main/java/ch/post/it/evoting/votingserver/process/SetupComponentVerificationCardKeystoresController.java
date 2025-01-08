@@ -79,7 +79,7 @@ public class SetupComponentVerificationCardKeystoresController {
 		verifySignature(setupComponentVerificationCardKeystoresPayload);
 
 		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES,
-				String.format("%s-%s", electionEventId, verificationCardSetId),
+				String.format("%s-%s", electionEventId, verificationCardSetId), setupComponentVerificationCardKeystoresPayload,
 				() -> setupComponentVerificationCardKeystoreService.save(setupComponentVerificationCardKeystoresPayload));
 
 		LOGGER.info("Successfully saved the setup component verification card keystores. [electionEventId: {}, verificationCardSetId: {}]",

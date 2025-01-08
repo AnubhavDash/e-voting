@@ -70,7 +70,7 @@ public class VoterAuthenticationDataController {
 		LOGGER.debug("Saving all voter authentication data... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 		idempotenceService.execute(IdempotenceContext.SAVE_VOTER_AUTHENTICATION_DATA, String.format("%s-%s", electionEventId, verificationCardSetId),
-				() -> voterAuthenticationDataService.saveVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload));
+				setupComponentVoterAuthenticationDataPayload, () -> voterAuthenticationDataService.saveVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload));
 
 		LOGGER.info("Saved all voter authentication data. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 	}

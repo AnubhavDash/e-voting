@@ -33,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.internal.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -65,10 +66,10 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final IdempotentExecutionRepository IDEMPOTENT_EXECUTION_REPOSITORY = mock(IdempotentExecutionRepository.class);
-	private static final IdempotenceService<IdempotenceContext> IDEMPOTENCE_SERVICE = new IdempotenceService<>(IDEMPOTENT_EXECUTION_REPOSITORY);
 
 	private static MessageHandler messageHandler;
 	private static ObjectMapper objectMapper;
+	private static IdempotenceService<IdempotenceContext> idempotenceService;
 	private static EncLongCodeShareRepository encLongCodeShareRepository;
 	private static EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
@@ -82,9 +83,10 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	static void setupAll() {
 		messageHandler = mock(MessageHandler.class);
 		objectMapper = DomainObjectMapper.getNewInstance();
+		idempotenceService = new IdempotenceService<>(IDEMPOTENT_EXECUTION_REPOSITORY, HashService.getInstance());
 		encLongCodeShareRepository = mock(EncLongCodeShareRepository.class);
 		final QueuedComputeChunkIdsService queuedComputeChunkIdsService = mock(QueuedComputeChunkIdsService.class);
-		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageHandler, IDEMPOTENCE_SERVICE,
+		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageHandler, idempotenceService,
 				encLongCodeShareRepository, queuedComputeChunkIdsService, new Serializer(objectMapper));
 	}
 

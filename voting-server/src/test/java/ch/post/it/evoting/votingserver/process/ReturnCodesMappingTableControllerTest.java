@@ -14,13 +14,19 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.net.URL;
 import java.security.SignatureException;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.internal.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
@@ -28,6 +34,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.idempotence.IdempotentExecution;
 import ch.post.it.evoting.votingserver.idempotence.IdempotentExecutionRepository;
 
 import reactor.core.publisher.Flux;
@@ -48,12 +55,12 @@ class ReturnCodesMappingTableControllerTest {
 	static void setUpAll() throws IOException {
 		signatureKeystoreService = mock(SignatureKeystore.class);
 		idempotentExecutionRepository = mock(IdempotentExecutionRepository.class);
-		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(idempotentExecutionRepository);
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(idempotentExecutionRepository, HashService.getInstance());
 		returnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		returnCodesMappingTableController = new ReturnCodesMappingTableController(
 				signatureKeystoreService, returnCodesMappingTableService, idempotenceService);
 
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL returnCodesMappingTablePayloadUrl = ReturnCodesMappingTableControllerTest.class.getResource(
 				"/process/returnCodesMappingTableResourceTest/setupComponentCMTablePayload.0.json");
 		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTablePayloadUrl, SetupComponentCMTablePayload.class);
@@ -74,9 +81,15 @@ class ReturnCodesMappingTableControllerTest {
 
 	@Test
 	@DisplayName("calling save with valid parameters but idempotent service say it was already executed")
-	void saveReturnCodesMappingTableIdempotentAlreadyExist() throws SignatureException {
+	void saveReturnCodesMappingTableIdempotentAlreadyExist() throws SignatureException, JsonProcessingException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(idempotentExecutionRepository.existsById(any())).thenReturn(true);
+		final Hash hash = HashFactory.createHash();
+		final ImmutableByteArray payloadBytes = hash.recursiveHash(setupComponentCMTablePayload);
+		final Optional<IdempotentExecution> execution = Optional.of(
+				new IdempotentExecution(IdempotenceContext.SAVE_RETURN_CODES_MAPPING_TABLE.name(),
+						String.format("%s-%s-%s", electionEventId, verificationCardSetId, setupComponentCMTablePayload.getChunkId()), payloadBytes));
+		when(idempotentExecutionRepository.findById(any())).thenReturn(execution);
 		returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId,
 				Flux.just(setupComponentCMTablePayload)).block();
 

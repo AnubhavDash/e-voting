@@ -54,7 +54,7 @@ public class KeyGenerationController {
 		electionEventContextService.verifyPayloadSignature(electionEventContextPayload);
 
 		LOGGER.debug("Saving the election event context. [contextId: {}]", electionEventId);
-		idempotenceService.execute(IdempotenceContext.SAVE_ELECTION_EVENT_CONTEXT, electionEventId,
+		idempotenceService.execute(IdempotenceContext.SAVE_ELECTION_EVENT_CONTEXT, electionEventId, electionEventContextPayload,
 				() -> electionEventContextService.saveElectionEventContext(electionEventContextPayload));
 
 		LOGGER.debug("Requesting control components Key Generation. [contextId: {}]", electionEventId);
