@@ -24,6 +24,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
+import ch.post.it.evoting.votingserver.process.ElectionEventDTO;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VotingCardDto;
@@ -33,13 +35,16 @@ import ch.post.it.evoting.votingserver.process.VotingCardDto;
 public class VotingCardManagerController {
 
 	private final ElectionEventService electionEventService;
+	private final ElectionEventContextService electionEventContextService;
 	private final VerificationCardService verificationCardService;
 
 	public VotingCardManagerController(
 			final ElectionEventService electionEventService,
-			final VerificationCardService verificationCardService) {
+			final VerificationCardService verificationCardService,
+			final ElectionEventContextService electionEventContextService) {
 		this.verificationCardService = verificationCardService;
 		this.electionEventService = electionEventService;
+		this.electionEventContextService = electionEventContextService;
 	}
 
 	/**
@@ -142,5 +147,17 @@ public class VotingCardManagerController {
 
 		return verificationCardService.getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(electionEventId,
 				Optional.ofNullable(fromLocalDateTime));
+	}
+
+
+	/**
+	 * Lists all election events.
+	 *
+	 * @return The list of all election events.
+	 */
+	@GetMapping(value = "electionevents/overview", produces = "application/json")
+	@ResponseStatus(HttpStatus.OK)
+	public ImmutableList<ElectionEventDTO> getAllElectionEvents(){
+		return electionEventContextService.retrieveAll();
 	}
 }
