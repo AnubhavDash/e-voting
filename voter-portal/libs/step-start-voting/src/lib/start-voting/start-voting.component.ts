@@ -22,6 +22,7 @@ function focusFirstInvalidControl() {
 @Component({
 	selector: 'vp-start-voting',
 	templateUrl: './start-voting.component.html',
+	standalone: false
 })
 export class StartVotingComponent implements OnInit {
 	readonly configuration = inject(ConfigurationService);

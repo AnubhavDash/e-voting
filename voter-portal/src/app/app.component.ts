@@ -21,6 +21,7 @@ declare global {
 @Component({
 	selector: 'vp-root',
 	templateUrl: './app.component.html',
+	standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit {
 	private readonly route = inject(ActivatedRoute);

@@ -16,6 +16,7 @@ import {map, tap} from 'rxjs/operators';
 @Component({
 	selector: 'vp-header',
 	templateUrl: './header.component.html',
+	standalone: false
 })
 export class HeaderComponent {
 	readonly configuration = inject(ConfigurationService);
