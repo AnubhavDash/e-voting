@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {inject, Injectable} from '@angular/core';
 import {
@@ -14,12 +14,14 @@ import {
 } from '@vp/util-types';
 import {Store} from "@ngrx/store";
 import {getConfig} from "@vp/ui-state";
+import {TranslateService} from "@ngx-translate/core";
 
 @Injectable({
 	providedIn: 'root',
 })
 export class ConfigurationService implements VoterPortalConfig {
 	private readonly store = inject(Store);
+	private readonly translate = inject(TranslateService);
 
 	electionEventId!: string;
 	identification!: ExtendedFactor;
@@ -34,6 +36,13 @@ export class ConfigurationService implements VoterPortalConfig {
 	constructor() {
 		this.store.select(getConfig).subscribe((config) => {
 			Object.assign(this, config);
+
+			// if the current translation is already loaded, recompile it with the new placeholders
+			const {currentLang, translations, compiler} = this.translate;
+			if (currentLang in translations) {
+				const compiledTranslations = compiler.compileTranslations(translations, currentLang);
+				this.translate.setTranslation(currentLang, compiledTranslations, false);
+			}
 		});
 	}
 }
