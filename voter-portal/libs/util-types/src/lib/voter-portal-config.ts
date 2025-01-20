@@ -72,7 +72,7 @@ export type AdditionalLegalTerms = ForAllLanguages<LegalTerms>;
 
 // Additional FAQs
 export interface FAQSectionContent {
-	title: string;
+	faqTitle: string;
 	content: string[];
 }
 

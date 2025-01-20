@@ -121,10 +121,13 @@
 				<i [ngClass]="{
 				'bi-exclamation-triangle-fill text-warning' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotSynchronized,
 				'bi-check-circle text-success' : voterPortalConfig.state?.config === voterPortalConfigStatus.Synchronized,
-				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotFound
+				'bi-x-circle-fill text-danger' : voterPortalConfig.state?.config === voterPortalConfigStatus.NotFound || voterPortalConfig.state?.config === voterPortalConfigStatus.Invalid
 				}"
 				   aria-hidden="true" class="bi"></i>
 				{{ 'configureVoterPortal.state.' + voterPortalConfig.state?.config | translate }}
+				@if (voterPortalConfig.state?.configInvalidMessage) {
+					: {{ voterPortalConfig.state?.configInvalidMessage }}
+				}
 			</div>
 
 			<div class="col-6">

@@ -417,6 +417,7 @@
 		"favicon": "Favicon",
 		"logo": "Logo",
 		"state": {
+			"INVALID": "Invalid",
 			"NOT_FOUND": "Not found",
 			"NOT_SYNCHRONIZED": "Not synchronized",
 			"SYNCHRONIZED": "Synchronized"
