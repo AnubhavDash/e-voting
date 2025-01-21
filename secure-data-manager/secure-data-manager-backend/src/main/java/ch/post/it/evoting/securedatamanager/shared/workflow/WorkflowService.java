@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
@@ -93,7 +94,7 @@ public class WorkflowService {
 						if (electionEventId != null) {
 							return ballotBoxService.getBallotBoxes(electionEventId).stream()
 									.map(ballotBox -> {
-										readiness.set(getChildStepReadiness(workflowStep, ballotBox.id()));
+										readiness.set(getChildStepReadiness(workflowStep, ballotBox.id(), workflowLogs));
 										return buildState(workflowStep, ballotBox.id(), workflowLogs, readiness);
 									});
 						} else {
@@ -180,16 +181,11 @@ public class WorkflowService {
 	}
 
 	public void notifyInProgress(final WorkflowStep step, final String contextId) {
-		if (isStepInProgress(step)) {
-			LOGGER.debug("Step is already in progress. [step: {}, contextId: {}]", step, contextId);
-			return;
-		}
 		notify(step, IN_PROGRESS, contextId, NONE);
 	}
 
 	public void notifyInProgress(final WorkflowStep step) {
 		notifyInProgress(step, "");
-
 	}
 
 	public void notifyComplete(final WorkflowStep step, final String contextId) {
@@ -247,31 +243,37 @@ public class WorkflowService {
 		}
 	}
 
-	private boolean getChildStepReadiness(final WorkflowStep workflowStep, final String contextId) {
+	private boolean getChildStepReadiness(final WorkflowStep workflowStep, final String contextId, final ImmutableList<WorkflowLog> workflowLogs) {
 		return switch (workflowStep) {
 			case MIX_BALLOT_BOX -> isBallotBoxMixable(contextId);
-			case DOWNLOAD_BALLOT_BOX -> hasCompleteLog(MIX_BALLOT_BOX, contextId);
-			case DECRYPT_BALLOT_BOX -> hasCompleteLog(DOWNLOAD_BALLOT_BOX, contextId);
+			case DOWNLOAD_BALLOT_BOX -> hasCompleteLog(MIX_BALLOT_BOX, contextId, workflowLogs);
+			case DECRYPT_BALLOT_BOX -> hasCompleteLog(DOWNLOAD_BALLOT_BOX, contextId, workflowLogs);
 			default -> false;
 		};
 	}
 
 	private boolean isBallotBoxMixable(final String ballotBoxId) {
-		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
-		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
-		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
-		final boolean afterGracePeriod = LocalDateTime.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
+		final String electionEventId = electionEventService.findElectionEventId();
+		return ballotBoxService.getBallotBoxes(electionEventId).stream()
+				.filter(bb -> bb.id().equals(ballotBoxId))
+				.findFirst()
+				.map(ballotBox -> {
+					final boolean isTestBallotBox = ballotBox.test();
+					final LocalDateTime ballotBoxFinishDate = ballotBox.dateTo();
+					final int gracePeriod = ballotBox.gracePeriod();
+					final boolean afterGracePeriod = LocalDateTime.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
 
-		return isTestBallotBox || afterGracePeriod;
+					return isTestBallotBox || afterGracePeriod;
+				})
+				.orElse(false);
 	}
 
-	private boolean hasCompleteLog(final WorkflowStep workflowStep, final String contextId) {
-		final WorkflowLog complete = workflowLogService.findLogs(workflowStep).stream()
+
+	private boolean hasCompleteLog(final WorkflowStep workflowStep, final String contextId, final ImmutableList<WorkflowLog> workflowLogs) {
+		return workflowLogs.stream()
+				.filter(workflowLog -> workflowStep.name().equals(workflowLog.workflowStep()))
 				.filter(workflowLog -> COMPLETE.name().equals(workflowLog.status()))
-				.filter(workflowLog -> workflowLog.contextId().equals(contextId))
-				.findFirst()
-				.orElse(null);
-		return complete != null;
+				.anyMatch(workflowLog -> workflowLog.contextId().equals(contextId));
 	}
 
 }
