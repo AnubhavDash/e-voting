@@ -109,8 +109,8 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = elGamalGenerator.genRandomPublicKey(1);
 		final SetupComponentVerificationData setupComponentVerificationData = new SetupComponentVerificationData(verificationCardId,
 				verificationCardPublicKey, encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey);
-		setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(electionEventId, verificationCardSetId,
-				partialChoiceReturnCodes, chunkId, gqGroup, ImmutableList.of(setupComponentVerificationData));
+		setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(gqGroup, electionEventId, verificationCardSetId, chunkId,
+				partialChoiceReturnCodes, ImmutableList.of(setupComponentVerificationData));
 	}
 
 	@DisplayName("onRequest with null arguments throws a NullPointerException")
@@ -174,8 +174,8 @@ class EncryptedLongReturnCodeSharesServiceTest {
 							.collect(toImmutableList());
 					final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(
 							ImmutableByteArray.of((byte) 0b0101010));
-					final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
-							verificationCardSetId, chunkId, gqGroup, controlComponentCodeShares, nodeId, payloadSignature);
+					final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(gqGroup,
+							electionEventId, verificationCardSetId, nodeId, chunkId, controlComponentCodeShares, payloadSignature);
 					try {
 						final ImmutableByteArray controlComponentCodeSharesPayloadBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(
 								controlComponentCodeSharesPayload));

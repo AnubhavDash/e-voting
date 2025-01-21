@@ -174,8 +174,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 							.limit(SIZE)
 							.collect(toImmutableList());
 
-			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
-					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
+			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(gqGroup, electionEventId,
+					verificationCardSetId, verificationCardIds, ballotBoxAlias, GroupVector.from(verificationCardPublicKeys));
 
 			final ImmutableByteArray payloadHash = HashFactory.createHash().recursiveHash(setupComponentTallyDataPayload);
 			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));

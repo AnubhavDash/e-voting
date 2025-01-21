@@ -83,8 +83,8 @@ class VerifyVotingClientProofsServiceTest {
 				.map(EncryptedVerifiableVote::contextIds)
 				.map(ContextIds::verificationCardId)
 				.collect(toImmutableList());
-		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, "ballot box default title",
-				encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(encryptionGroup, electionEventId, verificationCardSetId,
+				verificationCardIds, "ballot box default title", verificationCardPublicKeys);
 
 		doNothing().when(identifierValidationService).validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 	}

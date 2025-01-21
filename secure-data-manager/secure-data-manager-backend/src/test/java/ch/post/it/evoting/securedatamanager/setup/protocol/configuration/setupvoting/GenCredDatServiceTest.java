@@ -95,8 +95,8 @@ class GenCredDatServiceTest {
 				.collect(GroupVector.toGroupVector());
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, "ballot box default title",
-				encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(encryptionGroup, electionEventId, verificationCardSetId,
+				verificationCardIds, "ballot box default title", verificationCardPublicKeys);
 
 		verificationCardSecretKeyPayload = new VerificationCardSecretKeyPayload(encryptionGroup,
 				electionEventId, verificationCardSetId, verificationCardIds.stream()

@@ -201,9 +201,8 @@ public class VerificationCardSetPreComputationPersistenceService {
 									genVerDatOutput.getEncryptedHashedPartialChoiceReturnCodes().get(i),
 									genVerDatOutput.getEncryptedHashedConfirmationKeys().get(i)))
 							.collect(toImmutableList());
-					final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(electionEventId,
-							verificationCardSetId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId, encryptionGroup,
-							setupComponentVerificationData);
+					final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(encryptionGroup, electionEventId,
+							verificationCardSetId, chunkId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), setupComponentVerificationData);
 
 					final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId,
 							verificationCardSetId);
@@ -326,8 +325,8 @@ public class VerificationCardSetPreComputationPersistenceService {
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 
-		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
-				verificationCardSetId, ballotBoxDefaultTitle, encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(encryptionGroup, electionEventId,
+				verificationCardSetId, verificationCardIds, ballotBoxDefaultTitle, verificationCardPublicKeys);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
 		setupComponentTallyDataPayload.setSignature(getPayloadSignature(setupComponentTallyDataPayload, additionalContextData));
