@@ -16,24 +16,22 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.configuration.VoterPortalConfigPayload;
-
 @Repository
-public class DummyVoterPortalConfigPayloadFileRepository {
+public class DummyVoterPortalConfigurationFileRepository {
 
-	private static final String DUMMY_FILE_NAME = "/dummy-voter-portal-config-payload.json";
+	private static final String DUMMY_FILE_NAME = "/dummy-voter-portal-configuration.json";
 
 	private final ObjectMapper objectMapper;
 
-	public DummyVoterPortalConfigPayloadFileRepository(final ObjectMapper objectMapper) {
+	public DummyVoterPortalConfigurationFileRepository(final ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
 	}
 
-	public VoterPortalConfigPayload getDummyPayload() {
+	public VoterPortalConfiguration getDummyVoterPortalConfiguration() {
 		try (final InputStream resourceAsStream = this.getClass().getResourceAsStream(DUMMY_FILE_NAME)) {
 			checkNotNull(resourceAsStream);
 			final BufferedReader in = new BufferedReader(new InputStreamReader(resourceAsStream, StandardCharsets.UTF_8));
-			return objectMapper.readValue(in, VoterPortalConfigPayload.class);
+			return objectMapper.readValue(in, VoterPortalConfiguration.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to read the dummy voter portal config payload file.", e);
 		}

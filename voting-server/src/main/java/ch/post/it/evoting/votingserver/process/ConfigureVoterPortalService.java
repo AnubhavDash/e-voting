@@ -27,7 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidati
 public class ConfigureVoterPortalService {
 	private final ImageDetectionService imageDetectionService;
 	private final VoterPortalConfigurationRepository voterPortalConfigurationRepository;
-	private final DummyVoterPortalConfigPayloadFileRepository dummyVoterPortalConfigPayloadFileRepository;
+	private final DummyVoterPortalConfigurationFileRepository dummyVoterPortalConfigPayloadFileRepository;
 	private final ObjectMapper mapper;
 
 	// We define a dummy election event ID to test the proper deployment of the voter portal without setting up an actual election event.
@@ -36,7 +36,7 @@ public class ConfigureVoterPortalService {
 	public ConfigureVoterPortalService(
 			final ImageDetectionService imageDetectionService,
 			final VoterPortalConfigurationRepository voterPortalConfigurationRepository,
-			final DummyVoterPortalConfigPayloadFileRepository dummyVoterPortalConfigPayloadFileRepository,
+			final DummyVoterPortalConfigurationFileRepository dummyVoterPortalConfigPayloadFileRepository,
 			final ObjectMapper mapper) {
 		this.imageDetectionService = imageDetectionService;
 		this.voterPortalConfigurationRepository = voterPortalConfigurationRepository;
@@ -63,13 +63,12 @@ public class ConfigureVoterPortalService {
 	}
 
 	@Cacheable(value = "voterPortalConfiguration")
-	public Optional<VoterPortalConfigPayload> getVoterPortalConfiguration(final String electionEventId) {
+	public Optional<VoterPortalConfiguration> getVoterPortalConfiguration(final String electionEventId) {
 		validateUUID(electionEventId);
 		if (DUMMY_ELECTION_EVENT_ID.equals(electionEventId)) {
-			return Optional.of(dummyVoterPortalConfigPayloadFileRepository.getDummyPayload());
+			return Optional.of(dummyVoterPortalConfigPayloadFileRepository.getDummyVoterPortalConfiguration());
 		}
-		return voterPortalConfigurationRepository.findById(electionEventId)
-				.map(vpc -> new VoterPortalConfigPayload(vpc.getElectionEventId(), vpc.getConfig(), vpc.getFavicon(), vpc.getLogo()));
+		return voterPortalConfigurationRepository.findById(electionEventId);
 	}
 
 	private void validatePayload(final VoterPortalConfigPayload voterPortalConfigPayload, final String electionEventId) {

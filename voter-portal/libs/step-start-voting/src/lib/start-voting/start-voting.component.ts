@@ -36,8 +36,7 @@ export class StartVotingComponent implements OnInit {
 	readonly CancelState = CancelState;
 	readonly ErrorMessage = ErrorStatus;
 	isLoading$: Observable<boolean> = this.store.select(getLoading);
-	electionEventId$: Observable<Nullable<string>> =
-		this.store.select(getElectionEventId);
+	electionEventId$: Observable<Nullable<string>> = this.store.select(getElectionEventId);
 	voterForm: FormGroup;
 	formSubmitted = false;
 

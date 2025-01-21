@@ -31,7 +31,7 @@ public class ConfigureVoterPortalController {
 	}
 
 	@PostMapping("electionevent/{electionEventId}")
-	public void saveVoterPortalConfiguration(
+	public void saveVoterPortalConfigPayload(
 			@PathVariable
 			final String electionEventId,
 			@RequestBody
@@ -44,14 +44,14 @@ public class ConfigureVoterPortalController {
 	}
 
 	@GetMapping("electionevent/{electionEventId}")
-	public ResponseEntity<VoterPortalConfigPayload> getVoterPortalConfiguration(
+	public ResponseEntity<VoterPortalConfigPayload> getVoterPortalConfigPayload(
 			@PathVariable
 			final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Optional<VoterPortalConfigPayload> voterPortalConfiguration = configureVoterPortalService.getVoterPortalConfiguration(
-				electionEventId);
+		final Optional<VoterPortalConfigPayload> voterPortalConfigPayload = configureVoterPortalService.getVoterPortalConfiguration(electionEventId)
+				.map(vpc -> new VoterPortalConfigPayload(vpc.getElectionEventId(), vpc.getConfig(), vpc.getFavicon(), vpc.getLogo()));
 
-		return voterPortalConfiguration.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+		return voterPortalConfigPayload.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
 	}
 }

@@ -33,7 +33,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.configuration.VoterPortalConfigPayload;
 import ch.post.it.evoting.domain.voting.JsonSchemaConstants;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -128,14 +127,16 @@ public class ConfigureVoterPortalService {
 			}
 		}
 
-		return new VoterPortalConfigPayload(electionEventId, content.get("config"), content.get("favicon"), content.get("logo"));
+		return new VoterPortalConfigPayload(electionEventId, content.get("config"), content.get("favicon"),
+				content.get("logo"));
 	}
 
 	public Path getVoterPortalConfigurationPath() {
 		return pathResolver.resolveVoterPortalConfigurationPath();
 	}
 
-	public VoterPortalConfigurationPayloadState getPayloadState(final VoterPortalConfigPayload localPayload, final VoterPortalConfigPayload remotePayload) {
+	public VoterPortalConfigurationPayloadState getPayloadState(final VoterPortalConfigPayload localPayload,
+			final VoterPortalConfigPayload remotePayload) {
 		if (localPayload == null) {
 			return new VoterPortalConfigurationPayloadState(VoterPortalConfigurationPayloadStatus.NOT_FOUND,
 					null, VoterPortalConfigurationPayloadStatus.NOT_FOUND, VoterPortalConfigurationPayloadStatus.NOT_FOUND);
@@ -158,13 +159,15 @@ public class ConfigureVoterPortalService {
 		}
 
 		return new VoterPortalConfigurationPayloadState(
-				getStatus(localPayload.config(), remotePayload != null ? remotePayload.config(): null),
-				null, getStatus(localPayload.favicon(),  remotePayload != null ? remotePayload.favicon(): null),
-				getStatus(localPayload.logo(),  remotePayload != null ? remotePayload.logo(): null)
+				getStatus(localPayload.config(), remotePayload != null ? remotePayload.config() : null),
+				null,
+				getStatus(localPayload.favicon(), remotePayload != null ? remotePayload.favicon() : null),
+				getStatus(localPayload.logo(), remotePayload != null ? remotePayload.logo() : null)
 		);
 	}
 
-	private VoterPortalConfigurationPayloadStatus getStatus(final ImmutableByteArray localPayloadContent, final ImmutableByteArray remotePayloadContent) {
+	private VoterPortalConfigurationPayloadStatus getStatus(final ImmutableByteArray localPayloadContent,
+			final ImmutableByteArray remotePayloadContent) {
 		if (localPayloadContent == null || localPayloadContent.isEmpty()) {
 			return VoterPortalConfigurationPayloadStatus.NOT_FOUND;
 		} else if (localPayloadContent.equals(remotePayloadContent)) {

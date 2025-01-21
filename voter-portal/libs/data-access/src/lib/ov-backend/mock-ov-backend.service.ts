@@ -187,6 +187,11 @@ class MockOvBackendService implements BackendService {
 			map((voterPortalConfig) => {
 				if (electionEventId.startsWith('9')) {
 					throwBackendError({
+						errorStatus: ErrorStatus.VotingClientTimeError,
+					});
+				}
+				if (electionEventId.startsWith('8')) {
+					throwBackendError({
 						errorStatus: ErrorStatus.ConnectionError,
 					});
 				}
