@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.business.configuration;
+package ch.post.it.evoting.controlcomponent.process.configuration.upload;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -35,9 +35,9 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @Service
-public class LongVoteCastReturnCodesAllowListProcessor {
+public class UploadLongVoteCastReturnCodesAllowListProcessor {
 
-	public static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListProcessor.class);
+	public static final Logger LOGGER = LoggerFactory.getLogger(UploadLongVoteCastReturnCodesAllowListProcessor.class);
 
 	private final ObjectMapper objectMapper;
 	private final ElectionEventContextService electionEventContextService;
@@ -48,7 +48,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public LongVoteCastReturnCodesAllowListProcessor(
+	public UploadLongVoteCastReturnCodesAllowListProcessor(
 			final ObjectMapper objectMapper,
 			final ElectionEventContextService electionEventContextService,
 			final SignatureKeystore<Alias> signatureKeystoreService,

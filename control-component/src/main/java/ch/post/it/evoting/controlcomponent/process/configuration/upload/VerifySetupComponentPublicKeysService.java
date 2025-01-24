@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.business.configuration;
+package ch.post.it.evoting.controlcomponent.process.configuration.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;

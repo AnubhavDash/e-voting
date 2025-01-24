@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -22,15 +22,15 @@ import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 
 @Service
-public class LongVoteCastReturnCodesAllowListService {
+public class UploadLongVoteCastReturnCodesAllowListService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadLongVoteCastReturnCodesAllowListService.class);
+
 	private final Serializer serializer;
 	private final MessageHandler messageHandler;
-
 	private final ResponseCompletionService responseCompletionService;
 
-	public LongVoteCastReturnCodesAllowListService(
+	public UploadLongVoteCastReturnCodesAllowListService(
 			final Serializer serializer,
 			final MessageHandler messageHandler,
 			final ResponseCompletionService responseCompletionService) {

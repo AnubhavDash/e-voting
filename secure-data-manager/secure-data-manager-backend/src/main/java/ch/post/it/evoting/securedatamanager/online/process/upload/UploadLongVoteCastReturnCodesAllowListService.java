@@ -24,15 +24,15 @@ import reactor.util.retry.RetryBackoffSpec;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class LongVoteCastReturnCodesAllowListUploadService {
+public class UploadLongVoteCastReturnCodesAllowListService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListUploadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadLongVoteCastReturnCodesAllowListService.class);
 
 	private final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
 
-	public LongVoteCastReturnCodesAllowListUploadService(
+	public UploadLongVoteCastReturnCodesAllowListService(
 			final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService,
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec) {

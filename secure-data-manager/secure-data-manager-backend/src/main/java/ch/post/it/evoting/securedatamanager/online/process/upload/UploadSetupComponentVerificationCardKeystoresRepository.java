@@ -19,12 +19,12 @@ import reactor.util.retry.RetryBackoffSpec;
 
 @Repository
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
+public class UploadSetupComponentVerificationCardKeystoresRepository {
 
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
 
-	public SetupComponentVerificationCardKeystoresPayloadUploadRepository(
+	public UploadSetupComponentVerificationCardKeystoresRepository(
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec) {
 		this.webClientFactory = webClientFactory;

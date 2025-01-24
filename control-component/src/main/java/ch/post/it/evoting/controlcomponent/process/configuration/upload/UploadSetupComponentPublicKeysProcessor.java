@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.business.configuration;
+package ch.post.it.evoting.controlcomponent.process.configuration.upload;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -44,9 +44,9 @@ import reactor.core.scheduler.Schedulers;
  * Consumes the messages for saving the Setup Component public keys.
  */
 @Service
-public class SetupComponentPublicKeysProcessor {
+public class UploadSetupComponentPublicKeysProcessor {
 
-	public static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentPublicKeysProcessor.class);
+	public static final Logger LOGGER = LoggerFactory.getLogger(UploadSetupComponentPublicKeysProcessor.class);
 
 	private final BallotBoxService ballotBoxService;
 	private final VerificationCardService verificationCardService;
@@ -60,7 +60,7 @@ public class SetupComponentPublicKeysProcessor {
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public SetupComponentPublicKeysProcessor(
+	public UploadSetupComponentPublicKeysProcessor(
 			final BallotBoxService ballotBoxService,
 			final VerificationCardService verificationCardService,
 			final VerificationCardSetService verificationCardSetService,

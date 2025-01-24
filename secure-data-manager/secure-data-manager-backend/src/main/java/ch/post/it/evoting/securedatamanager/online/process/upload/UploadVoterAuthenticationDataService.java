@@ -23,15 +23,15 @@ import reactor.util.retry.RetryBackoffSpec;
 
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class SetupComponentVoterAuthenticationPayloadUploadService {
+public class UploadVoterAuthenticationDataService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVoterAuthenticationPayloadUploadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadVoterAuthenticationDataService.class);
 
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
 	private final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository;
 
-	public SetupComponentVoterAuthenticationPayloadUploadService(
+	public UploadVoterAuthenticationDataService(
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec,
 			final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository) {
@@ -41,7 +41,7 @@ public class SetupComponentVoterAuthenticationPayloadUploadService {
 	}
 
 	/**
-	 * Uploads the setup component voter authentication payload corresponding to the given election event id and verification card set id to the
+	 * Uploads the setup component voter authentication data payload corresponding to the given election event id and verification card set id to the
 	 * control components through the message broker orchestrator. If the election event id is empty, the upload is not done.
 	 *
 	 * @param electionEventId       the election event id. Must be non-null. If the election event id is not empty, it must be a valid UUID.
@@ -58,7 +58,7 @@ public class SetupComponentVoterAuthenticationPayloadUploadService {
 				verificationCardSetId);
 
 		final ResponseEntity<Void> response = webClientFactory.getWebClient(
-						String.format("Request for uploading voter authentication payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
+						String.format("Request for uploading voter authentication data payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
 								electionEventId, verificationCardSetId))
 				.post()
 				.uri(uriBuilder -> uriBuilder.path(
@@ -72,12 +72,12 @@ public class SetupComponentVoterAuthenticationPayloadUploadService {
 
 		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
 
-		LOGGER.info("Successfully uploaded voter authentication payload. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+		LOGGER.info("Successfully uploaded voter authentication data payload. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 	}
 
 	/**
-	 * Loads the setup component voter authentication payload for the given election event id and verification card set id.
+	 * Loads the setup component voter authentication data payload for the given election event id and verification card set id.
 	 *
 	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.

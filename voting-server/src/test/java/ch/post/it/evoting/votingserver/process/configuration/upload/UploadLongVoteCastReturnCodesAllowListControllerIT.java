@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,8 +24,8 @@ import ch.post.it.evoting.domain.generators.SetupComponentLVCCAllowListPayloadGe
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 
-@DisplayName("A LongVoteCastReturnCodesAllowListController")
-class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
+@DisplayName("A UploadLongVoteCastReturnCodesAllowListController")
+class UploadLongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;

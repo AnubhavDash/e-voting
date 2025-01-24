@@ -19,18 +19,18 @@ import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentCMTable
  */
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class SetupComponentCMTablePayloadUploadService {
+public class UploadReturnCodesMappingTableService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadUploadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadReturnCodesMappingTableService.class);
 
 	private final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService;
-	private final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository;
+	private final UploadReturnCodesMappingTableRepository uploadReturnCodesMappingTableRepository;
 
-	public SetupComponentCMTablePayloadUploadService(
+	public UploadReturnCodesMappingTableService(
 			final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService,
-			final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository) {
+			final UploadReturnCodesMappingTableRepository uploadReturnCodesMappingTableRepository) {
 		this.setupComponentCMTablePayloadService = setupComponentCMTablePayloadService;
-		this.setupComponentCMTablePayloadUploadRepository = setupComponentCMTablePayloadUploadRepository;
+		this.uploadReturnCodesMappingTableRepository = uploadReturnCodesMappingTableRepository;
 	}
 
 	/**
@@ -50,7 +50,7 @@ public class SetupComponentCMTablePayloadUploadService {
 		final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks = setupComponentCMTablePayloadService.load(electionEventId,
 				verificationCardSetId);
 
-		setupComponentCMTablePayloadUploadRepository.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId,
+		uploadReturnCodesMappingTableRepository.upload(electionEventId, verificationCardSetId,
 				setupComponentCMTablePayloadChunks);
 
 		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",

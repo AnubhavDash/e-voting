@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -18,17 +18,19 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.process.Constants;
+import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 
 @RestController
 @RequestMapping("api/v1/processor/configuration")
-public class SetupComponentPublicKeysController {
+public class UploadSetupComponentPublicKeysController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentPublicKeysController.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadSetupComponentPublicKeysController.class);
 
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 
-	public SetupComponentPublicKeysController(
+	public UploadSetupComponentPublicKeysController(
 			final IdempotenceService<IdempotenceContext> idempotenceService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
 		this.idempotenceService = idempotenceService;
@@ -36,7 +38,7 @@ public class SetupComponentPublicKeysController {
 	}
 
 	@PostMapping("setupkeys/electionevent/{electionEventId}")
-	public void saveSetupComponentPublicKeys(
+	public void upload(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@RequestBody
@@ -49,7 +51,7 @@ public class SetupComponentPublicKeysController {
 
 		LOGGER.debug("Saving the setup component public keys. [electionEventId: {}]", electionEventId);
 		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_PUBLIC_KEYS, electionEventId, setupComponentPublicKeysPayload,
-				() -> setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload));
+				() -> setupComponentPublicKeysService.save(setupComponentPublicKeysPayload));
 
 		final String correlationId = setupComponentPublicKeysService.onRequest(setupComponentPublicKeysPayload);
 		LOGGER.info("Sent the setup component public keys to the Control Components. [electionEventId: {}, correlationId: {}]", electionEventId,

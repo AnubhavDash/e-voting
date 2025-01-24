@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.business.configuration;
+package ch.post.it.evoting.controlcomponent.process.configuration.upload;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
@@ -27,7 +27,7 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -51,9 +51,9 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.KeystoreRepository;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 
-@DisplayName("A LongVoteCastReturnCodesAllowListProcessor consuming")
+@DisplayName("A UploadLongVoteCastReturnCodesAllowListProcessor consuming")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
+class UploadLongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 
 	private static ElectionEventContext electionEventContext;
 	private static SetupComponentLVCCAllowListPayload signedSetupComponentLVCCAllowListPayload;
@@ -61,10 +61,10 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 	@Autowired
 	private ObjectMapper objectMapper;
 
-	@SpyBean
-	private LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor;
+	@MockitoSpyBean
+	private UploadLongVoteCastReturnCodesAllowListProcessor uploadLongVoteCastReturnCodesAllowListProcessor;
 
-	@SpyBean
+	@MockitoSpyBean
 	private VerificationCardSetService verificationCardSetService;
 
 	@BeforeAll
@@ -120,7 +120,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 
-		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onRequest(any());
+		verify(uploadLongVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onRequest(any());
 
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		assertEquals(signedSetupComponentLVCCAllowListPayload.getLongVoteCastReturnCodesAllowList(),

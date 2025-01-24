@@ -34,8 +34,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -100,10 +100,10 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 	@Autowired
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
 
-	@SpyBean
+	@MockitoSpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
-	@MockBean
+	@MockitoBean
 	private PartialDecryptService partialDecryptService;
 
 	@BeforeEach

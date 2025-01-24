@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -30,6 +30,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.process.ReturnCodesMappingTableService;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -40,21 +41,21 @@ import reactor.core.scheduler.Schedulers;
  */
 @RestController
 @RequestMapping("api/v1/processor/configuration/returncodesmappingtable")
-public class ReturnCodesMappingTableController {
+public class UploadReturnCodesMappingTableController {
 
 	@VisibleForTesting
 	static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 	@VisibleForTesting
 	static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesMappingTableController.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadReturnCodesMappingTableController.class);
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
 
-	public ReturnCodesMappingTableController(
+	public UploadReturnCodesMappingTableController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final IdempotenceService<IdempotenceContext> idempotenceService) {
@@ -64,7 +65,7 @@ public class ReturnCodesMappingTableController {
 	}
 
 	@PostMapping(value = "electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}", consumes = MediaType.APPLICATION_NDJSON_VALUE)
-	public Mono<Void> saveReturnCodesMappingTable(
+	public Mono<Void> upload(
 			@PathVariable(PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
@@ -87,7 +88,7 @@ public class ReturnCodesMappingTableController {
 
 					idempotenceService.execute(IdempotenceContext.SAVE_RETURN_CODES_MAPPING_TABLE,
 							String.format("%s-%s-%s", electionEventId, verificationCardSetId, setupComponentCMTablePayload.getChunkId()),
-							setupComponentCMTablePayload, () -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
+							setupComponentCMTablePayload, () -> returnCodesMappingTableService.save(setupComponentCMTablePayload));
 					LOGGER.info("Successfully saved the return codes mapping table. [electionEventId: {}, verificationCardSetId: {}]",
 							electionEventId, verificationCardSetId);
 				})

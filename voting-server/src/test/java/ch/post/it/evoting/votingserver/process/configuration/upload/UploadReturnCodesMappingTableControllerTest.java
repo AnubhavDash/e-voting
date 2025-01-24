@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,7 +20,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -36,12 +35,13 @@ import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.idempotence.IdempotentExecution;
 import ch.post.it.evoting.votingserver.idempotence.IdempotentExecutionRepository;
+import ch.post.it.evoting.votingserver.process.ReturnCodesMappingTableService;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-@DisplayName("ReturnCodesMappingTableController")
-class ReturnCodesMappingTableControllerTest {
+@DisplayName("UploadReturnCodesMappingTableController")
+class UploadReturnCodesMappingTableControllerTest {
 
 	private static SetupComponentCMTablePayload setupComponentCMTablePayload;
 	private static String electionEventId;
@@ -49,19 +49,20 @@ class ReturnCodesMappingTableControllerTest {
 	private static SignatureKeystore<Alias> signatureKeystoreService;
 	private static IdempotentExecutionRepository idempotentExecutionRepository;
 	private static ReturnCodesMappingTableService returnCodesMappingTableService;
-	private static ReturnCodesMappingTableController returnCodesMappingTableController;
+	private static UploadReturnCodesMappingTableController uploadReturnCodesMappingTableController;
 
 	@BeforeAll
 	static void setUpAll() throws IOException {
 		signatureKeystoreService = mock(SignatureKeystore.class);
 		idempotentExecutionRepository = mock(IdempotentExecutionRepository.class);
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(idempotentExecutionRepository, HashService.getInstance());
+		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(idempotentExecutionRepository,
+				HashService.getInstance());
 		returnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
-		returnCodesMappingTableController = new ReturnCodesMappingTableController(
+		uploadReturnCodesMappingTableController = new UploadReturnCodesMappingTableController(
 				signatureKeystoreService, returnCodesMappingTableService, idempotenceService);
 
-		final URL returnCodesMappingTablePayloadUrl = ReturnCodesMappingTableControllerTest.class.getResource(
+		final URL returnCodesMappingTablePayloadUrl = UploadReturnCodesMappingTableControllerTest.class.getResource(
 				"/process/returnCodesMappingTableResourceTest/setupComponentCMTablePayload.0.json");
 		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTablePayloadUrl, SetupComponentCMTablePayload.class);
 		electionEventId = setupComponentCMTablePayload.getElectionEventId();
@@ -73,15 +74,14 @@ class ReturnCodesMappingTableControllerTest {
 	void saveReturnCodesMappingTableHappyPath() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(idempotentExecutionRepository.existsById(any())).thenReturn(false);
-		returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId,
-				Flux.just(setupComponentCMTablePayload)).block();
+		uploadReturnCodesMappingTableController.upload(electionEventId, verificationCardSetId, Flux.just(setupComponentCMTablePayload)).block();
 
-		verify(returnCodesMappingTableService, times(1)).saveReturnCodesMappingTable(any());
+		verify(returnCodesMappingTableService, times(1)).save(any());
 	}
 
 	@Test
 	@DisplayName("calling save with valid parameters but idempotent service say it was already executed")
-	void saveReturnCodesMappingTableIdempotentAlreadyExist() throws SignatureException, JsonProcessingException {
+	void saveReturnCodesMappingTableIdempotentAlreadyExist() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(idempotentExecutionRepository.existsById(any())).thenReturn(true);
 		final Hash hash = HashFactory.createHash();
@@ -90,10 +90,9 @@ class ReturnCodesMappingTableControllerTest {
 				new IdempotentExecution(IdempotenceContext.SAVE_RETURN_CODES_MAPPING_TABLE.name(),
 						String.format("%s-%s-%s", electionEventId, verificationCardSetId, setupComponentCMTablePayload.getChunkId()), payloadBytes));
 		when(idempotentExecutionRepository.findById(any())).thenReturn(execution);
-		returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId, verificationCardSetId,
-				Flux.just(setupComponentCMTablePayload)).block();
+		uploadReturnCodesMappingTableController.upload(electionEventId, verificationCardSetId, Flux.just(setupComponentCMTablePayload)).block();
 
-		verify(returnCodesMappingTableService, times(0)).saveReturnCodesMappingTable(any());
+		verify(returnCodesMappingTableService, times(0)).save(any());
 		verify(idempotentExecutionRepository, times(1)).existsById(any());
 	}
 
@@ -102,8 +101,7 @@ class ReturnCodesMappingTableControllerTest {
 	void saveReturnCodesMappingTableWithInvalidSignature() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
 
-		final Mono<Void> saveReturnCodesMappingTableMono = returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId,
-				verificationCardSetId,
+		final Mono<Void> saveReturnCodesMappingTableMono = uploadReturnCodesMappingTableController.upload(electionEventId, verificationCardSetId,
 				Flux.just(setupComponentCMTablePayload));
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
 				saveReturnCodesMappingTableMono::block);
@@ -120,8 +118,8 @@ class ReturnCodesMappingTableControllerTest {
 	void saveReturnCodesMappingTableWithInvalidSignatureContent() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenThrow(SignatureException.class);
 
-		final Mono<Void> saveReturnCodesMappingTableMono = returnCodesMappingTableController.saveReturnCodesMappingTable(electionEventId,
-				verificationCardSetId, Flux.just(setupComponentCMTablePayload));
+		final Mono<Void> saveReturnCodesMappingTableMono = uploadReturnCodesMappingTableController.upload(electionEventId, verificationCardSetId,
+				Flux.just(setupComponentCMTablePayload));
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				saveReturnCodesMappingTableMono::block);
 

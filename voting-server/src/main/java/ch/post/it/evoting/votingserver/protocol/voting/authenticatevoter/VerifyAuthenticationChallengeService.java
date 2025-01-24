@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateValidator;
-import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
@@ -31,15 +31,15 @@ public class VerifyAuthenticationChallengeService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifyAuthenticationChallengeService.class);
 
 	private final VerificationCardService verificationCardService;
-	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm;
 
 	public VerifyAuthenticationChallengeService(
 			final VerificationCardService verificationCardService,
-			final VoterAuthenticationDataService voterAuthenticationDataService,
+			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
 			final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm) {
 		this.verificationCardService = verificationCardService;
-		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.verifyAuthenticationChallengeAlgorithm = verifyAuthenticationChallengeAlgorithm;
 	}
 
@@ -71,7 +71,7 @@ public class VerifyAuthenticationChallengeService {
 		validateBallotBoxTime(authenticationStep, credentialId);
 
 		// Retrieve base authentication challenge.
-		final SetupComponentVoterAuthenticationData voterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
+		final SetupComponentVoterAuthenticationData voterAuthenticationData = setupComponentVoterAuthenticationDataPayloadService.load(
 				electionEventId, credentialId);
 		final String baseAuthenticationChallenge = voterAuthenticationData.baseAuthenticationChallenge();
 

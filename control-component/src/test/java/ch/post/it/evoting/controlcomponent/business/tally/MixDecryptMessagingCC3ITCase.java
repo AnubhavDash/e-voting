@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestClassOrder;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -62,16 +62,16 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 	@Autowired
 	private ElectionEventService electionEventService;
 
-	@SpyBean
+	@MockitoSpyBean
 	private MixDecryptService mixDecryptService;
 
-	@SpyBean
+	@MockitoSpyBean
 	private MixDecryptMessagingService mixDecryptMessagingService;
 
-	@SpyBean
+	@MockitoSpyBean
 	private VerifyMixDecOnlineService verifyMixDecOnlineService;
 
-	@SpyBean
+	@MockitoSpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@BeforeAll

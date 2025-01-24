@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -29,13 +29,14 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
+import ch.post.it.evoting.votingserver.process.SetupComponentVerificationCardKeystoreService;
 
 /**
  * Web service for saving setup component verification card keystores.
  */
 @RestController
 @RequestMapping("api/v1/processor/configuration/setupcomponentverificationcardkeystores")
-public class SetupComponentVerificationCardKeystoresController {
+public class UploadSetupComponentVerificationCardKeystoresController {
 
 	@VisibleForTesting
 	static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
@@ -43,13 +44,13 @@ public class SetupComponentVerificationCardKeystoresController {
 	@VisibleForTesting
 	static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoresController.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadSetupComponentVerificationCardKeystoresController.class);
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
 
-	public SetupComponentVerificationCardKeystoresController(
+	public UploadSetupComponentVerificationCardKeystoresController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
 			final IdempotenceService<IdempotenceContext> idempotenceService) {
@@ -59,7 +60,7 @@ public class SetupComponentVerificationCardKeystoresController {
 	}
 
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
-	public void saveSetupComponentVerificationCardKeystores(
+	public void upload(
 			@PathVariable(PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)

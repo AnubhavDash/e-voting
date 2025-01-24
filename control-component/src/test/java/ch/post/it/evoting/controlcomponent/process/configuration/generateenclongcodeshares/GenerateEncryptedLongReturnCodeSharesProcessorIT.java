@@ -32,8 +32,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -82,10 +82,10 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 	@Autowired
 	private PCCAllowListEntryService pCCAllowListEntryService;
 
-	@SpyBean
+	@MockitoSpyBean
 	private GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 
-	@MockBean
+	@MockitoBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Autowired

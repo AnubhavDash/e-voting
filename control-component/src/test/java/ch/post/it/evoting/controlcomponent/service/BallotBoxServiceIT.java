@@ -19,9 +19,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
@@ -64,7 +64,7 @@ class BallotBoxServiceIT {
 	private ContextHolder contextHolder;
 
 	// This test does not need keystore functionality
-	@MockBean
+	@MockitoBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String ballotBoxId;

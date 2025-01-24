@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 
 import java.util.stream.IntStream;
 
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -38,7 +38,7 @@ class QueuedComputeChunkIdsServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		queuedComputeChunkIdsRepository = Mockito.mock(QueuedComputeChunkIdsRepository.class);
+		queuedComputeChunkIdsRepository = mock(QueuedComputeChunkIdsRepository.class);
 		queuedComputeChunkIdsService = new QueuedComputeChunkIdsService(queuedComputeChunkIdsRepository);
 	}
 

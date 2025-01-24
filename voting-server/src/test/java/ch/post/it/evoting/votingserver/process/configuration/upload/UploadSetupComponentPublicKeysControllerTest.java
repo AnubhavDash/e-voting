@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -19,9 +19,10 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupCompone
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.idempotence.IdempotentExecutionRepository;
+import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 
-@DisplayName("SetupComponentPublicKeysController")
-class SetupComponentPublicKeysControllerTest {
+@DisplayName("UploadSetupComponentPublicKeysController")
+class UploadSetupComponentPublicKeysControllerTest {
 
 	private static final SetupComponentPublicKeysService SETUP_COMPONENT_PUBLIC_KEYS_SERVICE = mock(SetupComponentPublicKeysService.class);
 	private static final IdempotentExecutionRepository IDEMPOTENT_EXECUTION_REPOSITORY = mock(IdempotentExecutionRepository.class);
@@ -29,14 +30,15 @@ class SetupComponentPublicKeysControllerTest {
 			HashService.getInstance());
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static String electionEventId;
-	private static SetupComponentPublicKeysController setupComponentPublicKeysController;
+	private static UploadSetupComponentPublicKeysController uploadSetupComponentPublicKeysController;
 
 	@BeforeAll
 	static void setUpAll() {
 		final SetupComponentPublicKeysPayloadGenerator setupComponentPublicKeysPayloadGenerator = new SetupComponentPublicKeysPayloadGenerator();
 		setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadGenerator.generate();
 
-		setupComponentPublicKeysController = new SetupComponentPublicKeysController(IDEMPOTENCE_SERVICE, SETUP_COMPONENT_PUBLIC_KEYS_SERVICE);
+		uploadSetupComponentPublicKeysController = new UploadSetupComponentPublicKeysController(IDEMPOTENCE_SERVICE,
+				SETUP_COMPONENT_PUBLIC_KEYS_SERVICE);
 
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 	}
@@ -47,9 +49,9 @@ class SetupComponentPublicKeysControllerTest {
 		when(IDEMPOTENT_EXECUTION_REPOSITORY.existsById(any())).thenReturn(false);
 		when(IDEMPOTENT_EXECUTION_REPOSITORY.save(any())).thenReturn(null);
 
-		setupComponentPublicKeysController.saveSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload);
+		uploadSetupComponentPublicKeysController.upload(electionEventId, setupComponentPublicKeysPayload);
 
-		verify(SETUP_COMPONENT_PUBLIC_KEYS_SERVICE, times(1)).saveSetupComponentPublicKeys(any());
+		verify(SETUP_COMPONENT_PUBLIC_KEYS_SERVICE, times(1)).save(any());
 	}
 
 }

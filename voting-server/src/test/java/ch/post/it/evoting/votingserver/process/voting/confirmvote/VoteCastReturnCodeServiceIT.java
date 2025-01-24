@@ -26,9 +26,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -72,13 +72,13 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	private static String verificationCardId;
 	private static ContextIds contextIds;
 
-	@SpyBean
+	@MockitoSpyBean
 	SignatureKeystore<Alias> signatureKeystore;
-	@SpyBean
+	@MockitoSpyBean
 	ExtractVCCService extractVCCService;
-	@SpyBean
+	@MockitoSpyBean
 	VerificationCardService verificationCardService;
-	@SpyBean
+	@MockitoSpyBean
 	VerificationCardStateService verificationCardStateService;
 	private VoteCastReturnCodeService voteCastReturnCodeService;
 	@Autowired

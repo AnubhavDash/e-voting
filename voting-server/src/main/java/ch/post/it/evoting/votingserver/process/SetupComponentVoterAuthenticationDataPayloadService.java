@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
+package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -16,22 +16,16 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
-import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.process.VerificationCardEntity;
-import ch.post.it.evoting.votingserver.process.VerificationCardService;
-import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
-import ch.post.it.evoting.votingserver.process.VerificationCardSetService;
-import ch.post.it.evoting.votingserver.process.VerificationCardStateEntity;
 
 @Service
-public class VoterAuthenticationDataService {
+public class SetupComponentVoterAuthenticationDataPayloadService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(VoterAuthenticationDataService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVoterAuthenticationDataPayloadService.class);
 
 	private final VerificationCardService verificationCardService;
 	private final VerificationCardSetService verificationCardSetService;
 
-	public VoterAuthenticationDataService(
+	public SetupComponentVoterAuthenticationDataPayloadService(
 			final VerificationCardService verificationCardService,
 			final VerificationCardSetService verificationCardSetService) {
 		this.verificationCardService = verificationCardService;
@@ -39,7 +33,7 @@ public class VoterAuthenticationDataService {
 	}
 
 	@Transactional // Required otherwise foreign entity is detached during the save operation.
-	public void saveVoterAuthenticationData(final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload) {
+	public void save(final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload) {
 		checkNotNull(setupComponentVoterAuthenticationDataPayload);
 
 		final String electionEventId = setupComponentVoterAuthenticationDataPayload.getElectionEventId();
@@ -64,7 +58,7 @@ public class VoterAuthenticationDataService {
 				verificationCardSetId);
 	}
 
-	public SetupComponentVoterAuthenticationData getVoterAuthenticationData(final String electionEventId, final String credentialId) {
+	public SetupComponentVoterAuthenticationData load(final String electionEventId, final String credentialId) {
 		validateUUID(electionEventId);
 		validateUUID(credentialId);
 

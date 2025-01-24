@@ -24,13 +24,13 @@ import reactor.util.retry.RetryBackoffSpec;
 
 @Repository
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class SetupComponentCMTablePayloadUploadRepository {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadUploadRepository.class);
+public class UploadReturnCodesMappingTableRepository {
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadReturnCodesMappingTableRepository.class);
 
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
 
-	public SetupComponentCMTablePayloadUploadRepository(
+	public UploadReturnCodesMappingTableRepository(
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec) {
 		this.webClientFactory = webClientFactory;
@@ -46,7 +46,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
-	public void uploadReturnCodesMappingTable(final String electionEventId, final String verificationCardSetId,
+	public void upload(final String electionEventId, final String verificationCardSetId,
 			final SetupComponentCMTablePayloadChunks setupComponentCMTablePayloadChunks) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);

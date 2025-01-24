@@ -17,17 +17,14 @@ import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
 import reactor.core.publisher.Mono;
 import reactor.util.retry.RetryBackoffSpec;
 
-/**
- * Implements the repository for electoral board uploadDataInContext.
- */
 @Repository
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class ElectoralBoardUploadRepository {
+public class UploadSetupComponentPublicKeysRepository {
 
 	private final WebClientFactory webClientFactory;
 	private final RetryBackoffSpec retryBackoffSpec;
 
-	public ElectoralBoardUploadRepository(
+	public UploadSetupComponentPublicKeysRepository(
 			final WebClientFactory webClientFactory,
 			final RetryBackoffSpec retryBackoffSpec) {
 		this.webClientFactory = webClientFactory;
@@ -41,7 +38,7 @@ public class ElectoralBoardUploadRepository {
 	 * @throws IllegalStateException if the upload was unsuccessful.
 	 * @throws NullPointerException  if the setup component public keys payload is null.
 	 */
-	public void uploadSetupComponentPublicKeysData(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+	public void upload(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);
 
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();

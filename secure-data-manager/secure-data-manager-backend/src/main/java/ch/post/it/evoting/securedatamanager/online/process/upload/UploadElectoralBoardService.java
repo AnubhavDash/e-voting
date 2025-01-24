@@ -37,25 +37,25 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRe
  */
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class ElectoralBoardsUploadService {
+public class UploadElectoralBoardService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardsUploadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadElectoralBoardService.class);
 
 	private final ElectoralBoardRepository electoralBoardRepository;
-	private final ElectoralBoardUploadRepository electoralBoardUploadRepository;
+	private final UploadSetupComponentPublicKeysRepository uploadSetupComponentPublicKeysRepository;
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final VerificationCardSetRepository verificationCardSetRepository;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
-	public ElectoralBoardsUploadService(
+	public UploadElectoralBoardService(
 			final VerificationCardSetRepository verificationCardSetRepository,
 			final ElectoralBoardRepository electoralBoardRepository,
-			final ElectoralBoardUploadRepository electoralBoardUploadRepository,
+			final UploadSetupComponentPublicKeysRepository uploadSetupComponentPublicKeysRepository,
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.verificationCardSetRepository = verificationCardSetRepository;
 		this.electoralBoardRepository = electoralBoardRepository;
-		this.electoralBoardUploadRepository = electoralBoardUploadRepository;
+		this.uploadSetupComponentPublicKeysRepository = uploadSetupComponentPublicKeysRepository;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
 	}
@@ -67,7 +67,7 @@ public class ElectoralBoardsUploadService {
 	 *     <li>The setup component verification card keystores payloads.</li>
 	 * </ul>
 	 */
-	public void uploadSignedAuthenticationContextConfiguration(final String electionEventId) {
+	public void upload(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final ImmutableMap<String, Object> params = ImmutableMap.of(
@@ -89,7 +89,7 @@ public class ElectoralBoardsUploadService {
 			LOGGER.debug("Uploading the signed authentication context configuration. [electionEventId: {}, electoralBoardId: {}]",
 					electionEventId, electoralBoardId);
 
-			uploadSetupComponentPublicKeysData(electionEventId);
+			uploadSetupComponentPublicKeysPayload(electionEventId);
 			uploadSetupComponentVerificationCardKeystoresPayloads(electionEventId);
 
 			final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
@@ -119,13 +119,13 @@ public class ElectoralBoardsUploadService {
 	 *                                          request for uploading the setup component public keys failed.
 	 * @throws InvalidPayloadSignatureException if the signature of the setup component public keys payload is invalid.
 	 */
-	private void uploadSetupComponentPublicKeysData(final String electionEventId) {
+	private void uploadSetupComponentPublicKeysPayload(final String electionEventId) {
 
 		LOGGER.info("Uploading setup component public keys payload... [electionEventId: {}]", electionEventId);
 
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadService.load(electionEventId);
 
-		electoralBoardUploadRepository.uploadSetupComponentPublicKeysData(setupComponentPublicKeysPayload);
+		uploadSetupComponentPublicKeysRepository.upload(setupComponentPublicKeysPayload);
 		LOGGER.info("Successfully uploaded setup component public keys payload. [electionEventId: {}]", electionEventId);
 	}
 

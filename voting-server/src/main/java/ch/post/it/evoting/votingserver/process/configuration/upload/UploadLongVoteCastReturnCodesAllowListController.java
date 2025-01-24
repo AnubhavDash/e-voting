@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -17,17 +17,17 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 
 @RestController
 @RequestMapping("/api/v1/configuration/setupvoting")
-public class LongVoteCastReturnCodesAllowListController {
+public class UploadLongVoteCastReturnCodesAllowListController {
 
-	private final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService;
+	private final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService;
 
-	public LongVoteCastReturnCodesAllowListController(
-			final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService) {
-		this.longVoteCastReturnCodesAllowListService = longVoteCastReturnCodesAllowListService;
+	public UploadLongVoteCastReturnCodesAllowListController(
+			final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService) {
+		this.uploadLongVoteCastReturnCodesAllowListService = uploadLongVoteCastReturnCodesAllowListService;
 	}
 
 	@PostMapping("/longvotecastreturncodesallowlist/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
-	public void uploadLongVoteCastReturnCodesAllowList(
+	public void upload(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
@@ -42,8 +42,8 @@ public class LongVoteCastReturnCodesAllowListController {
 		checkArgument(verificationCardSetId.equals(setupComponentLVCCAllowListPayload.getVerificationCardSetId()),
 				"Verification card set id mismatch.");
 
-		final String correlationId = longVoteCastReturnCodesAllowListService.onRequest(electionEventId,
+		final String correlationId = uploadLongVoteCastReturnCodesAllowListService.onRequest(electionEventId,
 				verificationCardSetId, setupComponentLVCCAllowListPayload);
-		longVoteCastReturnCodesAllowListService.waitForResponse(correlationId);
+		uploadLongVoteCastReturnCodesAllowListService.waitForResponse(correlationId);
 	}
 }

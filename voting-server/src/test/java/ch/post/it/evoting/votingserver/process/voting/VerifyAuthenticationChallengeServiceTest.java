@@ -55,6 +55,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
+import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardRepository;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
@@ -64,7 +65,6 @@ import ch.post.it.evoting.votingserver.process.VerificationCardSetService;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateRepository;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateService;
-import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeAlgorithm;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
@@ -99,15 +99,15 @@ class VerifyAuthenticationChallengeServiceTest {
 		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService,
 				verificationCardStateService, 5);
 
-		final VoterAuthenticationDataService voterAuthenticationDataService = new VoterAuthenticationDataService(verificationCardService,
-				verificationCardSetService);
+		final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService = new SetupComponentVoterAuthenticationDataPayloadService(
+				verificationCardService, verificationCardSetService);
 		hash = HashFactory.createHash();
 		argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 		base64 = BaseEncodingFactory.createBase64();
 		final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm = new VerifyAuthenticationChallengeAlgorithm(hash, argon2,
 				base64, verificationCardService);
-		verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(verificationCardService, voterAuthenticationDataService,
-				verifyAuthenticationChallengeAlgorithm);
+		verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(verificationCardService,
+				setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
 	}
 
 	@BeforeEach

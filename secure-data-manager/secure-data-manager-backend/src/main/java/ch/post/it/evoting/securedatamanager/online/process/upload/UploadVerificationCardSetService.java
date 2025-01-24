@@ -28,24 +28,24 @@ import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRe
  */
 @Service
 @ConditionalOnProperty(prefix = "role", name = { "isSetup", "isTally" }, havingValue = "false")
-public class VerificationCardSetUploadService {
+public class UploadVerificationCardSetService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetUploadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadVerificationCardSetService.class);
 
 	private final VerificationCardSetRepository verificationCardSetRepository;
-	private final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService;
-	private final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService;
-	private final SetupComponentVoterAuthenticationPayloadUploadService setupComponentVoterAuthenticationPayloadUploadService;
+	private final UploadReturnCodesMappingTableService uploadReturnCodesMappingTableService;
+	private final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService;
+	private final UploadVoterAuthenticationDataService uploadVoterAuthenticationDataService;
 
-	public VerificationCardSetUploadService(
+	public UploadVerificationCardSetService(
 			final VerificationCardSetRepository verificationCardSetRepository,
-			final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService,
-			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService,
-			final SetupComponentVoterAuthenticationPayloadUploadService setupComponentVoterAuthenticationPayloadUploadService) {
+			final UploadReturnCodesMappingTableService uploadReturnCodesMappingTableService,
+			final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService,
+			final UploadVoterAuthenticationDataService uploadVoterAuthenticationDataService) {
 		this.verificationCardSetRepository = verificationCardSetRepository;
-		this.setupComponentCMTablePayloadUploadService = setupComponentCMTablePayloadUploadService;
-		this.longVoteCastReturnCodesAllowListUploadService = longVoteCastReturnCodesAllowListUploadService;
-		this.setupComponentVoterAuthenticationPayloadUploadService = setupComponentVoterAuthenticationPayloadUploadService;
+		this.uploadReturnCodesMappingTableService = uploadReturnCodesMappingTableService;
+		this.uploadLongVoteCastReturnCodesAllowListService = uploadLongVoteCastReturnCodesAllowListService;
+		this.uploadVoterAuthenticationDataService = uploadVoterAuthenticationDataService;
 	}
 
 	/**
@@ -56,7 +56,7 @@ public class VerificationCardSetUploadService {
 	 *     <li>the long Vote Cast Return Codes allow lists.</li>
 	 * </ul>
 	 */
-	public void uploadVerificationCardSets(final String electionEventId) {
+	public void upload(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final ImmutableMap<String, Object> verificationCardSetsParams = ImmutableMap.of(
@@ -77,15 +77,15 @@ public class VerificationCardSetUploadService {
 
 			LOGGER.debug("Uploading voter authentication... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 					verificationCardSetId);
-			setupComponentVoterAuthenticationPayloadUploadService.upload(electionEventId, verificationCardSetId);
+			uploadVoterAuthenticationDataService.upload(electionEventId, verificationCardSetId);
 
 			LOGGER.debug("Uploading return codes mapping table... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 					verificationCardSetId);
-			setupComponentCMTablePayloadUploadService.upload(electionEventId, verificationCardSetId);
+			uploadReturnCodesMappingTableService.upload(electionEventId, verificationCardSetId);
 
 			LOGGER.debug("Uploading long Vote Cast Return Codes allow list... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 					verificationCardSetId);
-			longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, verificationCardSetId);
+			uploadLongVoteCastReturnCodesAllowListService.upload(electionEventId, verificationCardSetId);
 
 			LOGGER.info("The voting card and verification card sets where successfully uploaded. [electionEventId: {}, verificationCardSetId: {}]",
 					electionEventId, verificationCardSetId);

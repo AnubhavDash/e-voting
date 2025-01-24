@@ -42,9 +42,9 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
+import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
-import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
@@ -67,9 +67,10 @@ class VerifyAuthenticationChallengeServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		final VoterAuthenticationDataService voterAuthenticationDataService = mock(VoterAuthenticationDataService.class);
-		verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(verificationCardService, voterAuthenticationDataService,
-				verifyAuthenticationChallengeAlgorithm);
+		final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService = mock(
+				SetupComponentVoterAuthenticationDataPayloadService.class);
+		verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(verificationCardService,
+				setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
@@ -101,7 +102,7 @@ class VerifyAuthenticationChallengeServiceTest {
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				credentialId, baseAuthenticationChallenge);
-		when(voterAuthenticationDataService.getVoterAuthenticationData(electionEventId, credentialId))
+		when(setupComponentVoterAuthenticationDataPayloadService.load(electionEventId, credentialId))
 				.thenReturn(setupComponentVoterAuthenticationData);
 	}
 

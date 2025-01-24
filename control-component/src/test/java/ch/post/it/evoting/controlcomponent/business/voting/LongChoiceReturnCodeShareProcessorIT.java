@@ -42,7 +42,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -153,9 +153,9 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	private ElectionEventStateService electionEventStateService;
 	@Autowired
 	private PartiallyDecryptedPCCService partiallyDecryptedPCCService;
-	@SpyBean
+	@MockitoSpyBean
 	private DecryptPCCService decryptPCCService;
-	@SpyBean
+	@MockitoSpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 	@Autowired
 	private ElectionEventService electionEventService;

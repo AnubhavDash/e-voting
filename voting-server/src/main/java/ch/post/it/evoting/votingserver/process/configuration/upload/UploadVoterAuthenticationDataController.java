@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process.configuration.setupvoting;
+package ch.post.it.evoting.votingserver.process.configuration.upload;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -11,7 +11,6 @@ import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -29,28 +27,29 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.process.Constants;
+import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
 
 @RestController
 @RequestMapping("api/v1/processor/configuration/setupvoting/voterauthenticationdata")
-public class VoterAuthenticationDataController {
+public class UploadVoterAuthenticationDataController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(VoterAuthenticationDataController.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadVoterAuthenticationDataController.class);
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final IdempotenceService<IdempotenceContext> idempotenceService;
 
-	public VoterAuthenticationDataController(
+	public UploadVoterAuthenticationDataController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final VoterAuthenticationDataService voterAuthenticationDataService,
+			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
 			final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.idempotenceService = idempotenceService;
 	}
 
 	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
-	public void saveVoterAuthenticationData(
+	public void upload(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
@@ -70,24 +69,10 @@ public class VoterAuthenticationDataController {
 		LOGGER.debug("Saving all voter authentication data... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 		idempotenceService.execute(IdempotenceContext.SAVE_VOTER_AUTHENTICATION_DATA, String.format("%s-%s", electionEventId, verificationCardSetId),
-				setupComponentVoterAuthenticationDataPayload, () -> voterAuthenticationDataService.saveVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload));
+				setupComponentVoterAuthenticationDataPayload,
+				() -> setupComponentVoterAuthenticationDataPayloadService.save(setupComponentVoterAuthenticationDataPayload));
 
 		LOGGER.info("Saved all voter authentication data. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
-	}
-
-	@GetMapping("electionevent/{electionEventId}/credentialid/{credentialId}")
-	public SetupComponentVoterAuthenticationData getVoterAuthenticationData(
-			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@PathVariable(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
-			final String credentialId) {
-
-		validateUUID(electionEventId);
-		validateUUID(credentialId);
-
-		LOGGER.debug("Retrieving voter authentication data... [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
-
-		return voterAuthenticationDataService.getVoterAuthenticationData(electionEventId, credentialId);
 	}
 
 	private void verifyPayloadSignature(final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload) {
