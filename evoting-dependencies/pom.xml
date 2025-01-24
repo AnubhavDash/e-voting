@@ -482,7 +482,7 @@
 					<configuration>
 						<parameters>true</parameters>
 						<compilerArgs>
-							<arg>-Xlint:all,-processing</arg>
+							<arg>-Xlint:all,-processing,-serial</arg>
 						</compilerArgs>
 						<showDeprecation>true</showDeprecation>
 						<showWarnings>true</showWarnings>
