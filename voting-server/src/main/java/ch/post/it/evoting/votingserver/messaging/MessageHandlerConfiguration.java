@@ -33,8 +33,8 @@ import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.process.configuration.compute.ComputeEncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.votingserver.process.configuration.requestcckeys.RequestCcKeysService;
 import ch.post.it.evoting.votingserver.process.configuration.upload.UploadLongVoteCastReturnCodesAllowListService;
-import ch.post.it.evoting.votingserver.process.tally.mixonline.GetMixnetInitialCiphertextsService;
-import ch.post.it.evoting.votingserver.process.tally.mixonline.MixDecryptOnlineService;
+import ch.post.it.evoting.votingserver.process.tally.mixdecrypt.GetMixnetInitialCiphertextsService;
+import ch.post.it.evoting.votingserver.process.tally.mixdecrypt.MixDecryptService;
 import ch.post.it.evoting.votingserver.process.voting.confirmvote.VoteCastReturnCodeService;
 import ch.post.it.evoting.votingserver.process.voting.sendvote.ChoiceReturnCodesService;
 
@@ -42,7 +42,7 @@ import ch.post.it.evoting.votingserver.process.voting.sendvote.ChoiceReturnCodes
 public class MessageHandlerConfiguration {
 
 	private final RequestCcKeysService requestCcKeysService;
-	private final MixDecryptOnlineService mixDecryptOnlineService;
+	private final MixDecryptService mixDecryptService;
 	private final ChoiceReturnCodesService choiceReturnCodesService;
 	private final VoteCastReturnCodeService voteCastReturnCodeService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
@@ -52,7 +52,7 @@ public class MessageHandlerConfiguration {
 
 	public MessageHandlerConfiguration(
 			final RequestCcKeysService requestCcKeysService,
-			final MixDecryptOnlineService mixDecryptOnlineService,
+			final MixDecryptService mixDecryptService,
 			final ChoiceReturnCodesService choiceReturnCodesService,
 			final VoteCastReturnCodeService voteCastReturnCodeService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
@@ -60,7 +60,7 @@ public class MessageHandlerConfiguration {
 			final ComputeEncryptedLongReturnCodeSharesService computeEncryptedLongReturnCodeSharesService,
 			final UploadLongVoteCastReturnCodesAllowListService uploadLongVoteCastReturnCodesAllowListService) {
 		this.requestCcKeysService = requestCcKeysService;
-		this.mixDecryptOnlineService = mixDecryptOnlineService;
+		this.mixDecryptService = mixDecryptService;
 		this.choiceReturnCodesService = choiceReturnCodesService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
@@ -73,20 +73,20 @@ public class MessageHandlerConfiguration {
 	@SuppressWarnings("java:S1452") // The usage of generic wildcard types is the chosen design in this particular case.
 	public List<MessageHandler.Configuration<?, ?>> messageHandlerConfigurations() {
 		return List.of(
+				mixDecryptConfiguration(),
 				requestCcKeysConfiguration(),
-				controlComponentMixDecOnline(),
+				getMixnetInitialCiphertextsConfiguration(),
+				longVoteCastReturnCodesShareHashConfiguration(),
+				longChoiceReturnCodesShareConfiguration(),
+				longVoteCastReturnCodesShareVerifyConfiguration(),
 				computeEncryptedLongReturnCodeSharesConfiguration(),
+				partialDecryptConfiguration(),
 				uploadLongVoteCastReturnCodesAllowListConfiguration(),
-				controlComponentLCCSharePayloadConfiguration(),
-				controlComponentPartialDecryptPayloadConfiguration(),
-				uploadSetupComponentPublicKeysConfiguration(),
-				controlComponenthlVCCPayloadConfiguration(),
-				controlComponentlVCCSharePayloadConfiguration(),
-				getMixnetInitialCiphertextsConfiguration()
+				uploadSetupComponentPublicKeysConfiguration()
 		);
 	}
 
-	private MessageHandler.Configuration<ControlComponenthlVCCRequestPayload, ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadConfiguration() {
+	private MessageHandler.Configuration<ControlComponenthlVCCRequestPayload, ControlComponentlVCCSharePayload> longVoteCastReturnCodesShareVerifyConfiguration() {
 		return new MessageHandler.Configuration<>(
 				ControlComponenthlVCCRequestPayload.class,
 				true,
@@ -94,11 +94,11 @@ public class MessageHandlerConfiguration {
 				ControlComponentlVCCSharePayload.class,
 				voteCastReturnCodeService::extractNodeId,
 				voteCastReturnCodeService::deserializeControlComponentLVCCSharePayload,
-				voteCastReturnCodeService::onControlComponentlVCCSharePayloadResponse,
+				voteCastReturnCodeService::onResponseLongVoteCastReturnCodesShareVerify,
 				true);
 	}
 
-	private MessageHandler.Configuration<VotingServerConfirmPayload, ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloadConfiguration() {
+	private MessageHandler.Configuration<VotingServerConfirmPayload, ControlComponenthlVCCSharePayload> longVoteCastReturnCodesShareHashConfiguration() {
 		return new MessageHandler.Configuration<>(
 				VotingServerConfirmPayload.class,
 				true,
@@ -106,7 +106,7 @@ public class MessageHandlerConfiguration {
 				ControlComponenthlVCCSharePayload.class,
 				voteCastReturnCodeService::extractNodeId,
 				voteCastReturnCodeService::deserializeControlComponenthlVCCPayload,
-				voteCastReturnCodeService::onControlComponenthlVCCPayload,
+				voteCastReturnCodeService::onResponseLongVoteCastReturnCodesShareHash,
 				true);
 	}
 
@@ -122,7 +122,7 @@ public class MessageHandlerConfiguration {
 				true);
 	}
 
-	private MessageHandler.Configuration<CombinedControlComponentPartialDecryptPayload, ControlComponentlCCSharePayload> controlComponentLCCSharePayloadConfiguration() {
+	private MessageHandler.Configuration<CombinedControlComponentPartialDecryptPayload, ControlComponentlCCSharePayload> longChoiceReturnCodesShareConfiguration() {
 		return new MessageHandler.Configuration<>(
 				CombinedControlComponentPartialDecryptPayload.class,
 				true,
@@ -130,11 +130,11 @@ public class MessageHandlerConfiguration {
 				ControlComponentlCCSharePayload.class,
 				choiceReturnCodesService::extractNodeId,
 				choiceReturnCodesService::deserializeLCCSharePayload,
-				choiceReturnCodesService::onLongChoiceReturnCodesSharesResponse,
+				choiceReturnCodesService::onResponseLongChoiceReturnCodesShare,
 				true);
 	}
 
-	private MessageHandler.Configuration<VotingServerEncryptedVotePayload, ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadConfiguration() {
+	private MessageHandler.Configuration<VotingServerEncryptedVotePayload, ControlComponentPartialDecryptPayload> partialDecryptConfiguration() {
 		return new MessageHandler.Configuration<>(
 				VotingServerEncryptedVotePayload.class,
 				true,
@@ -142,7 +142,7 @@ public class MessageHandlerConfiguration {
 				ControlComponentPartialDecryptPayload.class,
 				choiceReturnCodesService::extractNodeId,
 				choiceReturnCodesService::deserializePartialDecryptPayload,
-				choiceReturnCodesService::onPartiallyDecryptPccResponse,
+				choiceReturnCodesService::onResponsePartialDecrypt,
 				true);
 	}
 
@@ -158,15 +158,15 @@ public class MessageHandlerConfiguration {
 				true);
 	}
 
-	private MessageHandler.Configuration<MixDecryptOnlineRequestPayload, MixDecryptOnlineResponsePayload> controlComponentMixDecOnline() {
+	private MessageHandler.Configuration<MixDecryptOnlineRequestPayload, MixDecryptOnlineResponsePayload> mixDecryptConfiguration() {
 		return new MessageHandler.Configuration<>(
 				MixDecryptOnlineRequestPayload.class,
 				false,
 				ContextIdExtractor::extract,
 				MixDecryptOnlineResponsePayload.class,
-				mixDecryptOnlineService::extractNodeId,
-				mixDecryptOnlineService::deserialize,
-				mixDecryptOnlineService::onResponse,
+				mixDecryptService::extractNodeId,
+				mixDecryptService::deserialize,
+				mixDecryptService::onResponse,
 				false);
 	}
 

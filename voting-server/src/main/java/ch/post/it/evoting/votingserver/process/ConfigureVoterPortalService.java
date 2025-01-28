@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -25,13 +25,12 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidati
 
 @Service
 public class ConfigureVoterPortalService {
+	// We define a dummy election event ID to test the proper deployment of the voter portal without setting up an actual election event.
+	public static final String DUMMY_ELECTION_EVENT_ID = "00000000000000000000000000000000";
 	private final ImageDetectionService imageDetectionService;
 	private final VoterPortalConfigurationRepository voterPortalConfigurationRepository;
 	private final DummyVoterPortalConfigurationFileRepository dummyVoterPortalConfigPayloadFileRepository;
 	private final ObjectMapper mapper;
-
-	// We define a dummy election event ID to test the proper deployment of the voter portal without setting up an actual election event.
-	public static final String DUMMY_ELECTION_EVENT_ID = "00000000000000000000000000000000";
 
 	public ConfigureVoterPortalService(
 			final ImageDetectionService imageDetectionService,
@@ -81,7 +80,8 @@ public class ConfigureVoterPortalService {
 		try {
 			jsonNode = mapper.readTree(voterPortalConfigPayload.config().elements());
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Voter portal configuration file is not in json format. [electionEventId: %s]".formatted(electionEventId), e);
+			throw new UncheckedIOException("Voter portal configuration file is not in json format. [electionEventId: %s]".formatted(electionEventId),
+					e);
 		}
 		JsonSchemaValidation.validate(jsonNode, JsonSchemaConstants.VOTER_PORTAL_CONFIG_SCHEMA);
 	}

@@ -127,7 +127,7 @@ public class VoteCastReturnCodeService {
 	}
 
 	@Transactional
-	public void onControlComponenthlVCCPayload(final String correlationId,
+	public void onResponseLongVoteCastReturnCodesShareHash(final String correlationId,
 			final ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads) {
 		checkNotNull(correlationId);
 		validate(controlComponenthlVCCPayloads);
@@ -152,7 +152,7 @@ public class VoteCastReturnCodeService {
 	}
 
 	@Transactional
-	public void onControlComponentlVCCSharePayloadResponse(final String correlationId,
+	public void onResponseLongVoteCastReturnCodesShareVerify(final String correlationId,
 			final ImmutableList<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 
 		checkNotNull(correlationId);

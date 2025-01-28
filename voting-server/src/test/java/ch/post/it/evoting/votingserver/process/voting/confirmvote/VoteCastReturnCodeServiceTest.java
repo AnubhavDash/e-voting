@@ -175,7 +175,7 @@ class VoteCastReturnCodeServiceTest {
 		final ControlComponenthlVCCSharePayload controlComponenthlVCCSharePayload4 = getControlComponenthlVCCPayload(4, encryptionGroup);
 
 		when(messageHandler.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponenthlVCCPayload(FIRST_CORRELATION_ID,
+			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareHash(FIRST_CORRELATION_ID,
 					ImmutableList.of(controlComponenthlVCCSharePayload1,
 							controlComponenthlVCCSharePayload2,
 							controlComponenthlVCCSharePayload3,
@@ -237,7 +237,7 @@ class VoteCastReturnCodeServiceTest {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, ImmutableList.of(
+			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID, ImmutableList.of(
 					controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
 					controlComponentlVCCSharePayload3,
@@ -295,7 +295,7 @@ class VoteCastReturnCodeServiceTest {
 				new CryptoPrimitivesSignature(ImmutableByteArray.EMPTY));
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID,
+			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID,
 					ImmutableList.of(controlComponentlVCCSharePayload1,
 							controlComponentlVCCSharePayload2,
 							controlComponentlVCCSharePayload3,
@@ -362,7 +362,7 @@ class VoteCastReturnCodeServiceTest {
 		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, ImmutableList.of(
+			voteCastReturnCodeService.onResponseLongVoteCastReturnCodesShareVerify(SECOND_CORRELATION_ID, ImmutableList.of(
 					controlComponentlVCCSharePayload1,
 					controlComponentlVCCSharePayload2,
 					controlComponentlVCCSharePayload3,
