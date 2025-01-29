@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
@@ -35,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
@@ -175,11 +176,10 @@ class VerifyAuthenticationChallengeServiceTest {
 	@Test
 	@DisplayName("ballot box closed throws VerifyAuthenticationChallengeException")
 	void verifyAuthenticationChallengeWithBallotBoxClosedThrows() {
-		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetEntityBuilder.build();
+		final LocalDateTime ballotBoxStartTime = LocalDateTimeUtils.now().minusDays(2);
 		final VerificationCardSetEntity ballotBoxClosedEntity = verificationCardSetEntityBuilder
-				.setBallotBoxStartTime(LocalDateTime.now().minusDays(2))
-				// subtract grace period in case we are in the step SEND_VOTE or CONFIRM_VOTE.
-				.setBallotBoxFinishTime(verificationCardSetEntity.getBallotBoxStartTime().minusSeconds(verificationCardSetContext.getGracePeriod()))
+				.setBallotBoxStartTime(ballotBoxStartTime)
+				.setBallotBoxFinishTime(ballotBoxStartTime.plusSeconds(1))
 				.build();
 		when(verificationCardService.getVerificationCardSetEntity(authenticationChallenge.derivedVoterIdentifier()))
 				.thenReturn(ballotBoxClosedEntity);
@@ -189,7 +189,7 @@ class VerifyAuthenticationChallengeServiceTest {
 						authenticationChallenge));
 
 		final String expected = String.format("The ballot box is closed. [step: %s, credentialId: %s, ballotBoxId: %s]", authenticationStep,
-				authenticationChallenge.derivedVoterIdentifier(), verificationCardSetEntity.getBallotBoxId());
+				authenticationChallenge.derivedVoterIdentifier(), ballotBoxClosedEntity.getBallotBoxId());
 		assertEquals(expected, exception.getErrorMessage());
 		assertEquals(VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.BALLOT_BOX_ENDED, exception.getErrorStatus());
 	}

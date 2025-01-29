@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
@@ -15,7 +15,6 @@ import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
 import java.security.SecureRandom;
-import java.time.LocalDateTime;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +34,7 @@ import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenera
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -82,7 +82,7 @@ class MixDecryptServiceTest extends TestGroupSetup {
 		@SuppressWarnings("unchecked")
 		@DisplayName("startOnlineMixing response is unsuccessful")
 		void startOnlineMixingTest_response_unsuccessful() {
-			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTime.now().minusDays(1));
+			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTimeUtils.now().minusDays(1));
 
 			final WebClient webClient = mock(WebClient.class);
 			final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
@@ -106,7 +106,7 @@ class MixDecryptServiceTest extends TestGroupSetup {
 		@DisplayName("happyPath")
 		@SuppressWarnings("unchecked")
 		void startOnlineMixingTest_happyPath() {
-			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTime.now().minusDays(1));
+			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTimeUtils.now().minusDays(1));
 
 			final WebClient webClient = mock(WebClient.class);
 			final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);

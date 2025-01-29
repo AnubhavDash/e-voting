@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
@@ -104,7 +105,7 @@ public class VerifyAuthenticationChallengeService {
 	private void validateBallotBoxTime(final AuthenticationStep authenticationStep, final String credentialId) {
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardService.getVerificationCardSetEntity(credentialId);
 
-		final LocalDateTime now = LocalDateTime.now();
+		final LocalDateTime now = LocalDateTimeUtils.now();
 		final LocalDateTime ballotBoxStartTime = verificationCardSetEntity.getBallotBoxStartTime();
 		// The voter can still vote and confirm during the grace period window after the ballot box is closed.
 		LocalDateTime ballotBoxFinishTime = verificationCardSetEntity.getBallotBoxFinishTime();

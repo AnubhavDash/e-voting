@@ -22,6 +22,7 @@ import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -80,7 +81,7 @@ public class VerifySetupComponentPublicKeysService {
 
 		// Verify election event is not over.
 		final LocalDateTime electionEventFinishTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
-		checkState(LocalDateTime.now().isBefore(electionEventFinishTime), "The election event is over. [electionEventId: %s, nodeId: %s]",
+		checkState(LocalDateTimeUtils.now().isBefore(electionEventFinishTime), "The election event is over. [electionEventId: %s, nodeId: %s]",
 				electionEventId, nodeId);
 
 		// Verify public keys consistency.

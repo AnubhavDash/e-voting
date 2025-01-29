@@ -30,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -75,7 +76,7 @@ public class UploadLongVoteCastReturnCodesAllowListProcessor {
 
 		// Verify election event is not over.
 		final LocalDateTime electionEventFinishTime = electionEventContextService.getElectionEventFinishTime(electionEventId);
-		checkState(LocalDateTime.now().isBefore(electionEventFinishTime), "The election event is over. [electionEventId: %s, nodeId: %s]",
+		checkState(LocalDateTimeUtils.now().isBefore(electionEventFinishTime), "The election event is over. [electionEventId: %s, nodeId: %s]",
 				electionEventId, nodeId);
 
 		final String verificationCardSetId = longVoteCastCodeAllowListPayload.getVerificationCardSetId();

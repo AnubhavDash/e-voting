@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
@@ -25,10 +25,10 @@
 		<crypto-primitives-ts.version>1.5.0.0-b12</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.0-b77</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.0.0-b79</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<testdata.version>1.5.0.0-b12</testdata.version>
+		<testdata.version>1.5.0.0-b14</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-client.version>${project.version}</voting-client.version>
 		<voting-server.version>${project.version}</voting-server.version>

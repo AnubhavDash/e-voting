@@ -43,6 +43,7 @@ import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.generators.ControlComponentCodeSharesPayloadGenerator;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
 import ch.post.it.evoting.domain.reactor.Box;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -80,8 +81,8 @@ class ComputeDownloadEncryptedLongCodeSharesControllerIT extends ArtemisSupport 
 		final String electionEventId = requestPayload.getElectionEventId();
 		final String verificationCardSetId = requestPayload.getVerificationCardSetId();
 		final String randomBallotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
-		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
+		final LocalDateTime ballotBoxStartTime = LocalDateTimeUtils.now().minusDays(1);
+		final LocalDateTime ballotBoxFinishTime = LocalDateTimeUtils.now().plusDays(1);
 		final GqGroup encryptionGroup = requestPayload.getEncryptionGroup();
 
 		// Save election event.

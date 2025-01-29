@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.process.mixdownload;
 
@@ -24,6 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.online.WebClientFactory;
@@ -72,7 +73,7 @@ public class MixDecryptService {
 		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
 
 		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
-		final boolean beforeGracePeriod = LocalDateTime.now().isBefore(ballotBoxFinishDate.plusSeconds(gracePeriod));
+		final boolean beforeGracePeriod = LocalDateTimeUtils.now().isBefore(ballotBoxFinishDate.plusSeconds(gracePeriod));
 
 		if (!isTestBallotBox && beforeGracePeriod) {
 			LOGGER.error("The ballot box is not yet closed and cannot be mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId,

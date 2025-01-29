@@ -22,7 +22,6 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 import jakarta.jms.JMSException;
@@ -60,6 +59,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.domain.generators.SetupComponentVerificationDataPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -140,7 +140,8 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(NUMBER_OF_VOTING_OPTIONS);
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(3), true, 32, 900,
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTimeUtils.now().minusDays(1), LocalDateTimeUtils.now().plusDays(3), true,
+				32, 900,
 				primesMappingTable);
 
 		// Save ccrjReturnCodesKeys.
@@ -215,7 +216,7 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(NUMBER_OF_VOTING_OPTIONS);
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(3), true,
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTimeUtils.now().minusDays(1), LocalDateTimeUtils.now().plusDays(3), true,
 				32, 900, primesMappingTable);
 
 		// Send two messages roughly at the same time to test that when two chunks are processed at the same time, one will success and one fail

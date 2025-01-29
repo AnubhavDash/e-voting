@@ -36,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 @ExtendWith(MockitoExtension.class)
 class LongVoteCastReturnCodeShareServiceTest {
@@ -61,7 +62,7 @@ class LongVoteCastReturnCodeShareServiceTest {
 
 		@BeforeEach
 		void setUp() {
-			currentTime = LocalDateTime.now();
+			currentTime = LocalDateTimeUtils.now();
 			electionStartTime = currentTime.minusSeconds(GRACE_PERIOD);
 			electionEndTime = currentTime.plusSeconds(GRACE_PERIOD);
 			ballotBoxEntity = mock(BallotBoxEntity.class);

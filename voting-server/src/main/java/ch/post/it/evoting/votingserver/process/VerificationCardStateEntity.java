@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.process;
 
@@ -19,6 +19,7 @@ import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.converters.ImmutableListConverter;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 
 @Entity
@@ -45,7 +46,7 @@ public class VerificationCardStateEntity {
 	// Represents also the next confirmation attempt id.
 	private int confirmationAttempts = 0;
 
-	private LocalDateTime stateDate = LocalDateTime.now();
+	private LocalDateTime stateDate = LocalDateTimeUtils.now();
 
 	@Version
 	private Integer changeControlId;
@@ -136,7 +137,7 @@ public class VerificationCardStateEntity {
 	}
 
 	/**
-	 * Updates the state to the provided state. Subsequently, this method also updates the state date to {@code LocalDateTime.now()}.
+	 * Updates the state to the provided state. Subsequently, this method also updates the state date to {@code LocalDateTimeUtils.now()}.
 	 *
 	 * @param state the state to be set. Must be non-null.
 	 * @throws NullPointerException if the provided state is null.
@@ -144,7 +145,7 @@ public class VerificationCardStateEntity {
 	public void updateState(final VerificationCardState state) {
 		checkNotNull(state);
 		setState(state);
-		setStateDate(LocalDateTime.now());
+		setStateDate(LocalDateTimeUtils.now());
 	}
 
 }

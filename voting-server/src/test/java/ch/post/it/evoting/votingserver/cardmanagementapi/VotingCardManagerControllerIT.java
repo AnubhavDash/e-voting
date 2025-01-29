@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.cardmanagementapi;
 
@@ -31,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
@@ -89,25 +90,25 @@ class VotingCardManagerControllerIT {
 
 		final ImmutableList<VotingCardDto> expectedVotingCards = ImmutableList.of(
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId2, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId3, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId4, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId5, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId6, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId7, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId8, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId9, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()),
+						LocalDateTimeUtils.now()),
 				new VotingCardDto(electionEvenId, verificationCardSetId, verificationCardId, votingCardId10, VerificationCardState.CONFIRMED,
-						LocalDateTime.now()));
+						LocalDateTimeUtils.now()));
 
 		final String targetUrl = "/api/v1/votingcardmanager/votingcards/query";
 		final String url = UriComponentsBuilder.fromUriString(targetUrl)
@@ -149,7 +150,7 @@ class VotingCardManagerControllerIT {
 							RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet),
 							RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet),
 							VerificationCardState.CONFIRMED,
-							LocalDateTime.now())
+							LocalDateTimeUtils.now())
 			);
 			when(verificationCardService.getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(electionEventId, Optional.empty())).thenReturn(
 					usedVotingCards);
@@ -178,7 +179,7 @@ class VotingCardManagerControllerIT {
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
 
 			// Make sure a used voting card exists.
-			final LocalDateTime now = LocalDateTime.now();
+			final LocalDateTime now = LocalDateTimeUtils.now();
 			final ImmutableList<UsedVotingCardDTO> usedVotingCards = ImmutableList.of(
 					new UsedVotingCardDTO(
 							electionEventId,

@@ -45,6 +45,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.generators.ControlComponentShufflePayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 
 @ExtendWith(MockitoExtension.class)
@@ -71,7 +72,7 @@ class MixDecryptServiceTest {
 
 		@BeforeEach
 		void setUp() {
-			currentTime = LocalDateTime.now();
+			currentTime = LocalDateTimeUtils.now();
 			electionEndTime = currentTime.plusSeconds(3600);
 			ballotBoxEntity = mock(BallotBoxEntity.class);
 
