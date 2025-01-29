@@ -6,6 +6,8 @@ package ch.post.it.evoting.securedatamanager.shared.workflow;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import org.springframework.stereotype.Service;
 
@@ -19,7 +21,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 @Service
 public class WorkflowLogService {
@@ -39,7 +40,7 @@ public class WorkflowLogService {
 	public synchronized void saveLog(final WorkflowStep workflowStep, final WorkflowStatus workflowStatus, final String contextId,
 			final WorkflowExceptionCode exceptionCode) {
 		final WorkflowLog log = new WorkflowLog(random.genRandomString(ID_LENGTH, base16Alphabet), workflowStep.name(), workflowStatus.name(),
-				contextId, exceptionCode.name(), LocalDateTimeUtils.now());
+				contextId, exceptionCode.name(), LocalDateTime.now(ZoneId.of("Europe/Zurich"))); // we need milliseconds here.
 		final String logJson;
 		try {
 			logJson = objectMapper.writeValueAsString(log);
