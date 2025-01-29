@@ -403,6 +403,7 @@
 		"instruction": "Si prega di configurare il portale di voto fornendo i file di configurazione, favicon e logo.",
 		"pageActions": {
 			"instruction": "Si prega di configurare il portale di voto.",
+			"inProgress": "Caricamento della configurazione in corso...",
 			"processCompleted": "La configurazione è stata caricata con successo.",
 			"submit": "Carica",
 			"error" : {

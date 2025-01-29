@@ -404,6 +404,7 @@
 		"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal und geben Sie Konfigurations-, Favicon- und Logodateien an.",
 		"pageActions": {
 			"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal.",
+			"inProgress": "Konfigurations-Upload läuft...",
 			"processCompleted": "Die Konfiguration wurde erfolgreich hochgeladen.",
 			"submit": "Hochladen",
 			"error": {
