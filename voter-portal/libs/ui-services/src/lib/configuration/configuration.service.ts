@@ -41,7 +41,7 @@ export class ConfigurationService implements VoterPortalConfig {
 			const {currentLang, translations, compiler} = this.translate;
 			if (currentLang in translations) {
 				const compiledTranslations = compiler.compileTranslations(translations, currentLang);
-				this.translate.setTranslation(currentLang, compiledTranslations, false);
+				this.translate.setTranslation(currentLang, compiledTranslations[currentLang], false);
 			}
 		});
 	}

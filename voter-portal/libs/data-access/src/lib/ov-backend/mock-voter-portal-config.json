@@ -16,8 +16,7 @@
 			"mobile": 56
 		}
 	},
-	"translatePlaceholders":
-	{
+	"translatePlaceholders": {
 		"en": {
 			"logo_title": "Swiss Post",
 			"voting_card_1": "card 1",
@@ -147,16 +146,16 @@
 			]
 		},
 		"en": {
-			"stepper": "Explications et réglementations légales",
-			"mainTitle": "Explications et réglementations légales",
+			"stepper": "Explanations and legal regulations",
+			"mainTitle": "Explanations and legal regulations",
 			"sections": [
 				{
-					"sectionTitle": "Explications du Conseil fédéral",
+					"sectionTitle": "Explanations from the Federal Council",
 					"terms": [
-						"Les explications du Conseil fédéral sur les propositions de vote fédérales ([art. 11, alinéa 2, de la loi fédérale sur les droits politiques, RPB : RS 161.1](https://www.your-website.com)) ainsi que sur les propositions cantonales, les modèles régionaux et municipaux sont fournis par voie électronique.",
-						"**[Vers les modèles de vote et explications](https://www.your-website.com)**."
+						"The explanations from the Federal Council on federal voting proposals ([art. 11, paragraph 2, of the Federal Act on Political Rights, RPB: RS 161.1](https://www.your-website.com)) as well as on cantonal proposals, regional models, and municipal models are provided electronically.",
+						"**[Towards the voting models and explanations](https://www.your-website.com)**."
 					],
-					"confirm": "Oui, j'ai pris connaissance des dispositions pénales et des explications."
+					"confirm": "Yes, I have read and understood the legal provisions and explanations."
 				}
 			]
 		}

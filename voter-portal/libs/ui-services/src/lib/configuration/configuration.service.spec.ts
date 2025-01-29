@@ -95,7 +95,7 @@ describe('ConfigurationService', () => {
 			setState(store, {config: mockConfig});
 
 			expect(translate.compiler.compileTranslations).toHaveBeenCalledWith(translations, lang);
-			expect(translate.setTranslation).toHaveBeenCalledWith(lang, compiledTranslations, false);
+			expect(translate.setTranslation).toHaveBeenCalledWith(lang, compiledTranslations[lang], false);
 		});
 
 		it('should not recompile translations if no changes are detected in translations', () => {
