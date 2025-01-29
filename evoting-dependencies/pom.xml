@@ -21,14 +21,14 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.5.0.0-b21</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-b22</crypto-primitives.version>
 		<crypto-primitives-ts.version>1.5.0.0-b12</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.0-b79</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.0.0-b80</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<testdata.version>1.5.0.0-b14</testdata.version>
+		<testdata.version>1.5.0.0-b16</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-client.version>${project.version}</voting-client.version>
 		<voting-server.version>${project.version}</voting-server.version>
