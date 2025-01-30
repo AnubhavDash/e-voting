@@ -137,8 +137,8 @@ public class WorkflowService {
 				.max(Comparator.comparing(WorkflowLog::logDate))
 				.orElse(null);
 
-		if (endLog != null && endLog.logDate().isAfter(startLog.logDate())) {
-			// End log exists and is after start log, returns COMPLETE, ERROR or READY state.
+		if (endLog != null && !endLog.logDate().isBefore(startLog.logDate())) {
+			// End log exists and after start log (or at the same time), returns COMPLETE, ERROR or READY state.
 			// READY state is when forcing parent to go IN_PROGRESS->READY when not all children are COMPLETE.
 
 			// ERROR.
@@ -173,6 +173,7 @@ public class WorkflowService {
 		// Notify subscribers.
 		final WorkflowState workflowState = this.getState(step, contextId);
 		checkState(Objects.nonNull(workflowState), "Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId);
+		checkState(workflowState.status().equals(status), "Invalid workflow status. [step: %s, status: %s, workflowState.status: %s, contextId: %s]", step, status, workflowState.status(), contextId);
 		this.sendMessage(workflowState);
 	}
 
