@@ -24,8 +24,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeys;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;

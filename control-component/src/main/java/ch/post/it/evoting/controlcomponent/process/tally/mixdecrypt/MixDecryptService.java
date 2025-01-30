@@ -23,15 +23,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.MixDecOnlineOutput;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.MixDecOnlineService;
 import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;

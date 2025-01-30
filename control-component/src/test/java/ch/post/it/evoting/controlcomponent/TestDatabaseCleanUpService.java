@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -7,22 +7,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandRepository;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxRepository;
+import ch.post.it.evoting.controlcomponent.process.CcmjElectionKeysRepository;
+import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeysRepository;
+import ch.post.it.evoting.controlcomponent.process.CombinedPartiallyDecryptedPCCRepository;
+import ch.post.it.evoting.controlcomponent.process.ElectionContextRepository;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventRepository;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventStateRepository;
+import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteRepository;
+import ch.post.it.evoting.controlcomponent.process.HashedLVCCSharesRepository;
+import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryRepository;
+import ch.post.it.evoting.controlcomponent.process.LongVoteCastReturnCodesShareRepository;
+import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryRepository;
+import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysRepository;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardRepository;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetRepository;
 import ch.post.it.evoting.controlcomponent.process.voting.sendvote.PartiallyDecryptedPCCRepository;
-import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
-import ch.post.it.evoting.controlcomponent.repository.CcmjElectionKeysRepository;
-import ch.post.it.evoting.controlcomponent.repository.CcrjReturnCodesKeysRepository;
-import ch.post.it.evoting.controlcomponent.repository.CombinedPartiallyDecryptedPCCRepository;
-import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
-import ch.post.it.evoting.controlcomponent.repository.ElectionEventRepository;
-import ch.post.it.evoting.controlcomponent.repository.ElectionEventStateRepository;
-import ch.post.it.evoting.controlcomponent.repository.EncryptedVerifiableVoteRepository;
-import ch.post.it.evoting.controlcomponent.repository.HashedLVCCSharesRepository;
-import ch.post.it.evoting.controlcomponent.repository.LVCCAllowListEntryRepository;
-import ch.post.it.evoting.controlcomponent.repository.LongVoteCastReturnCodesShareRepository;
-import ch.post.it.evoting.controlcomponent.repository.PCCAllowListEntryRepository;
-import ch.post.it.evoting.controlcomponent.repository.SetupComponentPublicKeysRepository;
-import ch.post.it.evoting.controlcomponent.repository.VerificationCardRepository;
-import ch.post.it.evoting.controlcomponent.repository.VerificationCardSetRepository;
 
 @Service
 public class TestDatabaseCleanUpService {

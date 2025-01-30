@@ -27,10 +27,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;

@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
-import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventContextService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.CcmjElectionKeysService;
+import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;

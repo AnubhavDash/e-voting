@@ -12,13 +12,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.CombinedPartiallyDecryptedPCCService;
+import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.CreateLCCShareOutput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.CreateLCCShareService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCService;
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.service.CombinedPartiallyDecryptedPCCService;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;

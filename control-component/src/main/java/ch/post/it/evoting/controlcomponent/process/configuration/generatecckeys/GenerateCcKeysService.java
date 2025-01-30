@@ -12,13 +12,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
+import ch.post.it.evoting.controlcomponent.process.CcmjElectionKeysService;
+import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeys;
+import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMOutput;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMService;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCROutput;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCRService;
-import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
-import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;

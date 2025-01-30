@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
