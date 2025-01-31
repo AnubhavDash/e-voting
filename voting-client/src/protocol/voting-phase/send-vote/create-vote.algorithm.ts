@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 
@@ -96,13 +96,13 @@ export function createVote(
 	checkArgument(s_id_hat.every(s_i_hat => s_i_hat.length < l_w), "All selected write-in options must be strictly smaller than l_w.")
 
 	// Operation.
-	const p_id_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);
+	const p_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);
 
 	const w_id: GroupVector<GqElement, GqGroup> = encodeWriteIns({encryptionGroup: p_q_g, numberOfAllowedWriteInsPlusOne: delta}, s_id_hat);
 
 	const identity: GqElement = p_q_g.identity;
 	const reducer = (product: GqElement, currentValue: PrimeGqElement | GqElement) => product.multiply(currentValue);
-	const rho: GqElement = p_id_hat.elements.reduce(reducer, identity);
+	const rho: GqElement = p_hat.elements.reduce(reducer, identity);
 
 	const r_value: ImmutableBigInteger = randomService.genRandomInteger(q);
 	const r: ZqElement = ZqElement.create(r_value, ZqGroup.sameOrderAs(p_q_g));
@@ -111,7 +111,7 @@ export function createVote(
 
 	const pCC_id_vector: GqElement[] = [];
 	for (let i = 0; i < psi; i++) {
-		pCC_id_vector[i] = p_id_hat.elements[i].exponentiate(k_id);
+		pCC_id_vector[i] = p_hat.elements[i].exponentiate(k_id);
 	}
 
 	const pCC_id: ElGamalMultiRecipientMessage = new ElGamalMultiRecipientMessage(pCC_id_vector);
