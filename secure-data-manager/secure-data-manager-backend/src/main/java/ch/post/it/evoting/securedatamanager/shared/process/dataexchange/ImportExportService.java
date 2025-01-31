@@ -57,6 +57,7 @@ public class ImportExportService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ImportExportService.class);
 	private static final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
 	private static final String FILE_NAME_PATTERN = "export-[%s]-%s-%s.sdm"; // export-[StepNumber]-{Seed}-{timestamp].sdm
+	private static final String FILE_NAME_PARTIAL_PATTERN = "export-partial-[%s]-%s-%s.sdm"; // export-partial-[StepNumber]-{Seed}-{timestamp].sdm
 
 	private final String electionEventSeed;
 	private final PathResolver pathResolver;
@@ -140,8 +141,10 @@ public class ImportExportService {
 
 		final Path zipDirectory = createTemporaryDirectory();
 
-		createManifest(electionEventId, exchangeIndex, zipDirectory);
-		LOGGER.debug("Manifest created. [electionEventId: {}, exchangeIndex: {}]", electionEventId, exchangeIndex);
+		final int convertedExchangeIndex = convertExchangeIndex(exchangeIndex);
+
+		createManifest(electionEventId, convertedExchangeIndex, zipDirectory);
+		LOGGER.debug("Manifest created. [electionEventId: {}, exchangeIndex: {}]", electionEventId, convertedExchangeIndex);
 
 		try {
 			exportOrientDb(zipDirectory, electionEventId);
@@ -180,6 +183,11 @@ public class ImportExportService {
 			exportTime = "*";
 		}
 
+		// The exchange index 50 is used for partial exports. It is converted to 5.
+		if (exchangeIndex == 50) {
+			final int convertedExchangeIndex = convertExchangeIndex(exchangeIndex);
+			return String.format(FILE_NAME_PARTIAL_PATTERN, convertedExchangeIndex, electionEventSeed, exportTime);
+		}
 		return String.format(FILE_NAME_PATTERN, exchangeIndex, electionEventSeed, exportTime);
 	}
 
@@ -247,5 +255,13 @@ public class ImportExportService {
 		} catch (final ResourceNotFoundException e) {
 			throw new IllegalStateException("Cannot export orient DB.", e);
 		}
+	}
+
+	private int convertExchangeIndex(final int exchangeIndex) {
+		// The exchange index 50 is used for partial exports. It is converted to 5.
+		if (exchangeIndex == 50) {
+			return 5;
+		}
+		return exchangeIndex;
 	}
 }

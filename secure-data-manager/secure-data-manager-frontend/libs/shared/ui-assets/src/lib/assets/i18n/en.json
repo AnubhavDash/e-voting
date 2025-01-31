@@ -426,7 +426,7 @@
 	},
 	"mixAndDownload": {
 		"title": "Mixing and Downloading Ballot Box(es)",
-		"instruction": "You are able to mix and download, export test and regular ballot boxes.",
+		"instruction": "You are able to mix and download test and regular ballot boxes, export test ballot boxes.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Please select ballot boxes to mix and download",
 			"mixAndDownload": "Mix and Download Ballot Boxes",
@@ -434,10 +434,9 @@
 			"error": "Mixing and downloading has failed."
 		},
 		"exportSection": {
-			"fullExportNotReady": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> ballot boxes mixed and downloaded. For full export please mix and download remaining ballot boxes.",
-			"fullExportReady": "All ballot boxes are mixed and downloaded, please export.",
+			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> out of <strong>{{total}}</strong> ballot boxes mixed and downloaded.",
+			"mixAndDownloadComplete": "All ballot boxes are mixed and downloaded.",
 			"exportTemporary": "Partial Export",
-			"export": "Export",
 			"error": "Export has failed."
 		},
 		"confirmation": {

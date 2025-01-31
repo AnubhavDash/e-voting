@@ -426,7 +426,7 @@
 	},
 	"mixAndDownload": {
 		"title": "Mischen und Herunterladen von Urnen",
-		"instruction": "Sie können Urnen mischen und herunterladen, Test- und reguläre Urnen exportieren.",
+		"instruction": "Sie können Test- und reguläre Urnen mischen und herunterladen, Test Urnen exportieren.",
 		"uploadedBoxesSection": {
 			"mixAndDownloadReady": "Bitte wählen Sie Urnen zum Mischen und Herunterladen aus",
 			"mixAndDownload": "Urnen mischen und herunterladen",
@@ -434,10 +434,9 @@
 			"error": "Fehler beim Mischen und Herunterladen"
 		},
 		"exportSection": {
-			"fullExportNotReady": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen gemischt und heruntergeladen. Zum vollständigen Export mischen und laden Sie bitte die verbleibenden Urnen herunter",
-			"fullExportReady": "Alle Urnen sind gemischt und heruntergeladen, bitte exportieren",
+			"mixAndDownloadNotComplete": "<strong>{{count}}</strong> von <strong>{{total}}</strong> Urnen gemischt und heruntergeladen.",
+			"mixAndDownloadComplete": "Alle Urnen sind gemischt und heruntergeladen.",
 			"exportTemporary": "Partieller Export",
-			"export": "Exportieren",
 			"error": "Fehler beim Exportieren"
 		},
 		"confirmation": {
