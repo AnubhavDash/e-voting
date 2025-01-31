@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -14,8 +14,9 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.xml.primesmappingtable.PartialPrimesMappingTableEntryBuilder;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.PrimesMappingTableEntrySubsetBuilder;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.shared.process.VerificationCardSetRepository;
 
@@ -49,14 +50,14 @@ public class GenSetupDataService {
 		final ImmutableList<String> verificationCardSetIds = verificationCardSetRepository.findAllVerificationCardSetIds(electionEventId);
 		final Configuration configuration = evotingConfigService.load();
 
-		final ImmutableMap<String, ImmutableList<PrimesMappingTableEntrySubset>> optionsInformationPerVerificationCardSetId = verificationCardSetIds.stream()
+		final ImmutableMap<String, ImmutableList<PartialPrimesMappingTableEntry>> optionsInformationPerVerificationCardSetId = verificationCardSetIds.stream()
 				.parallel()
 				.collect(toImmutableMap(
 						Function.identity(),
 						verificationCardSetId -> {
 							final ImmutableList<String> domainsOfInfluence = verificationCardSetRepository.getVerificationCardSetDomainsOfInfluence(
 									verificationCardSetId);
-							return PrimesMappingTableEntrySubsetBuilder.create(configuration, domainsOfInfluence);
+							return PartialPrimesMappingTableEntryBuilder.create(configuration, domainsOfInfluence);
 						}));
 
 		final GenSetupDataContext genSetupDataContext = new GenSetupDataContext(optionsInformationPerVerificationCardSetId);
