@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -20,9 +20,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -32,8 +32,8 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.voting.CredentialIdNotFoundException;
 
@@ -54,10 +54,18 @@ class IdentifierValidationServiceTest {
 	static void setupAll() {
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
-		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
+		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
+		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
+				verificationCardSetRepository);
+		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
+		final BallotBoxService ballotBoxService = spy(
+				new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
-		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService,
-				verificationCardStateService, 5);
+		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
+				5, ballotBoxService);
 		identifierValidationService = new IdentifierValidationService(verificationCardService);
 	}
 
@@ -231,18 +239,12 @@ class IdentifierValidationServiceTest {
 		final String randomVotingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
-		final LocalDateTime ballotBoxStartTime = LocalDateTimeUtils.now().minusDays(1);
-		final LocalDateTime ballotBoxFinishTime = LocalDateTimeUtils.now().plusDays(1);
 
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetDescription("description")
+				.setVerificationCardSetAlias("alias-123")
 				.setElectionEventEntity(electionEventEntity)
-				.setBallotBoxId(randomBallotBoxId)
-				.setGracePeriod(900)
-				.setPrimesMappingTable(new ImmutableByteArray(new byte[] { 0, 1 }))
-				.setBallotBoxStartTime(ballotBoxStartTime)
-				.setBallotBoxFinishTime(ballotBoxFinishTime)
-				.setTestBallotBox(true)
 				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.build();
 

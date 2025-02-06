@@ -58,6 +58,8 @@ import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 import ch.post.it.evoting.votingserver.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
+import ch.post.it.evoting.votingserver.process.BallotBoxRepository;
+import ch.post.it.evoting.votingserver.process.BallotBoxService;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
@@ -94,6 +96,7 @@ class VoteCastReturnCodeServiceTest {
 	private static VerificationCardRepository verificationCardRepository;
 	private static VerificationCardService verificationCardService;
 	private static WorkflowShelfService workflowShelfService;
+	private static BallotBoxService ballotBoxService;
 	private static ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 	private static MessageHandler messageHandler;
 	private static InProgressMessageService inProgressMessageService;
@@ -110,10 +113,11 @@ class VoteCastReturnCodeServiceTest {
 		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
-		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(objectMapper, electionEventService,
+		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);
-		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService, verificationCardStateService,
-				5);
+		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
+		ballotBoxService = spy(new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, 5, ballotBoxService);
 		signatureKeystoreService = mock(SignatureKeystore.class);
 
 		returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);

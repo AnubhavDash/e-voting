@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -30,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.votingserver.cardmanagementapi.TooManyVerificationCardsException;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput;
@@ -57,8 +60,15 @@ class VerificationCardServiceTest {
 		verificationCardSetService = mock(VerificationCardSetService.class);
 		verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
-		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardSetService, verificationCardStateService,
-				VOTING_CARD_LIMIT);
+		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
+		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
+		final BallotBoxService ballotBoxService = spy(
+				new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
+
+		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
+				VOTING_CARD_LIMIT, ballotBoxService);
 	}
 
 	@BeforeEach

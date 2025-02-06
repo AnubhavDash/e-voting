@@ -13,6 +13,7 @@ import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.votingserver.process.BallotBoxService;
 import ch.post.it.evoting.votingserver.process.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.process.ElectionEventContextService.VotesElectionsTexts;
 import ch.post.it.evoting.votingserver.process.SetupComponentPublicKeysService;
@@ -32,6 +33,7 @@ public class AuthenticateVoterService {
 	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
+	private final BallotBoxService ballotBoxService;
 
 	public AuthenticateVoterService(
 			final VerificationCardService verificationCardService,
@@ -39,13 +41,15 @@ public class AuthenticateVoterService {
 			final ElectionEventContextService electionEventContextService,
 			final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
+			final BallotBoxService ballotBoxService) {
 		this.verificationCardService = verificationCardService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextService = electionEventContextService;
 		this.setupComponentVoterAuthenticationDataPayloadService = setupComponentVoterAuthenticationDataPayloadService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
@@ -87,7 +91,7 @@ public class AuthenticateVoterService {
 
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
-				final PrimesMappingTable primesMappingTable = verificationCardSetService.getPrimesMappingTable(verificationCardSetId);
+				final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardKeystore,
 						votingClientPublicKeys, primesMappingTable);
@@ -104,7 +108,7 @@ public class AuthenticateVoterService {
 
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
-				final PrimesMappingTable primesMappingTable = verificationCardSetService.getPrimesMappingTable(verificationCardSetId);
+				final PrimesMappingTable primesMappingTable = ballotBoxService.getPrimesMappingTableByVerificationCardSetId(verificationCardSetId);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardKeystore,
 						votingClientPublicKeys, primesMappingTable);
