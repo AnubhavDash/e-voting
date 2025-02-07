@@ -111,14 +111,14 @@ public class DecryptService {
 							electionEventId,
 							ballotBox.id());
 
-					final ImmutableList<ImmutableList<String>> testVotes = tallyComponentVotesPayload.getActualSelectedVotingOptions().stream()
+					final ImmutableList<ImmutableList<String>> testVotes = tallyComponentVotesPayload.getDecodedVotes().stream()
 							.map(actualVotingOptionsByVoter -> actualVotingOptionsByVoter.stream()
 									.map(primesMappingTable::getPrimesMappingTableEntry)
 									.map(PrimesMappingTableEntry::semanticInformation)
 									.collect(toImmutableList()))
 							.collect(toImmutableList());
 
-					return new BallotBoxTestVote(ballotBox.id(), ballotBox.defaultTitle(), tallyComponentVotesPayload.getDecodedWriteInVotes(),
+					return new BallotBoxTestVote(ballotBox.id(), ballotBox.defaultTitle(), tallyComponentVotesPayload.getDecodedWriteIns(),
 							testVotes);
 				}).collect(toImmutableList());
 	}

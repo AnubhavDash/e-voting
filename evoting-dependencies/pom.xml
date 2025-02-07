@@ -25,10 +25,10 @@
 		<crypto-primitives-ts.version>1.5.0.0-b13</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.0-b83</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.0.0-b85</e-voting-libraries.version>
 		<file-cryptor.version>${project.version}</file-cryptor.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<testdata.version>1.5.0.0-RC5</testdata.version>
+		<testdata.version>1.5.0.0-b18</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-client.version>${project.version}</voting-client.version>
 		<voting-server.version>${project.version}</voting-server.version>

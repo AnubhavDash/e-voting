@@ -42,9 +42,9 @@ class TallyComponentVotesServiceTest {
 	private static final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static TallyComponentVotesService tallyComponentVotesService;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private static ImmutableList<ImmutableList<String>> actualSelectedVotingOptions;
+	private static ImmutableList<ImmutableList<String>> decodedVotes;
 
-	private static ImmutableList<ImmutableList<String>> decodedWriteInVotes;
+	private static ImmutableList<ImmutableList<String>> decodedWriteIns;
 
 	@BeforeAll
 	static void setUp(
@@ -58,12 +58,12 @@ class TallyComponentVotesServiceTest {
 				desiredNumberOfPrimes);
 
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
-		actualSelectedVotingOptions = votes.stream()
+		decodedVotes = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
 						.map(v -> "124124aa|154153")
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
-		decodedWriteInVotes = votes.stream()
+		decodedWriteIns = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
 						.map(v -> "James Bond")
 						.collect(toImmutableList()))
@@ -94,7 +94,7 @@ class TallyComponentVotesServiceTest {
 	@DisplayName("persist tally component votes payload")
 	void testSaveAndLoad() {
 		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(votes.getGroup(), electionEventId, ballotBoxId, votes,
-				actualSelectedVotingOptions, decodedWriteInVotes);
+				decodedVotes, decodedWriteIns);
 		payload.setSignature(new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8))));
 
 		final IllegalStateException ise1 = assertThrows(IllegalStateException.class,
