@@ -238,13 +238,14 @@ public class SummaryGenerator {
 	}
 
 	public QuestionSummary generateQuestionSummary() {
-		final String questionNumber = String.format("%d)", random.genRandomInteger(10));
+		final int questionPosition = random.genRandomInteger(10) + 1;
+		final String questionNumber = String.format("%d)", questionPosition);
 		final ImmutableList<Description> questionInfo = generateDescriptions(QuestionSummary.class.getName());
 		final ImmutableList<AnswerSummary> answers = Stream.generate(this::generateAnswerSummary)
 				.limit(random.genRandomInteger(3) + 1)
 				.collect(ImmutableList.toImmutableList());
 
-		return new QuestionSummary(questionNumber, questionInfo, answers);
+		return new QuestionSummary(questionPosition, questionNumber, questionInfo, answers);
 	}
 
 	public AnswerSummary generateAnswerSummary() {

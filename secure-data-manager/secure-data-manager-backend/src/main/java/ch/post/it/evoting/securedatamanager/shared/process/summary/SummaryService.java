@@ -311,7 +311,7 @@ public class SummaryService {
 			final ImmutableList<Description> questionInfo = getQuestionInfo(standardBallot.getBallotQuestion());
 			final ImmutableList<AnswerSummary> answerList = getAnswerSummaries(standardBallot.getAnswer());
 
-			questions.add(new QuestionSummary(standardBallot.getQuestionNumber(), questionInfo, answerList));
+			questions.add(new QuestionSummary(1, standardBallot.getQuestionNumber(), questionInfo, answerList));
 		}
 
 		final VariantBallotType variantBallot = ballotType.getVariantBallot();
@@ -320,7 +320,7 @@ public class SummaryService {
 				final ImmutableList<Description> questionInfo = getQuestionInfo(standardQuestionType.getBallotQuestion());
 				final ImmutableList<AnswerSummary> answerList = getAnswerSummaries(standardQuestionType.getAnswer());
 
-				questions.add(new QuestionSummary(standardQuestionType.getQuestionNumber(), questionInfo, answerList));
+				questions.add(new QuestionSummary(standardQuestionType.getQuestionPosition(), standardQuestionType.getQuestionNumber(), questionInfo, answerList));
 			});
 			variantBallot.getTieBreakQuestion().forEach(tieBreakQuestionType -> {
 				final ImmutableList<Description> questionInfo = getQuestionInfo(tieBreakQuestionType.getBallotQuestion());
@@ -335,7 +335,7 @@ public class SummaryService {
 						})
 						.collect(toImmutableList());
 
-				questions.add(new QuestionSummary(tieBreakQuestionType.getQuestionNumber(), questionInfo, answerList));
+				questions.add(new QuestionSummary(tieBreakQuestionType.getQuestionPosition(), tieBreakQuestionType.getQuestionNumber(), questionInfo, answerList));
 			});
 		}
 
