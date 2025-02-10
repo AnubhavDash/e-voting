@@ -79,7 +79,7 @@
 		<!-- Pre-configuration error -->
 		<ng-container *ngIf="configurationSummary" onError>
 			<p *ngIf="!pageActionsComponent.hasErrorFeedback">
-				{{ 'preConfigure.pageActions.error.default' | translate }}
+				{{ 'preConfigure.pageActions.error.DEFAULT' | translate }}
 			</p>
 			<p *ngIf="pageActionsComponent.hasErrorFeedback">
 				{{ 'preConfigure.pageActions.error.' + pageActionsComponent.errorFeedbackCode | translate }}
