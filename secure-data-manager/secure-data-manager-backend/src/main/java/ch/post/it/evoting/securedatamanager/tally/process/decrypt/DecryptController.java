@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.tally.process.decrypt;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
@@ -12,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -68,6 +70,25 @@ public class DecryptController {
 		final String electionEventId = electionEventService.findElectionEventId();
 
 		return decryptService.getBallotBoxes(electionEventId);
+	}
+
+	/**
+	 * Returns the decrypted result of the specified ballot box.
+	 */
+	@GetMapping(value = "ballotboxes/{ballotBoxId}/result", produces = "application/json")
+	public BallotBoxResult getBallotBoxResult(
+			@PathVariable("ballotBoxId")
+			final String ballotBoxId
+	) {
+		validateUUID(ballotBoxId);
+		final String electionEventId = electionEventService.findElectionEventId();
+
+		LOGGER.debug("Received request to compute ballot box result. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+
+		final BallotBoxResult ballotBoxResult = decryptService.getBallotBoxResult(electionEventId, ballotBoxId);
+		LOGGER.info("Ballot box result has been computed. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+
+		return ballotBoxResult;
 	}
 
 }
