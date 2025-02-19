@@ -94,8 +94,8 @@ function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: Ele
 	return ImmutableArray.from(
 		electionInformationAnswer.chosenCandidates.map((chosenCandidate, index) => {
 			const candidateChosen: boolean = chosenCandidate.candidateIdentification !== null;
-			const writeInsAllowed: boolean = electionInformationAnswer.chosenWriteInCandidates !== undefined;
-			const writeInCandidateChosen: boolean = writeInsAllowed && electionInformationAnswer.chosenWriteInCandidates[index].writeIn !== null;
+			const writeInsAllowed: boolean = electionInformationAnswer.chosenWriteIns !== undefined;
+			const writeInChosen: boolean = writeInsAllowed && electionInformationAnswer.chosenWriteIns[index].writeIn !== null;
 
 			if (candidateChosen) {
 				const candidateAccumulation: number = candidateAccumulations[chosenCandidate.candidateIdentification] ?? 0;
@@ -106,10 +106,10 @@ function getSelectedActualVotingOptionsCandidates(electionInformationAnswer: Ele
 					+ candidateAccumulation;
 				candidateAccumulations[chosenCandidate.candidateIdentification] = candidateAccumulation + 1;
 				return actualVotingOptionCandidate;
-			} else if (writeInCandidateChosen) {
+			} else if (writeInChosen) {
 				return electionInformationAnswer.electionIdentification
 					+ ACTUAL_VOTING_OPTION_DELIMITER
-					+ electionInformationAnswer.chosenWriteInCandidates[index].writeInCandidateIdentification;
+					+ electionInformationAnswer.chosenWriteIns[index].writeInPositionIdentification;
 			} else {
 				return electionInformationAnswer.electionIdentification
 					+ ACTUAL_VOTING_OPTION_DELIMITER

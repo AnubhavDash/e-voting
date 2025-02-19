@@ -93,10 +93,10 @@ describe('Selected actual voting options builder', function (): void {
 						emptyPositionIdentification: emptyPosition.emptyPositionIdentification
 					}))
 				},
-				chosenWriteInCandidates: electionInformation.election.writeInsAllowed ?
-					// Write-in candidate chosen for the first position of all elections that allow write-ins
-					electionInformation.writeInCandidates.map((writeInCandidate, writeInIndex) => ({
-							writeInCandidateIdentification: writeInCandidate.writeInCandidateIdentification,
+				chosenWriteIns: electionInformation.election.writeInsAllowed ?
+					// Write-in chosen for the first position of all elections that allow write-ins
+					electionInformation.writeInPositions.map((writeInPosition, writeInIndex) => ({
+							writeInPositionIdentification: writeInPosition.writeInPositionIdentification,
 							writeIn: writeInIndex === 0 ? 'WriteIn' : null
 						})
 					) : undefined

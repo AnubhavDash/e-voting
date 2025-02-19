@@ -159,9 +159,9 @@ describe('SharedState Selectors', () => {
 									}
 								]
 							},
-							writeInCandidates: [
+							writeInPositions: [
 								{
-									writeInCandidateIdentification: "f71ffce9-78c9-3621-895b-aebcc0849ad1",
+									writeInPositionIdentification: "f71ffce9-78c9-3621-895b-aebcc0849ad1",
 									position: 1,
 									returnCodeWriteInDescription: {
 										DE: "Return Code Write-In description",

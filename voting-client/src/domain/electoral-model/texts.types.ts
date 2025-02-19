@@ -74,7 +74,7 @@ export interface ElectionInformation {
 	candidates: Candidate[];
 	lists: List[];
 	emptyList: EmptyList;
-	writeInCandidates: WriteInCandidate[];
+	writeInPositions: WriteInPosition[];
 	implicitWriteInCandidates: string[] | null;
 }
 
@@ -136,8 +136,8 @@ export interface EmptyPosition {
 	emptyPositionText: TranslatableText;
 }
 
-export interface WriteInCandidate {
-	writeInCandidateIdentification: string;
+export interface WriteInPosition {
+	writeInPositionIdentification: string;
 	position: number;
 	returnCodeWriteInDescription: TranslatableText;
 }
