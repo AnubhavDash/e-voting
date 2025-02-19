@@ -76,7 +76,7 @@ public class PreConfigureService {
 	public ConfigurationSummary previewConfigurationSummary() {
 		LOGGER.debug("Previewing the configuration summary...");
 
-		final Configuration configuration = loadExternalEvotingConfig();
+		final Configuration configuration = loadExternalConfiguration(false);
 
 		return summaryService.getConfigurationSummary(configuration);
 	}
@@ -89,7 +89,7 @@ public class PreConfigureService {
 		LOGGER.debug("Preconfiguring the election event...");
 
 		final PreWorkflowTask<Void> preWorkflowTask = new PreWorkflowTask<>(() -> {
-			copyEvotingConfig();
+			copyConfiguration();
 			return null;
 		});
 
@@ -103,10 +103,10 @@ public class PreConfigureService {
 	}
 
 	/**
-	 * Copy the evoting-config file from the external to the internal path.
+	 * Copy the configuration file from the external to the internal path.
 	 */
-	private void copyEvotingConfig() {
-		final Configuration configuration = loadExternalEvotingConfig();
+	private void copyConfiguration() {
+		final Configuration configuration = loadExternalConfiguration(true);
 
 		evotingConfigService.save(configuration);
 		LOGGER.info("Successfully copied the evoting-config file.");
@@ -139,7 +139,12 @@ public class PreConfigureService {
 		LOGGER.info("Successfully created the election event. [electionEventId: {}]", electionEventId);
 	}
 
-	private Configuration loadExternalEvotingConfig() {
+	/**
+	 * Load the external configuration file from the external configuration path.
+	 * @param schemaValidation whether to validate the schema of the configuration-anonymized file.
+	 * @return the configuration.
+	 */
+	private Configuration loadExternalConfiguration(final boolean schemaValidation) {
 		final Path externalConfigurationPath = pathResolver.resolveExternalConfigurationPath();
 
 		if (!Files.exists(externalConfigurationPath)) {
@@ -147,7 +152,13 @@ public class PreConfigureService {
 					String.format("The configuration-anonymized file does not exist. [path: %s]", externalConfigurationPath));
 		}
 
-		final Configuration configuration = xmlFileRepository.read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		final Configuration configuration;
+		if (schemaValidation) {
+			configuration = xmlFileRepository.read(externalConfigurationPath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		} else {
+			configuration = xmlFileRepository.readWithoutSchemaValidation(externalConfigurationPath, Configuration.class);
+		}
+
 		checkState(isSignatureValid(configuration), "The signature of the configuration-anonymized is not valid.");
 
 		return configuration;
