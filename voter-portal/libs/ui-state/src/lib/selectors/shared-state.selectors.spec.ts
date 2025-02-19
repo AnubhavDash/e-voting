@@ -43,6 +43,7 @@ describe('SharedState Selectors', () => {
 									answerIdentification: "3aa38c9e-6e93-3159-91e1-c3da90681572",
 									answerPosition: 1,
 									answerType: AnswerType.YES,
+									hiddenAnswer: false,
 									answerInformation: {
 										DE: "Ja",
 										FR: "Oui",
@@ -54,6 +55,7 @@ describe('SharedState Selectors', () => {
 									answerIdentification: "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
 									answerPosition: 2,
 									answerType: AnswerType.NO,
+									hiddenAnswer: false,
 									answerInformation: {
 										DE: "Nein",
 										FR: "Non",
@@ -65,6 +67,7 @@ describe('SharedState Selectors', () => {
 									answerIdentification: "fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
 									answerPosition: 3,
 									answerType: AnswerType.EMPTY,
+									hiddenAnswer: true,
 									answerInformation: {
 										DE: "Leer",
 										FR: "Blanc",

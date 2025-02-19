@@ -41,7 +41,6 @@ export interface TieBreakQuestion extends QuestionBase<TieBreakAnswer> {
 }
 
 export interface TieBreakAnswer extends AnswerBase {
-	hiddenAnswer?: boolean;
 }
 
 export interface BallotBase {
@@ -59,6 +58,7 @@ export interface QuestionBase<TAnswer extends AnswerBase> {
 export interface AnswerBase {
 	answerIdentification: string;
 	answerPosition: number;
+	hiddenAnswer: boolean;
 	answerInformation: TranslatableText;
 }
 
