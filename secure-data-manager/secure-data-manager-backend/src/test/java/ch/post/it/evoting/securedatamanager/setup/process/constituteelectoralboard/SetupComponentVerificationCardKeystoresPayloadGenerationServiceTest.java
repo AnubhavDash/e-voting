@@ -30,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -60,6 +61,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private static GqGroup gqGroup;
 	private static String electionEventId;
@@ -190,7 +192,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			final ImmutableList<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 
 			final GenCredDatOutput genCredDatOutput =
-					new GenCredDatOutput(Stream.generate(() -> random.genRandomString(numberOfEligibleVoters, base16Alphabet)).limit(
+					new GenCredDatOutput(Stream.generate(() -> "%s=".formatted(RandomFactory.createRandom().genRandomString(571, base64Alphabet))).limit(
 							numberOfEligibleVoters).collect(toImmutableList()));
 
 			// Services mocks:

@@ -19,17 +19,17 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 class GenCredDatOutputTest {
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private final Random RAND = RandomFactory.createRandom();
 	private final SecureRandom SRAND = new SecureRandom();
 	private final int SIZE = SRAND.nextInt(12) + 1;
 
-	private final ImmutableList<String> verificationCardKeystores = Stream.generate(() -> RAND.genRandomString(ID_LENGTH, base16Alphabet))
+	private final ImmutableList<String> verificationCardKeystores = Stream.generate(() -> "%s=".formatted(RAND.genRandomString(571, base64Alphabet)))
 			.limit(SIZE)
 			.collect(toImmutableList());
 

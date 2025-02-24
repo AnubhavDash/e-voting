@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
 import java.util.stream.Stream;
@@ -37,6 +38,10 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -47,8 +52,12 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
  * Tests of GenCredDatAlgorithm.
  */
 @DisplayName("GenCredDatAlgorithm")
-class GenCredDatAlgorithmTest extends TestGroupSetup {
+class GenCredDatAlgorithmTest {
 
+	private static final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
+	private static final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
+	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private static final int bound = 12;
 	private static final int maxSize = 4;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -70,7 +79,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 	private final int psi = srand.nextInt(bound) + 1;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
-	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(gqGroupGenerator::genSmallPrimeMember).limit(maxSize)
+	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, maxSize).stream()
 			.distinct()
 			.collect(GroupVector.toGroupVector());
 	private final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(encodedVotingOptions);
@@ -104,6 +113,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 		assertNotNull(output, "output is null");
 		assertNotNull(output.verificationCardKeystores(), "output.verificationCardKeystores() is null");
 		assertEquals(output.verificationCardKeystores().size(), context.getVerificationCardIds().size());
+		output.verificationCardKeystores().stream().forEach(VCks_id -> assertEquals(572, VCks_id.length()));
 	}
 
 	@Test

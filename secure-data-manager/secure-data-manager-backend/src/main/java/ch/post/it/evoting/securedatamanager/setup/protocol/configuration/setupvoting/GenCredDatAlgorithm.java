@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToFixedLengthByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -110,8 +111,8 @@ public class GenCredDatAlgorithm {
 					final ImmutableByteArray KSkey_id = hash.recursiveHash(
 							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)), dSVK_id));
 
-					final SymmetricCiphertext VCks_id_ciphertextSymmetric = symmetric.genCiphertextSymmetric(KSkey_id,
-							integerToByteArray(k.get(id).getValue()), i_aux);
+					final ImmutableByteArray k_id_bytes = integerToFixedLengthByteArray(k.get(id).getValue(), Math.ceilDivExact(p_q_g.getQ().bitLength(), Byte.SIZE));
+					final SymmetricCiphertext VCks_id_ciphertextSymmetric = symmetric.genCiphertextSymmetric(KSkey_id, k_id_bytes, i_aux);
 					final ImmutableByteArray VCks_id_ciphertext = VCks_id_ciphertextSymmetric.ciphertext();
 					final ImmutableByteArray VCks_id_nonce = VCks_id_ciphertextSymmetric.nonce();
 

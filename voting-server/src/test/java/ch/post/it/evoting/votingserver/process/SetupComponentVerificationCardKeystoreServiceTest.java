@@ -32,6 +32,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 
@@ -39,7 +40,9 @@ import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 @ExtendWith(MockitoExtension.class)
 class SetupComponentVerificationCardKeystoreServiceTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final String DUMMY_UUID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String DUMMY_KEYSTORE = "%s=".formatted(RandomFactory.createRandom().genRandomString(571, base64Alphabet));
 
 	private final ObjectMapper objectMapper = new ObjectMapper();
 	private SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository;
@@ -69,7 +72,7 @@ class SetupComponentVerificationCardKeystoreServiceTest {
 
 		final var setupComponentVerificationCardKeystoreEntity = new SetupComponentVerificationCardKeystoreEntity(
 				new VerificationCardEntity(),
-				new ImmutableByteArray(objectMapper.writeValueAsBytes(new VerificationCardKeystore(DUMMY_UUID, DUMMY_UUID))));
+				new ImmutableByteArray(objectMapper.writeValueAsBytes(new VerificationCardKeystore(DUMMY_UUID, DUMMY_KEYSTORE))));
 		when(setupComponentVerificationCardKeystoreRepository.findById(any())).thenReturn(Optional.of(setupComponentVerificationCardKeystoreEntity));
 
 		assertDoesNotThrow(

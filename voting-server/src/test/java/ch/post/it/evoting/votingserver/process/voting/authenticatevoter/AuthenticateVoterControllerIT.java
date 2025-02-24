@@ -267,7 +267,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 				random.genRandomString(ID_LENGTH, base16Alphabet), random.genRandomString(ID_LENGTH, base16Alphabet), credentialId);
 
 		final VerificationCardKeystore verificationCardKeystore = new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(4, base64Alphabet));
+				"%s=".formatted(random.genRandomString(571, base64Alphabet)));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(gqGroup, elGamalGenerator.genRandomPublicKey(1),

@@ -21,7 +21,7 @@
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
-		<crypto-primitives.version>1.5.0.0-b25</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-b26</crypto-primitives.version>
 		<crypto-primitives-ts.version>1.5.0.0-b14</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
