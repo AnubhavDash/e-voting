@@ -69,7 +69,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 	private static final Random random = RandomFactory.createRandom();
 	private static final int NUMBER_OF_VERIFICATION_CARDS = 10;
 	private static final int NUMBER_OF_CONFIRMED_VOTES = 10; // Be sure to have NUMBER_OF_CONFIRMED_VOTES <= NUMBER_OF_VERIFICATION_CARDS
-	private static final int numberOfWriteInsPlusOne = 4;
+	private static final int NUMBER_OF_WRITE_INS_PLUS_ONE = 4;
 
 	protected static GqGroup gqGroup;
 	protected static String ballotBoxIdToMix;
@@ -163,7 +163,8 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 
-		electionEventContext = new ElectionEventContextPayloadGenerator(gqGroup).generate(l, numberOfWriteInsPlusOne, 2).getElectionEventContext();
+		electionEventContext = new ElectionEventContextPayloadGenerator(gqGroup).generate(l, NUMBER_OF_WRITE_INS_PLUS_ONE, 2)
+				.getElectionEventContext();
 		setupComponentPublicKeys = new SetupComponentPublicKeysPayloadGenerator(gqGroup).generate(ccrChoiceReturnCodesEncryptionPublicKeys,
 				ccmElectionPublicKeys).getSetupComponentPublicKeys();
 
@@ -179,7 +180,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 				.limit(NUMBER_OF_CONFIRMED_VOTES)
 				.map(verificationCardId -> {
 					final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-					return controlComponentBallotBoxPayloadGenerator.generateEncryptedVerifiableVote(contextIds, l, numberOfWriteInsPlusOne);
+					return controlComponentBallotBoxPayloadGenerator.generateEncryptedVerifiableVote(contextIds, l, NUMBER_OF_WRITE_INS_PLUS_ONE);
 				})
 				.collect(toImmutableList());
 		LOGGER.info("Election data generated.");
@@ -192,7 +193,7 @@ public class MixDecryptProcessorTestBase extends ArtemisSupport {
 				.collect(toImmutableMap(vote -> vote.contextIds().verificationCardId(), EncryptedVerifiableVote::encryptedVote));
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup,
-				encryptedConfirmedVotes.size(), numberOfWriteInsPlusOne, setupComponentPublicKeys.electionPublicKey());
+				encryptedConfirmedVotes.size(), NUMBER_OF_WRITE_INS_PLUS_ONE, setupComponentPublicKeys.electionPublicKey());
 		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(encryptedConfirmedVotes);
 
 		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(

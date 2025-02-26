@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
@@ -153,6 +153,7 @@ class VerifyLVCCHashAlgorithmTest {
 	}
 
 	@Test
+	@SuppressWarnings("java:S117")
 	@DisplayName("verifyLVCCHash with hash present in list returns true")
 	void verifyLVCCHashWithHashsPresentInAllowList() {
 		final String electionEventId = context.electionEventId();

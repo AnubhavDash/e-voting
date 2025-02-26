@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
@@ -259,6 +259,7 @@ class SendVoteAgreementAlgorithmTest {
 				.build();
 	}
 
+	@SuppressWarnings("java:S117")
 	private static GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> getValidCcrExponentiationProofs(
 			final SendVoteAgreementContext context,
 			final int numberOfSelections, final ImmutableList<ElGamalMultiRecipientKeyPair> ccrChoiceReturnCodesEncryptionKeyPairs,

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
@@ -35,7 +35,8 @@ class ElectoralBoardHashesPayloadTest {
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+
 	private static ElectoralBoardHashesPayload electoralBoardHashesPayload;
 	private static ImmutableList<ImmutableByteArray> hashes;
 	private static ObjectNode rootNode;
@@ -45,7 +46,7 @@ class ElectoralBoardHashesPayloadTest {
 
 		// Create payload.
 		hashes = ImmutableList.of(ImmutableByteArray.of((byte) 1, (byte) 2), ImmutableByteArray.of((byte) 3, (byte) 4));
-		electoralBoardHashesPayload = new ElectoralBoardHashesPayload(electionEventId, hashes);
+		electoralBoardHashesPayload = new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, hashes);
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(electoralBoardHashesPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
@@ -53,7 +54,7 @@ class ElectoralBoardHashesPayloadTest {
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
-		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(electionEventId)));
+		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(ELECTION_EVENT_ID)));
 		rootNode.set("electoralBoardHashes", mapper.readTree(mapper.writeValueAsString(hashes)));
 		rootNode.set("signature", SerializationUtils.createSignatureNode(signature));
 	}
@@ -70,7 +71,7 @@ class ElectoralBoardHashesPayloadTest {
 	void deserializePayload() throws IOException {
 		final ElectoralBoardHashesPayload deserializedPayload = mapper.readValue(rootNode.toString(), ElectoralBoardHashesPayload.class);
 		assertEquals(electoralBoardHashesPayload, deserializedPayload);
-		assertEquals(electionEventId, electoralBoardHashesPayload.getElectionEventId());
+		assertEquals(ELECTION_EVENT_ID, electoralBoardHashesPayload.getElectionEventId());
 	}
 
 	@Test
@@ -91,7 +92,7 @@ class ElectoralBoardHashesPayloadTest {
 				() -> assertThrows(FailedValidationException.class,
 						() -> new ElectoralBoardHashesPayload("invalidElectionEventId", hashes)),
 				() -> assertThrows(NullPointerException.class,
-						() -> new ElectoralBoardHashesPayload(electionEventId, null))
+						() -> new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, null))
 		);
 	}
 }

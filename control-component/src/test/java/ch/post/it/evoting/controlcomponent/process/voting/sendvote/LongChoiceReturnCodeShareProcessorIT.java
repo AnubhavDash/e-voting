@@ -136,10 +136,11 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
-	private static final int numberOfVotingOptions = 10;
-	private static final int numberOfVoters = 5;
-	private static final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
-	private static final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+	private static final int NUMBER_OF_VOTING_OPTIONS = 10;
+	private static final int NUMBER_OF_VOTERS = 5;
+	private static final int DELTA_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
@@ -185,7 +186,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@BeforeEach
 	void setUp() {
 		reset(signatureKeystoreService, decryptPCCService);
-		voteData = prepareVote(numberOfVoters);
+		voteData = prepareVote(NUMBER_OF_VOTERS);
 	}
 
 	@AfterEach
@@ -220,7 +221,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@DisplayName("a request with duplicated partial choice return codes writes to dead letter queue")
 	void duplicatePartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
-				numberOfVotingOptions - 1);
+				NUMBER_OF_VOTING_OPTIONS - 1);
 		final GroupVector<GqElement, GqGroup> pCC = partialChoiceReturnCodes.append(partialChoiceReturnCodes.getFirst());
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_NO, Q2_YES, B
@@ -251,7 +252,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@DisplayName("a request with too few partial choice return codes writes to dead letter queue")
 	void tooFewPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
-				numberOfVotingOptions - 1);
+				NUMBER_OF_VOTING_OPTIONS - 1);
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_EMPTY, Q2_YES, A
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 2, 3, 6).elements();
@@ -281,7 +282,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	@DisplayName("a request with too many partial choice return codes writes to dead letter queue")
 	void tooManyPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
-				numberOfVotingOptions + 1);
+				NUMBER_OF_VOTING_OPTIONS + 1);
 		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_YES, Q2_EMPTY, A
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 5, 6).elements();
@@ -349,7 +350,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	 */
 	private VoteData prepareVote(final int numberOfVoters) {
 		// GenKeysCCR
-		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(psi_sup))
+		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(PSI_SUP))
 				.limit(ControlComponentNode.ids().size())
 				.collect(toImmutableList());
 
@@ -430,7 +431,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Stream.generate(
-						() -> elGamalGenerator.genRandomKeyPair(delta_sup))
+						() -> elGamalGenerator.genRandomKeyPair(DELTA_SUP))
 				.limit(ControlComponentNode.ids().size())
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
@@ -477,6 +478,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	 * @param ee                 the election event id.
 	 * @return the verification data, containing verification card ids, partial choice return codes, pcc allow list, and verification card secret keys
 	 */
+	@SuppressWarnings("java:S117")
 	private VerificationData genPcc(final Random random, final int N_E, final GroupVector<PrimeGqElement, GqGroup> p_tilde,
 			final PrimesMappingTable primesMappingTable, final String ee) {
 		final Hash hash = HashFactory.createHash();
@@ -538,6 +540,7 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	 * @param primesMappingTable           pTable, the primes mapping table.
 	 * @return the {@link EncryptedVerifiableVote}
 	 */
+	@SuppressWarnings("java:S117")
 	private EncryptedVerifiableVote createVote(final ContextIds contextIds,
 			final GroupVector<PrimeGqElement, GqGroup> selectedVotingOptions, final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs, final ZqElement verificationCardSetSecretKey,

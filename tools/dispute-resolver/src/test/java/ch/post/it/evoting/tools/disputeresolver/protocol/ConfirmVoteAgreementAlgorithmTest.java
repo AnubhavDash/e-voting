@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.tools.disputeresolver.protocol;
 
@@ -90,6 +90,7 @@ class ConfirmVoteAgreementAlgorithmTest {
 		);
 	}
 
+	@SuppressWarnings("java:S117")
 	private static ConfirmVoteAgreementContext getConfirmVoteAgreementContext(final ImmutableList<String> ccrHashedLongVoteCastReturnCodeShares) {
 		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);

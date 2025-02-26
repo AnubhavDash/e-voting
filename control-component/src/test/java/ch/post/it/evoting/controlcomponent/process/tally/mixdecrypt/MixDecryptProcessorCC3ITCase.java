@@ -54,7 +54,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_3 = 3;
-	private static final String electionEventId = electionEventContext.electionEventId();
+	private static final String ELECTION_EVENT_ID = electionEventContext.electionEventId();
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -80,7 +80,7 @@ class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 			final CcmjElectionKeysService ccmjElectionKeysService) {
 
 		// Each node needs to save its ccmj election key pair.
-		ccmjElectionKeysService.save(electionEventId, getCcmjKeyPair(NODE_ID_3));
+		ccmjElectionKeysService.save(ELECTION_EVENT_ID, getCcmjKeyPair(NODE_ID_3));
 	}
 
 	@Test

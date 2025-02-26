@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
@@ -36,10 +36,11 @@ class SetupComponentLVCCAllowListPayloadTest {
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static final ImmutableList<String> longVoteCastReturnCodesAllowList = ImmutableList.of(
 			Base64.getEncoder().encodeToString(new byte[] { 1, 2 }));
+
 	private static SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
 	private static CryptoPrimitivesSignature signature;
 	private static ObjectNode rootNode;
@@ -48,7 +49,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
-		setupComponentLVCCAllowListPayload = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
+		setupComponentLVCCAllowListPayload = new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
 				longVoteCastReturnCodesAllowList);
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
@@ -58,8 +59,8 @@ class SetupComponentLVCCAllowListPayloadTest {
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
-		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(electionEventId)));
-		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(verificationCardSetId)));
+		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(ELECTION_EVENT_ID)));
+		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(VERIFICATION_CARD_SET_ID)));
 		rootNode.set("longVoteCastReturnCodesAllowList", mapper.readTree(mapper.writeValueAsString(longVoteCastReturnCodesAllowList)));
 		rootNode.set("signature", mapper.readTree(mapper.writeValueAsString(signature)));
 	}
@@ -77,7 +78,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 		final SetupComponentLVCCAllowListPayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				SetupComponentLVCCAllowListPayload.class);
 		assertEquals(setupComponentLVCCAllowListPayload, deserializedPayload);
-		assertEquals(electionEventId, setupComponentLVCCAllowListPayload.getElectionEventId());
+		assertEquals(ELECTION_EVENT_ID, setupComponentLVCCAllowListPayload.getElectionEventId());
 		assertEquals(longVoteCastReturnCodesAllowList, setupComponentLVCCAllowListPayload.getLongVoteCastReturnCodesAllowList());
 		assertEquals(signature, setupComponentLVCCAllowListPayload.getSignature());
 	}
@@ -101,51 +102,51 @@ class SetupComponentLVCCAllowListPayloadTest {
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> new SetupComponentLVCCAllowListPayload(null, verificationCardSetId, longVoteCastReturnCodesAllowList, signature)),
+						() -> new SetupComponentLVCCAllowListPayload(null, VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList, signature)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> new SetupComponentLVCCAllowListPayload("invalidElectionEventId", verificationCardSetId,
+						() -> new SetupComponentLVCCAllowListPayload("invalidElectionEventId", VERIFICATION_CARD_SET_ID,
 								longVoteCastReturnCodesAllowList, signature)),
 				() -> assertThrows(NullPointerException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, null, longVoteCastReturnCodesAllowList, signature)),
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, null, longVoteCastReturnCodesAllowList, signature)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, "invalidVerificationCardSetId",
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, "invalidVerificationCardSetId",
 								longVoteCastReturnCodesAllowList, signature)),
 				() -> assertThrows(NullPointerException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, null, signature)),
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, null, signature)),
 				() -> assertThrows(NullPointerException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, longVoteCastReturnCodesAllowList,
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList,
 								null)),
 
 				() -> assertThrows(NullPointerException.class,
-						() -> new SetupComponentLVCCAllowListPayload(null, verificationCardSetId, longVoteCastReturnCodesAllowList)),
+						() -> new SetupComponentLVCCAllowListPayload(null, VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> new SetupComponentLVCCAllowListPayload("invalidElectionEventId", verificationCardSetId,
+						() -> new SetupComponentLVCCAllowListPayload("invalidElectionEventId", VERIFICATION_CARD_SET_ID,
 								longVoteCastReturnCodesAllowList)),
 				() -> assertThrows(NullPointerException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, null, longVoteCastReturnCodesAllowList)),
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, null, longVoteCastReturnCodesAllowList)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, "invalidVerificationCardSetId",
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, "invalidVerificationCardSetId",
 								longVoteCastReturnCodesAllowList)),
 				() -> assertThrows(NullPointerException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, null)),
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, null)),
 
 				() -> assertThrows(IllegalArgumentException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, emptyAllowList)),
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, emptyAllowList)),
 				() -> assertThrows(IllegalArgumentException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, emptyStringInAllowList)),
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, emptyStringInAllowList)),
 				() -> assertThrows(IllegalArgumentException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, whitespaceOnlyStringInAllowList)),
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, whitespaceOnlyStringInAllowList)),
 				() -> assertThrows(IllegalArgumentException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, notBase64InAllowList)));
+						() -> new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, notBase64InAllowList)));
 	}
 
 	@Test
 	@DisplayName("equals give expected result")
 	void testEquality() {
-		final SetupComponentLVCCAllowListPayload same = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
+		final SetupComponentLVCCAllowListPayload same = new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
 				longVoteCastReturnCodesAllowList, signature);
 		final SetupComponentLVCCAllowListPayload different = new SetupComponentLVCCAllowListPayload(
-				RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet), verificationCardSetId,
+				RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet), VERIFICATION_CARD_SET_ID,
 				longVoteCastReturnCodesAllowList, signature);
 
 		assertAll(

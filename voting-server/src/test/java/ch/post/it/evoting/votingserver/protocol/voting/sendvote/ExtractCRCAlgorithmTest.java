@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
@@ -150,8 +150,10 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 		assertEquals(shortChoiceReturnCodes, extractCRCOutput.shortChoiceReturnCodes());
 	}
 
+	@SuppressWarnings("java:S117")
 	private Map<String, String> getEncodedLCCTable(final GqGroup encryptionGroup,
-			final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares, final String electionEventId, final String verificationCardId,
+			final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares, final String electionEventId,
+			final String verificationCardId,
 			final ImmutableList<String> blankCorrectnessInformation) {
 
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);

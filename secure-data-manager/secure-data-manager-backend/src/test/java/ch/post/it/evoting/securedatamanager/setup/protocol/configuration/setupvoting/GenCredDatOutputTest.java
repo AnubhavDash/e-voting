@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -24,12 +23,14 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 class GenCredDatOutputTest {
-	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private final Random RAND = RandomFactory.createRandom();
-	private final SecureRandom SRAND = new SecureRandom();
-	private final int SIZE = SRAND.nextInt(12) + 1;
 
-	private final ImmutableList<String> verificationCardKeystores = Stream.generate(() -> "%s=".formatted(RAND.genRandomString(571, base64Alphabet)))
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
+	private static final Random random = RandomFactory.createRandom();
+	private static final SecureRandom secureRandom = new SecureRandom();
+	private static final int SIZE = secureRandom.nextInt(12) + 1;
+
+	private final ImmutableList<String> verificationCardKeystores = Stream.generate(
+					() -> "%s=".formatted(random.genRandomString(571, base64Alphabet)))
 			.limit(SIZE)
 			.collect(toImmutableList());
 

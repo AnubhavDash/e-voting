@@ -59,9 +59,9 @@ import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHold
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ConcurrentDatabaseAccessIT {
 
-	private static final String electionEventId = Strings.padEnd("", 32, '0');
-	private static final String verificationCardSetId = Strings.padEnd("", 32, '0');
-	private static final String ballotBoxId = Strings.padEnd("", 32, '0');
+	private static final String ELECTION_EVENT_ID = Strings.padEnd("", 32, '0');
+	private static final String VERIFICATION_CARD_SET_ID = Strings.padEnd("", 32, '0');
+	private static final String BALLOT_BOX_ID = Strings.padEnd("", 32, '0');
 	private static final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 
 	@Autowired
@@ -109,7 +109,7 @@ class ConcurrentDatabaseAccessIT {
 		assertFalse(saveFirst.isCompletedExceptionally());
 		assertTrue(saveSecond.isCompletedExceptionally());
 
-		final ElectionEventEntity electionEventEntity = assertDoesNotThrow(() -> electionEventService.getElectionEventEntity(electionEventId));
+		final ElectionEventEntity electionEventEntity = assertDoesNotThrow(() -> electionEventService.getElectionEventEntity(ELECTION_EVENT_ID));
 		assertEquals(encryptionGroup, electionEventEntity.getEncryptionGroup());
 
 		final Throwable cause = getCause(saveSecond);
@@ -120,13 +120,13 @@ class ConcurrentDatabaseAccessIT {
 		return () -> {
 			try {
 				contextHolder.setTenantId(TEST_TENANT_ID);
-				electionEventService.getElectionEventEntity(electionEventId);
+				electionEventService.getElectionEventEntity(ELECTION_EVENT_ID);
 			} catch (final IllegalStateException ignored) {
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 
-				electionEventService.save(electionEventId, encryptionGroup);
+				electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
 				saveLatch.countDown();
 			}
 		};
@@ -136,14 +136,14 @@ class ConcurrentDatabaseAccessIT {
 		return () -> {
 			try {
 				contextHolder.setTenantId(TEST_TENANT_ID);
-				electionEventService.getElectionEventEntity(electionEventId);
+				electionEventService.getElectionEventEntity(ELECTION_EVENT_ID);
 			} catch (final IllegalStateException ignored) {
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 				awaitOneSecondWithRuntimeException(saveLatch);
 
-				electionEventService.save(electionEventId, encryptionGroup);
+				electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
 				saveLatch.countDown();
 			}
 		};
@@ -170,7 +170,7 @@ class ConcurrentDatabaseAccessIT {
 		assertTrue(updateSecond.isCompletedExceptionally());
 
 		final BallotBoxEntity ballotBoxEntity = assertDoesNotThrow(
-				() -> ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId));
+				() -> ballotBoxService.getBallotBoxByBallotBoxId(BALLOT_BOX_ID));
 		assertTrue(ballotBoxEntity.isMixed());
 
 		final Throwable cause = getCause(updateSecond);
@@ -182,7 +182,7 @@ class ConcurrentDatabaseAccessIT {
 		return () -> {
 			try {
 				contextHolder.setTenantId(TEST_TENANT_ID);
-				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId);
+				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(BALLOT_BOX_ID);
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
@@ -191,6 +191,7 @@ class ConcurrentDatabaseAccessIT {
 				ballotBoxRepository.save(ballotBox);
 				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {
+				// Ignored.
 			}
 		};
 	}
@@ -199,7 +200,7 @@ class ConcurrentDatabaseAccessIT {
 		return () -> {
 			try {
 				contextHolder.setTenantId(TEST_TENANT_ID);
-				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(ballotBoxId);
+				final BallotBoxEntity ballotBox = ballotBoxService.getBallotBoxByBallotBoxId(BALLOT_BOX_ID);
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
@@ -209,6 +210,7 @@ class ConcurrentDatabaseAccessIT {
 				ballotBoxRepository.save(ballotBox);
 				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {
+				// Ignored.
 			}
 		};
 	}
@@ -216,13 +218,13 @@ class ConcurrentDatabaseAccessIT {
 	private void setUpElection() {
 
 		// Save election event.
-		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
+		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
 
 		// Save verification card set.
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
-				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardSetAlias("alias-" + verificationCardSetId)
-				.setVerificationCardSetDescription("Description " + verificationCardSetId)
+				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+				.setVerificationCardSetAlias("alias-" + VERIFICATION_CARD_SET_ID)
+				.setVerificationCardSetDescription("Description " + VERIFICATION_CARD_SET_ID)
 				.setDomainsOfInfluence(ImmutableList.of("domain1", "domain2"))
 				.setElectionEventEntity(savedElectionEventEntity)
 				.build();
@@ -230,7 +232,8 @@ class ConcurrentDatabaseAccessIT {
 
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator(encryptionGroup).generate(2);
 
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, LocalDateTimeUtils.now().minusDays(1), LocalDateTimeUtils.now().plusDays(3), true,
+		ballotBoxService.save(BALLOT_BOX_ID, VERIFICATION_CARD_SET_ID, LocalDateTimeUtils.now().minusDays(1), LocalDateTimeUtils.now().plusDays(3),
+				true,
 				1,
 				900, primesMappingTable);
 	}

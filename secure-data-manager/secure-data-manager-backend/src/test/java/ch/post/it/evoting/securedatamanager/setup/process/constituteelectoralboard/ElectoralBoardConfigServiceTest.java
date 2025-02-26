@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.process.constituteelectoralboard;
 
@@ -58,13 +58,13 @@ class ElectoralBoardConfigServiceTest {
 	private static final ElectoralBoardRepository ELECTORAL_BOARD_REPOSITORY_MOCK = mock(ElectoralBoardRepository.class);
 	private static final ConfigurationEntityStatusService statusService = mock(ConfigurationEntityStatusService.class);
 	private static final ElectoralBoardConstitutionService constituteService = mock(ElectoralBoardConstitutionService.class);
+	private static final ImmutableList<SafePasswordHolder> ELECTORAL_BOARD_PASSWORDS = ImmutableList.of(
+			new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
+			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 
 	private static JsonObject electoralBoardReadyJson;
 	private static JsonObject electoralBoardLockedJson;
 	private static ElectoralBoardConfigService electoralBoardConfigService;
-	final ImmutableList<SafePasswordHolder> ELECTORAL_BOARD_PASSWORDS = ImmutableList.of(
-			new SafePasswordHolder("Password_ElectoralBoard1".toCharArray()),
-			new SafePasswordHolder("Password_ElectoralBoard2".toCharArray()));
 
 	@BeforeAll
 	static void setUp() throws IOException, URISyntaxException {

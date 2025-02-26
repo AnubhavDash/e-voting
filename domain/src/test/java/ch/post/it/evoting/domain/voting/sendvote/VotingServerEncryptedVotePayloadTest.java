@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
@@ -40,9 +40,9 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
@@ -55,7 +55,7 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 
 		// Create payload.
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(2);
 		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(2);
@@ -81,9 +81,9 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 
 		final ObjectNode contextIdNode = mapper.createObjectNode();
-		contextIdNode.put("electionEventId", electionEventId);
-		contextIdNode.put("verificationCardSetId", verificationCardSetId);
-		contextIdNode.put("verificationCardId", verificationCardId);
+		contextIdNode.put("electionEventId", ELECTION_EVENT_ID);
+		contextIdNode.put("verificationCardSetId", VERIFICATION_CARD_SET_ID);
+		contextIdNode.put("verificationCardId", VERIFICATION_CARD_ID);
 
 		final ObjectNode voteNode = mapper.createObjectNode();
 		final ObjectNode encryptedVoteNode = SerializationUtils.createCiphertextNode(encryptedVote);

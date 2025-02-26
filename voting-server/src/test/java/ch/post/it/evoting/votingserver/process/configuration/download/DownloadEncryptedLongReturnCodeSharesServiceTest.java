@@ -32,7 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -46,7 +45,6 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.idempotence.IdempotentExecutionRepository;
 import ch.post.it.evoting.votingserver.process.configuration.EncLongCodeShareEntity;
 import ch.post.it.evoting.votingserver.process.configuration.EncLongCodeShareRepository;
 
@@ -55,8 +53,6 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private static final IdempotentExecutionRepository IDEMPOTENT_EXECUTION_REPOSITORY = mock(IdempotentExecutionRepository.class);
 
 	private static ObjectMapper objectMapper;
 	private static EncLongCodeShareRepository encLongCodeShareRepository;

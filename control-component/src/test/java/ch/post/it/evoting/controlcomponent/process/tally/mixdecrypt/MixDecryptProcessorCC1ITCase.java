@@ -51,7 +51,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_1 = 1;
-	private static final String electionEventId = electionEventContext.electionEventId();
+	private static final String ELECTION_EVENT_ID = electionEventContext.electionEventId();
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -74,14 +74,14 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 			final CcmjElectionKeysService ccmjElectionKeysService) {
 
 		// Each node needs to save its ccmj election key pair.
-		ccmjElectionKeysService.save(electionEventId, getCcmjKeyPair(NODE_ID_1));
+		ccmjElectionKeysService.save(ELECTION_EVENT_ID, getCcmjKeyPair(NODE_ID_1));
 	}
 
 	@Test
 	@DisplayName("a mixDecryptOnlineRequestPayload correctly mixes")
 	void request() throws IOException, SignatureException, JMSException {
 		// Request payload.
-		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix,
+		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(ELECTION_EVENT_ID, ballotBoxIdToMix,
 				NODE_ID_1, controlComponentVotesHashPayloads, ImmutableList.emptyList());
 
 		final byte[] request = objectMapper.writeValueAsBytes(mixDecryptOnlineRequestPayload);
@@ -108,7 +108,7 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.
-		addResponseMessage(NODE_ID_1, electionEventId, ballotBoxIdToMix, new ImmutableByteArray(responseMessage.getBody(byte[].class)));
+		addResponseMessage(NODE_ID_1, ELECTION_EVENT_ID, ballotBoxIdToMix, new ImmutableByteArray(responseMessage.getBody(byte[].class)));
 	}
 
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.process;
 
@@ -37,13 +37,14 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPaylo
 
 @ExtendWith(MockitoExtension.class)
 class TallyComponentVotesServiceTest {
+
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String BALLOT_BOX_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+
 	private static TallyComponentVotesService tallyComponentVotesService;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
 	private static ImmutableList<ImmutableList<String>> decodedVotes;
-
 	private static ImmutableList<ImmutableList<String>> decodedWriteIns;
 
 	@BeforeAll
@@ -80,8 +81,8 @@ class TallyComponentVotesServiceTest {
 	@Test
 	@DisplayName("load with null parameters throws a NullPointerException")
 	void verifyLoadTallyComponentVotesWithNullParametersThrows() {
-		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(null, ballotBoxId));
-		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(electionEventId, null));
+		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(null, BALLOT_BOX_ID));
+		assertThrows(NullPointerException.class, () -> tallyComponentVotesService.load(ELECTION_EVENT_ID, null));
 	}
 
 	@Test
@@ -93,12 +94,12 @@ class TallyComponentVotesServiceTest {
 	@Test
 	@DisplayName("persist tally component votes payload")
 	void testSaveAndLoad() {
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(votes.getGroup(), electionEventId, ballotBoxId, votes,
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(votes.getGroup(), ELECTION_EVENT_ID, BALLOT_BOX_ID, votes,
 				decodedVotes, decodedWriteIns);
 		payload.setSignature(new CryptoPrimitivesSignature(new ImmutableByteArray("".getBytes(StandardCharsets.UTF_8))));
 
 		final IllegalStateException ise1 = assertThrows(IllegalStateException.class,
-				() -> tallyComponentVotesService.load(electionEventId, ballotBoxId));
+				() -> tallyComponentVotesService.load(ELECTION_EVENT_ID, BALLOT_BOX_ID));
 		assertTrue(ise1.getMessage().startsWith("Requested tally component votes payload is not present."));
 
 		//persist

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
@@ -42,10 +42,10 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final int nodeId = 1;
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final int NODE_ID = 1;
 	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
@@ -58,14 +58,14 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 
 		// Create payload.
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 		final GroupVector<GqElement, GqGroup> exponentiatedGammas = gqGroupGenerator.genRandomGqElementVector(2);
 		final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs = Stream.generate(
 						() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
 				.limit(2)
 				.collect(GroupVector.toGroupVector());
 
-		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = new PartiallyDecryptedEncryptedPCC(contextIds, nodeId,
+		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = new PartiallyDecryptedEncryptedPCC(contextIds, NODE_ID,
 				exponentiatedGammas, exponentiationProofs);
 
 		final ControlComponentPartialDecryptPayload payload = new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC
@@ -83,15 +83,15 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 
 		final ObjectNode contextIdsNode = mapper.createObjectNode();
-		contextIdsNode.put("electionEventId", electionEventId);
-		contextIdsNode.put("verificationCardSetId", verificationCardSetId);
-		contextIdsNode.put("verificationCardId", verificationCardId);
+		contextIdsNode.put("electionEventId", ELECTION_EVENT_ID);
+		contextIdsNode.put("verificationCardSetId", VERIFICATION_CARD_SET_ID);
+		contextIdsNode.put("verificationCardId", VERIFICATION_CARD_ID);
 
 		final ObjectNode partiallyDecryptedEncryptedPCCNode = mapper.createObjectNode();
 		final ArrayNode exponentiationProofsNode = SerializationUtils.createExponentiationProofsNode(exponentiationProofs);
 		final ArrayNode exponentiatedGammasNode = SerializationUtils.createGqGroupVectorNode(exponentiatedGammas);
 		partiallyDecryptedEncryptedPCCNode.set("contextIds", contextIdsNode);
-		partiallyDecryptedEncryptedPCCNode.put("nodeId", nodeId);
+		partiallyDecryptedEncryptedPCCNode.put("nodeId", NODE_ID);
 		partiallyDecryptedEncryptedPCCNode.set("exponentiatedGammas", exponentiatedGammasNode);
 		partiallyDecryptedEncryptedPCCNode.set("exponentiationProofs", exponentiationProofsNode);
 

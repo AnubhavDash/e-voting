@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
@@ -34,10 +34,9 @@ class ControlComponentlCCSharePayloadTest extends MapperSetUp {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final int NODE_ID = 1;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
@@ -55,7 +54,8 @@ class ControlComponentlCCSharePayloadTest extends MapperSetUp {
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
 		// Create payload.
-		final LongChoiceReturnCodeShare payload = new LongChoiceReturnCodeShare(electionEventId, verificationCardSetId, verificationCardId, NODE_ID,
+		final LongChoiceReturnCodeShare payload = new LongChoiceReturnCodeShare(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID,
+				NODE_ID,
 				longChoiceCodes);
 
 		controlComponentLCCSharePayload = new ControlComponentlCCSharePayload(gqGroup, payload, signature);
@@ -67,9 +67,9 @@ class ControlComponentlCCSharePayloadTest extends MapperSetUp {
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 
 		final ObjectNode payloadNode = mapper.createObjectNode();
-		payloadNode.put("electionEventId", electionEventId);
-		payloadNode.put("verificationCardSetId", verificationCardSetId);
-		payloadNode.put("verificationCardId", verificationCardId);
+		payloadNode.put("electionEventId", ELECTION_EVENT_ID);
+		payloadNode.put("verificationCardSetId", VERIFICATION_CARD_SET_ID);
+		payloadNode.put("verificationCardId", VERIFICATION_CARD_ID);
 		payloadNode.put("nodeId", NODE_ID);
 
 		final ArrayNode electionPublicKeyNode = SerializationUtils.createGqGroupVectorNode(longChoiceCodes);

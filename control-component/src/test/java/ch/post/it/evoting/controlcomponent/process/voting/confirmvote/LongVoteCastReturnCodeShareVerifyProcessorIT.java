@@ -81,6 +81,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 	private ObjectMapper objectMapper;
 
 	@BeforeAll
+	@SuppressWarnings("java:S117")
 	static void setUpAll(
 			@Autowired
 			final ElectionEventService electionEventService,
