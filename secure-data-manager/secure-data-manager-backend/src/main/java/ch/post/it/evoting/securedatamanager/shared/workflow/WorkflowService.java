@@ -37,12 +37,13 @@ import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 public class WorkflowService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowService.class);
-	private SseEmitter emitter;
 
 	private final BallotBoxService ballotBoxService;
 	private final WorkflowLogService workflowLogService;
 	private final ElectionEventService electionEventService;
 	private final ServerMode serverMode;
+
+	private SseEmitter emitter;
 
 	public WorkflowService(
 			final BallotBoxService ballotBoxService,
@@ -114,7 +115,7 @@ public class WorkflowService {
 				.filter(workflowLog -> workflowLog.workflowStep().equals(workflowStep.name()))
 				.filter(workflowLog -> workflowLog.contextId().equals(contextId))
 				.filter(workflowLog -> IN_PROGRESS.name().equals(workflowLog.status()))
-				.max(Comparator.comparing(WorkflowLog::logDate))
+				.max(Comparator.comparing(WorkflowLog::timestamp))
 				.orElse(null);
 
 		if (startLog == null) {
@@ -134,16 +135,16 @@ public class WorkflowService {
 				.filter(workflowLog -> COMPLETE.name().equals(workflowLog.status())
 						|| ERROR.name().equals(workflowLog.status())
 						|| (READY.name().equals(workflowLog.status()) && workflowStep.isFractionable()))
-				.max(Comparator.comparing(WorkflowLog::logDate))
+				.max(Comparator.comparing(WorkflowLog::timestamp))
 				.orElse(null);
 
-		if (endLog != null && !endLog.logDate().isBefore(startLog.logDate())) {
+		if (endLog != null && !endLog.timestamp().isBefore(startLog.timestamp())) {
 			// End log exists and after start log (or at the same time), returns COMPLETE, ERROR or READY state.
 			// READY state is when forcing parent to go IN_PROGRESS->READY when not all children are COMPLETE.
 
 			// ERROR.
 			if (ERROR.name().equals(endLog.status())) {
-				return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), ERROR, startLog.contextId(),
+				return new WorkflowState(workflowStep, startLog.timestamp(), endLog.timestamp(), ERROR, startLog.contextId(),
 						valueOf(endLog.exceptionCode()));
 			}
 			// Next step will be READY.
@@ -151,12 +152,12 @@ public class WorkflowService {
 				readiness.set(true);
 			}
 			// COMPLETE or READY.
-			return new WorkflowState(workflowStep, startLog.logDate(), endLog.logDate(), WorkflowStatus.valueOf(endLog.status()),
+			return new WorkflowState(workflowStep, startLog.timestamp(), endLog.timestamp(), WorkflowStatus.valueOf(endLog.status()),
 					startLog.contextId(), NONE);
 		} else {
 			// End log not exists, returns IN_PROGRESS state
 			readiness.set(false);
-			return new WorkflowState(workflowStep, startLog.logDate(), null, IN_PROGRESS, startLog.contextId(), NONE);
+			return new WorkflowState(workflowStep, startLog.timestamp(), null, IN_PROGRESS, startLog.contextId(), NONE);
 		}
 	}
 
@@ -173,7 +174,8 @@ public class WorkflowService {
 		// Notify subscribers.
 		final WorkflowState workflowState = this.getState(step, contextId);
 		checkState(Objects.nonNull(workflowState), "Invalid workflow state. [step: %s, status: %s, contextId: %s]", step, status, contextId);
-		checkState(workflowState.status().equals(status), "Invalid workflow status. [step: %s, status: %s, workflowState.status: %s, contextId: %s]", step, status, workflowState.status(), contextId);
+		checkState(workflowState.status().equals(status), "Invalid workflow status. [step: %s, status: %s, workflowState.status: %s, contextId: %s]",
+				step, status, workflowState.status(), contextId);
 		this.sendMessage(workflowState);
 	}
 
@@ -268,7 +270,6 @@ public class WorkflowService {
 				})
 				.orElse(false);
 	}
-
 
 	private boolean hasCompleteLog(final WorkflowStep workflowStep, final String contextId, final ImmutableList<WorkflowLog> workflowLogs) {
 		return workflowLogs.stream()
