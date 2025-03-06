@@ -573,7 +573,7 @@
 				"verifierFolder": "Ordner für Verifier-Daten",
 				"voterPortalConfigurationFolder": "Ordner für die Konfiguration des Wahl- und Abstimmungsportals",
 				"disFolder": "Ordner der DIS-Daten",
-				"password": "Verschlüsselungspasswort für SDM-Datenbank, den SDM Import/Export und das Verifier-Dataset"
+				"password": "Verschlüsselungspasswort für den SDM Import/Export und das Verifier-Dataset"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

@@ -65,7 +65,7 @@ public class DecryptController {
 	/**
 	 * Returns the list of all ballot downloaded boxes.
 	 */
-	@GetMapping(value = "ballot-boxes", produces = "application/json")
+	@GetMapping(value = "ballotboxes", produces = "application/json")
 	public ImmutableList<BallotBox> getBallotBoxes() {
 		final String electionEventId = electionEventService.findElectionEventId();
 
@@ -75,7 +75,7 @@ public class DecryptController {
 	/**
 	 * Returns the decrypted result of the specified ballot box.
 	 */
-	@GetMapping(value = "ballotboxes/{ballotBoxId}/result", produces = "application/json")
+	@GetMapping(value = "ballotboxresults/{ballotBoxId}", produces = "application/json")
 	public BallotBoxResult getBallotBoxResult(
 			@PathVariable("ballotBoxId")
 			final String ballotBoxId

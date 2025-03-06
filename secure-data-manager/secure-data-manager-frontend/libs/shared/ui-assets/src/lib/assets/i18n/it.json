@@ -568,7 +568,7 @@
 				"verifierFolder": "Cartella dei Dati del Verifier",
 				"voterPortalConfigurationFolder": "Cartella della Configurazione del Portale di Voto",
 				"disFolder": "Cartella dei Dati del DIS",
-				"password": "Password di cifratura per database, import/export SDM e insieme di dati del Verifier"
+				"password": "Password di cifratura per import/export SDM e insieme di dati del Verifier"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

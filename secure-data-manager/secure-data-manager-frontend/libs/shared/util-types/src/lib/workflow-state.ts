@@ -12,4 +12,5 @@ export interface WorkflowState {
 	startTimestamp: string | null;
 	endTimestamp: string | null;
 	exceptionCode?: WorkflowExceptionCode;
+	optional: boolean;
 }

@@ -32,8 +32,8 @@ public enum WorkflowStep {
 	MIX_DOWNLOAD(SERVER_MODE_ONLINE),
 	MIX_BALLOT_BOX(SERVER_MODE_ONLINE),
 	DOWNLOAD_BALLOT_BOX(SERVER_MODE_ONLINE),
-	EXPORT_TO_TALLY_5(SERVER_MODE_ONLINE), // Export step must be placed before the partial export step.
 	EXPORT_PARTIALLY_TO_TALLY_5(SERVER_MODE_ONLINE),
+	EXPORT_TO_TALLY_5(SERVER_MODE_ONLINE),
 	IMPORT_FROM_ONLINE_5(SERVER_MODE_TALLY),
 	DECRYPT(SERVER_MODE_TALLY),
 	DECRYPT_BALLOT_BOX(SERVER_MODE_TALLY),
@@ -84,6 +84,10 @@ public enum WorkflowStep {
 
 	public boolean isFractionable() {
 		return this.equals(MIX_DOWNLOAD) || this.equals(DECRYPT);
+	}
+
+	public boolean isOptional() {
+		return this.equals(EXPORT_PARTIALLY_TO_TALLY_5);
 	}
 
 	private static void validateExchangeIndex(final int exchangeIndex) {

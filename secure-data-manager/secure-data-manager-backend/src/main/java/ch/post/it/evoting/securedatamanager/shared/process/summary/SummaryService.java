@@ -29,7 +29,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
@@ -125,8 +124,7 @@ public class SummaryService {
 				.members(ImmutableList.from(electoralBoard.getElectoralBoardMembers().getElectoralBoardMemberName()))
 				.build();
 
-		final AuthorizationsType authorizationsType = configuration.getAuthorizations();
-		final ImmutableList<AuthorizationType> authorizations = ImmutableList.from(authorizationsType.getAuthorization());
+		final ImmutableList<AuthorizationType> authorizations = ImmutableList.from(configuration.getAuthorizations().getAuthorization());
 		final ImmutableList<AuthorizationSummary> authorizationsList = authorizations.stream()
 				.map(authorizationType -> getAuthorizationSummary(authorizationType, configuration.getRegister()))
 				.collect(toImmutableList());

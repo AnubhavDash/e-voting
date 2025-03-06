@@ -6,8 +6,6 @@ package ch.post.it.evoting.securedatamanager.setup.process.preconfigure;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStep.PRE_CONFIGURE;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
@@ -122,21 +120,13 @@ public class PreConfigureService {
 	 */
 	private void performPreconfigure() {
 		final String electionEventId;
-		try {
-			LOGGER.debug("Creating the elections_config file...");
-			electionEventId = preConfigureRepository.createElectionsConfig();
-			LOGGER.info("Successfully created the elections_config. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Creating the database entities...");
+		electionEventId = preConfigureRepository.createElectionsConfig();
+		LOGGER.info("Successfully created the database entities. [electionEventId: {}]", electionEventId);
 
-			LOGGER.debug("Reading and saving configuration from elections_config file...");
-			preConfigureRepository.loadElectionEventInDatabase();
-			LOGGER.info("Successfully saved the elections_config. [electionEventId: {}]", electionEventId);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
-
-		LOGGER.debug("Creating the election event...");
+		LOGGER.debug("Creating the election event context...");
 		electionEventConfigService.create(electionEventId);
-		LOGGER.info("Successfully created the election event. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Successfully created the election event context. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

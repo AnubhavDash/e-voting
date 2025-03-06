@@ -569,7 +569,7 @@
 				"verifierFolder": "Verifier data folder",
 				"voterPortalConfigurationFolder": "Voter Portal configuration folder",
 				"disFolder": "DIS data folder",
-				"password": "Encryption password for database, SDM import/export and verifier dataset"
+				"password": "Encryption password for SDM import/export and verifier dataset"
 			},
 			"directTrustSection": {
 				"title": "Direct Trust",

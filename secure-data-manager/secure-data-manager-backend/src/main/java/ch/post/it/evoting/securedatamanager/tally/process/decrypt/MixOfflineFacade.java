@@ -122,7 +122,7 @@ public class MixOfflineFacade {
 		final ControlComponentShufflePayload controlComponentShufflePayload = verifyMixOfflineService.verifyMixDecrypt(electionEventId, ballotBoxId,
 				verificationCardSetContext);
 
-		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
+		ballotBoxService.updateStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
 		LOGGER.info("Mixing and decrypting. [electionEventId: {},  ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId, primesMappingTable,
@@ -179,7 +179,7 @@ public class MixOfflineFacade {
 				.map(VerificationCardSetContext::getBallotBoxId)
 				.collect(toImmutableList());
 
-		final ImmutableList<String> ballotBoxIdsFromDb = ballotBoxService.getBallotBoxesId(electionEventId);
+		final ImmutableList<String> ballotBoxIdsFromDb = ballotBoxService.getBallotBoxIds(electionEventId);
 
 		final boolean isCountEquals = ballotBoxIdsFromDb.size() == ballotBoxIdsFromContext.size();
 		checkState(isCountEquals,

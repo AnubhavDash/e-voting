@@ -6,5 +6,5 @@ package ch.post.it.evoting.securedatamanager.shared.workflow;
 import java.time.Instant;
 
 public record WorkflowState(WorkflowStep step, Instant startTimestamp, Instant endTimestamp, WorkflowStatus status, String contextId,
-							WorkflowExceptionCode exceptionCode) {
+							WorkflowExceptionCode exceptionCode, boolean optional) {
 }
