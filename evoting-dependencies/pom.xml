@@ -22,7 +22,6 @@
 		<build.version>${project.version}</build.version>
 		<control-component.version>${project.version}</control-component.version>
 		<crypto-primitives.version>1.5.0.0-b27</crypto-primitives.version>
-		<crypto-primitives-ts.version>1.5.0.0-b15</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
 		<e-voting-libraries.version>1.5.0.0-b95</e-voting-libraries.version>
@@ -30,7 +29,6 @@
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<testdata.version>1.5.0.0-b24</testdata.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
-		<voting-client.version>${project.version}</voting-client.version>
 		<voting-server.version>${project.version}</voting-server.version>
 		<xml-signature.version>${project.version}</xml-signature.version>
 
@@ -90,18 +88,6 @@
 
 			<!-- ch.post.it.evoting -->
 			<dependency>
-				<groupId>ch.post.it.evoting</groupId>
-				<artifactId>voting-client</artifactId>
-				<version>${voting-client.version}</version>
-				<type>pom</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting</groupId>
-				<artifactId>voting-client</artifactId>
-				<version>${voting-client.version}</version>
-				<type>zip</type>
-			</dependency>
-			<dependency>
 				<groupId>ch.post.it.evoting.controlcomponent</groupId>
 				<artifactId>control-component</artifactId>
 				<version>${control-component.version}</version>
@@ -110,12 +96,6 @@
 				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 				<artifactId>crypto-primitives</artifactId>
 				<version>${crypto-primitives.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptoprimitives.ts</groupId>
-				<artifactId>crypto-primitives-ts</artifactId>
-				<version>${crypto-primitives-ts.version}</version>
-				<type>zip</type>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
@@ -136,12 +116,6 @@
 				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 				<artifactId>e-voting-libraries-protocol-algorithms</artifactId>
 				<version>${e-voting-libraries.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>e-voting-libraries-ui</artifactId>
-				<version>${e-voting-libraries.version}</version>
-				<type>zip</type>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
@@ -173,22 +147,7 @@
 			<!-- direct trust tool-->
 			<dependency>
 				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
-				<artifactId>direct-trust-tool-cli</artifactId>
-				<version>${direct-trust-tool.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
 				<artifactId>direct-trust-tool-backend</artifactId>
-				<version>${direct-trust-tool.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
-				<artifactId>direct-trust-tool-frontend</artifactId>
-				<version>${direct-trust-tool.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
-				<artifactId>direct-trust-tool-package</artifactId>
 				<version>${direct-trust-tool.version}</version>
 			</dependency>
 

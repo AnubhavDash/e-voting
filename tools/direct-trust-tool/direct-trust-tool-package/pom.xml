@@ -33,7 +33,7 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
 			<artifactId>direct-trust-tool-frontend</artifactId>
-			<version>${project.version}</version>
+			<version>${direct-trust-tool.version}</version>
 			<type>pom</type>
 		</dependency>
 	</dependencies>
