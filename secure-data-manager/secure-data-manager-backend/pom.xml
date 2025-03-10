@@ -279,47 +279,26 @@
 				</configuration>
 			</plugin>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-resources-plugin</artifactId>
 				<executions>
 					<execution>
 						<id>copy-resources</id>
+						<phase>generate-test-resources</phase>
 						<goals>
 							<goal>copy-resources</goal>
 						</goals>
-						<!-- here the phase you need -->
-						<phase>package</phase>
 						<configuration>
-							<outputDirectory>${basedir}/target/sdmConfig</outputDirectory>
+							<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
 							<resources>
 								<resource>
-									<directory>sdmConfig</directory>
+									<directory>${project.parent.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/data-integration-service
+									</directory>
+									<includes>
+										<include>configuration-anonymized.xml</include>
+									</includes>
 								</resource>
 							</resources>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-dependency-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>unpack-testdata</id>
-						<goals>
-							<goal>unpack</goal>
-						</goals>
-						<phase>generate-test-resources</phase>
-						<configuration>
-							<artifactItems>
-								<artifactItem>
-									<groupId>ch.post.it.evoting</groupId>
-									<artifactId>testdata</artifactId>
-									<version>${testdata.version}</version>
-									<classifier>resources</classifier>
-									<type>zip</type>
-									<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
-								</artifactItem>
-							</artifactItems>
 						</configuration>
 					</execution>
 				</executions>

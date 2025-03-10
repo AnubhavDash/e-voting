@@ -123,6 +123,44 @@
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>copy-resources</id>
+						<phase>generate-test-resources</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/data-integration-service</directory>
+									<includes>
+										<include>configuration-anonymized.xml</include>
+									</includes>
+								</resource>
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/secure-data-manager-setup
+									</directory>
+									<includes>
+										<include>evoting-print*.xml</include>
+									</includes>
+								</resource>
+								<resource>
+									<directory>${project.parent.build.testOutputDirectory}/testdata</directory>
+									<includes>
+										<include>direct-trust/canton/*</include>
+										<include>direct-trust/verifier/*</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
 					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>

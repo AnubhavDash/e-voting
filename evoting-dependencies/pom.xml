@@ -613,6 +613,26 @@
 							<goal>properties</goal>
 						</goals>
 					</execution>
+					<execution>
+						<id>unpack-testdata</id>
+						<goals>
+							<goal>unpack</goal>
+						</goals>
+						<phase>generate-test-resources</phase>
+						<configuration>
+							<artifactItems>
+								<artifactItem>
+									<groupId>ch.post.it.evoting</groupId>
+									<artifactId>testdata</artifactId>
+									<version>${testdata.version}</version>
+									<classifier>resources</classifier>
+									<type>zip</type>
+									<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
+								</artifactItem>
+							</artifactItems>
+						</configuration>
+						<inherited>false</inherited>
+					</execution>
 				</executions>
 			</plugin>
 			<plugin>

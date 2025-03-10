@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
@@ -56,8 +56,7 @@ class GenSetupDataServiceTest {
 				getElectionEventEncryptionParametersAlgorithm);
 		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
 
-		final URI uri = GenSetupDataAlgorithm.class.getClassLoader()
-				.getResource("testdata/election-events/Post_E2E_DEV/D1/data-integration-service/configuration-anonymized.xml").toURI();
+		final URI uri = GenSetupDataAlgorithm.class.getResource("/configuration-anonymized.xml").toURI();
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
