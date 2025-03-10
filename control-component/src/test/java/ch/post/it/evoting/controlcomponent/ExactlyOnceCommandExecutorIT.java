@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -45,6 +45,12 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
@@ -60,6 +66,7 @@ import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHold
 class ExactlyOnceCommandExecutorIT {
 
 	private static final String BAD_INPUT_ID = "Bad input";
+	private static final Hash hash = HashFactory.createHash();
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base32Alphabet = Base32Alphabet.getInstance();
@@ -98,7 +105,7 @@ class ExactlyOnceCommandExecutorIT {
 
 	@Test
 	@DisplayName("processExactlyOnce with process throwing an exception does roll back correctly")
-	void testProcessExactlyOnceWithProcessThrowingExceptionRollsBackCorrectly() throws JsonProcessingException {
+	void testProcessExactlyOnceWithProcessThrowingExceptionRollsBackCorrectly() {
 
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
@@ -110,7 +117,7 @@ class ExactlyOnceCommandExecutorIT {
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
 
 		final TestPayload payload = new TestPayload(BAD_INPUT_ID);
-		final ImmutableByteArray payloadBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(payload));
+		final ImmutableByteArray testPayloadHash = hash.recursiveHash(payload);
 		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(payload);
 		final ExactlyOnceCommand<ImmutableByteArray> processingInput = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
 				.setCorrelationId(correlationId)
@@ -118,7 +125,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
-				.setRequestContent(payloadBytes)
+				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
@@ -135,7 +142,7 @@ class ExactlyOnceCommandExecutorIT {
 	@DisplayName("processExactlyOnce with processing function returning a payload saves request and response")
 	void testProcessExactlyOnceWithCallableReturningPayloadSavesResponseCorrectly() throws IOException {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSaved1");
-		final ImmutableByteArray testPayloadBytes = getTestPayloadBytes(testPayload);
+		final ImmutableByteArray testPayloadHash = hash.recursiveHash(testPayload);
 		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(testPayload);
 		final ExactlyOnceCommand<ImmutableByteArray> processingInput = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
 				.setCorrelationId(correlationId)
@@ -143,7 +150,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
-				.setRequestContent(testPayloadBytes)
+				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
@@ -167,7 +174,7 @@ class ExactlyOnceCommandExecutorIT {
 	@DisplayName("processExactlyOnce twice with exactly the same message, saves request and response only once")
 	void testProcessExactlyOnceWithMessageAlreadySavedDoesNotCallAgain() throws JsonProcessingException {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSaved2");
-		final ImmutableByteArray testPayloadBytes = getTestPayloadBytes(testPayload);
+		final ImmutableByteArray testPayloadHash = hash.recursiveHash(testPayload);
 		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(testPayload);
 
 		final CommandId commandId = CommandId.builder()
@@ -186,7 +193,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
-				.setRequestContent(testPayloadBytes)
+				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
@@ -205,7 +212,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setTask(() -> {
 					throw new NullPointerException("This should not be thrown.");
 				})
-				.setRequestContent(testPayloadBytes)
+				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
@@ -219,9 +226,9 @@ class ExactlyOnceCommandExecutorIT {
 
 	@Test
 	@DisplayName("processExactlyOnce twice with the same message but different correlation id throws for one")
-	void twiceWithSameMessageButDifferentCorrelationIds() throws JsonProcessingException {
+	void twiceWithSameMessageButDifferentCorrelationIds() {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSavedDifferentCorrelationId");
-		final ImmutableByteArray testPayloadBytes = getTestPayloadBytes(testPayload);
+		final ImmutableByteArray testPayloadHash = hash.recursiveHash(testPayload);
 
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
@@ -256,7 +263,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(firstTask)
-				.setRequestContent(testPayloadBytes)
+				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
@@ -277,7 +284,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(secondTask)
-				.setRequestContent(testPayloadBytes)
+				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
@@ -314,9 +321,9 @@ class ExactlyOnceCommandExecutorIT {
 
 	@Test
 	@DisplayName("processExactlyOnce with same message twice but with different message content throws an exception")
-	void testProcessExactlyOnceWithMessageAlreadySavedButContentDifferentThrows() throws JsonProcessingException {
+	void testProcessExactlyOnceWithMessageAlreadySavedButContentDifferentThrows() {
 		final TestPayload payload = new TestPayload("PayloadToBeSaved3");
-		final ImmutableByteArray payloadBytes = new ImmutableByteArray(objectMapper.writeValueAsBytes(payload));
+		final ImmutableByteArray testPayloadHash = hash.recursiveHash(payload);
 		final Callable<ImmutableByteArray> callable = () -> getTestPayloadBytes(payload);
 		final ExactlyOnceCommand<ImmutableByteArray> processingInput = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
 				.setCorrelationId(correlationId)
@@ -324,7 +331,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
-				.setRequestContent(payloadBytes)
+				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
@@ -351,7 +358,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(differentCallable)
-				.setRequestContent(differentMessageBytes)
+				.setRequestPayloadHash(differentMessageBytes)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
@@ -372,7 +379,7 @@ class ExactlyOnceCommandExecutorIT {
 		return new ImmutableByteArray(objectMapper.writeValueAsBytes(testPayload));
 	}
 
-	record TestPayload(@JsonProperty String id) {
+	record TestPayload(@JsonProperty String id) implements HashableList {
 
 		@JsonCreator
 		TestPayload(
@@ -384,6 +391,11 @@ class ExactlyOnceCommandExecutorIT {
 		@Override
 		public String id() {
 			return this.id;
+		}
+
+		@Override
+		public ImmutableList<Hashable> toHashableForm() {
+			return ImmutableList.of(HashableString.from(id));
 		}
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
@@ -19,11 +19,11 @@ public class ExactlyOnceCommand<U> {
 	private final Runnable preTask;
 	private final Callable<U> task;
 	private final Function<U, ImmutableByteArray> serializer;
-	private final ImmutableByteArray requestContent;
+	private final ImmutableByteArray requestPayloadHash;
 	private final int transactionTimeout;
 
 	private ExactlyOnceCommand(final String correlationId, final String contextId, final String context, final Runnable preTask,
-			final Callable<U> task, final Function<U, ImmutableByteArray> serializer, final ImmutableByteArray requestContent,
+			final Callable<U> task, final Function<U, ImmutableByteArray> serializer, final ImmutableByteArray requestPayloadHash,
 			final int transactionTimeout) {
 		this.correlationId = correlationId;
 		this.contextId = contextId;
@@ -31,7 +31,7 @@ public class ExactlyOnceCommand<U> {
 		this.preTask = preTask;
 		this.task = task;
 		this.serializer = serializer;
-		this.requestContent = requestContent;
+		this.requestPayloadHash = requestPayloadHash;
 		this.transactionTimeout = transactionTimeout;
 	}
 
@@ -51,8 +51,8 @@ public class ExactlyOnceCommand<U> {
 		return task;
 	}
 
-	public ImmutableByteArray getRequestContent() {
-		return requestContent;
+	public ImmutableByteArray getRequestPayloadHash() {
+		return requestPayloadHash;
 	}
 
 	public Function<U, ImmutableByteArray> getSerializer() {
@@ -75,7 +75,7 @@ public class ExactlyOnceCommand<U> {
 		private Callable<U> task;
 
 		private Function<U, ImmutableByteArray> serializer;
-		private ImmutableByteArray requestContent;
+		private ImmutableByteArray requestPayloadHash;
 
 		private int transactionTimeout;
 
@@ -148,13 +148,13 @@ public class ExactlyOnceCommand<U> {
 		}
 
 		/**
-		 * Sets the request content which is the input to the process.
+		 * Sets the request payload hash, which is the hash of the input to the process.
 		 *
-		 * @param requestContent The message to be processed in the ExactlyOnceCommand.
-		 * @return the Builder with the message set.
+		 * @param requestPayloadHash The hash of the message to be processed in the ExactlyOnceCommand.
+		 * @return the Builder with the request payload hash set.
 		 */
-		public Builder<U> setRequestContent(final ImmutableByteArray requestContent) {
-			this.requestContent = requestContent;
+		public Builder<U> setRequestPayloadHash(final ImmutableByteArray requestPayloadHash) {
+			this.requestPayloadHash = requestPayloadHash;
 			return this;
 		}
 
@@ -180,11 +180,11 @@ public class ExactlyOnceCommand<U> {
 			checkNotNull(context);
 			checkNotNull(preValidationTask);
 			checkNotNull(task);
-			checkNotNull(requestContent);
+			checkNotNull(requestPayloadHash);
 			checkNotNull(serializer);
 			checkState(transactionTimeout >= -1, "Transaction Timeout must be a non-negative integer or TIMEOUT_DEFAULT");
 
-			return new ExactlyOnceCommand<>(correlationId, contextId, context, preValidationTask, task, serializer, requestContent,
+			return new ExactlyOnceCommand<>(correlationId, contextId, context, preValidationTask, task, serializer, requestPayloadHash,
 					transactionTimeout);
 		}
 	}

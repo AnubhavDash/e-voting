@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -20,7 +21,6 @@ import org.springframework.test.context.ContextConfiguration;
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -59,11 +59,11 @@ class CommandServiceIT {
 
 		secureRandom.nextBytes(requestPayloadBytes);
 
-		final ImmutableByteArray requestPayload = new ImmutableByteArray(requestPayloadBytes);
+		final ImmutableByteArray requestPayloadHash = new ImmutableByteArray(requestPayloadBytes);
 		final ImmutableByteArray responsePayload = ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3);
 
-		commandService.save(commandIdOneNodeOne, requestPayload, LocalDateTimeUtils.now(), responsePayload, LocalDateTimeUtils.now());
-		commandService.save(commandIdOneNodeTwo, requestPayload, LocalDateTimeUtils.now(), responsePayload, LocalDateTimeUtils.now());
+		commandService.save(commandIdOneNodeOne, requestPayloadHash, Instant.now(), responsePayload, Instant.now());
+		commandService.save(commandIdOneNodeTwo, requestPayloadHash, Instant.now(), responsePayload, Instant.now());
 	}
 
 	@Test

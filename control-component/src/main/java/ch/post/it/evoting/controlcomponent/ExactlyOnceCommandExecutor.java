@@ -6,7 +6,7 @@ package ch.post.it.evoting.controlcomponent;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.Function;
@@ -25,7 +25,6 @@ import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
 import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 /**
  * Class for processing requests exactly once.
@@ -64,13 +63,13 @@ public class ExactlyOnceCommandExecutor {
 	// The transaction is handled manually in the code below and ensures all processing is atomically executed in its own transaction.
 	public <T> ImmutableByteArray process(final ExactlyOnceCommand<T> exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
-		final LocalDateTime requestDateTime = LocalDateTimeUtils.now();
+		final Instant requestTimestamp = Instant.now();
 		final String correlationId = exactlyOnceCommand.getCorrelationId();
 		final String contextId = exactlyOnceCommand.getContextId();
 		final String context = exactlyOnceCommand.getContext();
 		final Callable<T> task = exactlyOnceCommand.getTask();
 		final Function<T, ImmutableByteArray> serializer = exactlyOnceCommand.getSerializer();
-		final ImmutableByteArray requestContent = exactlyOnceCommand.getRequestContent();
+		final ImmutableByteArray requestPayloadHash = exactlyOnceCommand.getRequestPayloadHash();
 		final Runnable preTask = exactlyOnceCommand.getPreTask();
 		final int transactionTimeout = exactlyOnceCommand.getTransactionTimeout();
 
@@ -85,18 +84,18 @@ public class ExactlyOnceCommandExecutor {
 				"There was a problem with exactly once processing, multiple semantically identical commands exist.");
 
 		if (identicalCommandEntity.size() == 1) {
-			return handleIdenticalCommand(identicalCommandEntity, requestContent, correlationId, contextId, context);
+			return handleIdenticalCommand(identicalCommandEntity, requestPayloadHash, correlationId, contextId, context);
 		} else {
 			runPreTask(preTask);
-			return runTask(task, requestContent, serializer, commandId, requestDateTime, transactionTimeout);
+			return runTask(task, requestPayloadHash, serializer, commandId, requestTimestamp, transactionTimeout);
 		}
 	}
 
 	private ImmutableByteArray handleIdenticalCommand(final ImmutableList<CommandEntity> identicalCommandEntity,
-			final ImmutableByteArray requestContent, final String correlationId, final String contextId, final String context) {
-		final ImmutableByteArray requestPayload = identicalCommandEntity.get(0).getRequestPayload();
-		// Check if the identical command request payload is the same as the new request payload.
-		if (Objects.equals(requestContent, requestPayload)) {
+			final ImmutableByteArray requestPayloadHash, final String correlationId, final String contextId, final String context) {
+		final ImmutableByteArray identicalCommandRequestPayloadHash = identicalCommandEntity.get(0).getRequestPayloadHash();
+		// Check if the identical command request payload hash is the same as the new request payload hash.
+		if (Objects.equals(requestPayloadHash, identicalCommandRequestPayloadHash)) {
 			LOGGER.warn("Request already processed, returning previously calculated payload. [correlationId: {}, contextId: {}, context: {}]",
 					correlationId, contextId, context);
 			return identicalCommandEntity.get(0).getResponsePayload();
@@ -116,22 +115,22 @@ public class ExactlyOnceCommandExecutor {
 		}
 	}
 
-	private <T> ImmutableByteArray runTask(final Callable<T> task, final ImmutableByteArray requestContent,
-			final Function<T, ImmutableByteArray> serializer, final CommandId commandId,
-			final LocalDateTime requestDateTime, final int transactionTimeout) {
-		final ImmutableByteArray result;
+	private <T> ImmutableByteArray runTask(final Callable<T> task, final ImmutableByteArray requestPayloadHash,
+			final Function<T, ImmutableByteArray> serializer, final CommandId commandId, final Instant requestTimestamp,
+			final int transactionTimeout) {
+		final ImmutableByteArray responsePayload;
 
 		final DefaultTransactionDefinition definition = new DefaultTransactionDefinition(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 		definition.setTimeout(transactionTimeout);
 		final TransactionStatus transaction = platformTransactionManager.getTransaction(definition);
 		try {
-			result = serializer.apply(task.call());
-			commandService.save(commandId, requestContent, requestDateTime, result, LocalDateTimeUtils.now());
+			responsePayload = serializer.apply(task.call());
+			commandService.save(commandId, requestPayloadHash, requestTimestamp, responsePayload, Instant.now());
 		} catch (final Exception e) {
 			platformTransactionManager.rollback(transaction);
 			throw new IllegalStateException("Failed to execute exactly once command", e);
 		}
 		platformTransactionManager.commit(transaction);
-		return result;
+		return responsePayload;
 	}
 }
