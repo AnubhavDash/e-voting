@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.cardmanagementapi;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.votingserver.multitenancy.ContextWebFilter.HEADER_TENANT_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
@@ -46,6 +47,8 @@ import ch.post.it.evoting.votingserver.process.VotingCardDto;
 class VotingCardManagerControllerIT {
 
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
+	private static final String TENANT_ID = "it";
 
 	@Autowired
 	private WebTestClient webTestClient;
@@ -114,10 +117,12 @@ class VotingCardManagerControllerIT {
 		final String url = UriComponentsBuilder.fromUriString(targetUrl)
 				.toUriString();
 		when(verificationCardService.searchVotingCards(votingCardId)).thenReturn(expectedVotingCards);
+		when(tenantService.existTenant(TENANT_ID)).thenReturn(true);
 
 		// when
 		final String jsonResult = webTestClient.post().uri(url)
 				.bodyValue(votingCardId)
+				.header(HEADER_TENANT_ID, TENANT_ID)
 				.exchange()
 				.expectStatus().isOk()
 				.returnResult(String.class)
@@ -141,6 +146,7 @@ class VotingCardManagerControllerIT {
 
 			// Make sure the service knows the event exists.
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
+			when(tenantService.existTenant(TENANT_ID)).thenReturn(true);
 
 			// Make sure a used voting card exists.
 			final ImmutableList<UsedVotingCardDTO> usedVotingCards = ImmutableList.of(
@@ -159,6 +165,7 @@ class VotingCardManagerControllerIT {
 
 			final String retrievedJson = webTestClient.post()
 					.uri(URL)
+					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
 					.expectStatus().isOk()
 					.returnResult(String.class)
@@ -177,6 +184,7 @@ class VotingCardManagerControllerIT {
 
 			// Make sure the service knows the event exists.
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
+			when(tenantService.existTenant(TENANT_ID)).thenReturn(true);
 
 			// Make sure a used voting card exists.
 			final LocalDateTime now = LocalDateTimeUtils.now();
@@ -197,6 +205,7 @@ class VotingCardManagerControllerIT {
 			final String retrievedJson = webTestClient.post()
 					.uri(URL)
 					.contentType(MediaType.APPLICATION_JSON)
+					.header(HEADER_TENANT_ID, TENANT_ID)
 					.bodyValue(objectMapper.writeValueAsString(now))
 					.exchange()
 					.expectStatus().isOk()
@@ -216,11 +225,13 @@ class VotingCardManagerControllerIT {
 
 			// Make sure the service knows the event exists.
 			when(electionEventService.exists(electionEventId)).thenReturn(false);
+			when(tenantService.existTenant(TENANT_ID)).thenReturn(true);
 
 			final String URL = String.format(targetUrl, electionEventId);
 
 			assertNotNull(webTestClient.post()
 					.uri(URL)
+					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
 					.expectStatus()
 					.isNotFound());
@@ -232,8 +243,11 @@ class VotingCardManagerControllerIT {
 
 			final String URL = String.format(targetUrl, invalidElectionEventId);
 
+			when(tenantService.existTenant(TENANT_ID)).thenReturn(true);
+
 			assertNotNull(webTestClient.post()
 					.uri(URL)
+					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
 					.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED));
 		}
@@ -244,6 +258,7 @@ class VotingCardManagerControllerIT {
 
 			// Make sure the service knows the event exists.
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
+			when(tenantService.existTenant(TENANT_ID)).thenReturn(true);
 
 			final String URL = String.format(targetUrl, electionEventId);
 
@@ -251,6 +266,7 @@ class VotingCardManagerControllerIT {
 
 			assertNotNull(webTestClient.post()
 					.uri(URL)
+					.header(HEADER_TENANT_ID, TENANT_ID)
 					.contentType(MediaType.APPLICATION_JSON)
 					.bodyValue(body)
 					.exchange()

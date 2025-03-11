@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.votingserver.process.Constants.DUMMY_ELECTION_EVENT_ID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -25,8 +26,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidati
 
 @Service
 public class ConfigureVoterPortalService {
-	// We define a dummy election event ID to test the proper deployment of the voter portal without setting up an actual election event.
-	public static final String DUMMY_ELECTION_EVENT_ID = "00000000000000000000000000000000";
 	private final ImageDetectionService imageDetectionService;
 	private final VoterPortalConfigurationRepository voterPortalConfigurationRepository;
 	private final DummyVoterPortalConfigurationFileRepository dummyVoterPortalConfigPayloadFileRepository;
