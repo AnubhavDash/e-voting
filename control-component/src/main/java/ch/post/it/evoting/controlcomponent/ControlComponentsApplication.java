@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
-import static ch.post.it.evoting.domain.JarHashLogger.getFingerprintLogMessage;
+import static ch.post.it.evoting.evotinglibraries.domain.JarHashLogger.getFingerprintLogMessage;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -40,9 +40,10 @@ public class ControlComponentsApplication {
 	@Scheduled(cron = "${heartbeat.cron}")
 	public void heartbeat() {
 		LOGGER.info("Control Component is running.");
+		logJarHash();
 	}
 
-	public static void logJarHash() {
+	private static void logJarHash() {
 		final Path jarPath = new ApplicationHome(ControlComponentsApplication.class).getSource().toPath();
 
 		try {

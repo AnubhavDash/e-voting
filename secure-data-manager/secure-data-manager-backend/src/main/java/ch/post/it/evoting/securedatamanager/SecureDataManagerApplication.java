@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager;
 
-import static ch.post.it.evoting.domain.JarHashLogger.getFingerprintLogMessage;
+import static ch.post.it.evoting.evotinglibraries.domain.JarHashLogger.getFingerprintLogMessage;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -38,7 +38,7 @@ public class SecureDataManagerApplication {
 		logJarHash();
 	}
 
-	public static void logJarHash() {
+	private static void logJarHash() {
 		final Path jarPath = new ApplicationHome(SecureDataManagerApplication.class).getSource().toPath();
 
 		try {

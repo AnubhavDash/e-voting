@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver;
 
-import static ch.post.it.evoting.domain.JarHashLogger.getFingerprintLogMessage;
+import static ch.post.it.evoting.evotinglibraries.domain.JarHashLogger.getFingerprintLogMessage;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -37,9 +37,10 @@ public class VotingServerApplication {
 	@Scheduled(cron = "${heartbeat.cron}")
 	public void heartbeat() {
 		LOGGER.info("Voting Server is running.");
+		logJarHash();
 	}
 
-	public static void logJarHash() {
+	private static void logJarHash() {
 		final Path jarPath = new ApplicationHome(VotingServerApplication.class).getSource().toPath();
 
 		try {
