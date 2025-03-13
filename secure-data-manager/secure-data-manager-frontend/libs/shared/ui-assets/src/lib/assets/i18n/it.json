@@ -50,7 +50,7 @@
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Esporta [4]",
 		"IMPORT_FROM_SETUP_4": "Importa [4]",
-		"CONFIGURE_VOTER_PORTAL": "Configurazione del portale di voto",
+		"CONFIGURE_VOTER_PORTAL": "Configura il portale di voto",
 		"UPLOAD_CONFIGURATION_2": "Carica configurazione 2",
 		"MIX_DOWNLOAD": "Miscela e scarica",
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
@@ -399,7 +399,7 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Configurazione del portale di voto",
+		"title": "Configura il portale di voto",
 		"instruction": "Si prega di configurare il portale di voto fornendo i file di configurazione, favicon e logo.",
 		"pageActions": {
 			"instruction": "Si prega di configurare il portale di voto.",
@@ -555,7 +555,7 @@
 				"twoWaySSLLocation": "Posizione del keystore SSL bidirezionale (.file p12)",
 				"twoWaySSLPwdLocation": "Posizione della password SSL bidirezionale (.file txt)",
 				"useProxy": "Utilizare un proxy",
-				"proxyConfig": "Configurazione del proxy secondo i parametri standard di Spring. Un parametro per riga.",
+				"proxyConfig": "Configurazione del proxy",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {

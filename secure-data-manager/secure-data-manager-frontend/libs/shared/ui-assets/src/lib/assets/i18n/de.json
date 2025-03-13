@@ -400,8 +400,8 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Konfiguration des Wahl- und Abstimmungsportals",
-		"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal und geben Sie Konfigurations-, Favicon- und Logodateien an.",
+		"title": "Wahl- und Abstimmungsportal einrichten",
+		"instruction": "Bitte geben Sie die Konfigurations-, Favicon- und Logodateien an.",
 		"pageActions": {
 			"instruction": "Bitte konfigurieren Sie das Wahl- und Abstimmungsportal.",
 			"inProgress": "Konfigurations-Upload läuft...",
@@ -560,7 +560,7 @@
 				"twoWaySSLLocation": "Speicherort des Two-Way-SSL-Keystores (.p12-Datei)",
 				"twoWaySSLPwdLocation": "Speicherort des Two-Way-SSL-Passworts (.txt-Datei)",
 				"useProxy": "Proxy verwenden",
-				"proxyConfig": "Proxy-Konfiguration gemäss den üblichen Spring-Einstellungen. Ein Parameter pro Zeile.",
+				"proxyConfig": "Proxy-Konfiguration",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {

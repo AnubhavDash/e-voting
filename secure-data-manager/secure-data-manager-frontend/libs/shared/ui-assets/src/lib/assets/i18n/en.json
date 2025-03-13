@@ -50,7 +50,7 @@
 		"COLLECT_DATA_VERIFIER_SETUP": "Verifier (Setup)",
 		"EXPORT_TO_ONLINE_4": "Export [4]",
 		"IMPORT_FROM_SETUP_4": "Import [4]",
-		"CONFIGURE_VOTER_PORTAL": "Configuration of the voter portal",
+		"CONFIGURE_VOTER_PORTAL": "Configure voter portal",
 		"UPLOAD_CONFIGURATION_2": "Upload Configuration 2",
 		"MIX_DOWNLOAD": "Mix & Download",
 		"EXPORT_TO_TALLY_5": "Export [5]",
@@ -400,8 +400,8 @@
 		}
 	},
 	"configureVoterPortal": {
-		"title": "Configuration of the voter portal",
-		"instruction": "Please configure the voter portal, giving configuration, favicon and logo files.",
+		"title": "Configure Voter Portal",
+		"instruction": "Please provide the voter portal configuration, favicon and logo files.",
 		"pageActions": {
 			"instruction": "Please configure the voter portal.",
 			"inProgress": "Configuration upload in progress...",
@@ -556,7 +556,7 @@
 				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
 				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)",
 				"useProxy": "Use a proxy",
-				"proxyConfig": "Proxy configuration according to standard Spring settings. One parameter per line.",
+				"proxyConfig": "Proxy configuration.",
 				"proxyConfigPlaceholder": "http.proxyHost=proxy.example.com"
 			},
 			"dataSection": {
