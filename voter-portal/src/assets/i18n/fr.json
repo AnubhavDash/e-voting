@@ -135,7 +135,7 @@
 	"verify.main.codesmatch": "Les codes correspondent, continuer",
 	"verify.main.codesdonotmatch": "Les codes ne correspondent pas",
 	"verify.main.verifyverificationcodes": "Vérifier les codes de vérification",
-	"verify.main.seegeneratedchoices": "Vérifiez à présent à l'aide des codes de vérification si votre vote a été transmis correctement. Pour cela, comparez les codes de vérifications affichés avec ceux figurant sur {{config:voting_card_2}}. Les codes de vérification peuvent également se trouver sur une feuille séparée.",
+	"verify.main.checkcodesagainstvotingcard": "Vérifiez à présent à l'aide des codes de vérification si votre vote a été transmis correctement. Pour cela, comparez les codes de vérifications affichés avec ceux figurant sur {{config:voting_card_2}}. Les codes de vérification peuvent également se trouver sur une feuille séparée.",
 	"verify.main.choicecodes": "Codes de vérification",
 	"verify.main.choicecodes.help": "Que sont les codes de vérification?",
 	"verify.main.yourchoicecodes": "Vos codes de vérification",

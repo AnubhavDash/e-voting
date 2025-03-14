@@ -135,7 +135,7 @@
 	"verify.main.codesmatch": "Ils codes correspundan, cuntinuar",
 	"verify.main.codesdonotmatch": "Ils codes na correspundan betg",
 	"verify.main.verifyverificationcodes": "Verifitgar ils codes da verificaziun",
-	"verify.main.seegeneratedchoices": "Verifitgai uss a maun dals codes da verificaziun, sche Vossa vusch è vegnida transmessa correctamain. Cumparegliai quels cun ils codes sin Vossa carta da votar. Ils codes da verificaziun pon er esser sin in fegl separà.",
+	"verify.main.checkcodesagainstvotingcard": "Verifitgai uss a maun dals codes da verificaziun, sche Vossa vusch è vegnida transmessa correctamain. Cumparegliai quels cun ils codes sin Vossa carta da votar. Ils codes da verificaziun pon er esser sin in fegl separà.",
 	"verify.main.choicecodes": "Codes da verificaziun",
 	"verify.main.choicecodes.help": "Tge èn ils codes da verificaziun?",
 	"verify.main.yourchoicecodes": "Voss code da controlla",

@@ -135,7 +135,7 @@
 	"verify.main.codesmatch": "I codici corrispondono, continua",
 	"verify.main.codesdonotmatch": "I codici non corrispondono",
 	"verify.main.verifyverificationcodes": "Verifica i codici di verifica",
-	"verify.main.seegeneratedchoices": "Verifichi ora mediante i codici di verifica se il Suo voto è stato trasmesso correttamente. Confronti i codici di verifica sullo schermo con quelli iscritti sul Suo certificato elettorale. Noti bene che i codici di verifica potrebbero trovarsi su un foglio separato.",
+	"verify.main.checkcodesagainstvotingcard": "Verifichi ora mediante i codici di verifica se il Suo voto è stato trasmesso correttamente. Confronti i codici di verifica sullo schermo con quelli iscritti sul Suo certificato elettorale. Noti bene che i codici di verifica potrebbero trovarsi su un foglio separato.",
 	"verify.main.choicecodes": "Codici di verifica",
 	"verify.main.choicecodes.help": "Cosa sono i codici di verifica?",
 	"verify.main.yourchoicecodes": "I Suoi codici di verifica",
