@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
+import ch.post.it.evoting.evotinglibraries.domain.tally.BallotBoxResult;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @RestController
@@ -33,12 +34,15 @@ public class DecryptController {
 
 	private final DecryptService decryptService;
 	private final ElectionEventService electionEventService;
+	private final ElectionEventResultService electionEventResultService;
 
 	public DecryptController(
 			final DecryptService decryptService,
-			final ElectionEventService electionEventService) {
+			final ElectionEventService electionEventService,
+			final ElectionEventResultService electionEventResultService) {
 		this.decryptService = decryptService;
 		this.electionEventService = electionEventService;
+		this.electionEventResultService = electionEventResultService;
 	}
 
 	@PostMapping
@@ -85,7 +89,7 @@ public class DecryptController {
 
 		LOGGER.debug("Received request to compute ballot box result. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		final BallotBoxResult ballotBoxResult = decryptService.getBallotBoxResult(electionEventId, ballotBoxId);
+		final BallotBoxResult ballotBoxResult = electionEventResultService.getBallotBoxResult(electionEventId, ballotBoxId);
 		LOGGER.info("Ballot box result has been computed. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		return ballotBoxResult;

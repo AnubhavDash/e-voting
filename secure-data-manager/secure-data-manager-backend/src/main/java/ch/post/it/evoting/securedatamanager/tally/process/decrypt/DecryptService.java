@@ -21,7 +21,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
@@ -42,7 +41,6 @@ public class DecryptService {
 	private final BallotBoxService ballotBoxService;
 	private final MixOfflineFacade mixOfflineFacade;
 	private final WorkflowExceptionHandler workflowExceptionHandler;
-	private final ElectionEventResultService electionEventResultService;
 	private final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService;
 
 	public DecryptService(
@@ -51,14 +49,12 @@ public class DecryptService {
 			final BallotBoxService ballotBoxService,
 			final MixOfflineFacade mixOfflineFacade,
 			final WorkflowExceptionHandler workflowExceptionHandler,
-			final ElectionEventResultService electionEventResultService,
 			final VerifyElectoralBoardPasswordService verifyElectoralBoardPasswordService) {
 		this.executorService = fixedThreadExecutorService;
 		this.workflowService = workflowService;
 		this.ballotBoxService = ballotBoxService;
 		this.mixOfflineFacade = mixOfflineFacade;
 		this.workflowExceptionHandler = workflowExceptionHandler;
-		this.electionEventResultService = electionEventResultService;
 		this.verifyElectoralBoardPasswordService = verifyElectoralBoardPasswordService;
 	}
 
@@ -89,16 +85,6 @@ public class DecryptService {
 	public ImmutableList<BallotBox> getBallotBoxes(final String electionEventId) {
 		validateUUID(electionEventId);
 		return ballotBoxService.getBallotBoxes(electionEventId);
-	}
-
-	public BallotBoxResult getBallotBoxResult(final String electionEventId, final String ballotBoxId) {
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
-		final BallotBoxStatus ballotBoxStatus = ballotBoxService.getBallotBoxStatus(ballotBoxId);
-		if (BallotBoxStatus.DECRYPTED.equals(ballotBoxStatus)) {
-			return electionEventResultService.getBallotBoxResult(electionEventId, ballotBoxId);
-		}
-		return null;
 	}
 
 	/**
