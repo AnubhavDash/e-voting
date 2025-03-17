@@ -7,7 +7,7 @@ import {ACTUAL_VOTING_OPTION_DELIMITER} from "../voting-options-constants";
 import {PrimesMappingTable} from "./primes-mapping-table";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {checkArgument} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {getActualVotingOptions} from "../../protocol/preliminaries/voting-options/encoding/get-actual-voting-options.algorithm";
+import {getActualVotingOptions} from "../../protocol/preliminaries/electoral-model/primes-mapping-table/get-actual-voting-options.algorithm";
 
 /**
  * Gets and validates the selected actual voting options from the voter's answers.

@@ -8,8 +8,8 @@ import {PrimesMappingTable} from "../../../src/domain/election/primes-mapping-ta
 import {parsePrimitivesParams} from "../../../src/domain/primitives-params-parser";
 import {
 	getBlankCorrectnessInformation
-} from "../../../src/protocol/preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
-import {getCorrectnessInformation} from "../../../src/protocol/preliminaries/voting-options/encoding/get-correctness-information.algorithm";
+} from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-blank-correctness-information.algorithm";
+import {getCorrectnessInformation} from "../../../src/protocol/preliminaries/electoral-model/primes-mapping-table/get-correctness-information.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 
 describe('Selected actual voting options builder', function (): void {
