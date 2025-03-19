@@ -21,49 +21,65 @@ describe("WriteIn to integer algorithm", (): void => {
 
 	describe("with real values", (): void => {
 
-		const args = [];
-		const parametersList = JSON.parse(JSON.stringify(realValuesJson));
-		parametersList.forEach(testParameters => {
+		interface JsonFileArgument {
+			encryptionGroup: GqGroup;
+			s: string;
+			output: ZqElement;
+			error: string;
+			description: string;
+		}
 
-			// Context.
-			const p: ImmutableBigInteger = readValue(testParameters.context.p);
-			const q: ImmutableBigInteger = readValue(testParameters.context.q);
-			const g: ImmutableBigInteger = readValue(testParameters.context.g);
+		function jsonFileArgumentProvider(): JsonFileArgument[] {
+			const parametersList = JSON.parse(JSON.stringify(realValuesJson));
 
-			const gqGroup: GqGroup = new GqGroup(p, q, g);
-			const zqGroup: ZqGroup = new ZqGroup(q);
+			const args: JsonFileArgument[] = [];
+			parametersList.forEach(testParameters => {
 
-			// Parse input parameter.
-			const s = testParameters.input.s;
+				// Context.
+				const p: ImmutableBigInteger = readValue(testParameters.context.p);
+				const q: ImmutableBigInteger = readValue(testParameters.context.q);
+				const g: ImmutableBigInteger = readValue(testParameters.context.g);
 
-			// Parse output parameters.
-			let output: ZqElement, error: string;
-			if (testParameters.output.output) {
-				output = ZqElement.create(readValue(testParameters.output.output), zqGroup);
-			} else {
-				error = testParameters.output.error;
-			}
+				const gqGroup: GqGroup = new GqGroup(p, q, g);
+				const zqGroup: ZqGroup = new ZqGroup(q);
 
-			args.push({
-				encryptionGroup: gqGroup,
-				s: s,
-				output: output,
-				error: error,
-				description: testParameters.description
-			});
-		});
+				// Parse input parameter.
+				const s: string = testParameters.input.s;
 
-		args.forEach((arg): void => {
-			test(arg.description, (): void => {
-				if (arg.output) {
-					const actual: ZqElement = writeInToInteger({encryptionGroup: arg.encryptionGroup}, arg.s);
-					expect(arg.output.equals(actual)).toBe(true);
+				// Parse output parameters.
+				let output: ZqElement, error: string;
+				if (testParameters.output.output) {
+					output = ZqElement.create(readValue(testParameters.output.output), zqGroup);
 				} else {
-					expect(() => writeInToInteger({encryptionGroup: arg.encryptionGroup}, arg.s))
-						.toThrow(new IllegalArgumentError(arg.error));
+					error = testParameters.output.error;
 				}
+
+				args.push({
+					encryptionGroup: gqGroup,
+					s: s,
+					output: output,
+					error: error,
+					description: testParameters.description
+				});
 			});
-		});
+			return args;
+		}
+
+		test.each(jsonFileArgumentProvider())("$description", ({
+																   encryptionGroup,
+																   s,
+																   output,
+																   error,
+																   description
+															   }) => {
+			if (output) {
+				const actual: ZqElement = writeInToInteger({encryptionGroup: encryptionGroup}, s);
+				expect(output.equals(actual)).toBe(true);
+			} else {
+				expect(() => writeInToInteger({encryptionGroup: encryptionGroup}, s))
+					.toThrow(new IllegalArgumentError(error));
+			}
+		})
 
 	});
 

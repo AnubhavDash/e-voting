@@ -120,23 +120,11 @@ describe("getHashContext", () => {
 
 				const verificationCardSetId: string = testParameters.context.vcs;
 
-				const primesMappingTableEntries: PrimesMappingTableEntry[] = [];
-				testParameters.context.pTable.forEach((entry: {
-					v: string;
-					pTilde: number;
-					sigma: string;
-					tau: string;
-				}) => {
-					primesMappingTableEntries.push(new PrimesMappingTableEntry(entry.v, PrimeGqElement.fromValue(entry.pTilde, gqGroup), entry.sigma, entry.tau));
-				});
-				const primesMappingTable: PrimesMappingTable = new PrimesMappingTable(GroupVector.from(primesMappingTableEntries));
+				const primesMappingTable: PrimesMappingTable = readPrimesMappingTable(testParameters.context.pTable, gqGroup);
 
-				const electionPublicKeyElements: GqElement[] = readValues(testParameters.context.ELpk).map(pk => GqElement.fromValue(pk, gqGroup)).elements();
-				const electionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(electionPublicKeyElements);
+				const electionPublicKey: ElGamalMultiRecipientPublicKey = readPublicKey(testParameters.context.ELpk, gqGroup);
 
-				const choiceReturnCodeEncryptionPublicKeyElements: GqElement[] = readValues(testParameters.context.pkCCR)
-					.map(pk => GqElement.fromValue(pk, gqGroup)).elements();
-				const choiceReturnCodeEncryptionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(choiceReturnCodeEncryptionPublicKeyElements);
+				const choiceReturnCodeEncryptionPublicKey: ElGamalMultiRecipientPublicKey = readPublicKey(testParameters.context.pkCCR, gqGroup);
 
 				const hash: string = testParameters.output;
 
@@ -153,6 +141,26 @@ describe("getHashContext", () => {
 			});
 
 			return args;
+		}
+
+		function readPrimesMappingTable(serializedPrimesMappingTable: any, gqGroup: GqGroup): PrimesMappingTable {
+			const primesMappingTableEntries: PrimesMappingTableEntry[] = [];
+			serializedPrimesMappingTable.forEach((entry: {
+				v: string;
+				pTilde: number;
+				sigma: string;
+				tau: string;
+			}) => {
+				primesMappingTableEntries.push(new PrimesMappingTableEntry(entry.v, PrimeGqElement.fromValue(entry.pTilde, gqGroup), entry.sigma, entry.tau));
+			});
+			return new PrimesMappingTable(GroupVector.from(primesMappingTableEntries));
+		}
+
+		function readPublicKey(serializedPublicKeyElements: any, gqGroup: GqGroup): ElGamalMultiRecipientPublicKey {
+			const publicKeyElements: GqElement[] = readValues(serializedPublicKeyElements)
+				.map(pk => GqElement.fromValue(pk, gqGroup))
+				.elements();
+			return new ElGamalMultiRecipientPublicKey(publicKeyElements);
 		}
 
 		function readValues(input: string[]): ImmutableArray<ImmutableBigInteger> {
