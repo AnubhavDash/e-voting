@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -19,9 +18,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -29,10 +26,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final int NODE_ID = 1;
-	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String VERIFICATION_CARD_SET_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = uuidGenerator.generate();
+	private static final String VERIFICATION_CARD_SET_ID = uuidGenerator.generate();
 
 	private static LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload;
 	private static ObjectNode rootNode;
@@ -98,7 +95,7 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 		final LongVoteCastReturnCodesAllowListResponsePayload same = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID);
 		final LongVoteCastReturnCodesAllowListResponsePayload different = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID,
-				RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet), VERIFICATION_CARD_SET_ID);
+				uuidGenerator.generate(), VERIFICATION_CARD_SET_ID);
 
 		assertAll(
 				() -> assertEquals(longVoteCastReturnCodesAllowListResponsePayload, longVoteCastReturnCodesAllowListResponsePayload),

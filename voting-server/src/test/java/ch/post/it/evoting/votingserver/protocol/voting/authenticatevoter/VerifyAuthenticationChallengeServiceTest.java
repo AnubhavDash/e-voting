@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.votingserver.process.Constants.TWO_POW_256;
 import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.AUTHENTICATION_CHALLENGE_ERROR;
 import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID;
@@ -35,12 +34,12 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.BallotBoxEntity;
 import ch.post.it.evoting.votingserver.process.SetupComponentVoterAuthenticationDataPayloadService;
@@ -54,6 +53,9 @@ import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChalle
 @DisplayName("VerifyAuthenticationChallengeService calling")
 class VerifyAuthenticationChallengeServiceTest {
 
+	private static final Random random = RandomFactory.createRandom();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+
 	private final VerificationCardService verificationCardService = mock(VerificationCardService.class, Mockito.RETURNS_DEEP_STUBS);
 	private final SetupComponentVoterAuthenticationDataPayloadService setupComponentVoterAuthenticationDataPayloadService = mock(
 			SetupComponentVoterAuthenticationDataPayloadService.class);
@@ -61,15 +63,13 @@ class VerifyAuthenticationChallengeServiceTest {
 	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(
 			verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
 
-	private static final Random random = RandomFactory.createRandom();
-
 	@AfterEach
 	void tearDown() {
 		reset(verificationCardService, setupComponentVoterAuthenticationDataPayloadService, verifyAuthenticationChallengeAlgorithm);
 	}
 
 	private static Stream<Arguments> provideNullParameters() {
-		final String electionEventId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		final String electionEventId = uuidGenerator.generate();
 		final AuthenticationStep authenticationStep = AuthenticationStep.AUTHENTICATE_VOTER;
 		final AuthenticationChallenge authenticationChallenge = mock(AuthenticationChallenge.class);
 		return Stream.of(
@@ -101,6 +101,37 @@ class VerifyAuthenticationChallengeServiceTest {
 				() -> verifyAuthenticationChallengeService.verifyAuthenticationChallenge("invalidId", authenticationStep, authenticationChallenge));
 	}
 
+	private BallotBoxEntity genBallotBoxEntity() {
+		return genBallotBoxEntity(LocalDateTimeUtils.now());
+	}
+
+	private BallotBoxEntity genBallotBoxEntity(final LocalDateTime now) {
+		return new BallotBoxEntity.Builder()
+				.setTestBallotBox(true)
+				.setBallotBoxStartTime(now.minusDays(1))
+				.setBallotBoxFinishTime(now.plusDays(1))
+				.setBallotBoxId(uuidGenerator.generate())
+				.setPrimesMappingTable(ImmutableByteArray.EMPTY)
+				.setVerificationCardSetEntity(mock(VerificationCardSetEntity.class))
+				.setGracePeriod(1)
+				.build();
+	}
+
+	private static AuthenticationChallenge genAuthenticationChallenge() {
+		return new AuthenticationChallenge(
+				uuidGenerator.generate(),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance()),
+				random.genRandomInteger(TWO_POW_256)
+		);
+	}
+
+	private static SetupComponentVoterAuthenticationData genSetupComponentVoterAuthenticationData() {
+		final String id = uuidGenerator.generate();
+		return new SetupComponentVoterAuthenticationData(id, id, id, id, id, id,
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance())
+		);
+	}
+
 	@Nested
 	class WithValidateVerificationCardState {
 
@@ -122,7 +153,7 @@ class VerifyAuthenticationChallengeServiceTest {
 		@DisplayName("ballot box not open yet throws VerifyAuthenticationChallengeException")
 		void verifyAuthenticationChallengeWithBallotBoxNotOpenYetThrows() {
 			// given
-			final String randomId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+			final String randomId = uuidGenerator.generate();
 			final AuthenticationStep authenticationStep = AuthenticationStep.AUTHENTICATE_VOTER;
 			final AuthenticationChallenge authenticationChallenge = genAuthenticationChallenge();
 			when(verifyAuthenticationChallengeAlgorithm.verifyAuthenticationChallenge(Mockito.any(), Mockito.any()))
@@ -146,7 +177,7 @@ class VerifyAuthenticationChallengeServiceTest {
 		@DisplayName("ballot box closed throws VerifyAuthenticationChallengeException")
 		void verifyAuthenticationChallengeWithBallotBoxClosedThrows() {
 			// given
-			final String randomId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+			final String randomId = uuidGenerator.generate();
 			final AuthenticationStep authenticationStep = AuthenticationStep.AUTHENTICATE_VOTER;
 			final AuthenticationChallenge authenticationChallenge = genAuthenticationChallenge();
 			when(verifyAuthenticationChallengeAlgorithm.verifyAuthenticationChallenge(Mockito.any(), Mockito.any()))
@@ -170,7 +201,7 @@ class VerifyAuthenticationChallengeServiceTest {
 		@DisplayName("valid parameters does not throw")
 		void verifyAuthenticationChallengeWithValidAuthenticationChallengeDoesNotThrow() {
 			// given
-			final String randomId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+			final String randomId = uuidGenerator.generate();
 			final AuthenticationStep authenticationStep = AuthenticationStep.AUTHENTICATE_VOTER;
 			final AuthenticationChallenge authenticationChallenge = genAuthenticationChallenge();
 			when(verifyAuthenticationChallengeAlgorithm.verifyAuthenticationChallenge(Mockito.any(), Mockito.any()))
@@ -188,7 +219,7 @@ class VerifyAuthenticationChallengeServiceTest {
 		@DisplayName("authentication failed throws VerifyAuthenticationChallengeException")
 		void verifyAuthenticationChallengeWithInvalidAuthenticationChallengeThrows() {
 			// given
-			final String randomId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+			final String randomId = uuidGenerator.generate();
 			final AuthenticationStep authenticationStep = AuthenticationStep.AUTHENTICATE_VOTER;
 			final AuthenticationChallenge authenticationChallenge = genAuthenticationChallenge();
 			final String errorMessage = "expected error message";
@@ -212,7 +243,7 @@ class VerifyAuthenticationChallengeServiceTest {
 		@DisplayName("invalid extended factor throws a VerifyAuthenticationChallengeException")
 		void verifyAuthenticationChallengeWithInvalidExtendedFactorThrows() {
 			// given
-			final String randomId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+			final String randomId = uuidGenerator.generate();
 			final AuthenticationStep authenticationStep = AuthenticationStep.AUTHENTICATE_VOTER;
 			final AuthenticationChallenge authenticationChallenge = genAuthenticationChallenge();
 			final String errorMessage = "expected error message";
@@ -233,36 +264,5 @@ class VerifyAuthenticationChallengeServiceTest {
 			assertTrue(exception.getErrorMessage().contains(errorMessage));
 			assertEquals(expectedAttemptLeft, exception.getRemainingAttempts().orElseThrow());
 		}
-	}
-
-	private BallotBoxEntity genBallotBoxEntity() {
-		return genBallotBoxEntity(LocalDateTimeUtils.now());
-	}
-
-	private BallotBoxEntity genBallotBoxEntity(final LocalDateTime now) {
-		return new BallotBoxEntity.Builder()
-				.setTestBallotBox(true)
-				.setBallotBoxStartTime(now.minusDays(1))
-				.setBallotBoxFinishTime(now.plusDays(1))
-				.setBallotBoxId(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()))
-				.setPrimesMappingTable(ImmutableByteArray.EMPTY)
-				.setVerificationCardSetEntity(mock(VerificationCardSetEntity.class))
-				.setGracePeriod(1)
-				.build();
-	}
-
-	private static AuthenticationChallenge genAuthenticationChallenge() {
-		return new AuthenticationChallenge(
-				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
-				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance()),
-				random.genRandomInteger(TWO_POW_256)
-		);
-	}
-
-	private static SetupComponentVoterAuthenticationData genSetupComponentVoterAuthenticationData() {
-		final String id = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		return new SetupComponentVoterAuthenticationData(id, id, id, id, id, id,
-				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance())
-		);
 	}
 }

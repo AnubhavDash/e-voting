@@ -245,9 +245,9 @@ public class MixOfflineFacade {
 	private void createAndPersistTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final GqGroup encryptionGroup,
 			final ProcessPlaintextsOutput processPlaintextsOutput) {
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsOutput.getSelectedEncodedVotingOptions();
-		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = processPlaintextsOutput.getSelectedDecodedVotingOptions();
-		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = processPlaintextsOutput.getSelectedDecodedWriteInVotes();
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsOutput.getListOfDecryptedVotes();
+		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = processPlaintextsOutput.getListOfDecodedVotes();
+		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = processPlaintextsOutput.getListOfDecodedWriteIns();
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(encryptionGroup, electionEventId, ballotBoxId,
 				encodedSelectedVotingOptions, actualSelectedVotingOptions, decodedWriteInVotes);

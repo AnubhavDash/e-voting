@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.process.configuration.download;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,16 +29,13 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -51,8 +47,7 @@ import ch.post.it.evoting.votingserver.process.configuration.EncLongCodeShareRep
 @DisplayName("DownloadEncryptedLongReturnCodeSharesService calling")
 class DownloadEncryptedLongReturnCodeSharesServiceTest {
 
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static ObjectMapper objectMapper;
 	private static EncLongCodeShareRepository encLongCodeShareRepository;
@@ -73,8 +68,8 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 	void setup() {
 		reset(encLongCodeShareRepository);
 
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
 		chunkId = 0;
 	}
 
@@ -150,7 +145,7 @@ class DownloadEncryptedLongReturnCodeSharesServiceTest {
 	}
 
 	private ControlComponentCodeShare createControlComponentCodeShare(final GqGroup gqGroup) {
-		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = uuidGenerator.generate();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
