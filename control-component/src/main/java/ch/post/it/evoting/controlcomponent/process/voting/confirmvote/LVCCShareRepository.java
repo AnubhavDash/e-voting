@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.process;
+package ch.post.it.evoting.controlcomponent.process.voting.confirmvote;
 
 import java.util.List;
 
@@ -11,10 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional(readOnly = true)
-public interface LongVoteCastReturnCodesShareRepository extends CrudRepository<LongVoteCastReturnCodesShareEntity, LongVoteCastReturnCodesShareEntityKey> {
+public interface LVCCShareRepository extends CrudRepository<LVCCShareEntity, LVCCShareEntityKey> {
 
-	List<LongVoteCastReturnCodesShareEntity> findAllByVerificationCardIdAndConfirmationKey(final String verificationCardId,
-			final String confirmationKey);
+	List<LVCCShareEntity> findAllByVerificationCardIdAndConfirmationKey(final String verificationCardId, final String confirmationKey);
 
 	boolean existsByVerificationCardIdAndConfirmationKey(final String verificationCardId, final String confirmationKey);
 

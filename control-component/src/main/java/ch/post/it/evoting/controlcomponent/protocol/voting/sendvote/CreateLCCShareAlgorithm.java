@@ -49,14 +49,14 @@ public class CreateLCCShareAlgorithm {
 	}
 
 	/**
-	 * Generates the CCR<sub>j</sub>'s long Choice Return Codes shares.
+	 * Generates the CCR<sub>j</sub>'s long Choice Return Code shares.
 	 * <p>
 	 * By contract the context ids are verified prior to calling this method.
 	 * </p>
 	 *
 	 * @param context the {@link CreateLCCShareContext}. Not null.
 	 * @param input   the {@link CreateLCCShareInput}. Not null.
-	 * @return the CCR<sub>j</sub>'s long Choice Return Code share encapsulated in a {@link CreateLCCShareOutput}.
+	 * @return the CCR<sub>j</sub>'s long Choice Return Code shares encapsulated in a {@link CreateLCCShareOutput}.
 	 * @throws NullPointerException     if any input parameter is null.
 	 * @throws IllegalStateException    if the partial Choice Return Codes allow list does not contain all partial Choice Return Codes.
 	 * @throws IllegalArgumentException if

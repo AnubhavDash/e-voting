@@ -72,6 +72,9 @@ class ExactlyOnceCommandExecutorIT {
 	private static final Alphabet base32Alphabet = Base32Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final Runnable PRE_VALIDATION_NO_OP_TASK = () -> {};
+	private static final Callable<ImmutableByteArray> THROW_IF_CALLED_TASK = () -> {
+		throw new NullPointerException("This should not be thrown.");
+	};
 	private static final int TRANSACTION_TIMEOUT = 60;
 	@Value("${nodeID}")
 	private int nodeId;
@@ -125,6 +128,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
+				.setReplayTask(THROW_IF_CALLED_TASK)
 				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
@@ -132,7 +136,7 @@ class ExactlyOnceCommandExecutorIT {
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> processor.process(processingInput));
-		assertEquals("Failed to execute exactly once command", exception.getMessage());
+		assertEquals("Failed to execute exactly once command.", exception.getMessage());
 		assertEquals(BAD_INPUT_ID, Throwables.getRootCause(exception).getMessage());
 
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
@@ -150,6 +154,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
+				.setReplayTask(THROW_IF_CALLED_TASK)
 				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
@@ -193,13 +198,14 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
+				.setReplayTask(THROW_IF_CALLED_TASK)
 				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
 				.build();
 		final ImmutableByteArray responseBytes1 = assertDoesNotThrow(() -> processor.process(task));
 
-		verify(commandService, times(1)).save(any(), any(), any(), any(), any());
+		verify(commandService, times(1)).save(any(), any(), any(), any(), any(), any());
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
 		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes1.elements()));
 
@@ -209,9 +215,8 @@ class ExactlyOnceCommandExecutorIT {
 				.setContextId(contextId)
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
-				.setTask(() -> {
-					throw new NullPointerException("This should not be thrown.");
-				})
+				.setTask(THROW_IF_CALLED_TASK)
+				.setReplayTask(() -> responseBytes1)
 				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
@@ -263,6 +268,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(firstTask)
+				.setReplayTask(THROW_IF_CALLED_TASK)
 				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
@@ -284,6 +290,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(secondTask)
+				.setReplayTask(THROW_IF_CALLED_TASK)
 				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
@@ -308,8 +315,8 @@ class ExactlyOnceCommandExecutorIT {
 				.contains("ERROR: duplicate key value violates unique constraint \"command_uk\""));
 
 		// Verify save was indeed called for both commands.
-		verify(commandService).save(eq(commandId), any(), any(), any(), any());
-		verify(commandService).save(eq(differentCommandId), any(), any(), any(), any());
+		verify(commandService).save(eq(commandId), any(), any(), any(), any(), any());
+		verify(commandService).save(eq(differentCommandId), any(), any(), any(), any(), any());
 
 		// Exactly one command must be present.
 		final boolean commandPresent = commandService.findIdenticalCommand(commandId).isPresent();
@@ -331,6 +338,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(callable)
+				.setReplayTask(THROW_IF_CALLED_TASK)
 				.setRequestPayloadHash(testPayloadHash)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)
@@ -358,6 +366,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setPreValidationTask(PRE_VALIDATION_NO_OP_TASK)
 				.setTask(differentCallable)
+				.setReplayTask(THROW_IF_CALLED_TASK)
 				.setRequestPayloadHash(differentMessageBytes)
 				.setSerializer(Function.identity())
 				.setTransactionTimeout(TRANSACTION_TIMEOUT)

@@ -32,44 +32,47 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
  * Decrypts the partially decrypted encrypted Choice Return Codes and creates the CCR_j long Choice Return Code shares.
  */
 @Service
-public class LongChoiceReturnCodesShareService {
+public class LongChoiceReturnCodeShareService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(LongChoiceReturnCodesShareService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(LongChoiceReturnCodeShareService.class);
 
 	private final DecryptPCCService decryptPCCService;
 	private final CreateLCCShareService createLCCShareService;
 	private final ElectionEventService electionEventService;
 	private final IdentifierValidationService identifierValidationService;
 	private final BallotBoxService ballotBoxService;
+	private final LCCShareService lccShareService;
 	private final CombinedPartiallyDecryptedPCCService combinedPartiallyDecryptedPCCService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public LongChoiceReturnCodesShareService(
+	public LongChoiceReturnCodeShareService(
 			final DecryptPCCService decryptPCCService,
 			final CreateLCCShareService createLCCShareService,
 			final ElectionEventService electionEventService,
 			final IdentifierValidationService identifierValidationService,
 			final BallotBoxService ballotBoxService,
+			final LCCShareService lccShareService,
 			final CombinedPartiallyDecryptedPCCService combinedPartiallyDecryptedPCCService) {
 		this.decryptPCCService = decryptPCCService;
 		this.createLCCShareService = createLCCShareService;
 		this.electionEventService = electionEventService;
 		this.identifierValidationService = identifierValidationService;
 		this.ballotBoxService = ballotBoxService;
+		this.lccShareService = lccShareService;
 		this.combinedPartiallyDecryptedPCCService = combinedPartiallyDecryptedPCCService;
 	}
 
 	/**
-	 * Decrypts the partially decrypted encrypted Choice Return Codes with the DecryptPCC algorithm and computes the CCR_j long Choice Return Codes
-	 * share with the CreateLCCShare algorithm.
+	 * Decrypts the partially decrypted encrypted Choice Return Codes with the DecryptPCC algorithm and computes the CCR_j long Choice Return Code
+	 * shares with the CreateLCCShare algorithm.
 	 *
 	 * @param controlComponentPartialDecryptPayloads the partially decrypted encrypted node contributions.
-	 * @return the Long Choice Return Codes share.
+	 * @return the Long Choice Return Code shares.
 	 */
 	@Transactional
-	public LongChoiceReturnCodeShare computeLCCShares(
+	public LongChoiceReturnCodeShare performCreateLCCShare(
 			final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 
 		checkNotNull(controlComponentPartialDecryptPayloads);
@@ -96,6 +99,9 @@ public class LongChoiceReturnCodesShareService {
 		final CreateLCCShareOutput createLCCShareOutput = createLCCShareService.createLCCShare(encryptionGroup, contextIds, primesMappingTable,
 				decryptedPartialChoiceReturnCodes);
 		LOGGER.info("CreateLCCShare algorithm successfully performed. [electionEventId: {}]", electionEventId);
+
+		lccShareService.save(contextIds, createLCCShareOutput);
+		LOGGER.debug("Long Choice Return Code share saved. [contextIds: {}]", contextIds);
 
 		combinedPartiallyDecryptedPCCService.save(verificationCardId, controlComponentPartialDecryptPayloads);
 		LOGGER.debug("Combined partially decrypted PCCs saved. [contextIds: {}]", contextIds);

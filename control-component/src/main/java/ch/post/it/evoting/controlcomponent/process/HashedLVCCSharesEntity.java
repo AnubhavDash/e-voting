@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.domain.converters.BooleanConverter;
 import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
@@ -33,15 +34,20 @@ public class HashedLVCCSharesEntity {
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray hashedLongVoteCastReturnCodeShares;
 
+	@Convert(converter = BooleanConverter.class)
+	private boolean isVerified = false;
+
 	@Version
 	private Integer changeControlId;
 
 	public HashedLVCCSharesEntity() {
 	}
 
-	public HashedLVCCSharesEntity(final VerificationCardEntity verificationCardEntity, final ImmutableByteArray hashedLongVoteCastReturnCodeShares) {
+	public HashedLVCCSharesEntity(final VerificationCardEntity verificationCardEntity, final ImmutableByteArray hashedLongVoteCastReturnCodeShares,
+			final boolean isVerified) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.hashedLongVoteCastReturnCodeShares = checkNotNull(hashedLongVoteCastReturnCodeShares);
+		this.isVerified = isVerified;
 	}
 
 	public VerificationCardEntity getVerificationCardEntity() {
@@ -60,5 +66,13 @@ public class HashedLVCCSharesEntity {
 	public void setHashedLongVoteCastReturnCodeShares(final ImmutableByteArray hashedLongVoteCastReturnCodeShares) {
 		checkNotNull(hashedLongVoteCastReturnCodeShares);
 		this.hashedLongVoteCastReturnCodeShares = hashedLongVoteCastReturnCodeShares;
+	}
+
+	public boolean isVerified() {
+		return isVerified;
+	}
+
+	public void setIsVerified(final boolean isVerified) {
+		this.isVerified = isVerified;
 	}
 }

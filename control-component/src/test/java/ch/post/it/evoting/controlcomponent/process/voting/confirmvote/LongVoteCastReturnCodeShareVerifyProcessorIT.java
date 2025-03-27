@@ -98,7 +98,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 			@Autowired
 			final VerificationCardStateService verificationCardStateService,
 			@Autowired
-			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) throws IOException, SignatureException {
+			final LVCCShareService lvccShareService) throws IOException, SignatureException {
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
@@ -158,7 +158,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
 		final GqElement longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
 		final CreateLVCCShareOutput createLVCCShareOutput = new CreateLVCCShareOutput(longVoteCastReturnCodeShare, "hash", 1);
-		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
+		lvccShareService.save(confirmationKey, createLVCCShareOutput);
 
 		final int confirmationAttemptId = 0;
 

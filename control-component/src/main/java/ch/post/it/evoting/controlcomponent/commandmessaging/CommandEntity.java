@@ -41,6 +41,9 @@ public class CommandEntity {
 
 	private Instant requestTimestamp;
 
+	@Convert(converter = PayloadHashConverter.class)
+	private ImmutableByteArray responsePayloadHash;
+
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray responsePayload;
 
@@ -56,6 +59,7 @@ public class CommandEntity {
 		this.nodeId = builder.nodeId;
 		this.requestPayloadHash = builder.requestPayloadHash;
 		this.requestTimestamp = Objects.nonNull(builder.requestTimestamp) ? builder.requestTimestamp : Instant.now();
+		this.responsePayloadHash = builder.responsePayloadHash;
 		this.responsePayload = builder.responsePayload;
 		this.responseTimestamp = builder.responseTimestamp;
 	}
@@ -85,6 +89,14 @@ public class CommandEntity {
 
 	public ImmutableByteArray getRequestPayloadHash() {
 		return requestPayloadHash;
+	}
+
+	public ImmutableByteArray getResponsePayloadHash() {
+		return responsePayloadHash;
+	}
+
+	public void setResponsePayloadHash(final ImmutableByteArray responsePayloadHash) {
+		this.responsePayloadHash = responsePayloadHash;
 	}
 
 	public ImmutableByteArray getResponsePayload() {
@@ -118,6 +130,7 @@ public class CommandEntity {
 		private Integer nodeId;
 		private ImmutableByteArray requestPayloadHash;
 		private Instant requestTimestamp;
+		private ImmutableByteArray responsePayloadHash;
 		private ImmutableByteArray responsePayload;
 		private Instant responseTimestamp;
 
@@ -140,6 +153,11 @@ public class CommandEntity {
 
 		public Builder requestTimestamp(final Instant requestTimestamp) {
 			this.requestTimestamp = requestTimestamp;
+			return this;
+		}
+
+		public Builder responsePayloadHash(final ImmutableByteArray responsePayloadHash) {
+			this.responsePayloadHash = responsePayloadHash;
 			return this;
 		}
 

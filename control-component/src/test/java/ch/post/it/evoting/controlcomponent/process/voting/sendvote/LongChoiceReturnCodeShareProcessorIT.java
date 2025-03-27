@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.process.voting.sendvote;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENTS_ADDRESS;
@@ -51,7 +52,6 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
-import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.process.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
@@ -65,6 +65,7 @@ import ch.post.it.evoting.controlcomponent.process.VerificationCard;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCROutput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCContext;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCAlgorithm;
@@ -104,6 +105,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
@@ -458,9 +460,12 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 
 		final String electionEventId = contextIds.electionEventId();
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
-		final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, zqGroupGenerator.genRandomZqElementMember(),
-				ccrEncryptionKeyPairs.get(0));
-		ccrjReturnCodesKeysService.save(ccrjReturnCodesKeys);
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = IntStream.range(0, ccrEncryptionKeyPairs.get(0).size())
+				.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
+				.collect(toGroupVector());
+		final GenKeysCCROutput genKeysCCROutput = new GenKeysCCROutput(ccrEncryptionKeyPairs.get(0), zqGroupGenerator.genRandomZqElementMember(),
+				schnorrProofs);
+		ccrjReturnCodesKeysService.save(electionEventId, genKeysCCROutput);
 
 		return new ImmutableByteArray(objectMapper.writeValueAsBytes(combinedControlComponentPartialDecryptPayload));
 	}

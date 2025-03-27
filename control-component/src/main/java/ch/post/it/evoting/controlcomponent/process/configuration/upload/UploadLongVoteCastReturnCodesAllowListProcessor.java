@@ -90,6 +90,15 @@ public class UploadLongVoteCastReturnCodesAllowListProcessor {
 		return new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId);
 	}
 
+	public LongVoteCastReturnCodesAllowListResponsePayload onReplay(final SetupComponentLVCCAllowListPayload longVoteCastCodeAllowListPayload) {
+		checkNotNull(longVoteCastCodeAllowListPayload);
+
+		final String electionEventId = longVoteCastCodeAllowListPayload.getElectionEventId();
+		final String verificationCardSetId = longVoteCastCodeAllowListPayload.getVerificationCardSetId();
+
+		return new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId);
+	}
+
 	public boolean verifyPayloadSignature(final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
 		checkNotNull(setupComponentLVCCAllowListPayload);
 		final String electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();

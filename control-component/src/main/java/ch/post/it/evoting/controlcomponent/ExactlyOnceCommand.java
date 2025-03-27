@@ -18,18 +18,21 @@ public class ExactlyOnceCommand<U> {
 	private final String context;
 	private final Runnable preTask;
 	private final Callable<U> task;
+	private final Callable<U> replayTask;
 	private final Function<U, ImmutableByteArray> serializer;
 	private final ImmutableByteArray requestPayloadHash;
 	private final int transactionTimeout;
 
 	private ExactlyOnceCommand(final String correlationId, final String contextId, final String context, final Runnable preTask,
-			final Callable<U> task, final Function<U, ImmutableByteArray> serializer, final ImmutableByteArray requestPayloadHash,
+			final Callable<U> task, final Callable<U> replayTask, final Function<U, ImmutableByteArray> serializer,
+			final ImmutableByteArray requestPayloadHash,
 			final int transactionTimeout) {
 		this.correlationId = correlationId;
 		this.contextId = contextId;
 		this.context = context;
 		this.preTask = preTask;
 		this.task = task;
+		this.replayTask = replayTask;
 		this.serializer = serializer;
 		this.requestPayloadHash = requestPayloadHash;
 		this.transactionTimeout = transactionTimeout;
@@ -49,6 +52,10 @@ public class ExactlyOnceCommand<U> {
 
 	public Callable<U> getTask() {
 		return task;
+	}
+
+	public Callable<U> getReplayTask() {
+		return replayTask;
 	}
 
 	public ImmutableByteArray getRequestPayloadHash() {
@@ -73,7 +80,7 @@ public class ExactlyOnceCommand<U> {
 		private String context;
 		private Runnable preValidationTask;
 		private Callable<U> task;
-
+		private Callable<U> replayTask;
 		private Function<U, ImmutableByteArray> serializer;
 		private ImmutableByteArray requestPayloadHash;
 
@@ -148,6 +155,17 @@ public class ExactlyOnceCommand<U> {
 		}
 
 		/**
+		 * Sets the on-replay task, which is only called in case of replays.
+		 *
+		 * @param replayTask The task to be executed in the ExactlyOnceCommand in case of replays.
+		 * @return the Builder with the task set.
+		 */
+		public Builder<U> setReplayTask(final Callable<U> replayTask) {
+			this.replayTask = replayTask;
+			return this;
+		}
+
+		/**
 		 * Sets the request payload hash, which is the hash of the input to the process.
 		 *
 		 * @param requestPayloadHash The hash of the message to be processed in the ExactlyOnceCommand.
@@ -180,12 +198,13 @@ public class ExactlyOnceCommand<U> {
 			checkNotNull(context);
 			checkNotNull(preValidationTask);
 			checkNotNull(task);
+			checkNotNull(replayTask);
 			checkNotNull(requestPayloadHash);
 			checkNotNull(serializer);
 			checkState(transactionTimeout >= -1, "Transaction Timeout must be a non-negative integer or TIMEOUT_DEFAULT");
 
-			return new ExactlyOnceCommand<>(correlationId, contextId, context, preValidationTask, task, serializer, requestPayloadHash,
-					transactionTimeout);
+			return new ExactlyOnceCommand<>(correlationId, contextId, context, preValidationTask, task, replayTask, serializer,
+					requestPayloadHash, transactionTimeout);
 		}
 	}
 }

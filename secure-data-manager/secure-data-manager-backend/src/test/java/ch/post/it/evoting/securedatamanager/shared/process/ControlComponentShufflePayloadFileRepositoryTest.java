@@ -73,12 +73,12 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotBoxId)).thenReturn(tempDir);
 		final Path expectedPayloadPath = tempDir.resolve("controlComponentShufflePayload_" + NODE_ID + Constants.JSON);
 
-		assertFalse(Files.exists(expectedPayloadPath), "The mixnet payload file should not exist at this point");
+		assertFalse(Files.exists(expectedPayloadPath), "The mix net payload file should not exist at this point");
 
 		// Write payload
 		final Path actualPayloadPath = controlComponentShufflePayloadFileRepository.savePayload(expectedControlComponentShufflePayload);
 
-		assertTrue(Files.exists(actualPayloadPath), "The mixnet payload file should exist at this point");
+		assertTrue(Files.exists(actualPayloadPath), "The mix net payload file should exist at this point");
 		assertEquals(expectedPayloadPath, actualPayloadPath, "Both payload paths should resolve to the same file");
 	}
 

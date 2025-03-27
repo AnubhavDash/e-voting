@@ -184,7 +184,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("long choice return codes share already generated throws IllegalArgumentException")
+		@DisplayName("long choice return code shares already generated throws IllegalArgumentException")
 		void alreadyGeneratedLongChoiceReturnCodesShare() {
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(false);

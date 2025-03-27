@@ -93,17 +93,33 @@ public class GetMixnetInitialCiphertextsProcessor {
 		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(
 				encryptionGroup, electionEventId, ballotBoxEntity, electionPublicKey, confirmedVotes);
 
-		LOGGER.info("Mixnet initial ciphertexts retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+		LOGGER.info("Mix net initial ciphertexts retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		mixnetInitialCiphertextsService.save(electionEventId, ballotBoxId, getMixnetInitialCiphertextsOutput);
 
-		LOGGER.info("Mixnet initial ciphertexts saved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+		LOGGER.info("Mix net initial ciphertexts saved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final String encryptedConfirmedVotesHash = getMixnetInitialCiphertextsOutput.encryptedConfirmedVotesHash();
 		final ControlComponentVotesHashPayload controlComponentVotesHashPayload = new ControlComponentVotesHashPayload(
 				electionEventId, ballotBoxId, nodeId, encryptedConfirmedVotesHash);
 
-		controlComponentVotesHashPayload.setSignature(generateSignature(controlComponentVotesHashPayload));
+		controlComponentVotesHashPayload.setSignature(generatePayloadSignature(controlComponentVotesHashPayload));
+
+		return controlComponentVotesHashPayload;
+	}
+
+	public ControlComponentVotesHashPayload onReplay(final GetMixnetInitialCiphertextsRequestPayload getMixnetInitialCiphertextsRequestPayload) {
+		checkNotNull(getMixnetInitialCiphertextsRequestPayload);
+
+		final String electionEventId = getMixnetInitialCiphertextsRequestPayload.electionEventId();
+		final String ballotBoxId = getMixnetInitialCiphertextsRequestPayload.ballotBoxId();
+
+		final String encryptedConfirmedVotesHash = mixnetInitialCiphertextsService.getEncryptedConfirmedVotesHash(electionEventId, ballotBoxId);
+
+		final ControlComponentVotesHashPayload controlComponentVotesHashPayload = new ControlComponentVotesHashPayload(
+				electionEventId, ballotBoxId, nodeId, encryptedConfirmedVotesHash);
+
+		controlComponentVotesHashPayload.setSignature(generatePayloadSignature(controlComponentVotesHashPayload));
 
 		return controlComponentVotesHashPayload;
 	}
@@ -128,14 +144,14 @@ public class GetMixnetInitialCiphertextsProcessor {
 
 	}
 
-	public boolean verifyRequestSignature(final GetMixnetInitialCiphertextsRequestPayload getMixnetInitialCiphertextsRequestPayload) {
+	public boolean verifyPayloadSignature(final GetMixnetInitialCiphertextsRequestPayload getMixnetInitialCiphertextsRequestPayload) {
 		checkNotNull(getMixnetInitialCiphertextsRequestPayload);
 
 		// The GetMixnetInitialCiphertextsRequestPayload is not signed.
 		return true;
 	}
 
-	private CryptoPrimitivesSignature generateSignature(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
+	private CryptoPrimitivesSignature generatePayloadSignature(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
 
 		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
 		final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();

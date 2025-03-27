@@ -80,7 +80,7 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 			final CcmjElectionKeysService ccmjElectionKeysService) {
 
 		// Each node needs to save its ccmj election key pair.
-		ccmjElectionKeysService.save(ELECTION_EVENT_ID, getCcmjKeyPair(NODE_ID_2));
+		ccmjElectionKeysService.save(ELECTION_EVENT_ID, getSetupTallyCCMOutput(NODE_ID_2));
 	}
 
 	@Test
@@ -120,7 +120,7 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 
 		verify(mixDecryptProcessor, after(5000).times(1)).onRequest(any());
-		verify(mixDecryptService).performMixDecrypt(any(), any(), any(), any());
+		verify(mixDecryptService).performMixDecOnline(any(), any(), any(), any());
 		verify(verifyMixDecOnlineService).verifyMixDecOnline(any(), any(), anyInt(), any(), any(), any());
 		verify(signatureKeystoreService, times(5)).verifySignature(any(), any(), any(), any());
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());

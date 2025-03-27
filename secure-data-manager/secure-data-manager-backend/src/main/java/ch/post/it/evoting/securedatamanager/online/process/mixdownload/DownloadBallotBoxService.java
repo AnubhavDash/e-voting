@@ -101,7 +101,7 @@ public class DownloadBallotBoxService {
 		controlComponentShufflePayloads.forEach(shufflePayload -> checkState(shufflePayload.getElectionEventId().equals(electionEventId),
 				"The controlComponentShufflePayload's election event id must correspond to the election event id of the request"));
 
-		// Save mixnet payloads.
+		// Save mix net payloads.
 		controlComponentBallotBoxPayloadFileRepository.saveAll(controlComponentBallotBoxPayloads);
 		LOGGER.info("Confirmed encrypted votes payloads successfully stored. [electionEventId:{}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 

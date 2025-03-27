@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.process;
+package ch.post.it.evoting.controlcomponent.process.voting.confirmvote;
 
 import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -9,15 +9,15 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.Objects;
 
-public class LongVoteCastReturnCodesShareEntityKey {
+public class LVCCShareEntityKey {
 
 	private String verificationCardId;
 	private int confirmationAttemptId = 0;
 
-	public LongVoteCastReturnCodesShareEntityKey() {
+	public LVCCShareEntityKey() {
 	}
 
-	public LongVoteCastReturnCodesShareEntityKey(final String verificationCardId, final int confirmationAttemptId) {
+	public LVCCShareEntityKey(final String verificationCardId, final int confirmationAttemptId) {
 		this.verificationCardId = validateUUID(verificationCardId);
 		this.confirmationAttemptId = confirmationAttemptId;
 
@@ -33,7 +33,7 @@ public class LongVoteCastReturnCodesShareEntityKey {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		final LongVoteCastReturnCodesShareEntityKey that = (LongVoteCastReturnCodesShareEntityKey) o;
+		final LVCCShareEntityKey that = (LVCCShareEntityKey) o;
 		return confirmationAttemptId == that.confirmationAttemptId && Objects.equals(verificationCardId, that.verificationCardId);
 	}
 

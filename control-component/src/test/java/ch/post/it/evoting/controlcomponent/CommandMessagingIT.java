@@ -54,13 +54,16 @@ class CommandMessagingIT {
 				.nodeId(1)
 				.build();
 
-		final byte[] requestPayloadBytes = new byte[10];
-		secureRandom.nextBytes(requestPayloadBytes);
+		final byte[] requestPayloadHashBytes = new byte[10];
+		secureRandom.nextBytes(requestPayloadHashBytes);
 		final Instant requestTimestamp = Instant.now();
+		final byte[] responsePayloadHashBytes = new byte[10];
+		secureRandom.nextBytes(responsePayloadHashBytes);
 		final byte[] responsePayloadBytes = new byte[10];
 		secureRandom.nextBytes(responsePayloadBytes);
 
-		final ImmutableByteArray requestPayloadHash = new ImmutableByteArray(requestPayloadBytes);
+		final ImmutableByteArray requestPayloadHash = new ImmutableByteArray(requestPayloadHashBytes);
+		final ImmutableByteArray responsePayloadHash = new ImmutableByteArray(responsePayloadHashBytes);
 		final ImmutableByteArray responsePayload = new ImmutableByteArray(responsePayloadBytes);
 
 		final Instant responseTimestamp = Instant.now();
@@ -74,10 +77,11 @@ class CommandMessagingIT {
 
 		final DataIntegrityViolationException exception = assertThrows(DataIntegrityViolationException.class,
 				() -> outerTransactionTemplate.executeWithoutResult(outerStatus -> {
-					commandService.save(commandId1, requestPayloadHash, requestTimestamp, responsePayload, responseTimestamp);
+					commandService.save(commandId1, requestPayloadHash, requestTimestamp, responsePayloadHash, responsePayload, responseTimestamp);
 
 					innerTransactionTemplate.executeWithoutResult(innerStatus ->
-							commandService.save(commandId2, requestPayloadHash, requestTimestamp, responsePayload, responseTimestamp));
+							commandService.save(commandId2, requestPayloadHash, requestTimestamp, responsePayloadHash, responsePayload,
+									responseTimestamp));
 				}));
 
 		assertTrue(Throwables.getRootCause(exception).getMessage().contains("ERROR: duplicate key value violates unique constraint \"command_uk\""));

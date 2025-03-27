@@ -64,7 +64,7 @@ class UploadLongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 	@MockitoSpyBean
 	private UploadLongVoteCastReturnCodesAllowListProcessor uploadLongVoteCastReturnCodesAllowListProcessor;
 
-	@MockitoSpyBean
+	@Autowired
 	private VerificationCardSetService verificationCardSetService;
 
 	@BeforeAll

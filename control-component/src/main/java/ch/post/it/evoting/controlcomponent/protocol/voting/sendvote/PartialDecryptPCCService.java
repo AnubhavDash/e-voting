@@ -69,8 +69,8 @@ public class PartialDecryptPCCService {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId)
-				.ccrjChoiceReturnCodesEncryptionKeyPair();
+		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeysService.getCcrjChoiceReturnCodesEncryptionKeyPair(
+				electionEventId);
 
 		// Perform partial decryption of the encrypted partial Choice Return codes.
 		final DecryptPCCContext decryptPCCContext = new DecryptPCCContext.Builder()

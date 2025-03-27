@@ -55,15 +55,19 @@ class CommandServiceIT {
 				.build();
 
 		final SecureRandom secureRandom = new SecureRandom();
-		final byte[] requestPayloadBytes = new byte[10];
+		final byte[] requestPayloadHashBytes = new byte[10];
+		secureRandom.nextBytes(requestPayloadHashBytes);
+		final byte[] responsePayloadHashBytes = new byte[10];
+		secureRandom.nextBytes(responsePayloadHashBytes);
+		final byte[] responsePayloadBytes = new byte[10];
+		secureRandom.nextBytes(responsePayloadBytes);
 
-		secureRandom.nextBytes(requestPayloadBytes);
+		final ImmutableByteArray requestPayloadHash = new ImmutableByteArray(requestPayloadHashBytes);
+		final ImmutableByteArray responsePayloadHash = new ImmutableByteArray(responsePayloadHashBytes);
+		final ImmutableByteArray responsePayload = new ImmutableByteArray(responsePayloadBytes);
 
-		final ImmutableByteArray requestPayloadHash = new ImmutableByteArray(requestPayloadBytes);
-		final ImmutableByteArray responsePayload = ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3);
-
-		commandService.save(commandIdOneNodeOne, requestPayloadHash, Instant.now(), responsePayload, Instant.now());
-		commandService.save(commandIdOneNodeTwo, requestPayloadHash, Instant.now(), responsePayload, Instant.now());
+		commandService.save(commandIdOneNodeOne, requestPayloadHash, Instant.now(), responsePayloadHash, responsePayload, Instant.now());
+		commandService.save(commandIdOneNodeTwo, requestPayloadHash, Instant.now(), responsePayloadHash, responsePayload, Instant.now());
 	}
 
 	@Test

@@ -17,11 +17,15 @@ import ch.post.it.evoting.controlcomponent.process.ElectionEventStateRepository;
 import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteRepository;
 import ch.post.it.evoting.controlcomponent.process.HashedLVCCSharesRepository;
 import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryRepository;
-import ch.post.it.evoting.controlcomponent.process.LongVoteCastReturnCodesShareRepository;
 import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryRepository;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysRepository;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardRepository;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetRepository;
+import ch.post.it.evoting.controlcomponent.process.configuration.generateenclongcodeshares.EncryptedLongReturnCodeSharesRepository;
+import ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt.MixDecryptResultRepository;
+import ch.post.it.evoting.controlcomponent.process.tally.mixdecrypt.MixnetInitialCiphertextsRepository;
+import ch.post.it.evoting.controlcomponent.process.voting.confirmvote.LVCCShareRepository;
+import ch.post.it.evoting.controlcomponent.process.voting.sendvote.LCCShareRepository;
 import ch.post.it.evoting.controlcomponent.process.voting.sendvote.PartiallyDecryptedPCCRepository;
 
 @Service
@@ -61,7 +65,7 @@ public class TestDatabaseCleanUpService {
 	private ElectionEventStateRepository electionEventStateRepository;
 
 	@Autowired
-	private LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository;
+	private LVCCShareRepository lvccShareRepository;
 
 	@Autowired
 	private LVCCAllowListEntryRepository lvccAllowListEntryRepository;
@@ -76,25 +80,46 @@ public class TestDatabaseCleanUpService {
 	private CombinedPartiallyDecryptedPCCRepository combinedPartiallyDecryptedPCCRepository;
 
 	@Autowired
+	private EncryptedLongReturnCodeSharesRepository encryptedLongReturnCodeSharesRepository;
+
+	@Autowired
+	private MixDecryptResultRepository mixDecryptResultRepository;
+
+	@Autowired
+	private MixnetInitialCiphertextsRepository mixnetInitialCiphertextsRepository;
+
+	@Autowired
+	private LCCShareRepository lccShareRepository;
+
+	@Autowired
 	private CommandRepository commandRepository;
 
 	public void cleanUp() {
-		combinedPartiallyDecryptedPCCRepository.deleteAll();
-		hashedLVCCSharesRepository.deleteAll();
-		longVoteCastReturnCodesShareRepository.deleteAll();
+		// VERIFICATION CARD.
 		encryptedVerifiableVoteRepository.deleteAll();
+		hashedLVCCSharesRepository.deleteAll();
+		lvccShareRepository.deleteAll();
+		combinedPartiallyDecryptedPCCRepository.deleteAll();
+		lccShareRepository.deleteAll();
 		partiallyDecryptedPCCRepository.deleteAll();
 		verificationCardRepository.deleteAll();
+		// VERIFICATION CARD SET.
+		encryptedLongReturnCodeSharesRepository.deleteAll();
 		ballotBoxRepository.deleteAll();
 		pccAllowListEntryRepository.deleteAll();
 		lvccAllowListEntryRepository.deleteAll();
 		verificationCardSetRepository.deleteAll();
+		// BALLOT BOXES.
+		mixDecryptResultRepository.deleteAll();
+		mixnetInitialCiphertextsRepository.deleteAll();
+		// ELECTION EVENT.
 		ccrjReturnCodesKeysRepository.deleteAll();
 		ccmjElectionKeysRepository.deleteAll();
 		setupComponentPublicKeysRepository.deleteAll();
 		electionContextRepository.deleteAll();
 		electionEventStateRepository.deleteAll();
 		electionEventRepository.deleteAll();
+		// TECHNICAL.
 		commandRepository.deleteAll();
 	}
 

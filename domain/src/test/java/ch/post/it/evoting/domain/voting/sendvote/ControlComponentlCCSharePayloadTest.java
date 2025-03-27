@@ -77,7 +77,7 @@ class ControlComponentlCCSharePayloadTest extends MapperSetUp {
 	}
 
 	@Test
-	@DisplayName("longChoiceReturnCodesShare has same GqGroup order as the encryptionGroup")
+	@DisplayName("longChoiceReturnCodeShares has same GqGroup order as the encryptionGroup")
 	void checkGroups() {
 		assertEquals(controlComponentLCCSharePayload.getLongChoiceReturnCodeShare().longChoiceReturnCodeShare().getGroup(),
 				controlComponentLCCSharePayload.getEncryptionGroup());

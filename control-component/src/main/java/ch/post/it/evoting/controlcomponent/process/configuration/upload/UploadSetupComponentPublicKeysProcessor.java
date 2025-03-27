@@ -109,6 +109,14 @@ public class UploadSetupComponentPublicKeysProcessor {
 		return createSetupComponentPublicKeysResponse(electionEventId, setupComponentPublicKeys);
 	}
 
+	public SetupComponentPublicKeysResponsePayload onReplay(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+		checkNotNull(setupComponentPublicKeysPayload);
+
+		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
+
+		return new SetupComponentPublicKeysResponsePayload(nodeId, electionEventId);
+	}
+
 	public boolean verifyPayloadSignature(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 

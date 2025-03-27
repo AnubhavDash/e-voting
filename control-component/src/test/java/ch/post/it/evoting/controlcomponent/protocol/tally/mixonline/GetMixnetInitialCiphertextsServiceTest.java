@@ -149,7 +149,7 @@ class GetMixnetInitialCiphertextsServiceTest {
 						electionPublicKey, confirmedVotes));
 
 		final String expected = String.format(
-				"Cannot produce mixnet initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+				"Cannot produce mix net initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
 				nonTestBallotBoxEntity.isTestBallotBox(), electionEndTime, electionEventId, nonTestBallotBoxEntity.getBallotBoxId());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}

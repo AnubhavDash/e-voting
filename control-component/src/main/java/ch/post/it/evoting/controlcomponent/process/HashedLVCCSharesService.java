@@ -45,7 +45,8 @@ public class HashedLVCCSharesService {
 	}
 
 	@Transactional // Required otherwise foreign entity is detached during the save operation.
-	public void save(final String verificationCardId, final ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads) {
+	public void save(final String verificationCardId, final ImmutableList<ControlComponenthlVCCSharePayload> controlComponenthlVCCPayloads,
+			final boolean isVerified) {
 		validateUUID(verificationCardId);
 		checkNotNull(controlComponenthlVCCPayloads);
 		checkArgument(controlComponenthlVCCPayloads.size() == ControlComponentNode.ids().size(),
@@ -70,6 +71,7 @@ public class HashedLVCCSharesService {
 					return result;
 				});
 		hashedLVCCSharesEntity.setHashedLongVoteCastReturnCodeShares(serializedHashedLVCCShares);
+		hashedLVCCSharesEntity.setIsVerified(isVerified);
 
 		hashedLVCCSharesRepository.save(hashedLVCCSharesEntity);
 	}
@@ -78,9 +80,7 @@ public class HashedLVCCSharesService {
 	public ImmutableList<String> getHashedLVCCShares(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final HashedLVCCSharesEntity hashedLVCCSharesEntity = hashedLVCCSharesRepository.findById(verificationCardId)
-				.orElseThrow(() -> new IllegalStateException(
-						String.format("Hashed Long Vote Cast Return Code shares not found. [verificationCardId: %s]", verificationCardId)));
+		final HashedLVCCSharesEntity hashedLVCCSharesEntity = load(verificationCardId);
 
 		final VerificationCardSetEntity verificationCardSetEntity = hashedLVCCSharesEntity.getVerificationCardEntity()
 				.getVerificationCardSetEntity();
@@ -89,6 +89,21 @@ public class HashedLVCCSharesService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		return deserializeHashedLVCCShares(encryptionGroup, hashedLVCCSharesEntity.getHashedLongVoteCastReturnCodeShares());
+	}
+
+	@Transactional // Required due to the lazy loading of entities.
+	public boolean isLVCCHashVerified(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final HashedLVCCSharesEntity hashedLVCCSharesEntity = load(verificationCardId);
+
+		return hashedLVCCSharesEntity.isVerified();
+	}
+
+	private HashedLVCCSharesEntity load(final String verificationCardId) {
+		return hashedLVCCSharesRepository.findById(verificationCardId)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("Hashed Long Vote Cast Return Code shares not found. [verificationCardId: %s]", verificationCardId)));
 	}
 
 	private ImmutableList<String> deserializeHashedLVCCShares(final GqGroup encryptionGroup, final ImmutableByteArray serializedHashedLVCCShares) {

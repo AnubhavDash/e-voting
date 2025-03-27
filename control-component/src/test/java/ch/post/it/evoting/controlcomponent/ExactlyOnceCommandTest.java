@@ -40,23 +40,26 @@ class ExactlyOnceCommandTest {
 		final ImmutableByteArray requestPayloadHash = ImmutableByteArray.of((byte) 0b0110111);
 
 		return Stream.of(
-				Arguments.of(null, contextId, context, callable, requestPayloadHash),
-				Arguments.of(correlationId, null, context, callable, requestPayloadHash),
-				Arguments.of(correlationId, contextId, null, callable, requestPayloadHash),
-				Arguments.of(correlationId, contextId, context, null, requestPayloadHash),
-				Arguments.of(correlationId, contextId, context, callable, null)
+				Arguments.of(null, contextId, context, callable, callable, requestPayloadHash),
+				Arguments.of(correlationId, null, context, callable, callable, requestPayloadHash),
+				Arguments.of(correlationId, contextId, null, callable, callable, requestPayloadHash),
+				Arguments.of(correlationId, contextId, context, null, callable, requestPayloadHash),
+				Arguments.of(correlationId, contextId, context, callable, null, requestPayloadHash),
+				Arguments.of(correlationId, contextId, context, callable, callable, null)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("nullArgumentProvider")
 	void testBuildWithNullParametersThrowsNullPointerException(final String correlationId, final String contextId, final String context,
-			final Callable<ImmutableByteArray> callable, final ImmutableByteArray requestPayloadHash) {
+			final Callable<ImmutableByteArray> callable, final Callable<ImmutableByteArray> replayCallable,
+			final ImmutableByteArray requestPayloadHash) {
 		final ExactlyOnceCommand.Builder<ImmutableByteArray> builder = new ExactlyOnceCommand.Builder<ImmutableByteArray>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
+				.setReplayTask(replayCallable)
 				.setRequestPayloadHash(requestPayloadHash);
 
 		assertThrows(NullPointerException.class, builder::build);
@@ -77,6 +80,7 @@ class ExactlyOnceCommandTest {
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
+				.setReplayTask(callable)
 				.setPreValidationTask(preValidationTask)
 				.setRequestPayloadHash(requestPayloadHash)
 				.setSerializer(Function.identity())
@@ -86,6 +90,7 @@ class ExactlyOnceCommandTest {
 		assertEquals(contextId, exactlyOnceCommand.getContextId());
 		assertEquals(context, exactlyOnceCommand.getContext());
 		assertEquals(callable, exactlyOnceCommand.getTask());
+		assertEquals(callable, exactlyOnceCommand.getReplayTask());
 		assertEquals(preValidationTask, exactlyOnceCommand.getPreTask());
 		assertEquals(requestPayloadHash, exactlyOnceCommand.getRequestPayloadHash());
 		assertEquals(transactionTimeout, exactlyOnceCommand.getTransactionTimeout());

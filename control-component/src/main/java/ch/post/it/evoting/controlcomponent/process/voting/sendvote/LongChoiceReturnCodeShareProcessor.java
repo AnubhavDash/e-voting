@@ -38,33 +38,92 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 /**
- * Consumes the messages asking for the Long Choice Return Codes Share.
+ * Consumes the messages asking for the long Choice Return Code share.
  */
 @Service
-public class LongChoiceReturnCodesShareProcessor {
+public class LongChoiceReturnCodeShareProcessor {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(LongChoiceReturnCodesShareProcessor.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(LongChoiceReturnCodeShareProcessor.class);
 
 	private final ObjectMapper objectMapper;
-	private final LongChoiceReturnCodesShareService longChoiceReturnCodesShareService;
+	private final LongChoiceReturnCodeShareService longChoiceReturnCodeShareService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final PartiallyDecryptedPCCService partiallyDecryptedPCCService;
+	private final LCCShareService lccShareService;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public LongChoiceReturnCodesShareProcessor(
+	public LongChoiceReturnCodeShareProcessor(
 			final ObjectMapper objectMapper,
-			final LongChoiceReturnCodesShareService longChoiceReturnCodesShareService,
+			final LongChoiceReturnCodeShareService longChoiceReturnCodeShareService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
-			final PartiallyDecryptedPCCService partiallyDecryptedPCCService) {
+			final PartiallyDecryptedPCCService partiallyDecryptedPCCService,
+			final LCCShareService lccShareService) {
 		this.objectMapper = objectMapper;
-		this.longChoiceReturnCodesShareService = longChoiceReturnCodesShareService;
+		this.longChoiceReturnCodeShareService = longChoiceReturnCodeShareService;
 		this.electionEventStateService = electionEventStateService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.partiallyDecryptedPCCService = partiallyDecryptedPCCService;
+		this.lccShareService = lccShareService;
+	}
+
+	@Transactional
+	public ControlComponentlCCSharePayload onRequest(
+			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
+		checkNotNull(combinedControlComponentPartialDecryptPayload);
+
+		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
+
+		// Validate election event state.
+		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
+		final String electionEventId = contextIds.electionEventId();
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
+
+		// Perform LCC share computation.
+		final LongChoiceReturnCodeShare longChoiceReturnCodeShare = longChoiceReturnCodeShareService.performCreateLCCShare(
+				controlComponentPartialDecryptPayloads);
+		LOGGER.info("Successfully generated the long Choice Return Code shares. [contextIds: {}]", contextIds);
+
+		// Create and sign response payload.
+		final GqGroup encryptionGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
+		final ControlComponentlCCSharePayload controlComponentLCCSharePayload = new ControlComponentlCCSharePayload(encryptionGroup,
+				longChoiceReturnCodeShare);
+
+		controlComponentLCCSharePayload.setSignature(generatePayloadSignature(controlComponentLCCSharePayload));
+		LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);
+
+		return controlComponentLCCSharePayload;
+	}
+
+	public ControlComponentlCCSharePayload onReplay(
+			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
+		checkNotNull(combinedControlComponentPartialDecryptPayload);
+
+		final GqGroup encryptionGroup = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads()
+				.get(0)
+				.getEncryptionGroup();
+
+		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads
+				.get(0)
+				.getPartiallyDecryptedEncryptedPCC()
+				.contextIds();
+
+		final LongChoiceReturnCodeShare longChoiceReturnCodeShare = lccShareService.getLongChoiceReturnCodeShare(contextIds, nodeId);
+
+		final ControlComponentlCCSharePayload controlComponentLCCSharePayload = new ControlComponentlCCSharePayload(encryptionGroup,
+				longChoiceReturnCodeShare);
+
+		controlComponentLCCSharePayload.setSignature(generatePayloadSignature(controlComponentLCCSharePayload));
+
+		return controlComponentLCCSharePayload;
 	}
 
 	public boolean verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
@@ -117,37 +176,7 @@ public class LongChoiceReturnCodesShareProcessor {
 		}
 	}
 
-	@Transactional
-	public ControlComponentlCCSharePayload onRequest(
-			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
-
-		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
-		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
-
-		// Validate election event state.
-		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
-		final String electionEventId = contextIds.electionEventId();
-		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
-		checkState(expectedState.equals(electionEventState),
-				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
-				nodeId, expectedState, electionEventState);
-
-		// Perform LCC share computation.
-		final LongChoiceReturnCodeShare longReturnCodesShare = longChoiceReturnCodesShareService.computeLCCShares(
-				controlComponentPartialDecryptPayloads);
-		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
-
-		// Create and sign response payload.
-		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
-		final ControlComponentlCCSharePayload controlComponentLCCSharePayload = new ControlComponentlCCSharePayload(gqGroup, longReturnCodesShare);
-
-		controlComponentLCCSharePayload.setSignature(getPayloadSignature(controlComponentLCCSharePayload));
-		LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);
-
-		return controlComponentLCCSharePayload;
-	}
-
-	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentlCCSharePayload payload) {
+	private CryptoPrimitivesSignature generatePayloadSignature(final ControlComponentlCCSharePayload payload) {
 		final LongChoiceReturnCodeShare longChoiceReturnCodeShare = payload.getLongChoiceReturnCodeShare();
 		final String electionEventId = longChoiceReturnCodeShare.electionEventId();
 		final String verificationCardSetId = longChoiceReturnCodeShare.verificationCardSetId();

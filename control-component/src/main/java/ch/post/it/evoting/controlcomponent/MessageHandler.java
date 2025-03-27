@@ -69,7 +69,7 @@ public class MessageHandler {
 			concurrency = "${jms.listener.concurrency}",
 			containerFactory = "customFactory"
 	)
-	public <T extends Hashable, U> void onMessage(final Message message) throws JMSException {
+	public <T extends Hashable, U extends Hashable> void onMessage(final Message message) throws JMSException {
 		try {
 			final ImmutableByteArray messageBody = new ImmutableByteArray(checkNotNull(message).getBody(byte[].class));
 			contextHolder.setTenantId(checkNotNull(message.getStringProperty(MESSAGE_HEADER_TENANT_ID)));
@@ -91,6 +91,7 @@ public class MessageHandler {
 			final Context context = configuration.context();
 			final Consumer<T> preValidationTask = configuration.preValidationTask();
 			final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
+			final Function<T, U> replayTask = configuration.replayTask();
 			final Function<U, ImmutableByteArray> responseSerializer = configuration.responseSerializer();
 			final int transactionTimeout = configuration.transactionTimeout().orElse(defaultTransactionTimeout);
 
@@ -101,6 +102,7 @@ public class MessageHandler {
 					.setContext(context.toString())
 					.setPreValidationTask(() -> preValidationTask.accept(requestPayload))
 					.setTask(() -> exactlyOnceTask.apply(requestPayload))
+					.setReplayTask(() -> replayTask.apply(requestPayload))
 					.setSerializer(responseSerializer)
 					.setRequestPayloadHash(requestPayloadHash)
 					.setTransactionTimeout(transactionTimeout)
@@ -143,6 +145,7 @@ public class MessageHandler {
 			Context context,
 			Consumer<T> preValidationTask,
 			Function<T, U> exactlyOnceTask,
+			Function<T, U> replayTask,
 			Function<T, String> contextIdExtractor,
 			Function<ImmutableByteArray, T> requestDeserializer,
 			Class<U> responseType,
@@ -150,11 +153,11 @@ public class MessageHandler {
 			Optional<Integer> transactionTimeout) {
 
 		public Configuration(final Class<T> requestType, final Function<T, Boolean> signatureValidator, final Context context,
-				final Function<T, U> exactlyOnceTask,
-				final Function<T, String> contextIdExtractor, final Function<ImmutableByteArray, T> requestDeserializer, final Class<U> responseType,
+				final Function<T, U> exactlyOnceTask, final Function<T, U> replayTask, final Function<T, String> contextIdExtractor,
+				final Function<ImmutableByteArray, T> requestDeserializer, final Class<U> responseType,
 				final Function<U, ImmutableByteArray> responseSerializer) {
-			this(requestType, signatureValidator, context, ignored -> {}, exactlyOnceTask, contextIdExtractor, requestDeserializer, responseType,
-					responseSerializer, Optional.empty());
+			this(requestType, signatureValidator, context, ignored -> {}, exactlyOnceTask, replayTask, contextIdExtractor,
+					requestDeserializer, responseType, responseSerializer, Optional.empty());
 		}
 	}
 

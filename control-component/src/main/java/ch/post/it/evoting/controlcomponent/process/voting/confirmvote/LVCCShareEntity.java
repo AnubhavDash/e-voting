@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.process;
+package ch.post.it.evoting.controlcomponent.process.voting.confirmvote;
 
 import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -19,13 +19,14 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import ch.post.it.evoting.controlcomponent.process.VerificationCardEntity;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.domain.converters.ImmutableByteArrayConverter;
 
 @Entity
-@Table(name = "LONG_VOTE_CAST_RETURN_CODES_SHARE")
-@IdClass(LongVoteCastReturnCodesShareEntityKey.class)
-public class LongVoteCastReturnCodesShareEntity {
+@Table(name = "LONG_VOTE_CAST_RETURN_CODE_SHARE")
+@IdClass(LVCCShareEntityKey.class)
+public class LVCCShareEntity {
 
 	@Id
 	@Column(name = "VERIFICATION_CARD_ID")
@@ -41,17 +42,22 @@ public class LongVoteCastReturnCodesShareEntity {
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray longVoteCastReturnCodeShare;
 
+	private String hashedLongVoteCastReturnCodeShare;
+
 	@Id
 	private int confirmationAttemptId = 0;
 
 	@Version
 	private Integer changeControlId;
 
-	public LongVoteCastReturnCodesShareEntity(final VerificationCardEntity verificationCardEntity,
+	public LVCCShareEntity(final VerificationCardEntity verificationCardEntity,
 			final ImmutableByteArray longVoteCastReturnCodeShare,
-			final String confirmationKey, final int confirmationAttemptId) {
+			final String hashedLongVoteCastReturnCodeShare,
+			final String confirmationKey,
+			final int confirmationAttemptId) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.longVoteCastReturnCodeShare = checkNotNull(longVoteCastReturnCodeShare);
+		this.hashedLongVoteCastReturnCodeShare = checkNotNull(hashedLongVoteCastReturnCodeShare);
 		this.confirmationKey = checkNotNull(confirmationKey);
 
 		checkArgument(confirmationAttemptId >= 0 && confirmationAttemptId < MAX_CONFIRMATION_ATTEMPTS,
@@ -59,7 +65,7 @@ public class LongVoteCastReturnCodesShareEntity {
 		this.confirmationAttemptId = confirmationAttemptId;
 	}
 
-	public LongVoteCastReturnCodesShareEntity() {
+	public LVCCShareEntity() {
 	}
 
 	public VerificationCardEntity getVerificationCardEntity() {
@@ -68,6 +74,10 @@ public class LongVoteCastReturnCodesShareEntity {
 
 	public ImmutableByteArray getLongVoteCastReturnCodeShare() {
 		return longVoteCastReturnCodeShare;
+	}
+
+	public String getHashedLongVoteCastReturnCodeShare() {
+		return hashedLongVoteCastReturnCodeShare;
 	}
 
 	public String getConfirmationKey() {

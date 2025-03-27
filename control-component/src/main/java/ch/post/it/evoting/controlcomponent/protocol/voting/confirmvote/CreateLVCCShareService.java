@@ -52,10 +52,10 @@ public class CreateLVCCShareService {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).ccrjReturnCodesGenerationSecretKey();
+		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesGenerationSecretKey(electionEventId);
 
 		final LVCCHashContext context = new LVCCHashContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId, verificationCardId);
-		final CreateLVCCShareInput input = new CreateLVCCShareInput(confirmationKey.element(), secretKey);
+		final CreateLVCCShareInput input = new CreateLVCCShareInput(confirmationKey.element(), ccrjReturnCodesGenerationSecretKey);
 
 		LOGGER.debug("Performing CreateLVCCShare algorithm... [contextIds: {}, nodeId: {}]", contextIds, nodeId);
 

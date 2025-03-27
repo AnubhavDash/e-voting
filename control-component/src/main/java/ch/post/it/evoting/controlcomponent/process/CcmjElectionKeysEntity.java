@@ -36,16 +36,25 @@ public class CcmjElectionKeysEntity {
 	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray ccmjElectionKeyPair;
 
+	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray ccmjSchnorrProofs;
+
 	public CcmjElectionKeysEntity() {
 		// Needed by the repository.
 	}
 
-	public CcmjElectionKeysEntity(final ImmutableByteArray ccmjElectionKeyPair, final ElectionEventEntity electionEventEntity) {
-		this.ccmjElectionKeyPair = checkNotNull(ccmjElectionKeyPair);
+	public CcmjElectionKeysEntity(final ElectionEventEntity electionEventEntity, final ImmutableByteArray ccmjElectionKeyPair,
+			final ImmutableByteArray ccmjSchnorrProofs) {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
+		this.ccmjElectionKeyPair = checkNotNull(ccmjElectionKeyPair);
+		this.ccmjSchnorrProofs = checkNotNull(ccmjSchnorrProofs);
 	}
 
 	public ImmutableByteArray getCcmjElectionKeyPair() {
 		return ccmjElectionKeyPair;
+	}
+
+	public ImmutableByteArray getCcmjSchnorrProofs() {
+		return ccmjSchnorrProofs;
 	}
 }

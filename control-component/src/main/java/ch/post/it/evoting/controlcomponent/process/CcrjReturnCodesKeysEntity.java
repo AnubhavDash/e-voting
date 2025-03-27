@@ -34,29 +34,38 @@ public class CcrjReturnCodesKeysEntity {
 	private Integer changeControlId;
 
 	@Convert(converter = ImmutableByteArrayConverter.class)
+	private ImmutableByteArray ccrjChoiceReturnCodesEncryptionKeyPair;
+
+	@Convert(converter = ImmutableByteArrayConverter.class)
 	private ImmutableByteArray ccrjReturnCodesGenerationSecretKey;
 
 	@Convert(converter = ImmutableByteArrayConverter.class)
-	private ImmutableByteArray ccrjChoiceReturnCodesEncryptionKeyPair;
+	private ImmutableByteArray ccrjSchnorrProofs;
 
 	public CcrjReturnCodesKeysEntity() {
 		// Needed by the repository.
 	}
 
 	public CcrjReturnCodesKeysEntity(
-			final ImmutableByteArray ccrjReturnCodesGenerationSecretKey,
+			final ElectionEventEntity electionEventEntity,
 			final ImmutableByteArray ccrjChoiceReturnCodesEncryptionKeyPair,
-			final ElectionEventEntity electionEventEntity) {
-		this.ccrjReturnCodesGenerationSecretKey = checkNotNull(ccrjReturnCodesGenerationSecretKey);
-		this.ccrjChoiceReturnCodesEncryptionKeyPair = checkNotNull(ccrjChoiceReturnCodesEncryptionKeyPair);
+			final ImmutableByteArray ccrjReturnCodesGenerationSecretKey,
+			final ImmutableByteArray ccrjSchnorrProofs) {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
+		this.ccrjChoiceReturnCodesEncryptionKeyPair = checkNotNull(ccrjChoiceReturnCodesEncryptionKeyPair);
+		this.ccrjReturnCodesGenerationSecretKey = checkNotNull(ccrjReturnCodesGenerationSecretKey);
+		this.ccrjSchnorrProofs = checkNotNull(ccrjSchnorrProofs);
+	}
+
+	public ImmutableByteArray getCcrjChoiceReturnCodesEncryptionKeyPair() {
+		return ccrjChoiceReturnCodesEncryptionKeyPair;
 	}
 
 	public ImmutableByteArray getCcrjReturnCodesGenerationSecretKey() {
 		return ccrjReturnCodesGenerationSecretKey;
 	}
 
-	public ImmutableByteArray getCcrjChoiceReturnCodesEncryptionKeyPair() {
-		return ccrjChoiceReturnCodesEncryptionKeyPair;
+	public ImmutableByteArray getCcrjSchnorrProofs() {
+		return ccrjSchnorrProofs;
 	}
 }

@@ -27,8 +27,6 @@ import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.process.LongVoteCastReturnCodesShareEntity;
-import ch.post.it.evoting.controlcomponent.process.LongVoteCastReturnCodesShareRepository;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareOutput;
@@ -42,26 +40,26 @@ import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @Service
-public class LongVoteCastReturnCodesShareService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesShareService.class);
+public class LVCCShareService {
+	private static final Logger LOGGER = LoggerFactory.getLogger(LVCCShareService.class);
 
 	private static final String GROUP = "group";
 
-	private final LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository;
+	private final LVCCShareRepository lvccShareRepository;
 	private final VerificationCardService verificationCardService;
 	private final ElectionEventService electionEventService;
 	private final ObjectMapper objectMapper;
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventContextService electionEventContextService;
 
-	public LongVoteCastReturnCodesShareService(
-			final LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository,
+	public LVCCShareService(
+			final LVCCShareRepository lvccShareRepository,
 			final VerificationCardService verificationCardService,
 			final ElectionEventService electionEventService,
 			final ObjectMapper objectMapper,
 			final BallotBoxService ballotBoxService,
 			final ElectionEventContextService electionEventContextService) {
-		this.longVoteCastReturnCodesShareRepository = longVoteCastReturnCodesShareRepository;
+		this.lvccShareRepository = lvccShareRepository;
 		this.verificationCardService = verificationCardService;
 		this.electionEventService = electionEventService;
 		this.objectMapper = objectMapper;
@@ -70,7 +68,7 @@ public class LongVoteCastReturnCodesShareService {
 	}
 
 	@Transactional // Required otherwise foreign entity is detached during the save operation.
-	public void saveLVCCShare(final ConfirmationKey confirmationKey, final CreateLVCCShareOutput createLVCCShareOutput) {
+	public void save(final ConfirmationKey confirmationKey, final CreateLVCCShareOutput createLVCCShareOutput) {
 		checkNotNull(confirmationKey);
 		checkNotNull(createLVCCShareOutput);
 
@@ -87,15 +85,16 @@ public class LongVoteCastReturnCodesShareService {
 
 		final BigInteger confirmationKeySerialised = confirmationKey.element().getValue();
 
-		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
-				longVoteCastReturnCodeShareSerialised, confirmationKeySerialised.toString(), createLVCCShareOutput.confirmationAttemptId());
+		final LVCCShareEntity lvccShareEntity = new LVCCShareEntity(verificationCardEntity,
+				longVoteCastReturnCodeShareSerialised, createLVCCShareOutput.hashedLongVoteCastReturnCodeShare(),
+				confirmationKeySerialised.toString(), createLVCCShareOutput.confirmationAttemptId());
 
-		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);
+		lvccShareRepository.save(lvccShareEntity);
 		LOGGER.info("Saved the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
 	}
 
 	/**
-	 * Loads the long Vote Cast Return Code Share corresponding to the given confirmation key.
+	 * Gets the long Vote Cast Return Code Share corresponding to the given confirmation key.
 	 * <p>
 	 * Handles the scenario where a control component may store multiple entries for the same verification card id and confirmation key, but with
 	 * different confirmation attempts. By design, the same confirmation key always results in the same long Vote Cast Return Code Share for a
@@ -109,41 +108,49 @@ public class LongVoteCastReturnCodesShareService {
 	 * @throws IllegalArgumentException if {@code nodeId} is not part of {@link ControlComponentNode#ids()}.
 	 * @throws IllegalStateException    if no long Vote Cast Return Code Share is found for the given confirmation key.
 	 */
-	public LongVoteCastReturnCodeShare load(final ConfirmationKey confirmationKey, final int nodeId) {
+	public LongVoteCastReturnCodeShare getLongVoteCastReturnCodeShare(final ConfirmationKey confirmationKey, final int nodeId) {
 		checkNotNull(confirmationKey);
 		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final ContextIds contextIds = confirmationKey.contextIds();
-		final String electionEventId = confirmationKey.contextIds().electionEventId();
-		final String verificationCardSetId = confirmationKey.contextIds().verificationCardSetId();
-		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
 
-		final ImmutableList<LongVoteCastReturnCodesShareEntity> longVoteCastReturnCodesShares = ImmutableList.from(
-				longVoteCastReturnCodesShareRepository.findAllByVerificationCardIdAndConfirmationKey(verificationCardId,
-						confirmationKey.element().getValue().toString()));
-
-		if (longVoteCastReturnCodesShares.isEmpty()) {
-			throw new IllegalStateException(
-					String.format("Long Vote Cast Return Codes Share not found. [verificationCardId: %s]", verificationCardId));
-		}
-
-		allEqual(longVoteCastReturnCodesShares.stream(), LongVoteCastReturnCodesShareEntity::getLongVoteCastReturnCodeShare);
-
-		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = longVoteCastReturnCodesShares.get(0);
+		final LVCCShareEntity lvccShareEntity = load(confirmationKey);
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		final GqElement longVoteCastReturnCodeShare = deserializeLongVoteCastReturnCodeShare(
-				longVoteCastReturnCodesShareEntity.getLongVoteCastReturnCodeShare(), contextIds, encryptionGroup);
+				lvccShareEntity.getLongVoteCastReturnCodeShare(), contextIds, encryptionGroup);
 
 		return new LongVoteCastReturnCodeShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare);
+	}
+
+	/**
+	 * Loads the long Vote Cast Return Code Share corresponding to the given confirmation key.
+	 *
+	 * @param confirmationKey the confirmation key for which to get the long Vote Cast Return Code Share. Must be non-null.
+	 * @param nodeId          the corresponding node id. Must be a known node id.
+	 * @return the hashed long Vote Cast Return Code share.
+	 * @throws NullPointerException     if {@code confirmationKey} is null.
+	 * @throws IllegalArgumentException if {@code nodeId} is not part of {@link ControlComponentNode#ids()}.
+	 * @throws IllegalStateException    if no hashed long Vote Cast Return Code Share is found for the given confirmation key.
+	 */
+	public String getHashedLongVoteCastReturnCodeShare(final ConfirmationKey confirmationKey, final int nodeId) {
+		checkNotNull(confirmationKey);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+
+		final LVCCShareEntity lvccShareEntity = load(confirmationKey);
+
+		return lvccShareEntity.getHashedLongVoteCastReturnCodeShare();
 	}
 
 	public boolean exists(final String verificationCardId, final ConfirmationKey confirmationKey) {
 		validateUUID(verificationCardId);
 		checkNotNull(confirmationKey);
 
-		return longVoteCastReturnCodesShareRepository.existsByVerificationCardIdAndConfirmationKey(verificationCardId,
+		return lvccShareRepository.existsByVerificationCardIdAndConfirmationKey(verificationCardId,
 				confirmationKey.element().getValue().toString());
 	}
 
@@ -172,6 +179,36 @@ public class LongVoteCastReturnCodesShareService {
 		checkState(!ballotBoxEntity.isMixed(),
 				"Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
 				electionEventId, ballotBoxEntity.getBallotBoxId(), verificationCardId);
+	}
+
+	/**
+	 * Gets the long Vote Cast Return Code Share entity corresponding to the given confirmation key.
+	 * <p>
+	 * Handles the scenario where a control component may store multiple entries for the same verification card id and confirmation key, but with
+	 * different confirmation attempts. By design, the same confirmation key always results in the same long Vote Cast Return Code Share for a
+	 * specific verification card id (the method sanity checks this condition). If there are multiple entries, the first element of the list is
+	 * returned.
+	 *
+	 * @param confirmationKey the confirmation key for which to get the long Vote Cast Return Code Share entity. Must be non-null.
+	 * @return the long Vote Cast Return Code share entity.
+	 * @throws NullPointerException  if {@code confirmationKey} is null.
+	 * @throws IllegalStateException if no long Vote Cast Return Code Share entity is found for the given confirmation key.
+	 */
+	private LVCCShareEntity load(final ConfirmationKey confirmationKey) {
+		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
+
+		final ImmutableList<LVCCShareEntity> longVoteCastReturnCodesShares = ImmutableList.from(
+				lvccShareRepository.findAllByVerificationCardIdAndConfirmationKey(verificationCardId,
+						confirmationKey.element().getValue().toString()));
+
+		if (longVoteCastReturnCodesShares.isEmpty()) {
+			throw new IllegalStateException(
+					String.format("Long Vote Cast Return Codes Share not found. [verificationCardId: %s]", verificationCardId));
+		}
+
+		allEqual(longVoteCastReturnCodesShares.stream(), LVCCShareEntity::getLongVoteCastReturnCodeShare);
+
+		return longVoteCastReturnCodesShares.get(0);
 	}
 
 	private GqElement deserializeLongVoteCastReturnCodeShare(final ImmutableByteArray longVoteCastReturnCodeShareBytes, final ContextIds contextIds,

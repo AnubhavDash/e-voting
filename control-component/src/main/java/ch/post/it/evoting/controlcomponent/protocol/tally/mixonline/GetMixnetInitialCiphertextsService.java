@@ -101,9 +101,9 @@ public class GetMixnetInitialCiphertextsService {
 
 		final boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
 
-		// Test ballot boxes can produce mixnet initial ciphertexts at any time. Real ballot boxes can produce mixnet initial ciphertexts only after the election event period ended.
+		// Test ballot boxes can produce mix net initial ciphertexts at any time. Real ballot boxes can produce mix net initial ciphertexts only after the election event period ended.
 		checkState(ballotBoxEntity.isTestBallotBox() || afterEndTime,
-				"Cannot produce mixnet initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+				"Cannot produce mix net initial ciphertexts for the ballot box. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
 				ballotBoxEntity.isTestBallotBox(), electionEndTime, electionEventId, ballotBoxEntity.getBallotBoxId());
 	}
 }

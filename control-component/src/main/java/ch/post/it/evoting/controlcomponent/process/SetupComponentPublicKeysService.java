@@ -161,7 +161,7 @@ public class SetupComponentPublicKeysService {
 		return choiceReturnCodesEncryptionPublicKey;
 	}
 
-	public SetupComponentPublicKeysEntity getSetupComponentPublicKeysEntity(final String electionEventId) {
+	SetupComponentPublicKeysEntity getSetupComponentPublicKeysEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final Optional<SetupComponentPublicKeysEntity> setupComponentPublicKeysEntity = setupComponentPublicKeysRepository.findById(electionEventId);
