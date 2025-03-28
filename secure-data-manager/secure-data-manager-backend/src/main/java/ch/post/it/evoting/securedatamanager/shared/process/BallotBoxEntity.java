@@ -27,23 +27,17 @@ public class BallotBoxEntity {
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ELECTION_EVENT_ID")
 	private ElectionEventEntity electionEventEntity;
 
-	@Column(name = "DEFAULT_TITLE")
-	private String defaultTitle;
+	@Column(name = "DESCRIPTION")
+	private String description;
 
-	@Column(name = "DEFAULT_DESCRIPTION")
-	private String defaultDescription;
+	@Column(name = "START_TIME")
+	private LocalDateTime startTime;
 
-	@Column(name = "ALIAS")
-	private String alias;
-
-	@Column(name = "DATE_FROM")
-	private LocalDateTime dateFrom;
-
-	@Column(name = "DATE_TO")
-	private LocalDateTime dateTo;
+	@Column(name = "FINISH_TIME")
+	private LocalDateTime finishTime;
 
 	@Column(name = "GRACE_PERIOD")
-	private Integer gracePeriod;
+	private int gracePeriod;
 
 	@Column(name = "TEST")
 	private boolean test;
@@ -54,16 +48,13 @@ public class BallotBoxEntity {
 	public BallotBoxEntity() {
 	}
 
-	public BallotBoxEntity(final String ballotBoxId, final ElectionEventEntity electionEventEntity, final String defaultTitle,
-			final String defaultDescription, final String alias, final LocalDateTime dateFrom, final LocalDateTime dateTo, final Integer gracePeriod,
+	public BallotBoxEntity(final String ballotBoxId, final ElectionEventEntity electionEventEntity, final String description, final LocalDateTime startTime, final LocalDateTime finishTime, final int gracePeriod,
 			final boolean test) {
 		this.ballotBoxId = ballotBoxId;
 		this.electionEventEntity = electionEventEntity;
-		this.defaultTitle = defaultTitle;
-		this.defaultDescription = defaultDescription;
-		this.alias = alias;
-		this.dateFrom = dateFrom;
-		this.dateTo = dateTo;
+		this.description = description;
+		this.startTime = startTime;
+		this.finishTime = finishTime;
 		this.gracePeriod = GracePeriodValidation.validate(gracePeriod);
 		this.test = test;
 	}
@@ -76,29 +67,22 @@ public class BallotBoxEntity {
 		return electionEventEntity;
 	}
 
-	public String getDefaultTitle() {
-		return defaultTitle;
+	public String getDescription() {
+		return description;
 	}
 
-	public String getDefaultDescription() {
-		return defaultDescription;
+	public LocalDateTime getStartTime() {
+		return startTime;
 	}
 
-	public String getAlias() {
-		return alias;
-	}
-
-	public LocalDateTime getDateFrom() {
-		return dateFrom;
-	}
-
-	public LocalDateTime getDateTo() {
-		return dateTo;
+	public LocalDateTime getFinishTime() {
+		return finishTime;
 	}
 
 	public int getGracePeriod() {
 		return gracePeriod;
 	}
+
 
 	public boolean isTest() {
 		return test;

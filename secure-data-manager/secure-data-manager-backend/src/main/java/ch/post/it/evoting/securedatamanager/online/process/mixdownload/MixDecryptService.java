@@ -56,7 +56,7 @@ public class MixDecryptService {
 		validateUUID(ballotBoxId);
 
 		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
-		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
+		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getFinishTime(ballotBoxId);
 
 		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
 		final boolean beforeGracePeriod = LocalDateTimeUtils.now().isBefore(ballotBoxFinishDate.plusSeconds(gracePeriod));

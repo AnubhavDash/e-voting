@@ -18,8 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
-import ch.post.it.evoting.evotinglibraries.domain.election.Identifier;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -113,9 +111,9 @@ public class BallotBoxService {
 	 * @throws NullPointerException      if {@code ballotBoxId} is null.
 	 * @throws FailedValidationException if {@code ballotBoxId} is not a valid UUID.
 	 */
-	public LocalDateTime getDateTo(final String ballotBoxId) {
+	public LocalDateTime getFinishTime(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
-		return getBallotBox(ballotBoxId).dateTo();
+		return getBallotBox(ballotBoxId).finishTime();
 	}
 
 	/**
@@ -186,17 +184,12 @@ public class BallotBoxService {
 	private BallotBox getBallotBox(final BallotBoxEntity ballotBoxEntity, final BallotBoxStateEntity ballotBoxStateEntity) {
 		return new BallotBox.BallotBoxBuilder()
 				.setId(ballotBoxEntity.getBallotBoxId())
-				.setDefaultTitle(ballotBoxEntity.getDefaultTitle())
-				.setDefaultDescription(ballotBoxEntity.getDefaultDescription())
-				.setAlias(ballotBoxEntity.getAlias())
-				.setDateFrom(ballotBoxEntity.getDateFrom())
-				.setDateTo(ballotBoxEntity.getDateTo())
+				.setDescription(ballotBoxEntity.getDescription())
+				.setStartTime(ballotBoxEntity.getStartTime())
+				.setFinishTime(ballotBoxEntity.getFinishTime())
 				.setTest(ballotBoxEntity.isTest())
 				.setGracePeriod(ballotBoxEntity.getGracePeriod())
 				.setStatus(ballotBoxStateEntity.getStatus())
-				.setElectionEvent(new Identifier(ballotBoxEntity.getElectionEventEntity().getElectionEventId()))
-				.setElectoralBoard(
-						new Identifier(ballotBoxEntity.getElectionEventEntity().getElectionEventId())) // Fake electoral board id
 				.build();
 	}
 

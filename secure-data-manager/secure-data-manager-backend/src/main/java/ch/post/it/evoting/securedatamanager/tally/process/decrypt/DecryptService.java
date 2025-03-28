@@ -22,8 +22,8 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
-import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionCode;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowExceptionHandler;

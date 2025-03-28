@@ -135,7 +135,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 		final Configuration configuration = evotingConfigService.load();
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final String ballotBoxDefaultTitle = verificationCardSetEntity.getBallotBoxEntity().getDefaultTitle();
+		final String ballotBoxDescription = verificationCardSetEntity.getBallotBoxEntity().getDescription();
 		final ImmutableList<VoterType> voters = getVotersFromConfigurationAnonymized(verificationCardSetEntity, configuration);
 		final ImmutableList<String> extendedAuthenticationFactors = voters.stream().parallel()
 				.map(VoterType::getExtendedAuthenticationKeys)
@@ -168,7 +168,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 		persistVoterInitialCodesPayload(precomputeContext, genVerDatOutputs, verificationCardIds, startVotingKeys, voters,
 				extendedAuthenticationFactors);
 		persistSetupComponentTallyDataPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs,
-				ballotBoxDefaultTitle);
+				ballotBoxDescription);
 		persistVoterAuthenticationData(precomputeContext, electionEventContextPayload, verificationCardIds, startVotingKeys,
 				extendedAuthenticationFactors, configuration);
 
@@ -303,7 +303,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 
 	private void persistSetupComponentTallyDataPayload(final PrecomputeContext precomputeContext, final GqGroup encryptionGroup,
 			final ImmutableList<String> verificationCardIds, final ImmutableList<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs,
-			final String ballotBoxDefaultTitle) {
+			final String ballotBoxDescription) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 
@@ -313,7 +313,7 @@ public class VerificationCardSetPreComputationPersistenceService {
 				.collect(GroupVector.toGroupVector());
 
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(encryptionGroup, electionEventId,
-				verificationCardSetId, verificationCardIds, ballotBoxDefaultTitle, verificationCardPublicKeys);
+				verificationCardSetId, verificationCardIds, ballotBoxDescription, verificationCardPublicKeys);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
 		setupComponentTallyDataPayload.setSignature(getPayloadSignature(setupComponentTallyDataPayload, additionalContextData));

@@ -63,7 +63,7 @@ class MixDecryptServiceTest extends TestGroupSetup {
 		@SuppressWarnings("unchecked")
 		@DisplayName("startOnlineMixing response is unsuccessful")
 		void startOnlineMixingTest_response_unsuccessful() {
-			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTimeUtils.now().minusDays(1));
+			when(ballotBoxService.getFinishTime(ballotBoxId)).thenReturn(LocalDateTimeUtils.now().minusDays(1));
 
 			final WebClient webClient = mock(WebClient.class);
 			final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
@@ -87,7 +87,7 @@ class MixDecryptServiceTest extends TestGroupSetup {
 		@DisplayName("happyPath")
 		@SuppressWarnings("unchecked")
 		void startOnlineMixingTest_happyPath() {
-			when(ballotBoxService.getDateTo(ballotBoxId)).thenReturn(LocalDateTimeUtils.now().minusDays(1));
+			when(ballotBoxService.getFinishTime(ballotBoxId)).thenReturn(LocalDateTimeUtils.now().minusDays(1));
 
 			final WebClient webClient = mock(WebClient.class);
 			final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);

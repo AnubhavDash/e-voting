@@ -16,11 +16,11 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
 import ch.post.it.evoting.securedatamanager.tally.process.TallyComponentVotesService;
@@ -87,12 +87,12 @@ public class TallyComponentFilesService {
 				.map(ballotBox -> {
 					final String ballotBoxId = ballotBox.id();
 
-					// Ballot box default title corresponds to the authorization name.
-					final String ballotBoxDefaultTitle = ballotBox.defaultTitle();
+					// Ballot box description corresponds to the authorization name.
+					final String ballotBoxDescription = ballotBox.description();
 
 					final String authorizationName = allAuthorizations.stream().parallel()
 							.map(AuthorizationType::getAuthorizationName)
-							.filter(name -> name.equals(ballotBoxDefaultTitle))
+							.filter(name -> name.equals(ballotBoxDescription))
 							.collect(MoreCollectors.onlyElement());
 
 					return new TallyComponentVotesTuple(authorizationName, tallyComponentVotesService.load(electionEventId, ballotBoxId));

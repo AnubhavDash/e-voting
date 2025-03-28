@@ -265,7 +265,7 @@ public class WorkflowService {
 				.findFirst()
 				.map(ballotBox -> {
 					final boolean isTestBallotBox = ballotBox.test();
-					final LocalDateTime ballotBoxFinishDate = ballotBox.dateTo();
+					final LocalDateTime ballotBoxFinishDate = ballotBox.finishTime();
 					final int gracePeriod = ballotBox.gracePeriod();
 					final boolean afterGracePeriod = LocalDateTimeUtils.now().isAfter(ballotBoxFinishDate.plusSeconds(gracePeriod));
 

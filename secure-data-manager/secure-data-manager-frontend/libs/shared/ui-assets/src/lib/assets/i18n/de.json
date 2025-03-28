@@ -11,7 +11,9 @@
 		"confirm": "Bestätigen",
 		"save": "Speichern",
 		"delete": "Löschen",
-		"close": "Schliessen"
+		"close": "Schliessen",
+		"hide": "Verbergen",
+		"show": "Anzeigen"
 	},
 	"error": {
 		"generic": "Etwas ist schiefgelaufen. Kontaktieren Sie den Support.",
@@ -507,7 +509,16 @@
 				"TIME_OUT": "Zeitüberschreitung",
 				"CONNECTION_ERROR": "Verbindungsfehler"
 			}
-		}
+		},
+		"results": "Ergebnisse"
+	},
+	"results" : {
+		"partyVotes": "Parteistimmen",
+		"candidateVotes": "Kandidatenstimmen",
+		"additionalVotes": "Zusatzstimmen",
+		"candidateName": "Gesamtname",
+		"confirmedVotes": "Bestätigte Stimmen",
+		"eligibleVoters": "Stimmberechtigte"
 	},
 	"selectSettings": {
 		"title": "Urnengang auswählen",

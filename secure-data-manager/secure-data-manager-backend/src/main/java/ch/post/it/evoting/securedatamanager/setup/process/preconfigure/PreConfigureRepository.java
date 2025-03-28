@@ -115,8 +115,8 @@ public class PreConfigureRepository {
 	public ImmutableMap<String, BallotBoxEntity> getAuthorizationTypeBallotBoxMap(final Configuration configuration) {
 		return configuration.getAuthorizations().getAuthorization().stream()
 				.collect(toImmutableMap(
-						AuthorizationType::getAuthorizationIdentification,
-						authorizationType -> ballotBoxRepository.findByAlias(authorizationType.getAuthorizationIdentification()))
+						AuthorizationType::getAuthorizationName,
+						authorizationType -> ballotBoxRepository.findByDescription(authorizationType.getAuthorizationName()))
 				);
 	}
 }

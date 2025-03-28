@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public interface BallotBoxRepository extends CrudRepository<BallotBoxEntity, String> {
 
-	BallotBoxEntity findByAlias(String alias);
+	BallotBoxEntity findByDescription(String description);
 
 	@Query("SELECT b FROM BallotBoxEntity b WHERE b.electionEventEntity.electionEventId = :electionEventId")
 	List<BallotBoxEntity> findByElectionEventId(@Param("electionEventId") String electionEventId);

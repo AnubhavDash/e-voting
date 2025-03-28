@@ -11,7 +11,9 @@
 		"confirm": "Conferma",
 		"save": "Salvare",
 		"delete": "Eliminare",
-		"close": "Chiudi"
+		"close": "Chiudi",
+		"hide": "Nascondi",
+		"show": "Mostra"
 	},
 	"error": {
 		"generic": "Qualcosa è andato storto. Contattare il supporto.",
@@ -506,7 +508,16 @@
 				"TIME_OUT": "Timeout",
 				"CONNECTION_ERROR": "Errore di connessione"
 			}
-		}
+		},
+		"results": "Risultati"
+	},
+	"results" : {
+		"partyVotes": "Suffragi di partito",
+		"candidateVotes": "Suffragi personali",
+		"additionalVotes": "Suffragi di complemento",
+		"candidateName": "Nome",
+		"confirmedVotes": "Voti confermati",
+		"eligibleVoters": "Elettori aventi diritto"
 	},
 	"selectSettings": {
 		"title": "Seleziona evento elettorale",

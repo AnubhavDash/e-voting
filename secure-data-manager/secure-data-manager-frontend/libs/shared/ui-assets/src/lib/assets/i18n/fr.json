@@ -11,7 +11,9 @@
 		"confirm": "Confirmer",
 		"save": "Enregistrer",
 		"delete": "Supprimer",
-		"close": "Fermer"
+		"close": "Fermer",
+		"hide": "Masquer",
+		"show": "Afficher"
 	},
 	"error": {
 		"generic": "Quelque chose s'est mal passé. Contactez le support.",
@@ -486,7 +488,8 @@
 		"grace": "Période de grâce",
 		"id": "Identifiant de l'urne",
 		"status": "Statut",
-		"selectAll": "Sélectionner toutes les urnes disponibles."
+		"selectAll": "Sélectionner toutes les urnes disponibles.",
+		"results": "Résultats"
 	},
 	"ballotBoxListItem": {
 		"select": "Sélectionnez les urnes : {{name}}.",
@@ -507,7 +510,16 @@
 				"TIME_OUT": "Temps écoulé",
 				"CONNECTION_ERROR": "Erreur de connexion"
 			}
-		}
+		},
+		"results": "Résultats"
+	},
+	"results" : {
+		"partyVotes": "Suffrages de parti",
+		"candidateVotes": "Suffrages nominatifs",
+		"additionalVotes": "Suffrages complémentaires",
+		"candidateName": "Nom",
+		"confirmedVotes": "Votes confirmés",
+		"eligibleVoters": "Électeurs éligibles"
 	},
 	"selectSettings": {
 		"title": "Sélectionner un scrutin",

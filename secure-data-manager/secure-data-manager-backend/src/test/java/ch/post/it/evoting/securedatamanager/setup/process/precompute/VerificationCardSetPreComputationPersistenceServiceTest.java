@@ -220,7 +220,7 @@ class VerificationCardSetPreComputationPersistenceServiceTest {
 							random.genRandomString(ID_LENGTH, base16Alphabet),
 							random.genRandomString(ID_LENGTH, base16Alphabet)));
 
-			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(BALLOT_BOX_ID, null, "Ballot Box Title", "Ballot Box Description", "", null, null, 1, false);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(BALLOT_BOX_ID, null, "Ballot Box Description", null, null, 1, false);
 			when(verificationCardSetService.getVerificationCardSet(verificationCardSetId)).thenReturn(
 					new VerificationCardSetEntity(verificationCardSetId, null, ballotBoxEntity, "", "", "vcs_" + AUTHORIZATION_ID, 1, null));
 

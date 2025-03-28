@@ -76,7 +76,6 @@ public class ElectionFactory {
 			final String ballotBoxId) {
 
 		return new BallotBoxEntity(ballotBoxId, electionEventEntity, authorizationType.getAuthorizationName(),
-				authorizationType.getAuthorizationIdentification(), authorizationType.getAuthorizationIdentification(),
 				LocalDateTimeUtils.fromXMLGregorianCalendar(authorizationType.getAuthorizationFromDate()),
 				LocalDateTimeUtils.fromXMLGregorianCalendar(authorizationType.getAuthorizationToDate()),
 				authorizationType.getAuthorizationGracePeriod(), authorizationType.isAuthorizationTest());
@@ -86,7 +85,7 @@ public class ElectionFactory {
 			final ElectionEventEntity electionEventEntity, final ImmutableMap<String, BallotBoxEntity> authorizationTypeBallotBoxMap) {
 		return configuration.getAuthorizations().getAuthorization().stream()
 				.map(authorizationType -> {
-					final BallotBoxEntity ballotBoxEntity = authorizationTypeBallotBoxMap.get(authorizationType.getAuthorizationIdentification());
+					final BallotBoxEntity ballotBoxEntity = authorizationTypeBallotBoxMap.get(authorizationType.getAuthorizationName());
 					final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 					return createVerificationCardSet(configuration, electionEventEntity, ballotBoxEntity, authorizationType, verificationCardSetId);
 				})

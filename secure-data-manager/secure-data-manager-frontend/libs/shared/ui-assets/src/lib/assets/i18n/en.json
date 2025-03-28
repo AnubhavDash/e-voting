@@ -11,7 +11,9 @@
 		"confirm": "Confirm",
 		"save": "Save",
 		"delete": "Delete",
-		"close": "Close"
+		"close": "Close",
+		"hide": "Hide",
+		"show": "Show"
 	},
 	"error": {
 		"generic": "Something went wrong. Please contact support.",
@@ -507,7 +509,16 @@
 				"TIME_OUT": "Timed out",
 				"CONNECTION_ERROR": "Connection error"
 			}
-		}
+		},
+		"results": "Results"
+	},
+	"results" : {
+		"partyVotes": "Party votes",
+		"candidateVotes": "Candidate votes",
+		"additionalVotes": "Additional votes",
+		"candidateName": "Name",
+		"confirmedVotes": "Confirmed votes",
+		"eligibleVoters": "Eligible voters"
 	},
 	"selectSettings": {
 		"title": "Select election event",
