@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -33,7 +33,7 @@ class ExtractedVerificationCardTest extends TestGroupSetup {
 	private static final int NUM_ELEMENTS = 10;
 
 	private final Random random = RandomFactory.createRandom();
-	private final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> exponentiatedGammas;
 	private GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> exponentiationProofs;
@@ -51,8 +51,10 @@ class ExtractedVerificationCardTest extends TestGroupSetup {
 				.map(i -> genRandomExponentiationProofVector())
 				.collect(toGroupVector());
 		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
+		exponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(1);
+		encryptedPartialChoiceReturnCode = elGamalGenerator.genRandomCiphertext(NUM_ELEMENTS);
 		hashedLongVoteCastReturnCodeShares = ControlComponentNode.ids().stream()
-				.map(j -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base16Alphabet))
+				.map(j -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 				.collect(ImmutableList.toImmutableList());
 	}
 
@@ -61,7 +63,7 @@ class ExtractedVerificationCardTest extends TestGroupSetup {
 	void invalidVerificationCardId() {
 		assertThrows(FailedValidationException.class,
 				() -> new ExtractedVerificationCard("invalidId", exponentiatedGammas, exponentiationProofs, encryptedVote, exponentiatedEncryptedVote,
-						encryptedPartialChoiceReturnCode, null));
+						encryptedPartialChoiceReturnCode, hashedLongVoteCastReturnCodeShares));
 	}
 
 	private GroupVector<ExponentiationProof, ZqGroup> genRandomExponentiationProofVector() {
