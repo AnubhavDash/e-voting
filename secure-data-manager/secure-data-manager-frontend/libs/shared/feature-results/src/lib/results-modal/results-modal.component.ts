@@ -1,13 +1,12 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
+import {Observable} from "rxjs";
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {ResultsService} from "../results.service";
-import {BallotBoxResults} from "@sdm/shared-util-types";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {isElectionTexts, isVoteTexts} from "@sdm/shared-util-helpers";
-import {Observable} from "rxjs";
+import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
+import {BallotBoxResults, isElectionTexts, isVoteTexts} from "e-voting-libraries-ui-kit";
 
 @Component({
 	selector: 'sdm-results-modal',
