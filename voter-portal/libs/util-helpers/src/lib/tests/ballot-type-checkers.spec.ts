@@ -1,25 +1,18 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {isStandardBallot, isVariantBallot} from '@vp/util-helpers';
+import {isVariantBallot} from '@vp/util-helpers';
 import {StandardBallot, VariantBallot} from 'electoral-model';
 
 const standardBallot = {
 	ballotIdentification: 'test-standard-ballot-id',
-	ballotQuestion: []
+	questionIdentification: 'test-standard-ballot-question-id',
 } as unknown as StandardBallot;
 
 const variantBallot = {
 	ballotIdentification: 'test-variant-ballot-id',
 	standardQuestions: []
 } as unknown as VariantBallot;
-
-describe('isStandardBallot', () => {
-	it('should identify standard ballots correctly', () => {
-		expect(isStandardBallot(standardBallot)).toBe(true);
-		expect(isStandardBallot(variantBallot)).toBe(false);
-	});
-});
 
 describe('isVariantBallot', () => {
 	it('should identify variant ballots correctly', () => {

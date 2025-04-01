@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ChooseElectionListComponent} from './choose-election-list.component';
@@ -12,7 +12,7 @@ import {ChooseElectionComponent} from '../choose-election/choose-election.compon
 import {ChooseFormService} from '../choose-form.service';
 import {MockElectionInformation, mockTranslateText, RandomItem,} from '@vp/util-testing';
 import {TranslatePipe} from '@ngx-translate/core';
-import {ListContainerComponent, ListTitleComponent} from '@vp/feature-list';
+import {AnswerComponent} from "@vp/ui-components";
 
 const MockChooseFormService = {
 	createChosenListFormGroup: jest.fn().mockReturnValue(
@@ -31,8 +31,7 @@ describe('ChooseElectionListComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				ChooseElectionListComponent,
-				MockComponent(ListContainerComponent),
-				MockComponent(ListTitleComponent),
+				MockComponent(AnswerComponent),
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(TranslatePipe, (value) => value),
 			],

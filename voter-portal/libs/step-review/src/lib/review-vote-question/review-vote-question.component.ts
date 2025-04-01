@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, inject, Input} from '@angular/core';
 import {AnswerBase, QuestionBase} from 'electoral-model';
@@ -22,7 +22,7 @@ export class ReviewVoteQuestionComponent<
 
 	chosenAnswer?: TAnswer;
 
-	protected readonly isEmptyAnswer = isEmptyAnswer;
+	isEmptyAnswer?: boolean;
 
 	private readonly store = inject(Store);
 
@@ -35,8 +35,11 @@ export class ReviewVoteQuestionComponent<
 					questionIdentification: this.question.questionIdentification,
 				}),
 			)()?.answerIdentification ?? '';
+
 		this.chosenAnswer = this.question.answers.find(
 			(answer) => answer.answerIdentification === chosenAnswerIdentification,
 		);
+
+		if (this.chosenAnswer) this.isEmptyAnswer = isEmptyAnswer(this.chosenAnswer);
 	}
 }

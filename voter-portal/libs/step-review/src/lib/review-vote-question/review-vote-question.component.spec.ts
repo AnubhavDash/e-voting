@@ -1,15 +1,15 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReviewVoteQuestionComponent} from './review-vote-question.component';
 import {QuestionBase, StandardAnswer, TieBreakAnswer} from 'electoral-model';
 import {ControlContainer, FormArray, FormBuilder, ReactiveFormsModule,} from '@angular/forms';
-import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
-import {UiPipesModule} from '@vp/ui-pipes';
-import {QuestionContainerComponent, QuestionTitleComponent,} from '@vp/feature-question';
+import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
+import {MarkdownPipe, UiPipesModule} from '@vp/ui-pipes';
 import {Store} from '@ngrx/store';
 import {Signal, signal} from '@angular/core';
+import {AnswerComponent} from "@vp/ui-components";
 
 describe('ReviewVoteQuestionComponent', () => {
 	type TestAnswerType = StandardAnswer | TieBreakAnswer;
@@ -24,8 +24,8 @@ describe('ReviewVoteQuestionComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				ReviewVoteQuestionComponent,
-				MockComponent(QuestionContainerComponent),
-				MockComponent(QuestionTitleComponent),
+				MockComponent(AnswerComponent),
+				MockPipe(MarkdownPipe),
 			],
 			imports: [MockModule(ReactiveFormsModule), MockModule(UiPipesModule)],
 			providers: [

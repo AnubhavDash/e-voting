@@ -31,23 +31,16 @@
 			| concat: electionsTexts()
 			| sortBy: 'votePosition/electionGroupPosition';
 			track $index) {
-			<div class="ballot-group my-5">
+			<div class="ballot-group my-3">
 				@if (isVoteTexts(texts) && texts; as voteTexts) {
-					<section
-							formArrayName="voteAnswers"
-					>
-						<vp-choose-vote
-								[voteTexts]="voteTexts"
-								[formSubmitted]="chooseForm.submitted"
-						/>
-					</section>
+					<vp-choose-vote formArrayName="voteAnswers" [voteTexts]="voteTexts"/>
 				}
 
 				@if (isElectionTexts(texts) && texts; as electionTexts) {
 					<section
 							formArrayName="electionAnswers"
 					>
-						<vp-choose-election-group [electionTexts]="electionTexts"/>
+						<vp-choose-election-group [electionTexts]="electionTexts" class="d-flex flex-column gap-3"/>
 					</section>
 				}
 			</div>
