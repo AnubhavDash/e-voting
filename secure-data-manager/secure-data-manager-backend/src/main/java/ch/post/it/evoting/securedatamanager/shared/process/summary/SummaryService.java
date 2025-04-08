@@ -149,7 +149,7 @@ public class SummaryService {
 				.withElectionGroups(electionGroupList)
 				.withVotes(voteList)
 				.withAuthorizations(authorizationsList)
-				.withConfigurationSignature(new String(configuration.getSignature(), StandardCharsets.UTF_8));
+				.withConfigurationSignature(new String(configuration.getSignature().getSignatureValue().getValue(), StandardCharsets.UTF_8));
 
 		if (workflowService.isStepComplete(PRE_CONFIGURE)) {
 			final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(

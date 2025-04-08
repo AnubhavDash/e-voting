@@ -37,10 +37,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0222Factory;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
+import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.process.EvotingConfigService;
@@ -62,6 +64,7 @@ class TallyComponentFilesServiceTest {
 	private static final SignatureKeystore<Alias> signatureKeystoreMock = mock(SignatureKeystore.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 
+	private static KeystoreRepository keystoreRepository;
 	private static Path testFolderPath;
 	private static EvotingConfigService evotingConfigService;
 	private static TallyComponentEch0222Service tallyComponentEch0222Service;
@@ -82,18 +85,23 @@ class TallyComponentFilesServiceTest {
 		when(pathResolverMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(tempDir);
 
 		final ImmutableList<String> ballotBoxIds = ImmutableList.of(
-				"045080AF50A328FAF010AE2C7BD08F02",
-				"B7E6A5D66D85CD7877DC7128C1AD0302",
-				"8F65FE8AFC20D39D499DC28ADCAF1D6C",
-				"3994EC8660A19856E544161C10A3BA81");
+				"F0137CD4C57A206EA0A175B37DF28B3C",
+				"618D3E70747E2FFDB67EC7AA8468F44F",
+				"51002979E44352ACA2B64229581215F0",
+				"BF4A4C46B0E4AC5840A43320639CD2C1");
 
 		ballotBoxIds.forEach(
 				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox)).thenReturn(
 						testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBox)));
 
+		final XMLSignatureService xmlSignatureService = new XMLSignatureService();
+		final Path keyStorePasswordPath = testFolderPath.resolve("local_direct_trust_pw_sdm_tally.txt");
+		final Path keyStorePath = testFolderPath.resolve("local_direct_trust_keystore_sdm_tally.p12");
+		keystoreRepository = new KeystoreRepository(keyStorePath, keyStorePasswordPath, Alias.SDM_TALLY, "direct_trust_keystore_sdm_", "direct_trust_pw_sdm_");
+
 		when(electionEventServiceMock.findElectionEventId()).thenReturn(ELECTION_EVENT_ID);
 		evotingConfigService = new EvotingConfigService(electionEventServiceMock,
-				new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, signatureKeystoreMock));
+				new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository, xmlSignatureService));
 
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
 				evotingConfigService,
@@ -144,5 +152,4 @@ class TallyComponentFilesServiceTest {
 		return ImmutableList.from(Arrays.asList(ballotBoxes));
 
 	}
-
 }
