@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, ContentChild, Input, TemplateRef} from '@angular/core';
-import {ElectionInformation, EmptyPosition} from 'electoral-model';
+import {ElectionInformation, EmptyPosition} from 'e-voting-libraries-ui-kit';
 
 @Component({
 	selector: 'vp-accordion-election',

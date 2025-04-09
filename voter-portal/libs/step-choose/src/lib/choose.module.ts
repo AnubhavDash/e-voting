@@ -3,7 +3,6 @@
  */
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {UiPipesModule} from '@vp/ui-pipes';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {ChooseComponent} from './choose/choose.component';
 import {ChooseElectionGroupComponent} from './choose-election-group/choose-election-group.component';
@@ -24,17 +23,21 @@ import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
 import {ModalListComponent} from './modal-list/modal-list.component';
 import {ModalCandidateWriteInSelectorComponent} from './modal-candidate-write-in-selector/modal-candidate-write-in-selector.component';
 import {ChooseElectionCandidateWriteInComponent} from './choose-election-candidate-write-in/choose-election-candidate-write-in.component';
+import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
 	imports: [
 		CommonModule,
 		ReactiveFormsModule,
-		UiPipesModule,
 		UiComponentsModule,
 		TranslateModule,
 		UiDirectivesModule,
 		FormsModule,
 		NgbCollapseModule,
+		TranslateTextPipe,
+		SortByPipe,
+		MarkdownPipe,
+		ConcatPipe,
 	],
 	declarations: [
 		ChooseComponent,

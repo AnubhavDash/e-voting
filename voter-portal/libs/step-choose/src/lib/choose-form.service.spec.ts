@@ -27,7 +27,7 @@ import {
 	VoteAnswers,
 	VoteTexts,
 	WriteInPosition,
-} from 'electoral-model';
+} from 'e-voting-libraries-ui-kit';
 import {FormGroupFrom} from '@vp/util-types';
 import {MockProvider} from 'ng-mocks';
 

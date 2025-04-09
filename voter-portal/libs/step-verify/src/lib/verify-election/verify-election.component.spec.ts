@@ -7,7 +7,7 @@ import {By} from "@angular/platform-browser";
 import {Store} from '@ngrx/store';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
-import {ElectionInformation, ElectionInformationAnswers} from 'electoral-model';
+import {ElectionInformation, ElectionInformationAnswers} from 'e-voting-libraries-ui-kit';
 import {MockElectionInformation, MockElectionInformationAnswers, MockEmptyPosition, RandomString,} from '@vp/util-testing';
 import {AnswerCandidateComponent, AnswerListComponent} from '@vp/ui-components';
 import {VerifyElectionComponent} from './verify-election.component';

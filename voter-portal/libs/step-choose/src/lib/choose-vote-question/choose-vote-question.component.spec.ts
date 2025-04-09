@@ -3,10 +3,9 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ChooseVoteQuestionComponent} from './choose-vote-question.component';
-import {QuestionBase, StandardAnswer, TieBreakAnswer} from 'electoral-model';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
-import {MarkdownPipe, SortByPipe, TranslateTextPipe} from '@vp/ui-pipes';
+import {MarkdownPipe, QuestionBase, SortByPipe, StandardAnswer, TieBreakAnswer, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {AnswerComponent, IconComponent} from '@vp/ui-components';
 import {TranslateModule} from '@ngx-translate/core';
 import {ChooseElectionComponent} from '../choose-election/choose-election.component';

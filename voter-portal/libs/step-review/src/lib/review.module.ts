@@ -11,8 +11,8 @@ import {ReviewElectionGroupComponent} from './review-election-group/review-elect
 import {ReviewElectionComponent} from './review-election/review-election.component';
 import {SendVoteModalComponent} from './send-vote-modal/send-vote-modal.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
-import {UiPipesModule} from '@vp/ui-pipes';
 import {RouterLink} from "@angular/router";
+import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
 	imports: [
@@ -20,8 +20,11 @@ import {RouterLink} from "@angular/router";
 		TranslateModule,
 		UiComponentsModule,
 		UiDirectivesModule,
-		UiPipesModule,
 		RouterLink,
+		ConcatPipe,
+		SortByPipe,
+		TranslateTextPipe,
+		MarkdownPipe,
 	],
 	declarations: [
 		ReviewComponent,

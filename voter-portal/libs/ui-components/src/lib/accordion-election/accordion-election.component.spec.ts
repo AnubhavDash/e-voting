@@ -10,7 +10,7 @@ import {MockElectionInformation, mockSortBy, mockTranslateText, RandomInt} from 
 import {AccordionElectionComponent} from './accordion-election.component';
 import {By} from "@angular/platform-browser";
 import {TranslatePipe} from "@ngx-translate/core";
-import {SortByPipe, TranslateTextPipe} from "@vp/ui-pipes";
+import {SortByPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @Component({
 	template: `

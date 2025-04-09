@@ -3,10 +3,9 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReviewVoteQuestionComponent} from './review-vote-question.component';
-import {QuestionBase, StandardAnswer, TieBreakAnswer} from 'electoral-model';
 import {ControlContainer, FormArray, FormBuilder, ReactiveFormsModule,} from '@angular/forms';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
-import {MarkdownPipe, UiPipesModule} from '@vp/ui-pipes';
+import {MarkdownPipe, QuestionBase, StandardAnswer, TieBreakAnswer, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {Store} from '@ngrx/store';
 import {Signal, signal} from '@angular/core';
 import {AnswerComponent} from "@vp/ui-components";
@@ -26,8 +25,9 @@ describe('ReviewVoteQuestionComponent', () => {
 				ReviewVoteQuestionComponent,
 				MockComponent(AnswerComponent),
 				MockPipe(MarkdownPipe),
+				MockPipe(TranslateTextPipe),
 			],
-			imports: [MockModule(ReactiveFormsModule), MockModule(UiPipesModule)],
+			imports: [MockModule(ReactiveFormsModule)],
 			providers: [
 				FormBuilder,
 				MockProvider(ControlContainer, {

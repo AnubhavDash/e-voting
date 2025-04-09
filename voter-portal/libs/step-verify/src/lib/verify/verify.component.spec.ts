@@ -5,7 +5,7 @@ import {VerifyComponent} from './verify.component';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {VerifyElectionGroupComponent} from '../verify-election-group/verify-election-group.component';
-import {ConcatPipe, SortByPipe} from '@vp/ui-pipes';
+import {ConcatPipe, SortByPipe} from 'e-voting-libraries-ui-kit';
 import {mockConcat, mockSortBy, MockStoreProvider, setState,} from '@vp/util-testing';
 import {AccordionVoteComponent, UiComponentsModule} from '@vp/ui-components';
 import {DebugElement} from '@angular/core';

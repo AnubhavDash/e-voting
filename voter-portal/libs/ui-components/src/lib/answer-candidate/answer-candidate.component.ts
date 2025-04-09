@@ -3,7 +3,7 @@
  */
 import {AfterContentInit, Component, inject, Input, Signal} from '@angular/core';
 import {CandidateShortChoiceReturnCode} from '@vp/util-types';
-import {Candidate, ElectionInformation, ElectionInformationAnswers, EmptyPosition} from 'electoral-model';
+import {Candidate, ElectionInformation, ElectionInformationAnswers, EmptyPosition} from 'e-voting-libraries-ui-kit';
 import {getCandidateShortChoiceReturnCode} from '@vp/ui-state';
 import {Store} from '@ngrx/store';
 

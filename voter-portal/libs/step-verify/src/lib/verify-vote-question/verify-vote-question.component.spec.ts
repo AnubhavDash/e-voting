@@ -3,9 +3,8 @@
  */
 import {VerifyVoteQuestionComponent} from './verify-vote-question.component';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {QuestionBase, StandardAnswer, TieBreakAnswer} from 'electoral-model';
+import {MarkdownPipe, QuestionBase, StandardAnswer, TieBreakAnswer, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
-import {MarkdownPipe, TranslateTextPipe} from '@vp/ui-pipes';
 import {MockStandardAnswer, MockStandardQuestion, mockTranslateText,} from '@vp/util-testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {Store} from '@ngrx/store';

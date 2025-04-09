@@ -10,7 +10,7 @@ import {Store} from '@ngrx/store';
 import {By} from '@angular/platform-browser';
 import {AccordionVoteComponent, UiComponentsModule} from '@vp/ui-components';
 import {TranslateModule} from '@ngx-translate/core';
-import {ConcatPipe, SortByPipe} from '@vp/ui-pipes';
+import {ConcatPipe, SortByPipe} from 'e-voting-libraries-ui-kit';
 import {mockConcat, mockSortBy} from '@vp/util-testing';
 import {ConfirmationService} from '@vp/ui-confirmation';
 import {of} from 'rxjs';

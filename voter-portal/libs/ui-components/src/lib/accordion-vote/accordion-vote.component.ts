@@ -2,8 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, ContentChild, Input, TemplateRef} from '@angular/core';
-import {Ballot, StandardBallot, StandardQuestion, TieBreakQuestion, VoteTexts} from 'electoral-model';
-import {isVariantBallot} from "@vp/util-helpers";
+import {Ballot, isVariantBallot, StandardBallot, StandardQuestion, TieBreakQuestion, VoteTexts} from 'e-voting-libraries-ui-kit';
 
 @Component({
 	selector: 'vp-accordion-vote',

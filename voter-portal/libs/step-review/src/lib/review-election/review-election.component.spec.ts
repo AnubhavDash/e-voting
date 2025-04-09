@@ -3,7 +3,7 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockProvider} from 'ng-mocks';
-import {ElectionInformation, ElectionInformationAnswers} from 'electoral-model';
+import {ElectionInformation, ElectionInformationAnswers} from 'e-voting-libraries-ui-kit';
 import {MockElectionInformation, MockElectionInformationAnswers, MockEmptyPosition, RandomString,} from '@vp/util-testing';
 import {ReviewElectionComponent} from './review-election.component';
 import {TranslateTestingModule} from 'ngx-translate-testing';

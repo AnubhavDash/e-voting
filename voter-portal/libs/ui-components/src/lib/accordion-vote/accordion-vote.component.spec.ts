@@ -7,9 +7,8 @@ import {By} from "@angular/platform-browser";
 import {NgbAccordionModule} from "@ng-bootstrap/ng-bootstrap";
 import {TranslatePipe} from "@ngx-translate/core";
 import {MockComponent, MockPipe} from "ng-mocks";
-import {StandardBallot, StandardQuestion, TieBreakQuestion, VariantBallot} from "electoral-model";
 import {mockConcat, mockSortBy, mockTranslateText, MockVoteTexts} from "@vp/util-testing";
-import {ConcatPipe, SortByPipe, TranslateTextPipe} from "@vp/ui-pipes";
+import {ConcatPipe, SortByPipe, StandardBallot, StandardQuestion, TieBreakQuestion, TranslateTextPipe, VariantBallot} from "e-voting-libraries-ui-kit";
 import {AccordionVoteComponent} from './accordion-vote.component';
 import {AccordionComponent} from "../accordion/accordion.component";
 

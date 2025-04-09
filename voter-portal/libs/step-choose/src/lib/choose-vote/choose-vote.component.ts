@@ -3,7 +3,7 @@
  */
 import {AfterContentInit, Component, inject, Input} from '@angular/core';
 import {FormGroupFrom} from '@vp/util-types';
-import {VoteAnswers, VoteTexts} from 'electoral-model';
+import {VoteAnswers, VoteTexts} from 'e-voting-libraries-ui-kit';
 import {ChooseFormService} from '../choose-form.service';
 
 @Component({

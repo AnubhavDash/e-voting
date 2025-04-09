@@ -58,9 +58,6 @@
 			"@vp/ui-guards": [
 				"libs/ui-guards/src/index.ts"
 			],
-			"@vp/ui-pipes": [
-				"libs/ui-pipes/src/index.ts"
-			],
 			"@vp/ui-services": [
 				"libs/ui-services/src/index.ts"
 			],

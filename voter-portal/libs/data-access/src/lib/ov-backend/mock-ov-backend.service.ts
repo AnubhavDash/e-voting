@@ -17,8 +17,7 @@ import {BackendService} from '@vp/data-access';
 import * as mockVoteTexts from './mock-vote-texts.json';
 import * as mockElectionTexts from './mock-election-texts.json';
 import * as mockVoterPortalConfig from './mock-voter-portal-config.json';
-import {isVariantBallot, isVoteTexts} from "@vp/util-helpers";
-import {ElectionTexts, Texts, VoterAnswers, VoteTexts} from 'electoral-model';
+import {ElectionTexts, isVariantBallot, isVoteTexts, Texts, VoterAnswers, VoteTexts} from 'e-voting-libraries-ui-kit';
 
 function generateId(length: number) {
 	return Array.from({length}, () => RandomInt(10)).join('');

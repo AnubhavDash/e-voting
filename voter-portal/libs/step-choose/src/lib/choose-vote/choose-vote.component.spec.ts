@@ -6,7 +6,7 @@ import {ControlContainer, FormArray, FormControl, FormGroup, ReactiveFormsModule
 import {MockProvider} from 'ng-mocks';
 import {ChooseVoteComponent} from './choose-vote.component';
 import {By} from '@angular/platform-browser';
-import {StandardQuestion, VoteTexts} from "electoral-model";
+import {StandardQuestion, VoteTexts} from "e-voting-libraries-ui-kit";
 import {ChooseFormService} from '../choose-form.service';
 import {MockStandardQuestion, MockVoteTexts, RandomString} from "@vp/util-testing";
 import {Component, ContentChild, inject, Input, TemplateRef} from "@angular/core";

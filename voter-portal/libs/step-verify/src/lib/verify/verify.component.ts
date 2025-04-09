@@ -4,9 +4,8 @@
 import {Component, inject, Signal} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {ErrorStatus, FAQSection} from '@vp/util-types';
-import {ElectionTexts, VoteTexts} from 'electoral-model';
+import {ElectionTexts, isElectionTexts, isVoteTexts, VoteTexts} from 'e-voting-libraries-ui-kit';
 import {getElectionsTexts, getLoading, getSentButNotCast, getVotesTexts} from '@vp/ui-state';
-import {isElectionTexts, isVoteTexts} from '@vp/util-helpers';
 import {FAQService} from '@vp/feature-faq';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {ModalInvalidCodesComponent} from "../modal-invalid-codes/modal-invalid-codes.component";

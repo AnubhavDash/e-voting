@@ -5,8 +5,7 @@ import {ComponentFixture, fakeAsync, TestBed, tick,} from '@angular/core/testing
 import {ChooseElectionCandidateComponent} from './choose-election-candidate.component';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
-import {TranslateTextPipe, UiPipesModule} from '@vp/ui-pipes';
-import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, EmptyPosition} from 'electoral-model';
+import {Candidate, ChosenCandidate, ElectionInformation, Eligibility, EmptyPosition, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {DebugElement, DestroyRef, SimpleChange} from '@angular/core';
 import {ChooseElectionComponent} from '../choose-election/choose-election.component';
 import {ChooseFormService} from '../choose-form.service';
@@ -71,7 +70,6 @@ describe('ChooseElectionCandidateComponent', () => {
 			imports: [
 				MockModule(ReactiveFormsModule),
 				MockModule(TranslateModule),
-				MockModule(UiPipesModule),
 				MockModule(UiComponentsModule),
 				MockModule(UiDirectivesModule),
 				MockModule(NgbModule),

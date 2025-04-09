@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, inject, Input} from '@angular/core';
-import {ElectionInformation, ElectionInformationAnswers} from 'electoral-model';
+import {ElectionInformation, ElectionInformationAnswers} from 'e-voting-libraries-ui-kit';
 import {Store} from '@ngrx/store';
 import {getElectionInformationAnswer} from '@vp/ui-state';
 

@@ -24,7 +24,7 @@ import {
 	EmptyPosition,
 	TranslatableText,
 	WriteInPosition,
-} from 'electoral-model';
+} from 'e-voting-libraries-ui-kit';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ChooseFormService} from '../choose-form.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';

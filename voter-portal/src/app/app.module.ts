@@ -34,7 +34,6 @@ import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
 import {FinalizationPageComponent} from "./finalization-page/finalization-page.component";
 import {StepperComponent} from './stepper/stepper.component';
 import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
-import {UiPipesModule} from "@vp/ui-pipes";
 import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
 import {CastModule} from "@vp/step-cast";
 
@@ -99,7 +98,6 @@ export function HttpLoaderFactory(http: HttpClient) {
 		NgbCollapseModule,
 		UiComponentsModule,
 		AppRoutingModule,
-		UiPipesModule,
 		// keep after all page modules for correct rooting
 	],
 	providers: [

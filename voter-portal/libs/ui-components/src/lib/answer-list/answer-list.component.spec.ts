@@ -4,11 +4,10 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockElectionInformation, MockEmptyList, MockList, mockTranslateText, RandomItem, RandomString} from "@vp/util-testing";
 import {ShortChoiceReturnCode} from "@vp/util-types";
-import {ElectionInformationAnswers} from "electoral-model";
 import {MockComponent, MockPipe, MockProvider} from "ng-mocks";
 import {Store} from "@ngrx/store";
 import {signal} from "@angular/core";
-import {TranslateTextPipe} from "@vp/ui-pipes";
+import {ElectionInformationAnswers, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 import {TranslatePipe} from "@ngx-translate/core";
 import {AnswerComponent, IconComponent} from "@vp/ui-components";
 import {AnswerListComponent} from './answer-list.component';

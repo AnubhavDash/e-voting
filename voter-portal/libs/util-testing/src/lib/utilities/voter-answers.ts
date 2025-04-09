@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {ElectionInformationAnswers} from "electoral-model";
+import {ElectionInformationAnswers} from "e-voting-libraries-ui-kit";
 
 let electionPosition = 0;
 
