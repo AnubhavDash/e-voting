@@ -64,7 +64,6 @@ class TallyComponentFilesServiceTest {
 	private static final SignatureKeystore<Alias> signatureKeystoreMock = mock(SignatureKeystore.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 
-	private static KeystoreRepository keystoreRepository;
 	private static Path testFolderPath;
 	private static EvotingConfigService evotingConfigService;
 	private static TallyComponentEch0222Service tallyComponentEch0222Service;
@@ -97,7 +96,8 @@ class TallyComponentFilesServiceTest {
 		final XMLSignatureService xmlSignatureService = new XMLSignatureService();
 		final Path keyStorePasswordPath = testFolderPath.resolve("local_direct_trust_pw_sdm_tally.txt");
 		final Path keyStorePath = testFolderPath.resolve("local_direct_trust_keystore_sdm_tally.p12");
-		keystoreRepository = new KeystoreRepository(keyStorePath, keyStorePasswordPath, Alias.SDM_TALLY, "direct_trust_keystore_sdm_", "direct_trust_pw_sdm_");
+		final KeystoreRepository keystoreRepository = new KeystoreRepository(keyStorePath, keyStorePasswordPath, Alias.SDM_TALLY,
+				"direct_trust_keystore_sdm_", "direct_trust_pw_sdm_");
 
 		when(electionEventServiceMock.findElectionEventId()).thenReturn(ELECTION_EVENT_ID);
 		evotingConfigService = new EvotingConfigService(electionEventServiceMock,

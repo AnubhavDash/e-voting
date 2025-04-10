@@ -293,7 +293,7 @@ public class SummaryService {
 
 		final ImmutableList<BallotSummary> ballots = vote.getBallot().stream().map(this::getBallotSummary).collect(toImmutableList());
 
-		return new VoteSummary(vote.getVoteIdentification(), vote.getVotePosition().intValueExact(), voteDescription, domainOfInfluence,
+		return new VoteSummary(vote.getVoteIdentification(), vote.getVotePosition(), voteDescription, domainOfInfluence,
 				voteAuthorizations, ballots);
 	}
 
