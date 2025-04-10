@@ -298,7 +298,7 @@ describe('ChooseFormService', () => {
 
 	describe('createChosenCandidateFormGroup', () => {
 		let electionInformation: ElectionInformation;
-		let candidatePosition: number;
+		let candidatePosition: number = 0; // Initialize candidatePosition with a default value
 		let chosenCandidateFormGroup: FormGroupFrom<ChosenCandidate>;
 		let parentControl: FormArray;
 

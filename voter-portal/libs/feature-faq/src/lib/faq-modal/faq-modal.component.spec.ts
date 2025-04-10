@@ -21,6 +21,7 @@ describe('FAQModalComponent', () => {
 	let voterPortalConfig: VoterPortalConfig;
 
 	beforeEach(async () => {
+		dismiss = jest.fn();
 		voterPortalConfig = {
 			identification: ExtendedFactor.YearOfBirth,
 			contestsCapabilities: {
