@@ -4,8 +4,8 @@
 package ch.post.it.evoting.votingserver.process;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_AUTHENTICATION_ATTEMPTS;
-import static ch.post.it.evoting.domain.voting.VotingConstants.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_AUTHENTICATION_ATTEMPTS;
+import static ch.post.it.evoting.domain.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.votingserver.process.VerificationCardStateValidator.validateVerificationCardState;
