@@ -2,6 +2,15 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <div class="container position-relative">
+	<vp-backenderror
+			[exclude]="[
+			ErrorMessage.ConfirmationKeyIncorrect,
+			ErrorMessage.ConfirmationKeyInvalid,
+			ErrorMessage.ConfirmationAttemptsExceeded,
+		]"
+			class="sticky-top pt-1"
+	></vp-backenderror>
+
 	<h1 class="mt-5">{{ 'cast.main.enterverificationcode' | translate }}</h1>
 	<p class="lead mt-2">
 		{{ 'cast.main.entercodeandcast' | translate }}

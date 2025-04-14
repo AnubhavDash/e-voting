@@ -2,15 +2,6 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <div class="container position-relative">
-	<vp-backenderror
-			[exclude]="[
-			ErrorMessage.ConfirmationKeyIncorrect,
-			ErrorMessage.ConfirmationKeyInvalid,
-			ErrorMessage.ConfirmationAttemptsExceeded,
-		]"
-			class="sticky-top pt-1"
-	></vp-backenderror>
-
 	@if (sentButNotCast()) {
 		<p
 				class="alert alert-warning"
