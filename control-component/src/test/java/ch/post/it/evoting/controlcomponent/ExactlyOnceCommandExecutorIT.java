@@ -57,7 +57,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.ContextHolder;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
 
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
