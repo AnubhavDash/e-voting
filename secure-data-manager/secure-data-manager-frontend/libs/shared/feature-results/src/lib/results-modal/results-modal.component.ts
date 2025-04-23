@@ -6,7 +6,7 @@ import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {ResultsService} from "../results.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
-import {BallotBoxResults, isElectionTexts, isVoteTexts} from "e-voting-libraries-ui-kit";
+import {BallotBoxResults} from "e-voting-libraries-ui-kit";
 
 @Component({
 	selector: 'sdm-results-modal',
@@ -15,14 +15,9 @@ import {BallotBoxResults, isElectionTexts, isVoteTexts} from "e-voting-libraries
 })
 export class ResultsModalComponent implements OnInit {
 	@Input() ballotBoxId!: string;
-
 	ballotBoxResults$!: Observable<BallotBoxResults>;
-
-	protected readonly isVoteTexts = isVoteTexts;
-	protected readonly isElectionTexts = isElectionTexts;
 	readonly activeModal = inject(NgbActiveModal);
 	private readonly resultsService = inject(ResultsService);
-
 	private readonly destroyRef = inject(DestroyRef);
 
 	ngOnInit(): void {
