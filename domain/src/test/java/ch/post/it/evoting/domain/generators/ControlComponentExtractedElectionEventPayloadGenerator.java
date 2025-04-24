@@ -40,15 +40,21 @@ public class ControlComponentExtractedElectionEventPayloadGenerator {
 
 	public ImmutableList<ControlComponentExtractedElectionEventPayload> generate() {
 		final String electionEventId = uuidGenerator.generate();
+		final ExtractedElectionEvent extractedElectionEvent = extractedElectionEventGenerator.generate(electionEventId);
 
 		return ControlComponentNode.ids().stream()
-				.map(nodeId -> generate(electionEventId, nodeId))
+				.map(nodeId -> generate(extractedElectionEvent, nodeId))
 				.collect(toImmutableList());
 	}
 
 	public ControlComponentExtractedElectionEventPayload generate(final String electionEventId, final int nodeId) {
 
 		final ExtractedElectionEvent extractedElectionEvent = extractedElectionEventGenerator.generate(electionEventId);
+
+		return generate(extractedElectionEvent, nodeId);
+	}
+
+	public ControlComponentExtractedElectionEventPayload generate(final ExtractedElectionEvent extractedElectionEvent, final int nodeId) {
 
 		final ControlComponentExtractedElectionEventPayload controlComponentExtractedElectionEventPayload = new ControlComponentExtractedElectionEventPayload(
 				nodeId, extractedElectionEvent);

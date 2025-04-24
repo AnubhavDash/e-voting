@@ -24,6 +24,11 @@
 		</dependency>
 
 		<dependency>
+			<groupId>ch.post.it.evoting.domain</groupId>
+			<artifactId>domain</artifactId>
+		</dependency>
+
+		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>e-voting-libraries-domain</artifactId>
 		</dependency>
@@ -54,6 +59,11 @@
 			<artifactId>crypto-primitives</artifactId>
 			<version>${crypto-primitives.version}</version>
 			<classifier>tests</classifier>
+			<type>test-jar</type>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.domain</groupId>
+			<artifactId>domain</artifactId>
 			<type>test-jar</type>
 		</dependency>
 		<dependency>
