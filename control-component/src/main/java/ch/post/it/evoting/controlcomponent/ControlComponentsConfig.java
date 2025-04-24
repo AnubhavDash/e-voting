@@ -50,6 +50,7 @@ import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantRouti
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.configuration.TenantProperties;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.extractedelectionevent.GetHashExtractedElectionEventAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
@@ -125,6 +126,11 @@ public class ControlComponentsConfig {
 	GetHashContextAlgorithm getHashContextAlgorithm(final Base64 base64, final Hash hash,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		return new GetHashContextAlgorithm(base64, hash, primesMappingTableAlgorithms);
+	}
+
+	@Bean
+	GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm(final Base64 base64, final Hash hash) {
+		return new GetHashExtractedElectionEventAlgorithm(base64, hash);
 	}
 
 	@Bean

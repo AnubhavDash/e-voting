@@ -14,7 +14,6 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,7 +69,6 @@ import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCROutput;
 import ch.post.it.evoting.controlcomponent.protocol.preliminaries.extractedelectionevent.ExtractElectionEventService;
-import ch.post.it.evoting.controlcomponent.protocol.preliminaries.extractedelectionevent.GetHashExtractedElectionEventAlgorithm;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCContext;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCAlgorithm;
@@ -113,7 +111,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.domain.preliminaries.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
@@ -127,9 +124,11 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.SetupComponentPublicKeysPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.extractedelectionevent.GetHashExtractedElectionEventAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
@@ -147,7 +146,6 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	private static final int NUMBER_OF_VOTING_OPTIONS = 10;
 	private static final int NUMBER_OF_VOTERS = 5;
 	private static final int DELTA_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
-	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
@@ -361,11 +359,6 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	 * @return the vote data, containing context ids, primes mapping table, encoded voting options, ccr encryption key pairs, and verification data
 	 */
 	private VoteData prepareVote(final int numberOfVoters) {
-		// GenKeysCCR
-		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(PSI_SUP))
-				.limit(ControlComponentNode.ids().size())
-				.collect(toImmutableList());
-
 		// GenVerDat
 		final String question1 = "question1";
 		final String question2 = "question2";
@@ -383,6 +376,12 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 		final ElectionEventContext electionEventContext = new ElectionEventContextPayloadGenerator(gqGroup).generate(primesMappingTable,
 				numberOfVoters).getElectionEventContext();
 		final String electionEventId = electionEventContext.electionEventId();
+
+		// GenKeysCCR
+		final int psiMax = electionEventContext.maximumNumberOfSelections();
+		final ImmutableList<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(psiMax))
+				.limit(ControlComponentNode.ids().size())
+				.collect(toImmutableList());
 
 		// Save election event. The election must be in the CONFIGURED state for this processor.
 		electionEventService.save(electionEventId, gqGroup);

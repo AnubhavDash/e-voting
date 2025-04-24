@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.domain.tally.disputeresolver;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -34,9 +36,18 @@ public record ExtractedConfirmedVerificationCard(String verificationCardId,
 
 		checkArgument(hashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.ids().size(),
 				"There must be exactly %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.ids().size());
+		hashedLongVoteCastReturnCodeShares.forEach(hlVCC -> {
+			checkArgument(hlVCC.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
+					"The hashed long Vote Cast Return Code shares must be of size l_HB64. [size: %s, l_HB64: %s]", hlVCC.length(),
+					BASE64_ENCODED_HASH_OUTPUT_LENGTH);
+			validateBase64Encoded(hlVCC);
+		});
 
 		checkArgument(partiallyDecryptedPCC.exponentiatedGammas().getGroup().equals(encryptedVote.exponentiatedEncryptedVote().getGroup()),
 				"The encryption groups of the partially decrypted PCC and encrypted vote must be the same.");
+
+		checkArgument(partiallyDecryptedPCC.exponentiatedGammas().getElementSize() == encryptedVote.encryptedPartialChoiceReturnCodes().size(),
+				"The size of the exponentiated gammas must be equal to the number of encrypted partial Choice Return Codes.");
 
 		// The constructors of ExtractedPartiallyDecryptedPCC and ExtractedEncryptedVote do group and size checks.
 	}

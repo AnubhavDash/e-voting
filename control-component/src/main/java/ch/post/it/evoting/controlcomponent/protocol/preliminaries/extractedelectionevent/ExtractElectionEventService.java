@@ -7,7 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.domain.preliminaries.extractedelectionevent.ExtractedElectionEvent;
+import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @Service

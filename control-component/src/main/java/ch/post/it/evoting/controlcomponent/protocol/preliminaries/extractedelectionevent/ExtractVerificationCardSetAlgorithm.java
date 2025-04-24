@@ -11,8 +11,8 @@ import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.preliminaries.extractedelectionevent.ExtractedVerificationCardSet;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedVerificationCardSet;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
@@ -63,7 +63,7 @@ public class ExtractVerificationCardSetAlgorithm {
 
 		final ImmutableList<String> L_lVCC = lvccAllowListEntryService.getLongVoteCastReturnCodes(vcs);
 
-		return new ExtractedVerificationCardSet(vcs, h, psi, delta, L_lVCC);
+		return new ExtractedVerificationCardSet(h, vcs, psi, delta, L_lVCC);
 	}
 
 }

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.preliminaries.extractedelectionevent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -22,7 +24,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
  * @param electionEventId                      ee, the election event id. Must be non-null and a valid UUID.
  * @param verificationCardSetId                vcs, the verification card set id. Must be non-null and a valid UUID.
  * @param primesMappingTable                   pTable, the primes mapping table. Must be non-null.
- * @param electionPublicKey                    EL<sub>pk</sub>, the election public key. Must be non-null and defined for the encryption group.
+ * @param electionPublicKey                    EL<sub>pk</sub>, the election public key. Must be non-null.
  * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key. Must be non-null.
  */
 public record ExtractVerificationCardSetContext(GqGroup encryptionGroup,
@@ -42,5 +44,13 @@ public record ExtractVerificationCardSetContext(GqGroup encryptionGroup,
 
 		checkArgument(Validations.allEqual(Stream.of(encryptionGroup, electionPublicKey.getGroup(), choiceReturnCodesEncryptionPublicKey.getGroup(),
 				primesMappingTable.getEncryptionGroup()), Function.identity()), "All parameters must have the same group.");
+
+		checkArgument(electionPublicKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+				"The size of the election public key must be smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				electionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
+
+		checkArgument(choiceReturnCodesEncryptionPublicKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The size of the CCR encryption public key must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				choiceReturnCodesEncryptionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 	}
 }
