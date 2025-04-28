@@ -20,6 +20,7 @@ import {AccordionComponent} from './accordion/accordion.component';
 import {DynamicHeadingComponent} from './dynamic-heading/dynamic-heading.component';
 import {AnswerCandidateComponent} from "./answer-candidate/answer-candidate.component";
 import {AnswerListComponent} from "./answer-list/answer-list.component";
+import {ModalInvalidCodesComponent} from "./modal-invalid-codes/modal-invalid-codes.component";
 import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
@@ -47,6 +48,7 @@ import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-
 		AccordionVoteComponent,
 		AccordionElectionComponent,
 		DynamicHeadingComponent,
+		ModalInvalidCodesComponent,
 	],
 	exports: [
 		IconComponent,
@@ -58,6 +60,7 @@ import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-
 		AnswerListComponent,
 		AccordionVoteComponent,
 		AccordionElectionComponent,
+		ModalInvalidCodesComponent,
 	],
 })
 export class UiComponentsModule {

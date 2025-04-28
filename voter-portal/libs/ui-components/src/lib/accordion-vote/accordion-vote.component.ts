@@ -11,7 +11,7 @@ import {Ballot, isVariantBallot, StandardBallot, StandardQuestion, TieBreakQuest
 })
 export class AccordionVoteComponent {
 	@Input({required: true}) voteTexts!: VoteTexts;
-	@Input() headingLevel = 2;
+	@Input() headingLevel = 3;
 	@ContentChild(TemplateRef) questionTemplate?: TemplateRef<{
 		ballotIdentification: Ballot['ballotIdentification'],
 		question: StandardBallot | StandardQuestion | TieBreakQuestion

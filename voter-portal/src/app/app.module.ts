@@ -36,12 +36,13 @@ import {StepperComponent} from './stepper/stepper.component';
 import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
 import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
 import {CastModule} from "@vp/step-cast";
+import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
-registerLocaleData(localeDeCH, 'de');
-registerLocaleData(localeItCH, 'it');
-registerLocaleData(localeFrCH, 'fr');
-registerLocaleData(localeRm, 'rm');
-registerLocaleData(localeEnGB, 'en');
+registerLocaleData(localeDeCH, 'DE');
+registerLocaleData(localeItCH, 'IT');
+registerLocaleData(localeFrCH, 'FR');
+registerLocaleData(localeRm, 'RM');
+registerLocaleData(localeEnGB, 'EN');
 
 export function HttpLoaderFactory(http: HttpClient) {
 	return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -76,7 +77,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 			defaultLanguage:
 				environment.availableLanguages
 					.map((l) => l.id)
-					.find((l) => navigator.language.includes(l)) ?? environment.defaultLang,
+					.find((l) => navigator.language.includes(l.toLowerCase())) ?? environment.defaultLang,
 			loader: {
 				provide: TranslateLoader,
 				useFactory: HttpLoaderFactory,
@@ -98,6 +99,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 		NgbCollapseModule,
 		UiComponentsModule,
 		AppRoutingModule,
+		TranslateTextPipe,
 		// keep after all page modules for correct rooting
 	],
 	providers: [

@@ -21,7 +21,7 @@
 					</p>
 				}
 
-				<h4 class="fs-inherit">
+				<h5 class="fs-inherit mb-0">
 					<span class="visually-hidden">
 						{{ 'listandcandidates.candidatepositionof' | translate: {positionOnList, numberOfMandates} }}
 					</span>
@@ -31,7 +31,7 @@
 					} @else {
 						{{ emptyPosition.emptyPositionText | translateText }}
 					}
-				</h4>
+				</h5>
 
 				@if (chosenCandidate?.displayCandidateLine2; as displayCandidateLine2) {
 					<p class="fs-small mb-0">

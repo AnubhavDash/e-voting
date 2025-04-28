@@ -2,10 +2,10 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 
-<h4
+<h5
 		[innerHTML]="question.ballotQuestion.question | translateText | markdown: { allowLinks: false, allowBlock: false }"
-		class="d-inline fs-inherit"
->This content will be replaced.</h4>
+		class="d-inline-block fs-inherit mb-2"
+>This content will be replaced.</h5>
 
 @if (shortChoiceReturnCode) {
 	<vp-answer [isActive]="!chosenAnswer || !isEmptyAnswer">

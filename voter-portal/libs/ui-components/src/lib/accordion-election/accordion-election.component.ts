@@ -15,7 +15,7 @@ export class AccordionElectionComponent {
 	@Input({required: true}) electionInformation!: ElectionInformation;
 	@Input() chosenCandidateCount?: number;
 	@Input() isInvalid = false;
-	@Input() headingLevel = 2;
+	@Input() headingLevel = 3;
 
 	get numberOfMandates(): number {
 		return this.electionInformation.election.numberOfMandates;

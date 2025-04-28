@@ -11,7 +11,6 @@ import {VerifyVoteQuestionComponent} from './verify-vote-question/verify-vote-qu
 import {VerifyElectionGroupComponent} from './verify-election-group/verify-election-group.component';
 import {VerifyElectionComponent} from './verify-election/verify-election.component';
 import {RouterLink} from '@angular/router';
-import {ModalInvalidCodesComponent} from './modal-invalid-codes/modal-invalid-codes.component';
 import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
@@ -31,7 +30,6 @@ import {ConcatPipe, MarkdownPipe, SortByPipe, TranslateTextPipe} from "e-voting-
 		VerifyVoteQuestionComponent,
 		VerifyElectionGroupComponent,
 		VerifyElectionComponent,
-		ModalInvalidCodesComponent,
 	],
 })
 export class VerifyModule {

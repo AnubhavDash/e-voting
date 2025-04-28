@@ -5,7 +5,6 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {AnswerComponent} from './answer.component';
 import {MockProvider} from "ng-mocks";
 import {RadioControlValueAccessor} from "@angular/forms";
-import {ElementRef} from "@angular/core";
 
 describe('AnswerComponent', () => {
 	let component: AnswerComponent;
@@ -27,16 +26,8 @@ describe('AnswerComponent', () => {
 	});
 
 	it('should trigger a click on the radio button when the component is clicked', () => {
-		const radioButton = {click: jest.fn()} as unknown as HTMLInputElement;
-		component.radioControl = {nativeElement: radioButton} as ElementRef<HTMLInputElement>;
+		component.formControl = {click: jest.fn()} as unknown as HTMLInputElement;
 		fixture.debugElement.nativeElement.click();
-		expect(radioButton.click).toHaveBeenCalledTimes(1);
-	});
-
-	it('should trigger a click on the radio button when the component is cliked', () => {
-		const radioButton = {click: jest.fn()} as unknown as HTMLInputElement;
-		component.radioControl = {nativeElement: radioButton} as ElementRef<HTMLInputElement>;
-		fixture.debugElement.nativeElement.click();
-		expect(radioButton.click).toHaveBeenCalledTimes(1);
+		expect(component.formControl.click).toHaveBeenCalledTimes(1);
 	});
 });

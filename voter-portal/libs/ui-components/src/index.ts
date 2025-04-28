@@ -11,5 +11,6 @@ export * from './lib/backend-error/backend-error.component';
 export * from './lib/clearable-input/clearable-input.component';
 export * from './lib/footer/footer.component';
 export * from './lib/icon/icon.component';
+export * from './lib/modal-invalid-codes/modal-invalid-codes.component';
 
 export * from './lib/ui-components.module';

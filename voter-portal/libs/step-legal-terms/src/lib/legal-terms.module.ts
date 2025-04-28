@@ -8,7 +8,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {LegalTermsComponent} from './legal-terms/legal-terms.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {UiComponentsModule} from "@vp/ui-components";
-import {MarkdownPipe} from "e-voting-libraries-ui-kit";
+import {MarkdownPipe, TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
 @NgModule({
 	imports: [
@@ -18,6 +18,7 @@ import {MarkdownPipe} from "e-voting-libraries-ui-kit";
 		ReactiveFormsModule,
 		UiComponentsModule,
 		MarkdownPipe,
+		TranslateTextPipe,
 	],
 	declarations: [LegalTermsComponent],
 	exports: [LegalTermsComponent],

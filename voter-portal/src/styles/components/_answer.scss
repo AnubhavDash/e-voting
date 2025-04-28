@@ -10,6 +10,7 @@ vp-answer {
   border: app.$border-width app.$border-style app.$border-color;
   border-radius: app.$border-radius;
   transition: background-color 250ms, border-color 250ms;
+  line-height: app.$line-height-sm;
 
   &:has(input) {
     cursor: pointer;

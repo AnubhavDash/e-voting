@@ -1,8 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, ContentChild, ElementRef, HostBinding, HostListener, Input} from '@angular/core';
-import {RadioControlValueAccessor} from "@angular/forms";
+import {AfterContentInit, Component, ElementRef, HostBinding, HostListener, inject, Input} from '@angular/core';
 
 @Component({
 	selector: 'vp-answer',
@@ -11,14 +10,18 @@ import {RadioControlValueAccessor} from "@angular/forms";
 		<ng-content/>
 	`
 })
-export class AnswerComponent {
+export class AnswerComponent implements AfterContentInit {
 	@HostBinding('class.active') @Input() isActive?: boolean;
 
-	@ContentChild(RadioControlValueAccessor, {read: ElementRef}) radioControl?: ElementRef<HTMLInputElement>;
+	formControl: HTMLInputElement | null = null;
+	private readonly el = inject(ElementRef);
+
+	ngAfterContentInit() {
+		this.formControl = this.el.nativeElement.querySelector('input');
+	}
 
 	@HostListener('click')
 	handleClick() {
-		if (!this.radioControl) return;
-		this.radioControl.nativeElement.click();
+		if (this.formControl) this.formControl.click();
 	}
 }
