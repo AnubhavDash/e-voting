@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 
 -- ELECTION EVENT
@@ -136,6 +136,10 @@ CREATE TABLE ENC_LONG_CODE_SHARE
     CONSTRAINT ENC_LONG_CODE_SHARE_IMMUTABILITY_CK CHECK (CHANGE_CONTROL_ID = 0)
 );
 CREATE SEQUENCE ENC_LONG_CODE_SHARE_SEQ;
+
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
 
 -- VERIFICATION CARD
 

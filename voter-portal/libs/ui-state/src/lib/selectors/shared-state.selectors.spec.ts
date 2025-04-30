@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {SharedState} from '@vp/util-types';
 import {AnswerType, ElectionTexts, Eligibility, VoteTexts} from 'e-voting-libraries-ui-kit';

@@ -1,21 +1,24 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GoodbyeComponent } from './goodbye.component';
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {GoodbyeComponent} from './goodbye.component';
 
 describe('GoodbyeComponent', () => {
-  let component: GoodbyeComponent;
-  let fixture: ComponentFixture<GoodbyeComponent>;
+	let component: GoodbyeComponent;
+	let fixture: ComponentFixture<GoodbyeComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [GoodbyeComponent],
-    }).compileComponents();
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [GoodbyeComponent],
+		}).compileComponents();
 
-    fixture = TestBed.createComponent(GoodbyeComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+		fixture = TestBed.createComponent(GoodbyeComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {BackendError} from './backend-error';
 import {ElectionAnswers, ElectionTexts, VoteAnswers, VoteTexts} from "e-voting-libraries-ui-kit";

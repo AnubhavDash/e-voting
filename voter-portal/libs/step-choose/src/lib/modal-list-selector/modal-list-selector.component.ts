@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, inject, Input, OnInit} from '@angular/core';
 import {Candidate, CandidatePosition, List, TranslatableText} from 'e-voting-libraries-ui-kit';

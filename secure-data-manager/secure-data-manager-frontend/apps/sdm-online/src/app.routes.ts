@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {
 	ComputeComponent,
+	ConfigureVoterPortalComponent,
 	DownloadComponent,
 	MixAndDownloadComponent,
 	RequestCcKeysComponent,
-	UploadComponent,
-	ConfigureVoterPortalComponent
+	UploadComponent
 } from '@sdm/online';
 import {ExportComponent, ImportComponent} from '@sdm/shared-feature-data-exchange';
 import {SdmRoute, WorkflowStep} from '@sdm/shared-util-types';

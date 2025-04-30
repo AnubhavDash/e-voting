@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {getSelectedActualVotingOptions} from "../../../src/domain/election/selected-actual-voting-options-builder";
 import {Ballot, ElectionAnswers, ElectionTexts, StandardBallot, VoteAnswers, VoterAnswers, VoteTexts} from "e-voting-libraries-ui-kit";

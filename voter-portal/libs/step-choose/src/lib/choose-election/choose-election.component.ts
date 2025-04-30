@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AfterContentInit, AfterViewInit, Component, DestroyRef, inject, Input,} from '@angular/core';
 import {ControlContainer} from '@angular/forms';

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Directive, Input, TemplateRef, ViewContainerRef, inject} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';

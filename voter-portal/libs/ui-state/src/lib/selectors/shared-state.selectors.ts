@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {createFeatureSelector, createSelector} from '@ngrx/store';
 import {CandidateShortChoiceReturnCode, SHARED_FEATURE_KEY, SharedState, VoteShortChoiceReturnCode} from "@vp/util-types";

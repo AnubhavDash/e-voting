@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AnswerType, StandardAnswer, TieBreakAnswer} from 'e-voting-libraries-ui-kit';
 import {isEmptyAnswer} from '@vp/util-helpers';

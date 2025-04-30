@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {MockStore, provideMockStore} from "@ngrx/store/testing";
 import {SHARED_FEATURE_KEY, SharedState} from "@vp/util-types";

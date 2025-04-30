@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {PageActionsComponent} from './page-actions.component';
 import {MockProvider} from "ng-mocks";

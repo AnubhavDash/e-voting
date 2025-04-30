@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AuthenticateVoterResponse} from './authenticate-voter-response';
 import {VoterAnswers} from 'e-voting-libraries-ui-kit';

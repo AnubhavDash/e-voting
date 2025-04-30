@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
 import {Component, Input} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {RouterLink} from "@angular/router";

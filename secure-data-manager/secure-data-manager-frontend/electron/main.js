@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 const {BrowserWindow, app, screen, ipcMain, Menu} = require('electron');
 const {dirname, join} = require('path');
@@ -90,8 +90,8 @@ if (!gotTheLock) {
  * Handles the window content loading.
  */
 const loadWindowContent = (modeConfig) => {
-    const iconExtension = isWindows ? 'ico' : 'png';
-    sdmFrontendWindow.setIcon(join(__dirname, 'assets', `${modeConfig.app}-favicon.${iconExtension}`));  
+	const iconExtension = isWindows ? 'ico' : 'png';
+	sdmFrontendWindow.setIcon(join(__dirname, 'assets', `${modeConfig.app}-favicon.${iconExtension}`));
 
 	if (app.isPackaged) {
 		// Production
@@ -119,7 +119,7 @@ ipcMain.on('startup-sdm-backend', (event, args) => {
 
 	sdmBackendProcess = spawn(
 		script,
-		['startup', args.useWindow ? ' -w' : '', '-p', `profile_${args.profileId}`, args.debug ? '-d' : '', args.debug ? `${modeConfig.debugPort}` : '', '-proxy', '"'+args.proxy+'"'],
+		['startup', args.useWindow ? ' -w' : '', '-p', `profile_${args.profileId}`, args.debug ? '-d' : '', args.debug ? `${modeConfig.debugPort}` : '', '-proxy', '"' + args.proxy + '"'],
 		{cwd: exePath + '/resources/', shell: true},
 	);
 

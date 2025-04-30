@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {AfterContentInit, Component, ElementRef, inject, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild,} from '@angular/core';
 import {FormControl, ValidatorFn} from '@angular/forms';
