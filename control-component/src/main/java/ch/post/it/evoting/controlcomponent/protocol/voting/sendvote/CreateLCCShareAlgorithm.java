@@ -127,7 +127,7 @@ public class CreateLCCShareAlgorithm {
 				})
 				.collect(GroupVector.toGroupVector());
 
-		// Corresponds to L_sentVotes,j ← L_sentVotes,j ∪ vc_id
+		// Corresponds to L_sentVotes,j ← L_sentVotes,j || vc_id
 		verificationCardStateService.setSentVote(vc_id);
 
 		return new CreateLCCShareOutput(lCC_j_id);

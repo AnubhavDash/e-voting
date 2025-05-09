@@ -116,7 +116,7 @@ public class VerifyAuthenticationChallengeAlgorithm {
 			final String hhAuth_id_i_prime = base64.base64Encode(bhhAuth_id_i_prime);
 
 			if (hhAuth_id_i_prime.equals(hhAuth_id)) {
-				// Corresponds to L_authChallenge(credentialID_id) ← L_authChallenge(credentialID_id) ∪ hhAuth_id
+				// Corresponds to L_authChallenge(credentialID_id) ← L_authChallenge(credentialID_id) || hhAuth_id
 				verificationCardService.setLastTimeStepAndSuccessfulAuthenticationChallenge(credentialID_id, T_i, hhAuth_id);
 				return VerifyAuthenticationChallengeOutput.success();
 			}

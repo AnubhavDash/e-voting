@@ -153,7 +153,7 @@ public class MixDecOfflineAlgorithm {
 				})
 				.collect(toGroupVector());
 
-		// Corresponds to L_bb,Tally = L_bb,Tally ∪ bb.
+		// Corresponds to L_bb,Tally = L_bb,Tally || bb.
 		ballotBoxService.setDecrypted(bb);
 
 		// Wipe the passwords after usage.

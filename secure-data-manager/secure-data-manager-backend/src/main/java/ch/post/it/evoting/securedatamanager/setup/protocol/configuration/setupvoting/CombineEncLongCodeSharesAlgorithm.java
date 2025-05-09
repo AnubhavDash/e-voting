@@ -167,7 +167,7 @@ public class CombineEncLongCodeSharesAlgorithm {
 					final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux_2, hlVCC_id.get(0), hlVCC_id.get(1),
 							hlVCC_id.get(2), hlVCC_id.get(3)));
 
-					// L_lVCC ← L_lVCC ∪ (hhlVCC_id)
+					// L_lVCC ← L_lVCC || hhlVCC_id
 					return new VoterCombinedCodes(c_pC_id, pVCC_id, hhlVCC_id);
 				})
 				.collect(toImmutableList());

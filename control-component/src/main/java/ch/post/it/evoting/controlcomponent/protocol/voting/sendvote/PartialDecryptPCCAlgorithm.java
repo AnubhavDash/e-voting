@@ -134,7 +134,7 @@ public class PartialDecryptPCCAlgorithm {
 					return new VerifiablePartialDecryptPCC(d_j_i, pi_decPCC_j_i);
 				})
 				.collect(toImmutableList());
-		// Corresponds to L_decPCC,j = L_decPCC,j ∪ vc_id.
+		// Corresponds to L_decPCC,j = L_decPCC,j || vc_id.
 		verificationCardStateService.setPartiallyDecrypted(vc_id);
 
 		return new PartialDecryptPCCOutput(

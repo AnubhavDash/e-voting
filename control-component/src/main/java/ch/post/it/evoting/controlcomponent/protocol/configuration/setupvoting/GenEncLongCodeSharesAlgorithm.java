@@ -151,7 +151,7 @@ public class GenEncLongCodeSharesAlgorithm {
 				})
 				.collect(toImmutableList());
 
-		// Save all verification cards. Equivalent to performing L_genVC,j ← L_genVC,j ∪ vc_id for all id.
+		// Save all verification cards. Equivalent to performing L_genVC,j ← L_genVC,j || vc_id for all id.
 		verificationCardService.saveAll(encLongCodeShares.stream()
 				.map(EncLongCodeShare::l_genVC_j_id)
 				.collect(toImmutableList()));

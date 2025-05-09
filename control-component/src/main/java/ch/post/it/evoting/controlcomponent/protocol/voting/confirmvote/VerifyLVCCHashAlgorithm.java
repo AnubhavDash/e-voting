@@ -93,7 +93,7 @@ public class VerifyLVCCHashAlgorithm {
 		final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 
 		if (L_lVCC.exists(hhlVCC_id)) {
-			// L_confirmedVotes,j = L_confirmedVotes,j ∪ (vc_id)
+			// L_confirmedVotes,j = L_confirmedVotes,j || (vc_id)
 			verificationCardStateService.setConfirmedVote(vc_id);
 			return true;
 		} else {

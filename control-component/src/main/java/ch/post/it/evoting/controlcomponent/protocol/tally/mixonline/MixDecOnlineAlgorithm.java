@@ -112,7 +112,7 @@ public class MixDecOnlineAlgorithm {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_j = c_mix_j_pi_mix_j.shuffledCiphertexts();
 		final VerifiableDecryptions c_dec_j_pi_dec_j = zeroKnowledgeProof.genVerifiableDecryptions(c_mix_j, EL_pk_j_EL_sk_j, i_aux);
 
-		// Corresponds to L_bb_j ← L_bb_j ∪ bb
+		// Corresponds to L_bb_j ← L_bb_j || bb
 		ballotBoxService.setMixed(bb);
 
 		return new MixDecOnlineOutput(c_mix_j_pi_mix_j, c_dec_j_pi_dec_j);
