@@ -11,6 +11,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
+import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,7 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.ElectionEventDto;
 
 @Service
 public class ElectionEventContextService {
@@ -141,8 +143,15 @@ public class ElectionEventContextService {
 	/**
 	 * Retrieves all election events.
 	 */
-	public ImmutableList<ElectionEventDTO> retrieveAll() {
-		return ImmutableList.from(electionEventContextRepository.findAllElectionEvents());
+	public ImmutableList<ElectionEventDto> retrieveAll() {
+		return StreamSupport.stream(electionEventContextRepository.findAll().spliterator(), false)
+				.map(electionEventContextEntity -> new ElectionEventDto(
+						electionEventContextEntity.getElectionEventId(),
+						electionEventContextEntity.getElectionEventAlias(),
+						electionEventContextEntity.getElectionEventDescription(),
+						electionEventContextEntity.getStartTime(),
+						electionEventContextEntity.getFinishTime())
+				).collect(toImmutableList());
 	}
 
 	/**

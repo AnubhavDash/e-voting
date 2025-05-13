@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver.process;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -22,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -33,8 +33,10 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthentication
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.votingserver.cardmanagementapi.TooManyVerificationCardsException;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.InvalidVerificationCardStateException;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.VerificationCardNotFoundException;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.VotingCardSearchDto;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput;
 
 @DisplayName("VerificationCardService calling")
@@ -43,21 +45,20 @@ class VerificationCardServiceTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private static final int VOTING_CARD_LIMIT = 5;
 
 	private static VerificationCardRepository verificationCardRepository;
 	private static VerificationCardStateRepository verificationCardStateRepository;
-	private static VerificationCardSetService verificationCardSetService;
 	private static VerificationCardService verificationCardService;
 
 	private String verificationCardId;
 	private String credentialId;
 	private String votingCardId;
+	private String partialVotingCardId;
 
 	@BeforeAll
 	static void setupAll() {
 		verificationCardRepository = mock(VerificationCardRepository.class);
-		verificationCardSetService = mock(VerificationCardSetService.class);
+		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
 		verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
 		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
@@ -68,7 +69,7 @@ class VerificationCardServiceTest {
 				new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
 
 		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
-				VOTING_CARD_LIMIT, ballotBoxService);
+				ballotBoxService);
 	}
 
 	@BeforeEach
@@ -82,6 +83,7 @@ class VerificationCardServiceTest {
 		final String ballotBoxId = uuidGenerator.generate();
 		credentialId = uuidGenerator.generate();
 		votingCardId = uuidGenerator.generate();
+		partialVotingCardId = votingCardId.substring(0, 3);
 		final String baseAuthenticationChallenge = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = Mockito.mock(VerificationCardSetEntity.class);
 
@@ -95,7 +97,7 @@ class VerificationCardServiceTest {
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findByVotingCardId(votingCardId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findByCredentialId(credentialId);
-		doReturn(List.of(verificationCardEntity)).when(verificationCardRepository).findAllByContainingPartialId(votingCardId.substring(0, 3));
+		doReturn(List.of(verificationCardEntity)).when(verificationCardRepository).findTop5ByVotingCardIdStartsWithOrderByVotingCardIdAsc(partialVotingCardId);
 	}
 
 	@Nested
@@ -295,11 +297,11 @@ class VerificationCardServiceTest {
 		}
 
 		@Test
-		@DisplayName("with state already BLOCKED throws an IllegalStateException")
+		@DisplayName("with state already BLOCKED throws an InvalidVerificationCardStateException")
 		void blockVotingCardWhenStateIsBlockedThrows() {
 			assertDoesNotThrow(() -> verificationCardService.blockVotingCard(votingCardId));
 
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+			final InvalidVerificationCardStateException exception = assertThrows(InvalidVerificationCardStateException.class,
 					() -> verificationCardService.blockVotingCard(votingCardId));
 			final String expectedErrorMessage = String.format(
 					"Verification card not blocked. The current state does not allow to block it. [votingCardId: %s, verificationCardState: %s]",
@@ -308,13 +310,13 @@ class VerificationCardServiceTest {
 		}
 
 		@Test
-		@DisplayName("with state CONFIRMING throws an IllegalStateException")
+		@DisplayName("with state CONFIRMING throws an InvalidVerificationCardStateException")
 		void blockVotingCardWhenStateIsConfirmingThrows() {
 			final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
 			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 			verificationCardService.saveConfirmingState(verificationCardId);
 
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+			final InvalidVerificationCardStateException exception = assertThrows(InvalidVerificationCardStateException.class,
 					() -> verificationCardService.blockVotingCard(votingCardId));
 			final String expectedErrorMessage = String.format(
 					"Verification card not blocked. The current state does not allow to block it. [votingCardId: %s, verificationCardState: %s]",
@@ -323,14 +325,14 @@ class VerificationCardServiceTest {
 		}
 
 		@Test
-		@DisplayName("with state CONFIRMED throws an IllegalStateException")
+		@DisplayName("with state CONFIRMED throws an InvalidVerificationCardStateException")
 		void blockVotingCardWhenStateIsConfirmedThrows() {
 			final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
 			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 			final String shortVoteCastReturnCode = random.genUniqueDecimalStrings(8, 1).get(0);
 			verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode);
 
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+			final InvalidVerificationCardStateException exception = assertThrows(InvalidVerificationCardStateException.class,
 					() -> verificationCardService.blockVotingCard(votingCardId));
 			final String expectedErrorMessage = String.format(
 					"Verification card not blocked. The current state does not allow to block it. [votingCardId: %s, verificationCardState: %s]",
@@ -341,8 +343,7 @@ class VerificationCardServiceTest {
 		@Test
 		@DisplayName("with state INITIAL blocks the voting card")
 		void blockVotingCardWhenStateIsInitialBlocksTheVotingCard() {
-			final VotingCardDto votingCardDto = assertDoesNotThrow(() -> verificationCardService.blockVotingCard(votingCardId));
-			assertEquals(VerificationCardState.BLOCKED, votingCardDto.verificationCardState());
+			assertDoesNotThrow(() -> verificationCardService.blockVotingCard(votingCardId));
 		}
 
 		@Test
@@ -351,37 +352,42 @@ class VerificationCardServiceTest {
 			final ImmutableList<String> shortChoiceReturnCodes = random.genUniqueDecimalStrings(4, 5);
 			verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 
-			final VotingCardDto votingCardDto = assertDoesNotThrow(() -> verificationCardService.blockVotingCard(votingCardId));
-			assertEquals(VerificationCardState.BLOCKED, votingCardDto.verificationCardState());
+			assertDoesNotThrow(() -> verificationCardService.blockVotingCard(votingCardId));
 		}
 	}
 
 	@Nested
-	@DisplayName("searchVotingCards")
-	class SearchVotingCardsTest {
+	@DisplayName("searchVotingCard")
+	class SearchVotingCard {
+
+		private final long votingCardLimit = 5;
 
 		@Test
 		@DisplayName("when more matching verification cards than voting card limit throws a TooManyVerificationCardsException")
-		void searchVotingCardsWhenMoreMatchingThanLimitThrows() {
-			final String partialVotingCardId = votingCardId.substring(0, 3);
-			doReturn(VOTING_CARD_LIMIT + 1L).when(verificationCardRepository).countAllByPartialVotingCardId(partialVotingCardId);
-			final TooManyVerificationCardsException exception = assertThrows(TooManyVerificationCardsException.class,
-					() -> verificationCardService.searchVotingCards(partialVotingCardId));
-			final String expectedErrorMessage = String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]",
-					VOTING_CARD_LIMIT,
-					VOTING_CARD_LIMIT + 1, partialVotingCardId);
-			assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+		void searchVotingCardWhenMoreMatchingThanLimitReturns() {
+			final long totalCount = 6L;
+
+			doReturn(totalCount).when(verificationCardRepository).countAllByVotingCardIdStartsWith(partialVotingCardId);
+
+			final VotingCardSearchDto votingCardSearchDto = assertDoesNotThrow(() -> verificationCardService.searchVotingCard(partialVotingCardId));
+
+			assertFalse(votingCardSearchDto.votingCards().isEmpty());
+			assertEquals(votingCardLimit, votingCardSearchDto.metadata().limit());
+			assertEquals(totalCount, votingCardSearchDto.metadata().totalCount());
 		}
 
 		@Test
 		@DisplayName("with valid argument returns list of matching voting cards")
-		void searchVotingCardsWithValidArgumentReturns() {
-			final String partialVotingCardId = votingCardId.substring(0, 3);
-			doReturn(1L).when(verificationCardRepository).countAllByPartialVotingCardId(partialVotingCardId);
-			final ImmutableList<VotingCardDto> votingCardDtos = assertDoesNotThrow(
-					() -> verificationCardService.searchVotingCards(partialVotingCardId));
-			assertEquals(1, votingCardDtos.size());
-			assertEquals(votingCardId, votingCardDtos.get(0).votingCardId());
+		void searchVotingCardWithValidArgumentReturns() {
+			final long totalCount = 1L;
+			doReturn(totalCount).when(verificationCardRepository).countAllByVotingCardIdStartsWith(partialVotingCardId);
+
+			final VotingCardSearchDto votingCardSearchDto = assertDoesNotThrow(() -> verificationCardService.searchVotingCard(partialVotingCardId));
+
+			assertEquals(1, votingCardSearchDto.votingCards().size());
+			assertEquals(votingCardId, votingCardSearchDto.votingCards().get(0).votingCardId());
+			assertEquals(votingCardLimit, votingCardSearchDto.metadata().limit());
+			assertEquals(totalCount, votingCardSearchDto.metadata().totalCount());
 		}
 	}
 }

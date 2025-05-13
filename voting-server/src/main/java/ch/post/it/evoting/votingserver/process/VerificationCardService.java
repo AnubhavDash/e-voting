@@ -11,17 +11,14 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.votingserver.process.VerificationCardStateValidator.validateVerificationCardState;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,9 +26,12 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.cardmanagementapi.TooManyVerificationCardsException;
-import ch.post.it.evoting.votingserver.cardmanagementapi.UsedVotingCardDTO;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.InvalidVerificationCardStateException;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.UsedVotingCardDto;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.VerificationCardNotFoundException;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.VotingCardDto;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.VotingCardSearchDto;
 
 @Service
 public class VerificationCardService {
@@ -41,7 +41,6 @@ public class VerificationCardService {
 	private static final String UPDATED_STATE_MESSAGE = "Updated state. [verificationCardId: {}, state: {}]";
 	private final VerificationCardRepository verificationCardRepository;
 	private final VerificationCardStateService verificationCardStateService;
-	private final int votingCardLimitNumber;
 	private final BallotBoxService ballotBoxService;
 
 	@PersistenceContext
@@ -50,12 +49,9 @@ public class VerificationCardService {
 	public VerificationCardService(
 			final VerificationCardRepository verificationCardRepository,
 			final VerificationCardStateService verificationCardStateService,
-			@Value("${voting-card.limit.number}")
-			final int votingCardLimitNumber,
 			final BallotBoxService ballotBoxService) {
 		this.verificationCardRepository = verificationCardRepository;
 		this.verificationCardStateService = verificationCardStateService;
-		this.votingCardLimitNumber = votingCardLimitNumber;
 		this.ballotBoxService = ballotBoxService;
 	}
 
@@ -100,7 +96,7 @@ public class VerificationCardService {
 	 *     <li>The entity is used from the first fetch</li>
 	 *   </ol>
 	 * <p>
-	 * Without manually freshing the entityManager context, the step 3. would not see the changes made by step 2.
+	 * Without manually refreshing the entityManager context, the step 3. would not see the changes made by step 2.
 	 *
 	 * @param credentialId the credentialId of the verification card. Must be non-null and a valid UUID.
 	 * @throws NullPointerException      if {@code credentialId} is null.
@@ -326,17 +322,15 @@ public class VerificationCardService {
 	}
 
 	@Transactional // Required due to the lazy loading of entities.
-	public ImmutableList<VotingCardDto> searchVotingCards(final String partialVotingCardId) {
+	public VotingCardSearchDto searchVotingCard(final String partialVotingCardId) {
 		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
 
-		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(partialVotingCardId);
+		final long matchingVerificationCards = verificationCardRepository.countAllByVotingCardIdStartsWith(partialVotingCardId);
 
-		if (matchingVerificationCards > votingCardLimitNumber) {
-			throw new TooManyVerificationCardsException(
-					String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]",
-							votingCardLimitNumber, matchingVerificationCards, partialVotingCardId));
-		}
-		return verificationCardRepository.findAllByContainingPartialId(partialVotingCardId).stream()
+		// This limit must be aligned with the number in the findTop5ByVotingCardIdStartsWithOrderByVotingCardIdAsc method.
+		final long votingCardLimitNumber = 5;
+		final ImmutableList<VotingCardDto> votingCards = verificationCardRepository.findTop5ByVotingCardIdStartsWithOrderByVotingCardIdAsc(
+						partialVotingCardId).stream()
 				.map(verificationCardEntity -> {
 					final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 					return new VotingCardDto(
@@ -348,10 +342,14 @@ public class VerificationCardService {
 							verificationCardStateEntity.getStateDate());
 				})
 				.collect(toImmutableList());
+
+		return new VotingCardSearchDto(
+				votingCards,
+				new VotingCardSearchDto.Metadata(votingCardLimitNumber, matchingVerificationCards));
 	}
 
 	@Transactional
-	public VotingCardDto blockVotingCard(final String votingCardId) {
+	public void blockVotingCard(final String votingCardId) {
 		validateUUID(votingCardId);
 
 		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(
@@ -360,40 +358,31 @@ public class VerificationCardService {
 		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 		final VerificationCardState state = verificationCardStateEntity.getState();
 
-		checkState(!VerificationCardState.BLOCKED.equals(state) && !VerificationCardState.CONFIRMED.equals(state)
-						&& !VerificationCardState.CONFIRMING.equals(state),
-				"Verification card not blocked. The current state does not allow to block it. [votingCardId: %s, verificationCardState: %s]",
-				votingCardId, state);
+		if (VerificationCardState.BLOCKED.equals(state) ||
+				VerificationCardState.CONFIRMED.equals(state) ||
+				VerificationCardState.CONFIRMING.equals(state)) {
+			throw new InvalidVerificationCardStateException(votingCardId, state);
+		}
 
 		verificationCardStateEntity.updateState(VerificationCardState.BLOCKED);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
-
-		return new VotingCardDto(
-				verificationCardEntity.getVoterAuthenticationData().electionEventId(),
-				verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId(),
-				verificationCardEntity.getVerificationCardId(),
-				verificationCardEntity.getVotingCardId(),
-				verificationCardStateEntity.getState(),
-				verificationCardStateEntity.getStateDate());
 	}
 
 	/**
-	 * Lists all used voting cards for a given election event id and, if provided, from a given local date time.
+	 * Lists all used voting cards for a given election event id and, if provided, since a date and time of usage.
 	 *
-	 * @param electionEventId      the election event id. Must be non-null and a valid UUID.
-	 * @param optionalFromDateTime the date and time from which to list the used voting cards. Optional.
+	 * @param electionEventId   the election event id. Must be non-null and a valid UUID.
+	 * @param usageDateTime the date and time of usage from which to list the used voting cards. Optional.
 	 * @return The list of used voting cards for a given election event id and, if provided, from a given date and time.
 	 * @throws NullPointerException      if {@code electionEventId} or {@code optionalFromDateTime} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	public ImmutableList<UsedVotingCardDTO> getUsedVotingCardsByElectionEventIdAndByFromLocalDateTime(final String electionEventId,
-			final Optional<LocalDateTime> optionalFromDateTime) {
+	public ImmutableList<UsedVotingCardDto> getUsedVotingCardsByElectionEventIdAndSinceUsageDateTime(final String electionEventId,
+			final LocalDateTime usageDateTime) {
 		validateUUID(electionEventId);
-		checkNotNull(optionalFromDateTime);
 
-		return ImmutableList.from(
-				verificationCardRepository.findAllUsedByElectionEventIdAndFromLocalDateTime(electionEventId, optionalFromDateTime.orElse(null)));
+		return ImmutableList.from(verificationCardRepository.findAllUsedByElectionEventIdAndSinceUsageDateTime(electionEventId, usageDateTime));
 	}
 
 	@Transactional // Required due to the lazy loading of entities.

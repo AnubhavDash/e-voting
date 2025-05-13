@@ -13,7 +13,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.votingserver.cardmanagementapi.UsedVotingCardDTO;
+import ch.post.it.evoting.votingserver.process.votingcardmanagement.UsedVotingCardDto;
 
 @Repository
 @Transactional(readOnly = true)
@@ -21,7 +21,7 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 
 	Optional<VerificationCardEntity> findByVotingCardId(final String votingCardId);
 
-	@Query("select new ch.post.it.evoting.votingserver.cardmanagementapi.UsedVotingCardDTO("
+	@Query("select new ch.post.it.evoting.votingserver.process.votingcardmanagement.UsedVotingCardDto("
 			+ "vc.verificationCardSetEntity.electionEventEntity.electionEventId, "
 			+ "vc.verificationCardSetEntity.verificationCardSetId, "
 			+ "vc.verificationCardId, "
@@ -32,19 +32,19 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 			+ "join VerificationCardEntity vc on vcst.verificationCardId = vc.verificationCardId "
 			+ "where vc.verificationCardSetEntity.electionEventEntity.electionEventId like :electionEventId% "
 			+ "and vcst.state <> ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardState.INITIAL "
-			+ "and ((cast(:fromLocalDateTime as date) is null) or vcst.stateDate >= :fromLocalDateTime)")
-	List<UsedVotingCardDTO> findAllUsedByElectionEventIdAndFromLocalDateTime(
+			+ "and ((cast(:usageDateTime as date) is null) or vcst.stateDate >= :usageDateTime)")
+	List<UsedVotingCardDto> findAllUsedByElectionEventIdAndSinceUsageDateTime(
 			@Param("electionEventId")
 			final String electionEventId,
-			@Param("fromLocalDateTime")
-			final LocalDateTime fromLocalDateTime);
+			@Param("usageDateTime")
+			final LocalDateTime usageDateTime);
 
 	Optional<VerificationCardEntity> findByCredentialId(final String credentialId);
 
-	@Query("select v from VerificationCardEntity v where v.votingCardId LIKE ?1%")
-	List<VerificationCardEntity> findAllByContainingPartialId(final String partialVotingCardId);
+	long countAllByVotingCardIdStartsWith(final String partialVotingCardId);
 
-	@Query("select count(v) from VerificationCardEntity v where v.votingCardId LIKE ?1%")
-	long countAllByPartialVotingCardId(final String partialVotingCardId);
+	List<VerificationCardEntity> findTop5ByVotingCardIdStartsWithOrderByVotingCardIdAsc(
+			@Param("partialVotingCardId")
+			final String partialVotingCardId);
 
 }

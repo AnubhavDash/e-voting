@@ -116,7 +116,7 @@ class VoteCastReturnCodeServiceTest {
 				verificationCardSetRepository);
 		final BallotBoxRepository ballotBoxRepository = mock(BallotBoxRepository.class);
 		ballotBoxService = spy(new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
-		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, 5, ballotBoxService);
+		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, ballotBoxService);
 		signatureKeystoreService = mock(SignatureKeystore.class);
 
 		returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);

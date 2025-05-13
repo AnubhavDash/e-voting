@@ -57,11 +57,6 @@ management:
       exposure:
         exclude: "*"
 
-# The limit of voting cards that can be loaded from the database. This avoids overloading.
-voting-card:
-  limit:
-    number: 5
-
 logging:
   pattern:
     correlation: "%clr([tenantId: %X{tenantId:---}]){faint} "

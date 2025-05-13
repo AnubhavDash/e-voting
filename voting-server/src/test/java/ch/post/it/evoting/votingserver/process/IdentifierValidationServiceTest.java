@@ -65,7 +65,7 @@ class IdentifierValidationServiceTest {
 				new BallotBoxService(objectMapper, ballotBoxRepository, electionEventService, verificationCardSetService));
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
 		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
-				5, ballotBoxService);
+				ballotBoxService);
 		identifierValidationService = new IdentifierValidationService(verificationCardService);
 	}
 
