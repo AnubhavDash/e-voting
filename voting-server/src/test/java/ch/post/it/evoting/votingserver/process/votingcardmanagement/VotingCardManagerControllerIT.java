@@ -304,7 +304,7 @@ class VotingCardManagerControllerIT {
 
 			assertNotNull(webTestClient
 					.get()
-					.uri(URL + "?usageDateTime=invalid")
+					.uri(URL + "?from=invalid")
 					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
 					.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED));
