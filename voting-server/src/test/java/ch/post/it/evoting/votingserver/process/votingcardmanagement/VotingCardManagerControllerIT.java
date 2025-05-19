@@ -386,7 +386,7 @@ class VotingCardManagerControllerIT {
 			doNothing().when(verificationCardService).blockVotingCard(votingCardId);
 
 			webTestClient
-					.post()
+					.put()
 					.uri(String.format(targetUrl, votingCardId))
 					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
@@ -399,7 +399,7 @@ class VotingCardManagerControllerIT {
 			final String invalidVotingCardId = "invalidVotingCardId";
 
 			assertNotNull(webTestClient
-					.post()
+					.put()
 					.uri(String.format(targetUrl, invalidVotingCardId))
 					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
@@ -412,7 +412,7 @@ class VotingCardManagerControllerIT {
 			doThrow(new VerificationCardNotFoundException("")).when(verificationCardService).blockVotingCard(votingCardId);
 
 			assertNotNull(webTestClient
-					.post()
+					.put()
 					.uri(String.format(targetUrl, votingCardId))
 					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
@@ -426,7 +426,7 @@ class VotingCardManagerControllerIT {
 					.when(verificationCardService).blockVotingCard(votingCardId);
 
 			assertNotNull(webTestClient
-					.post()
+					.put()
 					.uri(String.format(targetUrl, votingCardId))
 					.header(HEADER_TENANT_ID, TENANT_ID)
 					.exchange()
