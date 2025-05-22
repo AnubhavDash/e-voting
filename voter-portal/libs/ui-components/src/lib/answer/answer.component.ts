@@ -20,8 +20,16 @@ export class AnswerComponent implements AfterContentInit {
 		this.formControl = this.el.nativeElement.querySelector('input');
 	}
 
-	@HostListener('click')
-	handleClick() {
-		if (this.formControl) this.formControl.click();
+	@HostListener('click', ['$event'])
+	handleClick(e: MouseEvent) {
+		if (!this.formControl) return;
+
+		const target = e.target as Element;
+		const isFormControl = target.isEqualNode(this.formControl);
+		const isFormControlLabel = target.localName === 'label' && target.getAttribute('for') === this.formControl.id;
+
+		if (!isFormControl && !isFormControlLabel) {
+			this.formControl.click();
+		}
 	}
 }
