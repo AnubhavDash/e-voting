@@ -39,7 +39,7 @@ import org.springframework.stereotype.Repository;
 import ch.ech.xmlns.ech_0222._1.Delivery;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.XMLSignatureService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
@@ -97,7 +97,8 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 
 			LOGGER.debug("Signing tally component eCH-0222... [electionEventId: {}]", electionEventId);
 			try (final OutputStream signedEch0222Output = Files.newOutputStream(xmlFilePath)) {
-				xmlSignatureService.genXMLSignature(eCH0222InputStream, signedEch0222Output, getSigningKey(), "eCH-0222:rawDataDelivery", "eCH-0222:extension");
+				xmlSignatureService.genXMLSignature(eCH0222InputStream, signedEch0222Output, getSigningKey(), "eCH-0222:rawDataDelivery",
+						"eCH-0222:extension");
 				LOGGER.debug("Tally component eCH-0222 successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
 						electionEventId);
 			}
@@ -151,7 +152,6 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		checkState(isSignatureValid(xmlFilePath));
 
 		final Delivery delivery = read(xmlFilePath, XsdConstants.TALLY_COMPONENT_ECH_0222, Delivery.class);
-
 
 		LOGGER.debug("File successfully loaded [path: {}, electionEventId: {}].", filename, electionEventId);
 

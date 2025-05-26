@@ -18,4 +18,5 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 
 	@Query("select count(e) from VerificationCardEntity e where e.verificationCardSetEntity.electionEventEntity.electionEventId = ?1 and e.verificationCardSetEntity.verificationCardSetId = ?2")
 	int countByElectionEventIdAndVerificationCardSetId(final String electionEventId, final String verificationCardSetId);
+
 }

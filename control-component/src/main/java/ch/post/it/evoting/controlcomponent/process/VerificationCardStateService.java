@@ -80,9 +80,15 @@ public class VerificationCardStateService {
 	public boolean isNotConfirmedVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
+		return !isConfirmedVote(verificationCardId);
+	}
+
+	public boolean isConfirmedVote(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
 
-		return !verificationCardStateEntity.isConfirmed();
+		return verificationCardStateEntity.isConfirmed();
 	}
 
 	public void setConfirmedVote(final String verificationCardId) {

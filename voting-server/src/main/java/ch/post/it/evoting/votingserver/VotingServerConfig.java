@@ -65,7 +65,7 @@ import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantRouti
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantRoutingSignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.TenantService;
 import ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy.configuration.TenantProperties;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.votingserver.messaging.MessageErrorHandler;
 
 import io.rsocket.frame.decoder.PayloadDecoder;

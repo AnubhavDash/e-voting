@@ -22,7 +22,7 @@ import ch.post.it.evoting.domain.generators.ControlComponentExtractedElectionEve
 import ch.post.it.evoting.domain.tally.disputeresolver.ControlComponentExtractedElectionEventPayload;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.generators.ExtractedElectionEventGenerator;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.extractedelectionevent.GetHashExtractedElectionEventAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
 
 @DisplayName("CheckExtractedElectionEventConsistencyAlgorithm with")
 class CheckExtractedElectionEventConsistencyAlgorithmTest {

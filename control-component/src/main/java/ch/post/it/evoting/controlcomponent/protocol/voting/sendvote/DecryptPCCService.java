@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
-import ch.post.it.evoting.controlcomponent.protocol.preliminaries.extractedelectionevent.ExtractElectionEventService;
+import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -36,7 +36,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
 @Service
 public class DecryptPCCService {

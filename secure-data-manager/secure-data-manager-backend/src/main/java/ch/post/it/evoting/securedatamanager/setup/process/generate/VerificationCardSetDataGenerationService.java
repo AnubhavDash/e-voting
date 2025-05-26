@@ -32,7 +32,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.CombineEncLongCodeSharesOutput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.CombineEncLongCodeSharesService;

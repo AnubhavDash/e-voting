@@ -31,7 +31,7 @@ import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.XMLSignatureService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
@@ -97,25 +97,26 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 			LOGGER.debug("Setup component evoting print successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
 					electionEventId);
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Setup component evoting print not signed. [filename: %s, electionEventId: %s]".formatted(filename, electionEventId), e);
+			throw new UncheckedIOException(
+					"Setup component evoting print not signed. [filename: %s, electionEventId: %s]".formatted(filename, electionEventId), e);
 		}
 
 		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, xmlFilePath);
 	}
 
 	private void sign(final InputStream print, final OutputStream signedPrintOutput) {
-			final PrivateKey signatureVerificationKey;
-			try (final InputStream keyStoreStream = keystoreRepository.getKeyStore()) {
-				final KeyStore keyStore = KeyStore.getInstance("PKCS12");
-				keyStore.load(keyStoreStream, keystoreRepository.getKeystorePassword());
-				signatureVerificationKey = (PrivateKey) keyStore.getKey(Alias.SDM_CONFIG.get(),
-						keystoreRepository.getKeystorePassword());
-			} catch (final KeyStoreException | CertificateException | NoSuchAlgorithmException | IOException e) {
-				throw new IllegalStateException("Could not load keystore", e);
-			} catch (final UnrecoverableKeyException e) {
-				throw new IllegalStateException("Could not get signing key. [alias: %s]".formatted(Alias.SDM_CONFIG.get()), e);
-			}
-			xmlSignatureService.genXMLSignature(print, signedPrintOutput, signatureVerificationKey);
+		final PrivateKey signatureVerificationKey;
+		try (final InputStream keyStoreStream = keystoreRepository.getKeyStore()) {
+			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
+			keyStore.load(keyStoreStream, keystoreRepository.getKeystorePassword());
+			signatureVerificationKey = (PrivateKey) keyStore.getKey(Alias.SDM_CONFIG.get(),
+					keystoreRepository.getKeystorePassword());
+		} catch (final KeyStoreException | CertificateException | NoSuchAlgorithmException | IOException e) {
+			throw new IllegalStateException("Could not load keystore", e);
+		} catch (final UnrecoverableKeyException e) {
+			throw new IllegalStateException("Could not get signing key. [alias: %s]".formatted(Alias.SDM_CONFIG.get()), e);
+		}
+		xmlSignatureService.genXMLSignature(print, signedPrintOutput, signatureVerificationKey);
 	}
 
 	public String getFilename() {

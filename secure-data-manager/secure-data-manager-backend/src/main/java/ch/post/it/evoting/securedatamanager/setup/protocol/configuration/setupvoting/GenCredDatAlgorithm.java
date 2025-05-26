@@ -32,7 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
 
 /**
  * Implements the GenCredDat algorithm.
@@ -110,7 +110,8 @@ public class GenCredDatAlgorithm {
 					final ImmutableByteArray KSkey_id = hash.recursiveHash(
 							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)), dSVK_id));
 
-					final ImmutableByteArray k_id_bytes = integerToFixedLengthByteArray(k.get(id).getValue(), Math.ceilDivExact(p_q_g.getQ().bitLength(), Byte.SIZE));
+					final ImmutableByteArray k_id_bytes = integerToFixedLengthByteArray(k.get(id).getValue(),
+							Math.ceilDivExact(p_q_g.getQ().bitLength(), Byte.SIZE));
 					final SymmetricCiphertext VCks_id_ciphertextSymmetric = symmetric.genCiphertextSymmetric(KSkey_id, k_id_bytes, i_aux);
 					final ImmutableByteArray VCks_id_ciphertext = VCks_id_ciphertextSymmetric.ciphertext();
 					final ImmutableByteArray VCks_id_nonce = VCks_id_ciphertextSymmetric.nonce();

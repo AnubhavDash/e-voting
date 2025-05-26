@@ -12,7 +12,7 @@ import {getDelta} from "../../preliminaries/electoral-model/primes-mapping-table
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {encodeWriteIns} from "../../preliminaries/write-ins/creating-vote-with-write-ins/encode-write-ins.algorithm";
-import {getHashContext} from "../../preliminaries/electoral-model/hashing-voting-options-context/get-hash-context.algorithm";
+import {getHashContext} from "../../preliminaries/agreement-algorithms/get-hash-context.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {LATIN_ALPHABET} from "../../../domain/latin-alphabet";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";

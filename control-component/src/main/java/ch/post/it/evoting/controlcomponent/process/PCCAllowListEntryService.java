@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.process;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -67,18 +68,32 @@ public class PCCAllowListEntryService {
 	}
 
 	/**
-	 * Gets the pcc allow lists for the given verification card set id.
+	 * Gets the partial Choice Return Codes allow list for the given verification card set id.
 	 *
-	 * @param verificationCardSetId the verification card set id. Must be a valid UUID.
-	 * @return the pcc allow lists.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @return the pCC allow list.
 	 */
-	public ImmutableList<PCCAllowListEntryEntity> getPCCAllowList(final String verificationCardSetId) {
+	public ImmutableList<String> getPartialChoiceReturnCodes(final String verificationCardSetId) {
+		validateUUID(verificationCardSetId);
+
+		return getPCCAllowListEntries(verificationCardSetId).stream()
+				.map(PCCAllowListEntryEntity::getPartialChoiceReturnCode)
+				.collect(toImmutableList());
+	}
+
+	/**
+	 * Gets the list of {@link PCCAllowListEntryEntity} for the given verification card set id.
+	 *
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @return the list of {@link PCCAllowListEntryEntity}.
+	 */
+	public ImmutableList<PCCAllowListEntryEntity> getPCCAllowListEntries(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
 		final ImmutableList<PCCAllowListEntryEntity> pccAllowList = ImmutableList.from(
 				pccAllowListEntryRepository.findAllByVerificationCardSetId(verificationCardSetId));
-		checkState(!pccAllowList.isEmpty(), "No pcc allow list found. [verificationCardSetId: %s]", verificationCardSetId);
-		LOGGER.debug("Loaded pcc allow list. [verificationCardSetId: {}, size: {}]", verificationCardSetId, pccAllowList.size());
+		checkState(!pccAllowList.isEmpty(), "No pCC allow list found. [verificationCardSetId: %s]", verificationCardSetId);
+		LOGGER.debug("Loaded pCC allow list. [verificationCardSetId: {}, size: {}]", verificationCardSetId, pccAllowList.size());
 
 		return pccAllowList;
 	}

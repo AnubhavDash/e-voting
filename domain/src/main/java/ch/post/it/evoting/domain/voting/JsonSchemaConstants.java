@@ -22,12 +22,12 @@ public final class JsonSchemaConstants {
 
 	public static final JsonSchema CONTROL_COMPONENT_EXTRACTED_ELECTION_EVENT_PAYLOAD_SCHEMA = factory.getSchema(
 			SchemaLocation.of("https://evoting.ch/domain/tally/disputeresolver/ControlComponentExtractedElectionEventPayload.schema.json"), config);
-	public static final JsonSchema CONTROL_COMPONENT_EXTRACTED_CONFIRMED_VERIFICATION_CARDS_PAYLOAD_SCHEMA = factory.getSchema(
+	public static final JsonSchema CONTROL_COMPONENT_EXTRACTED_VERIFICATION_CARDS_PAYLOAD_SCHEMA = factory.getSchema(
 			SchemaLocation.of(
-					"https://evoting.ch/domain/tally/disputeresolver/ControlComponentExtractedConfirmedVerificationCardsPayload.schema.json"),
+					"https://evoting.ch/domain/tally/disputeresolver/ControlComponentExtractedVerificationCardsPayload.schema.json"),
 			config);
-	public static final JsonSchema DISPUTE_RESOLVER_CONFIRMED_VOTES_PAYLOAD_SCHEMA = factory.getSchema(
-			SchemaLocation.of("https://evoting.ch/domain/tally/disputeresolver/DisputeResolverConfirmedVotesPayload.schema.json"), config);
+	public static final JsonSchema DISPUTE_RESOLVER_RESOLVED_CONFIRMED_VOTES_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/domain/tally/disputeresolver/DisputeResolverResolvedConfirmedVotesPayload.schema.json"), config);
 	public static final JsonSchema CONTROL_COMPONENT_HLVCC_SHARE_PAYLOAD_SCHEMA = factory.getSchema(
 			SchemaLocation.of("https://evoting.ch/domain/voting/confirmvote/ControlComponenthlVCCSharePayload.schema.json"), config);
 	public static final JsonSchema CONTROL_COMPONENT_LVCC_SHARE_PAYLOAD_SCHEMA = factory.getSchema(

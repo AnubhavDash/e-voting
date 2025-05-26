@@ -38,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.XMLSignatureService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
@@ -129,7 +129,8 @@ class TallyComponentFilesServiceTest {
 
 		final MockedStatic<LocalDateTimeUtils> localDateTimeUtilsMock = mockStatic(LocalDateTimeUtils.class);
 		final LocalDateTime fileDate = LocalDateTime.parse(original.getDeliveryHeader().getMessageDate().toXMLFormat(), DATE_TIME_FORMATTER);
-		localDateTimeUtilsMock.when(LocalDateTimeUtils::currentXMLGregorianCalendar).thenReturn(DatatypeFactory.newInstance().newXMLGregorianCalendar(fileDate.format(DATE_TIME_FORMATTER)));
+		localDateTimeUtilsMock.when(LocalDateTimeUtils::currentXMLGregorianCalendar)
+				.thenReturn(DatatypeFactory.newInstance().newXMLGregorianCalendar(fileDate.format(DATE_TIME_FORMATTER)));
 
 		assertDoesNotThrow(() -> tallyComponentFilesService.generate(ELECTION_EVENT_ID));
 		final ch.ech.xmlns.ech_0222._1.Delivery regenerated = tallyComponentEch0222Service.load(ELECTION_EVENT_ID);

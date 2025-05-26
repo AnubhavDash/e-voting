@@ -11,7 +11,8 @@ public final class Constants {
 
 	// Dispute Resolver
 	public static final String CONTROL_COMPONENT_EXTRACTED_ELECTION_EVENT_PAYLOAD_NAME_FORMAT = "controlComponentExtractedElectionEventPayload.%s.json";
-	public static final String CONTROL_COMPONENT_EXTRACTED_CONFIRMED_VERIFICATION_CARDS_PAYLOAD_NAME_FORMAT = "controlComponentExtractedConfirmedVerificationCardsPayload.%s.json";
+	public static final String CONTROL_COMPONENT_EXTRACTED_VERIFICATION_CARDS_PAYLOAD_NAME_FORMAT = "controlComponentExtractedVerificationCardsPayload.%s.json";
+	public static final String DISPUTE_RESOLVER_RESOLVED_CONFIRMED_VOTES_PAYLOAD_NAME = "disputeResolverResolvedConfirmedVotesPayload.json";
 
 	private Constants() {
 		// Avoid instantiation.

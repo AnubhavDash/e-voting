@@ -263,7 +263,8 @@ class GenerateEncryptedLongReturnCodeSharesProcessorIT extends ArtemisSupport {
 		assertNotEquals(responsePayload0, responsePayload1);
 
 		// In the end, two chunks must have been successfully saved, regardless of concurrency.
-		final ImmutableList<PCCAllowListEntryEntity> pccAllowList = pCCAllowListEntryService.getPCCAllowList(payload0.getVerificationCardSetId());
+		final ImmutableList<PCCAllowListEntryEntity> pccAllowList = pCCAllowListEntryService.getPCCAllowListEntries(
+				payload0.getVerificationCardSetId());
 		final ImmutableList<Integer> chunkIds = pccAllowList.stream()
 				.map(PCCAllowListEntryEntity::getChunkId)
 				.distinct()

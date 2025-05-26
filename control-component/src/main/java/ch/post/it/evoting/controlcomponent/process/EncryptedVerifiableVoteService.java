@@ -110,8 +110,7 @@ public class EncryptedVerifiableVoteService {
 		validateUUID(verificationCardSetId);
 
 		final ImmutableList<EncryptedVerifiableVoteEntity> confirmedVoteEntities = ImmutableList.from(
-				encryptedVerifiableVoteRepository.findAllConfirmedByVerificationCardSetId(
-						verificationCardSetId));
+				encryptedVerifiableVoteRepository.findAllConfirmedByVerificationCardSetId(verificationCardSetId));
 
 		if (confirmedVoteEntities.isEmpty()) {
 			return ImmutableList.emptyList();
@@ -124,6 +123,16 @@ public class EncryptedVerifiableVoteService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		return confirmedVoteEntities.stream()
+				.map(encryptedVerifiableVoteEntity -> deserializeEncryptedVerifiableVote(encryptedVerifiableVoteEntity, encryptionGroup))
+				.collect(toImmutableList());
+	}
+
+	public ImmutableList<EncryptedVerifiableVote> getSentVotes(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		return encryptedVerifiableVoteRepository.findAllSentByElectionEventId(electionEventId).stream()
 				.map(encryptedVerifiableVoteEntity -> deserializeEncryptedVerifiableVote(encryptedVerifiableVoteEntity, encryptionGroup))
 				.collect(toImmutableList());
 	}

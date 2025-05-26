@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.extractedelectionevent.GetHashExtractedElectionEventAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
 
 /**
  * Implements the PartialDecryptPCC algorithm.
@@ -100,10 +100,6 @@ public class PartialDecryptPCCAlgorithm {
 				"There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi);
 		checkArgument(E1.size() == delta,
 				"There must be delta encrypted vote elements. [delta: %s]", delta);
-		final ElGamalMultiRecipientPublicKey pk_CCR_1 = eee.ccrChoiceReturnCodesEncryptionPublicKeys().getFirst();
-		final int psi_max = pk_CCR_1.size();
-		checkArgument(pk_CCR_j.size() == psi_max,
-				"The CCRj Choice Return Codes encryption public key and secret key must have a size of psi_max. [psi_max: %s]", psi_max);
 
 		// Require.
 		// Ensure vc_id ∉ L_decPCC,j.

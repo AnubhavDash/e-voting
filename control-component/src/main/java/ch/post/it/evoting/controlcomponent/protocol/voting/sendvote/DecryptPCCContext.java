@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -160,10 +159,6 @@ public class DecryptPCCContext {
 				checkArgument(otherCcrChoiceReturnCodesEncryptionKeys.getGroup().equals(extractedElectionEvent.encryptionGroup()),
 						"All other CCR's Choice Return Codes encryption keys must have the same encryption group as the extracted election event.");
 
-				checkArgument(extractedElectionEvent.ccrChoiceReturnCodesEncryptionPublicKeys().stream()
-								.collect(toImmutableSet())
-								.containsAll(otherCcrChoiceReturnCodesEncryptionKeys.stream().collect(toImmutableSet())),
-						"The other CCR's Choice Return Codes encryption keys must be part of the extracted election event's CCR Choice Return Codes encryption public keys.");
 			}
 
 			return new DecryptPCCContext(nodeId, otherNodeIds, verificationCardId, numberOfSelections, numberOfWriteInsPlusOne,

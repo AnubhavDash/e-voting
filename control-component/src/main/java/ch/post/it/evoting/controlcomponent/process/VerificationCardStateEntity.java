@@ -53,6 +53,10 @@ public class VerificationCardStateEntity {
 		this.verificationCardEntity = verificationCardEntity;
 	}
 
+	public String getVerificationCardId() {
+		return verificationCardId;
+	}
+
 	public boolean isPartiallyDecrypted() {
 		return partiallyDecrypted;
 	}

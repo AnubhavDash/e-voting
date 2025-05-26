@@ -50,7 +50,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.domain.generators.ControlComponentExtractedElectionEventPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.extractedelectionevent.GetHashExtractedElectionEventAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
 
 /**
  * Tests of PartialDecryptPCCAlgorithm.
@@ -100,7 +100,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			final ControlComponentExtractedElectionEventPayloadGenerator generator = new ControlComponentExtractedElectionEventPayloadGenerator(
 					gqGroup);
 			extractedElectionEvent = generator.generate(electionEventId, NODE_ID).getExtractedElectionEvent();
-			psi = extractedElectionEvent.ccrChoiceReturnCodesEncryptionPublicKeys().getElementSize();
+			psi = 10;
 
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder();
 			final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);

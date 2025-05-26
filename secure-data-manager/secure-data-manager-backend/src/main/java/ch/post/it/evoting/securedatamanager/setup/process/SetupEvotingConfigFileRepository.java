@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity.XMLSignatureService;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -58,8 +58,8 @@ public class SetupEvotingConfigFileRepository extends EvotingConfigFileRepositor
 	}
 
 	/**
-	 * Loads the canton config. The canton config is located in the {@value EVOTING_CONFIG_XML} file and the
-	 * related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
+	 * Loads the canton config. The canton config is located in the {@value EVOTING_CONFIG_XML} file and the related XSD in
+	 * {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
 	 * If the evoting-config file this method returns an empty Optional.
 	 * <p>

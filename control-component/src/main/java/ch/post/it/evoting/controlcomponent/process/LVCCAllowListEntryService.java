@@ -66,6 +66,12 @@ public class LVCCAllowListEntryService {
 				castReturnCodeEntities.get(0).getVerificationCardSetEntity().getVerificationCardSetId());
 	}
 
+	/**
+	 * Gets the long Vote Cast Return Codes allow list for the given verification card set id.
+	 *
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @return the lVCC allow list.
+	 */
 	public ImmutableList<String> getLongVoteCastReturnCodes(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
