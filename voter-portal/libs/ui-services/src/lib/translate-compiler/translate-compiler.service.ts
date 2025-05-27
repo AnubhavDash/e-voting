@@ -20,7 +20,7 @@ export class SwpTranslateCompiler implements TranslateCompiler {
 	}
 
 	compileTranslations(translations: TranslationObject, lang: string): InterpolatableTranslationObject {
-		const placeholderRegex = /{{config:(.+)}}/g;
+		const placeholderRegex = /{{config:([^}]+)}}/g;
 
 		const parsedTranslations: TranslationObject = {};
 		Object.entries(translations).forEach(([key, translation]) => {
