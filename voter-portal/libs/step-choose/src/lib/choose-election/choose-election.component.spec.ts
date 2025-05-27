@@ -8,7 +8,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {MockComponent, MockModule, MockPipe, MockProvider} from 'ng-mocks';
 import {Candidate, ElectionInformationAnswers, ElectionRelation, SortByPipe, TranslateTextPipe} from 'e-voting-libraries-ui-kit';
 import {FAQSection} from '@vp/util-types';
-import {MockElectionInformation, mockSortBy} from '@vp/util-testing';
+import {MockElectionInformation, mockSortBy, MockStoreProvider} from '@vp/util-testing';
 import {ChooseElectionListComponent} from '../choose-election-list/choose-election-list.component';
 import {ChooseElectionCandidateComponent} from '../choose-election-candidate/choose-election-candidate.component';
 import {ChooseElectionComponent} from './choose-election.component';
@@ -54,6 +54,7 @@ describe('ChooseElectionComponent', () => {
 				MockProvider(FAQService, {
 					showFAQ: jest.fn(),
 				}),
+				MockStoreProvider({hasSubmittedAnswer: false})
 			],
 		})
 			.overrideComponent(ChooseElectionComponent, {

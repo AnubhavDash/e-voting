@@ -106,6 +106,11 @@ export const getHasAcceptedLegalTerms = createSelector(
 	(state: SharedState) => state?.hasAcceptedLegalTerms
 );
 
+export const getHasSubmittedAnswer = createSelector(
+	getSharedState,
+	(state: SharedState) => state?.hasSubmittedAnswer
+);
+
 export const getShortChoiceReturnCodes = createSelector(
 	getSharedState,
 	(state: SharedState) => state.shortChoiceReturnCodes

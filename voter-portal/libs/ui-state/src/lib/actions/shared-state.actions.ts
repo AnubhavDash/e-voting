@@ -51,6 +51,7 @@ export const StartVotingActions = createActionGroup({
 export const ChooseActions = createActionGroup({
 	source: 'Choose Page',
 	events: {
+		'Form Submitted': emptyProps(),
 		'Review Clicked': props<{ voterAnswers: VoterAnswers }>(),
 	},
 });

@@ -27,46 +27,54 @@
 	</div>
 </div>
 
+@if (shouldShowErrors() && writeInControl.errors; as errors) {
+	@if (errors['incorrectCharacters']) {
+		<ng-container
+				[ngTemplateOutlet]="errorMessage"
+				[ngTemplateOutletContext]="{
+					id: 'writeIn--invalid-characters',
+					messageKey: 'listandcandidates.writein.invalidcharacters',
+					buttonKey: 'listandcandidates.writein.invalidcharacters.seevalidones',
+				}"
+		/>
+	} @else if (errors['incorrectFormat']) {
+		<ng-container
+				[ngTemplateOutlet]="errorMessage"
+				[ngTemplateOutletContext]="{
+					id: 'writeIn--invalid-format',
+					messageKey: 'listandcandidates.writein.invalidformat',
+					buttonKey: 'listandcandidates.instructions.howtousewriteins',
+				}"
+		/>
+	} @else if (errors['notSelectedInPrimary']) {
+		<ng-container
+				[ngTemplateOutlet]="errorMessage"
+				[ngTemplateOutletContext]="{
+					id: 'writeIn--not-selected-in-primary',
+					messageTemplate: notSelectedInPrimary,
+					buttonKey: 'listandcandidates.instructions.howtousewriteins',
+				}"
+		/>
 
-@if (writeInControl.errors?.['incorrectCharacters']) {
-	<div
-			class="alert alert-warning mt-3"
-			id="writeIn--invalid-characters"
-	>
-		<p class="mb-0">
-			{{ 'listandcandidates.writein.invalidcharacters' | translate }}
-		</p>
-		<button (click)="showWriteInsFAQ()" class="btn btn-link align-with-text" type="button">
-			<vp-icon name="question-circle"></vp-icon>
-			<span>{{
-					'listandcandidates.writein.invalidcharacters.seevalidones' | translate
-				}}</span>
-		</button>
-	</div>
-} @else if (writeInControl.errors?.['incorrectFormat']) {
-	<div class="alert alert-warning mt-3" id="writeIn--invalid-format">
-		<p class="mb-0">
-			{{ 'listandcandidates.writein.invalidformat' | translate }}
-		</p>
-		<button
-				(click)="showWriteInsFAQ()"
-				class="btn btn-link align-with-text"
-				type="button"
-		>
-			<vp-icon name="question-circle"></vp-icon>
-			<span>{{
-					'listandcandidates.instructions.howtousewriteins' | translate
-				}}</span>
-		</button>
-	</div>
-} @else if (writeInControl.errors?.['notSelectedInPrimary']) {
-	<div class="alert alert-warning mt-3" id="writeIn--not-selected-in-primary">
-		<p class="mb-0">
+		<ng-template #notSelectedInPrimary>
 			@if (electionInformation.implicitWriteInCandidates?.length === 0) {
 				{{ 'listandcandidates.writein.notinprimary' | translate }}
 			} @else {
 				{{ 'listandcandidates.writein.notinprimaryandnotimplicit' | translate }}
 				{{ electionInformation.implicitWriteInCandidates?.join(', ') }}
+			}
+		</ng-template>
+	}
+}
+
+
+<ng-template #errorMessage let-buttonKey="buttonKey" let-id="id" let-messageKey="messageKey" let-messageTemplate="messageTemplate">
+	<div [id]="id" class="alert alert-warning mt-3">
+		<p class="mb-0">
+			@if (messageKey) {
+				{{ messageKey | translate }}
+			} @else if (messageTemplate) {
+				<ng-container [ngTemplateOutlet]="messageTemplate"/>
 			}
 		</p>
 		<button
@@ -75,9 +83,7 @@
 				type="button"
 		>
 			<vp-icon name="question-circle"></vp-icon>
-			<span>{{
-					'listandcandidates.instructions.howtousewriteins' | translate
-				}}</span>
+			{{ buttonKey | translate }}
 		</button>
 	</div>
-}
+</ng-template>

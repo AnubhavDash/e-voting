@@ -17,6 +17,7 @@ import {
 export const initialState: SharedState = {
 	// set initial required properties
 	hasAcceptedLegalTerms: false,
+	hasSubmittedAnswer: false,
 	isAuthenticated: false,
 	loading: false,
 	error: null,
@@ -109,6 +110,10 @@ const stateReducer = createReducer(
 		...state,
 		error,
 		loading: false,
+	})),
+	on(ChooseActions.formSubmitted, (state) => ({
+		...state,
+		hasSubmittedAnswer: true,
 	})),
 	on(ChooseActions.reviewClicked, (state, {voterAnswers}) => ({
 		...state,

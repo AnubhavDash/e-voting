@@ -10,6 +10,7 @@ export const SHARED_FEATURE_KEY = 'sharedState';
 
 export interface SharedState {
 	hasAcceptedLegalTerms: boolean;
+	hasSubmittedAnswer: boolean;
 	isAuthenticated: boolean;
 	config: VoterPortalConfig;
 	currentLanguage?: string;

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {AfterContentInit, AfterViewInit, Component, DestroyRef, inject, Input,} from '@angular/core';
+import {AfterContentInit, AfterViewInit, Component, DestroyRef, inject, Input, Signal,} from '@angular/core';
 import {ControlContainer} from '@angular/forms';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FAQSection, FormArrayFrom, FormGroupFrom} from '@vp/util-types';
@@ -20,6 +20,8 @@ import {FAQService} from '@vp/feature-faq';
 import {ChooseFormService} from '../choose-form.service';
 import {debounceTime, distinctUntilChanged, Observable} from 'rxjs';
 import {getRawValueObservable} from "@vp/util-helpers";
+import {Store} from "@ngrx/store";
+import {getHasSubmittedAnswer} from "@vp/ui-state";
 
 @Component({
 	selector: 'vp-choose-election',
@@ -42,6 +44,9 @@ export class ChooseElectionComponent
 	private readonly chooseFormService = inject(ChooseFormService);
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly faqService = inject(FAQService);
+	private readonly store = inject(Store);
+
+	readonly shouldShowErrors: Signal<boolean> = this.store.selectSignal(getHasSubmittedAnswer);
 
 	get electionsInformationFormArray() {
 		return this.controlContainer
@@ -81,6 +86,11 @@ export class ChooseElectionComponent
 					this.getChosenCandidatesWithIdentification(chosenCandidates);
 				this.nextAvailablePosition =
 					this.getFirstChosenCandidatesWithoutIdentification(chosenCandidates);
+
+				// unselect the list if to many candidates where removed
+				if (this.chosenCandidateCount < this.electionInformation.election.minimalCandidateSelectionInList) {
+					this.electionInformationAnswerFormGroup.controls.chosenList?.reset();
+				}
 			});
 
 		// get potential primary election

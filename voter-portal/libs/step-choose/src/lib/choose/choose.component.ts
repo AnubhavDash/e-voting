@@ -42,6 +42,10 @@ export class ChooseComponent implements AfterViewInit {
 	}
 
 	review(): void {
+		this.store.dispatch(
+			ChooseActions.formSubmitted(),
+		);
+
 		if (this.voterAnswersFormGroup().invalid) {
 			const firstInvalid =
 				document.querySelector<HTMLInputElement>('input.ng-invalid');

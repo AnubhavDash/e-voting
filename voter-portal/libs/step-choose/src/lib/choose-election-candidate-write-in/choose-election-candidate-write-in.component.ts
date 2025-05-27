@@ -1,14 +1,14 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {AfterContentInit, Component, ElementRef, inject, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild,} from '@angular/core';
+import {AfterContentInit, Component, ElementRef, inject, Input, OnChanges, OnDestroy, Signal, SimpleChanges, ViewChild,} from '@angular/core';
 import {FormControl, ValidatorFn} from '@angular/forms';
 import {Store} from '@ngrx/store';
 import {FAQService} from '@vp/feature-faq';
 import {FAQSection} from '@vp/util-types';
 import {ChosenWriteIn, ElectionInformation, EmptyPosition} from 'e-voting-libraries-ui-kit';
 import {WriteInValidators} from './choose-election-candidate-write-in.validators';
-import {getDefinedWriteInAlphabet} from '@vp/ui-state';
+import {getDefinedWriteInAlphabet, getHasSubmittedAnswer} from '@vp/ui-state';
 import {take} from 'rxjs/operators';
 
 @Component({
@@ -34,6 +34,8 @@ export class ChooseElectionCandidateWriteInComponent
 
 	private readonly store: Store = inject(Store);
 	private readonly faqService: FAQService = inject(FAQService);
+
+	readonly shouldShowErrors: Signal<boolean> = this.store.selectSignal(getHasSubmittedAnswer);
 
 	get positionOnList(): number {
 		return this.emptyPosition.positionOnList;
