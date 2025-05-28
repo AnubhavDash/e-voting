@@ -1,31 +1,24 @@
 <!--
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
-<div class="row gx-2 align-items-center">
-	<div class="col">
-		<input
-			#writeIn
-			(keydown.enter)="preventFormSubmission()"
-			(ngModelChange)="setWriteIn(writeIn.value)"
-			[attr.aria-label]="
+<input
+	#writeIn
+	(keydown.enter)="preventFormSubmission()"
+	(ngModelChange)="setWriteIn(writeIn.value)"
+	[attr.aria-label]="
 		'listandcandidates.writein.label.screenreader'
 			| translate: { position: positionOnList }
 	"
-			[ngModel]="initialWriteIn"
-			[placeholder]="'listandcandidates.writein.placeholder' | translate"
-			aria-labelledby="writeIn--invalid-characters writeIn--invalid-format"
-			class="form-control"
-			id="candidate-{{ positionOnList }}-election-{{
+	[ngModel]="initialWriteIn"
+	[placeholder]="'listandcandidates.writein.placeholder' | translate"
+	aria-labelledby="writeIn--invalid-characters writeIn--invalid-format"
+	class="form-control"
+	id="candidate-{{ positionOnList }}-election-{{
 		electionIdentification
 	}}-write-in"
-			required
-			type="text"
-		/>
-	</div>
-	<div class="col">
-		<ng-content/>
-	</div>
-</div>
+	required
+	type="text"
+/>
 
 @if (shouldShowErrors() && writeInControl.errors; as errors) {
 	@if (errors['incorrectCharacters']) {
@@ -69,7 +62,7 @@
 
 
 <ng-template #errorMessage let-buttonKey="buttonKey" let-id="id" let-messageKey="messageKey" let-messageTemplate="messageTemplate">
-	<div [id]="id" class="alert alert-warning mt-3">
+	<div [id]="id" class="alert alert-warning mt-3 mb-0">
 		<p class="mb-0">
 			@if (messageKey) {
 				{{ messageKey | translate }}
@@ -79,7 +72,7 @@
 		</p>
 		<button
 				(click)="showWriteInsFAQ()"
-				class="btn btn-link align-with-text"
+				class="btn btn-link btn-faq align-with-text"
 				type="button"
 		>
 			<vp-icon name="question-circle"></vp-icon>
@@ -87,3 +80,7 @@
 		</button>
 	</div>
 </ng-template>
+
+<div class="pt-3">
+	<ng-content/>
+</div>

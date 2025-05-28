@@ -5,6 +5,8 @@
 @use "../bootstrap-overrides" as app;
 @use "../mixins/outline";
 
+$breakpoint: md;
+
 .btn {
   --ev-btn-gap: #{map.get(app.$spacers, 2)};
   --ev-btn-hover-border-color: transparent;
@@ -45,6 +47,16 @@
   &.disabled,
   fieldset:disabled & {
     text-decoration: none;
+  }
+
+  @include app.media-breakpoint-down($breakpoint) {
+    --ev-btn-line-height: 2.1;
+  }
+
+  &.btn-faq {
+    --ev-btn-line-height: 1.5;
+    text-align: start;
+    align-items: baseline;
   }
 }
 

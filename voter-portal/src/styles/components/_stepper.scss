@@ -61,6 +61,12 @@ vp-stepper {
       transform: translateX(-50%);
     }
   }
+
+  .stepper-indicator {
+    @include app.media-breakpoint-down($breakpoint) {
+      margin-inline-end: 0;
+    }
+  }
 }
 
 .stepper-item {
@@ -116,13 +122,11 @@ vp-stepper {
   background-color: var(--stepper-indicator-bg);
   border: 1px solid var(--stepper-indicator-border);
   border-radius: 50rem;
+  margin-inline-end: map.get(app.$spacers, 2);
+
 
   @include app.media-breakpoint-down($breakpoint) {
     text-indent: 0;
-  }
-
-  @include app.media-breakpoint-up($breakpoint) {
-    margin-inline-end: map.get(app.$spacers, 2);
   }
 }
 

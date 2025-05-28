@@ -23,7 +23,7 @@
 	</vp-dynamic-heading>
 
 	@if (candidateShortChoiceReturnCode && candidateShortChoiceReturnCode()?.shortChoiceReturnCode; as shortChoiceReturnCode) {
-		<p class="shortChoiceReturnCode word-break mb-0 fw-bold d-flex align-items-center gap-2">
+		<p class="shortChoiceReturnCode word-break mb-0 fw-bold d-flex align-items-center gap-2 mt-2">
 			<vp-icon name="voting-card-diamond"/>
 			<span class="visually-hidden">{{ 'verify.main.yourchoicecode' | translate }}</span>
 			{{ shortChoiceReturnCode }}
