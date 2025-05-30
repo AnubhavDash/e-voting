@@ -32,8 +32,8 @@ import org.w3c.dom.Element;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.ech.xmlns.ech_0155._4.ExtensionType;
-import ch.ech.xmlns.ech_0222._1.Delivery;
+import ch.ech.xmlns.ech_0155._5.ExtensionType;
+import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -53,7 +53,7 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "CEE58D3615BC42DE654DBC711EDFA642";
+	private static final String ELECTION_EVENT_ID = "4BE5BEFFC6249C08C0F67D4CC6F4295B";
 	private static final String SEED = "NE_20231124_TT05";
 	private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss");
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
@@ -85,10 +85,10 @@ class TallyComponentFilesServiceTest {
 		when(pathResolverMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(testFolderPath);
 
 		final ImmutableList<String> ballotBoxIds = ImmutableList.of(
-				"9EFC76736DAFB2F2B99EC75AD95FD5F0",
-				"F01EC141E63AA0F5DDCC629862BE9154",
-				"382DE597D26DC5076F6A0532A87FB21E",
-				"31278F8445B476B168AB0A907446D632");
+				"CCB6A80A316967273000400D58438231",
+				"F0FE3D53D68D641999124509EB677096",
+				"0D021FF164A319EBECE50908FB16B3C1",
+				"FEB110C311CF6E13E430E4FE027ED956");
 
 		ballotBoxIds.forEach(
 				ballotBox -> when(pathResolverTempMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox)).thenReturn(
@@ -120,7 +120,7 @@ class TallyComponentFilesServiceTest {
 
 	@Test
 	void happyPath() throws DatatypeConfigurationException {
-		final ch.ech.xmlns.ech_0222._1.Delivery original = new TallyComponentEch0222Service(
+		final Delivery original = new TallyComponentEch0222Service(
 				new EvotingConfigService(electionEventServiceMock,
 						new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository, xmlSignatureService)),
 				new TallyComponentEch0222FileRepository(pathResolverMock, keystoreRepository, xmlSignatureService, SEED),
@@ -133,7 +133,7 @@ class TallyComponentFilesServiceTest {
 				.thenReturn(DatatypeFactory.newInstance().newXMLGregorianCalendar(fileDate.format(DATE_TIME_FORMATTER)));
 
 		assertDoesNotThrow(() -> tallyComponentFilesService.generate(ELECTION_EVENT_ID));
-		final ch.ech.xmlns.ech_0222._1.Delivery regenerated = tallyComponentEch0222Service.load(ELECTION_EVENT_ID);
+		final Delivery regenerated = tallyComponentEch0222Service.load(ELECTION_EVENT_ID);
 
 		assertSameEch0222(original, regenerated);
 		localDateTimeUtilsMock.close();
