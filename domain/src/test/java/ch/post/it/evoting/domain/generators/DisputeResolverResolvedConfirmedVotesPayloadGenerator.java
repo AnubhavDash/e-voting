@@ -34,7 +34,7 @@ public class DisputeResolverResolvedConfirmedVotesPayloadGenerator {
 
 	public DisputeResolverResolvedConfirmedVotesPayload generate(final String electionEventId) {
 
-		final int numberOfConfirmedVotes = random.genRandomInteger(10) + 2; // at least two confirmed votes for testing purposes
+		final int numberOfConfirmedVotes = random.genRandomInteger(10) + 2; // at least two confirmed votes for testing purposes.
 		final ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes = Stream.generate(extractedVerificationCardGenerator::generate)
 				.limit(numberOfConfirmedVotes)
 				.map(extractedVerificationCard -> new ResolvedConfirmedVote(extractedVerificationCard.verificationCardId(),

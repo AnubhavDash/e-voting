@@ -17,6 +17,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -65,8 +66,15 @@ public class ControlComponentExtractedVerificationCardsPayload implements Signed
 				.collect(toImmutableList());
 
 		checkArgument(
-				hasNoDuplicates(extractedVerificationCards.stream().map(ExtractedVerificationCard::verificationCardId).collect(toImmutableList())),
+				hasNoDuplicates(extractedVerificationCards.stream()
+						.map(ExtractedVerificationCard::verificationCardId)
+						.collect(toImmutableList())),
 				"The verification card ids must be unique.");
+		checkArgument(extractedVerificationCards.stream()
+						.map(ExtractedVerificationCard::encryptedVote)
+						.map(ElGamalMultiRecipientCiphertext::getGroup)
+						.allMatch(encryptionGroup::equals),
+				"The encrypted vote's group must be equal to the encryption group.");
 	}
 
 	public GqGroup getEncryptionGroup() {

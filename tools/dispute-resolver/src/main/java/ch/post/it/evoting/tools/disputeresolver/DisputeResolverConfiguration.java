@@ -15,6 +15,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashExtractedElectionEventAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementAlgorithm;
 
 @Configuration
 public class DisputeResolverConfiguration {
@@ -48,5 +49,10 @@ public class DisputeResolverConfiguration {
 	@Bean
 	GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm(final Base64 base64, final Hash hash) {
 		return new GetHashExtractedElectionEventAlgorithm(base64, hash);
+	}
+
+	@Bean
+	ConfirmVoteAgreementAlgorithm confirmVoteAgreementAlgorithm(final Hash hash, final Base64 base64) {
+		return new ConfirmVoteAgreementAlgorithm(hash, base64);
 	}
 }

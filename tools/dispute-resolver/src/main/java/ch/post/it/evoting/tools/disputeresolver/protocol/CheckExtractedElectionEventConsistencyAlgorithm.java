@@ -31,7 +31,7 @@ public class CheckExtractedElectionEventConsistencyAlgorithm {
 	 *                non-null.
 	 * @return true if the extracted election events are consistent, false otherwise.
 	 * @throws NullPointerException     if the context is null.
-	 * @throws IllegalArgumentException if the number of extracted election events differs the number of node ids.
+	 * @throws IllegalArgumentException if the number of extracted election events differs from the number of node ids.
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean checkExtractedElectionEventConsistency(final ImmutableList<ExtractedElectionEvent> context) {

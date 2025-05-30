@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.tally.disputeresolver;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,6 +20,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.generators.ControlComponentExtractedVerificationCardsPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedVerificationCard;
@@ -96,8 +98,41 @@ class ControlComponentExtractedVerificationCardsPayloadTest {
 								extractedVerificationCards)),
 				() -> assertThrows(NullPointerException.class,
 						() -> new ControlComponentExtractedVerificationCardsPayload(encryptionGroup, null, nodeId, extractedVerificationCards)),
+				() -> assertThrows(NullPointerException.class,
+						() -> new ControlComponentExtractedVerificationCardsPayload(encryptionGroup, electionEventId, nodeId, null)),
 				() -> assertThrows(IllegalArgumentException.class,
-						() -> new ControlComponentExtractedVerificationCardsPayload(encryptionGroup, electionEventId, -1, extractedVerificationCards))
+						() -> new ControlComponentExtractedVerificationCardsPayload(encryptionGroup, electionEventId, -1,
+								extractedVerificationCards)),
+				() -> assertThrows(IllegalArgumentException.class,
+						() -> new ControlComponentExtractedVerificationCardsPayload(encryptionGroup, electionEventId, 5, extractedVerificationCards))
 		);
+	}
+
+	@Test
+	@DisplayName("constructed with duplicated verification card ids throws an exception")
+	void duplicatedConfirmedVerificationCardIdsThrows() {
+		final ImmutableList<ExtractedVerificationCard> duplicatedVerificationCardIds = extractedVerificationCards.stream()
+				.map(extractedVerificationCard -> new ExtractedVerificationCard(electionEventId, extractedVerificationCard.verificationCardSetId(),
+						extractedVerificationCard.encryptedVote(), extractedVerificationCard.hashedLongVoteCastReturnCodeShares()))
+				.collect(toImmutableList());
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new ControlComponentExtractedVerificationCardsPayload(encryptionGroup, electionEventId, nodeId, duplicatedVerificationCardIds));
+
+		final String expected = "The verification card ids must be unique.";
+		assertEquals(expected, exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("constructed with different encryption groups throws an exception")
+	void differentEncryptionGroupsThrows() {
+		final GqGroup otherEncryptionGroup = GroupTestData.getGroupP59();
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new ControlComponentExtractedVerificationCardsPayload(otherEncryptionGroup, electionEventId, nodeId,
+						extractedVerificationCards));
+
+		final String expected = "The encrypted vote's group must be equal to the encryption group.";
+		assertEquals(expected, exception.getMessage());
 	}
 }
