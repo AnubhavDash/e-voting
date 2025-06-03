@@ -3,16 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponent.process.tally.disputeresolver;
 
-import static ch.post.it.evoting.domain.Constants.CONTROL_COMPONENT_EXTRACTED_ELECTION_EVENT_PAYLOAD_NAME_FORMAT;
-import static ch.post.it.evoting.domain.Constants.CONTROL_COMPONENT_EXTRACTED_VERIFICATION_CARDS_PAYLOAD_NAME_FORMAT;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 
@@ -20,8 +15,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
@@ -44,27 +37,24 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @Service
-public class DisputeResolverService {
+public class DisputeResolverExtractionService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(DisputeResolverService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(DisputeResolverExtractionService.class);
 
 	private final int nodeId;
-	private final ObjectMapper objectMapper;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ExtractElectionEventService extractElectionEventService;
 	private final ExtractVerificationCardsService extractVerificationCardsService;
 	private final ElectionEventContextService electionEventContextService;
 
-	public DisputeResolverService(
+	public DisputeResolverExtractionService(
 			@Value("${nodeID}")
 			final int nodeId,
-			final ObjectMapper objectMapper,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ExtractElectionEventService extractElectionEventService,
 			final ExtractVerificationCardsService extractVerificationCardsService,
 			final ElectionEventContextService electionEventContextService) {
 		this.nodeId = nodeId;
-		this.objectMapper = objectMapper;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.extractElectionEventService = extractElectionEventService;
 		this.extractVerificationCardsService = extractVerificationCardsService;
@@ -72,26 +62,22 @@ public class DisputeResolverService {
 	}
 
 	/**
-	 * Extracts the election event and writes it to the file system. The extraction can only be called once the election event has ended and is
-	 * reserved for the exception dispute resolution process.
+	 * Extracts the election event. The extraction can only be called once the election event has ended and is reserved exceptionally for the dispute
+	 * resolution process.
 	 * <p>
 	 * The dispute resolution process comes into action when control components fail to agree on the list of confirmed votes, a prerequisite for
 	 * initiating the tally process.
 	 *
-	 * @param electionEventId the election event id. Must be a valid UUID.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
-	 * @throws IllegalStateException     if the election event has not ended yet.
+	 * @throws IllegalStateException     if the extraction is not allowed.
 	 */
-	public void extractElectionEvent(final String electionEventId) {
+	public ControlComponentExtractedElectionEventPayload extractElectionEvent(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final ElectionEventContext electionEventContext = electionEventContextService.getElectionEventContext(electionEventId);
-		final LocalDateTime electionEventFinishTime = electionEventContext.finishTime();
-		final int maxGracePeriod = electionEventContext.verificationCardSetContexts().stream()
-				.map(VerificationCardSetContext::getGracePeriod)
-				.max(Integer::compareTo)
-				.orElseThrow();
-		checkState(LocalDateTimeUtils.now().isAfter(electionEventFinishTime.plusSeconds(maxGracePeriod)), "The election event has not ended yet.");
+		validateExtractionIsAllowed(electionEventContext);
 
 		final ExtractedElectionEvent extractedElectionEvent = extractElectionEventService.extractElectionEvent(electionEventId);
 		LOGGER.info("Extracted election event. [electionEventId: {}]", electionEventId);
@@ -105,32 +91,26 @@ public class DisputeResolverService {
 		controlComponentExtractedElectionEventPayload.setSignature(cryptoPrimitivesSignature);
 		LOGGER.debug("Generated Extracted Election Event payload signature. [electionEventId: {}]", electionEventId);
 
-		final String fileName = String.format(CONTROL_COMPONENT_EXTRACTED_ELECTION_EVENT_PAYLOAD_NAME_FORMAT, nodeId);
-		writePayload(fileName, controlComponentExtractedElectionEventPayload);
-		LOGGER.info("Write Extracted Election Event payload to file. [electionEventId: {}]", electionEventId);
+		return controlComponentExtractedElectionEventPayload;
 	}
 
 	/**
-	 * Extracts the confirmed verification cards and writes them to the file system. The extraction can only be called once the election event has
-	 * ended and is reserved for the exception dispute resolution process.
+	 * Extracts the verification cards. The extraction can only be called once the election event has ended and is reserved exceptionally for the
+	 * dispute resolution process.
 	 * <p>
 	 * The dispute resolution process comes into action when control components fail to agree on the list of confirmed votes, a prerequisite for
 	 * initiating the tally process.
 	 *
-	 * @param electionEventId the election event id. Must be a valid UUID.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if {@code electionEventId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
-	 * @throws IllegalStateException     if the election event has not ended yet.
+	 * @throws IllegalStateException     if the extraction is not allowed.
 	 */
-	public void extractVerificationCards(final String electionEventId) {
+	public ControlComponentExtractedVerificationCardsPayload extractVerificationCards(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final ElectionEventContext electionEventContext = electionEventContextService.getElectionEventContext(electionEventId);
-		final LocalDateTime electionEventFinishTime = electionEventContext.finishTime();
-		final int maxGracePeriod = electionEventContext.verificationCardSetContexts().stream()
-				.map(VerificationCardSetContext::getGracePeriod)
-				.max(Integer::compareTo)
-				.orElseThrow();
-		checkState(LocalDateTimeUtils.now().isAfter(electionEventFinishTime.plusSeconds(maxGracePeriod)), "The election event has not ended yet.");
+		validateExtractionIsAllowed(electionEventContext);
 
 		final ImmutableList<ExtractedVerificationCard> extractedVerificationCards = extractVerificationCardsService.extractVerificationCards(
 				electionEventId);
@@ -146,9 +126,20 @@ public class DisputeResolverService {
 		controlComponentExtractedVerificationCardsPayload.setSignature(cryptoPrimitivesSignature);
 		LOGGER.debug("Generated Extracted Verification Cards payload signature. [electionEventId: {}]", electionEventId);
 
-		final String fileName = String.format(CONTROL_COMPONENT_EXTRACTED_VERIFICATION_CARDS_PAYLOAD_NAME_FORMAT, nodeId);
-		writePayload(fileName, controlComponentExtractedVerificationCardsPayload);
-		LOGGER.info("Write Extracted Verification Cards payload to file. [electionEventId: {}]", electionEventId);
+		return controlComponentExtractedVerificationCardsPayload;
+	}
+
+	public void validateExtractionIsAllowed(final ElectionEventContext electionEventContext) {
+		final LocalDateTime electionEventFinishTime = electionEventContext.finishTime();
+		final int maxGracePeriod = electionEventContext.verificationCardSetContexts().stream()
+				.map(VerificationCardSetContext::getGracePeriod)
+				.max(Integer::compareTo)
+				.orElseThrow();
+		final boolean isTestBallotBoxes = electionEventContext.verificationCardSetContexts().stream()
+				.allMatch(VerificationCardSetContext::isTestBallotBox);
+		checkState(isTestBallotBoxes || LocalDateTimeUtils.now().isAfter(electionEventFinishTime.plusSeconds(maxGracePeriod)),
+				"The election event has not ended yet. [finishTime: %s, electionEventId: %s]", electionEventFinishTime,
+				electionEventContext.electionEventId());
 	}
 
 	/**
@@ -172,25 +163,6 @@ public class DisputeResolverService {
 			throw new IllegalStateException(
 					String.format("Failed to generate payload signature. [payload: %s, additionalContextData: %s]",
 							payload.getClass().getSimpleName(), additionalContextData), e);
-		}
-	}
-
-	/**
-	 * Writes the payload to the file system.
-	 *
-	 * @param payload the payload to write. Must be non-null.
-	 * @param <T>     the payload type. Must extend {@link SignedPayload}.
-	 * @throws NullPointerException if {@code payload} is null.
-	 * @throws UncheckedIOException if the serialization to the files system fails.
-	 */
-	private <T extends SignedPayload> void writePayload(final String fileName, final T payload) {
-		checkNotNull(payload);
-
-		try {
-			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
-			Files.write(Path.of(fileName), payloadBytes);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to serialize payload. [payload: %s]", payload.getClass().getSimpleName()), e);
 		}
 	}
 
