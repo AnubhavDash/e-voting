@@ -7,7 +7,7 @@ const path = require('path');
 
 let child = null;
 function startBackend() {
-  child = require('child_process').spawn('embedded-jre\\bin\\java.exe', ['-jar', 'direct-trust-tool-backend.jar', '']);
+  child = require('child_process').spawn('resources\\embedded-jre\\bin\\java.exe', ['-jar', 'resources\\direct-trust-tool-backend-runnable.jar', '']);
   child.stderr.on('data', function (data) {
     console.log('error', data.toString());
   });
