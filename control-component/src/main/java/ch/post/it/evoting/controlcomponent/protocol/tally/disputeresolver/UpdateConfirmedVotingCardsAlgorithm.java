@@ -5,6 +5,9 @@ package ch.post.it.evoting.controlcomponent.protocol.tally.disputeresolver;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Service;
+
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -13,6 +16,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputereso
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeresolver.ConfirmVoteAgreementInput;
 
+@Service
+@Profile("dispute-resolution")
 public class UpdateConfirmedVotingCardsAlgorithm {
 
 	private final VerificationCardStateService verificationCardStateService;
@@ -28,16 +33,18 @@ public class UpdateConfirmedVotingCardsAlgorithm {
 	 * Updates the list of confirmed voting cards.
 	 *
 	 * @param context the {@link UpdateConfirmedVotingCardsContext}. Not null.
-	 * @param input  the {@link UpdateConfirmedVotingCardsInput}.Not null.
+	 * @param input   the {@link UpdateConfirmedVotingCardsInput}. Not null.
 	 * @return {@code true} if the update was successful,{@code false} otherwise.
 	 */
 	@SuppressWarnings("java:S117")
-	public boolean updateConfirmedVotingCards(final UpdateConfirmedVotingCardsContext context, final UpdateConfirmedVotingCardsInput input) {
+	boolean updateConfirmedVotingCards(final UpdateConfirmedVotingCardsContext context, final UpdateConfirmedVotingCardsInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
+
 		// Context.
 		final String ee = context.electionEventId();
 		final ImmutableMap<String, ImmutableList<String>> L_lVCC = context.longVoteCastReturnCodesAllowLists();
+
 		// Input.
 		final ImmutableList<ResolvedConfirmedVote> rcv = input.resolvedConfirmedVotes();
 

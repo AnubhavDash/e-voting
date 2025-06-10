@@ -1,16 +1,16 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.disputeresolver;
+package ch.post.it.evoting.controlcomponent.protocol.tally.disputeresolver;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.controlcomponent.protocol.tally.disputeresolver.UpdateConfirmedVotingCardsInput;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;

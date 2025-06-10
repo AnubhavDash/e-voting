@@ -1,25 +1,24 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.disputeresolver;
+package ch.post.it.evoting.controlcomponent.protocol.tally.disputeresolver;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
-import ch.post.it.evoting.controlcomponent.protocol.tally.disputeresolver.UpdateConfirmedVotingCardsAlgorithm;
-import ch.post.it.evoting.controlcomponent.protocol.tally.disputeresolver.UpdateConfirmedVotingCardsContext;
-import ch.post.it.evoting.controlcomponent.protocol.tally.disputeresolver.UpdateConfirmedVotingCardsInput;
 import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;

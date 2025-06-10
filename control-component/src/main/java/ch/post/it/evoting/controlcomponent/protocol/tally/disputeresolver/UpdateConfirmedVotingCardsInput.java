@@ -10,6 +10,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.domain.tally.disputeresolver.ResolvedConfirmedVote;
 
+/**
+ * Encapsulates the input of the UpdateConfirmedVotingCards algorithm.
+ *
+ * @param resolvedConfirmedVotes rcv=(rcv<sub>0</sub>,...,rcv<sub>N_C-1</sub>), The dispute resolver’s resolved confirmed votes. Must be non-null.
+ */
 public record UpdateConfirmedVotingCardsInput(ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes) {
 
 	public UpdateConfirmedVotingCardsInput {
