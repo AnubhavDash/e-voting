@@ -75,7 +75,6 @@
 		<dependency>
 			<groupId>info.picocli</groupId>
 			<artifactId>picocli-spring-boot-starter</artifactId>
-			<version>${picocli.version}</version>
 		</dependency>
 
 		<!-- DEV DEPENDENCIES -->
