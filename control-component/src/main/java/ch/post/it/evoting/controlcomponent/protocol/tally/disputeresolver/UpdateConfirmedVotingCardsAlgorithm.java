@@ -51,9 +51,11 @@ public class UpdateConfirmedVotingCardsAlgorithm {
 		// Operation.
 		for (final ResolvedConfirmedVote rcv_i : rcv) {
 			final String vc_id = rcv_i.verificationCardId();
+			// vc_id ∉ L_sentVotes_
 			if (verificationCardStateService.isNotSentVote(vc_id)) {
 				return false;
 			}
+			// vc_id ∉ L_confirmedVotes_j
 			if (verificationCardStateService.isNotConfirmedVote(vc_id)) {
 				final String vcs = rcv_i.verificationCardSetId();
 				final ConfirmVoteAgreementContext confirmVoteAgreementContext = new ConfirmVoteAgreementContext.Builder()
@@ -66,6 +68,7 @@ public class UpdateConfirmedVotingCardsAlgorithm {
 				final ConfirmVoteAgreementInput hlVCC_vector = new ConfirmVoteAgreementInput(rcv_i.hashedLongVoteCastReturnCodeShares());
 				final boolean verif = confirmVoteAgreementAlgorithm.confirmVoteAgreement(confirmVoteAgreementContext, hlVCC_vector);
 				if (verif) {
+					// L_confirmedVotes_j ← L_confirmedVotes_j || vc_id
 					verificationCardStateService.setConfirmedVote(vc_id);
 				} else {
 					return false;
