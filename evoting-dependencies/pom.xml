@@ -35,8 +35,8 @@
 		<!-- PROD properties -->
 		<!-- version used to patch artemis brought in spring-boot-starter-artemis. Must be aligned with the message broker activemq-artemis version. -->
 		<artemis-jakarta-client.version>2.41.0</artemis-jakarta-client.version>
-		<bouncycastle.version>1.80</bouncycastle.version>
-		<flyway-core.version>11.9.0</flyway-core.version>
+		<bouncycastle.version>1.81</bouncycastle.version>
+		<flyway-core.version>11.9.1</flyway-core.version>
 		<guava.version>33.4.8-jre</guava.version>
 		<jackson.version>2.19.0</jackson.version>
 		<jakarta.annotation.version>3.0.0</jakarta.annotation.version>
@@ -48,18 +48,18 @@
 		<jaxb-runtime.version>4.0.5</jaxb-runtime.version>
 		<picocli.version>4.7.7</picocli.version>
 		<ojdbc10.version>19.27.0.0</ojdbc10.version>
-		<reactor-bom.version>2024.0.6</reactor-bom.version>
+		<reactor-bom.version>2024.0.7</reactor-bom.version>
 		<rsocket-bom.version>1.1.5</rsocket-bom.version>
 		<slf4j.version>2.0.17</slf4j.version>
 		<spring-boot.version>3.5.0</spring-boot.version>
-		<spring.version>6.2.7</spring.version>
+		<spring.version>6.2.8</spring.version>
 		<spring-retry.version>2.0.12</spring-retry.version>
 
 		<!-- DEV properties -->
 		<archunit.version>1.4.1</archunit.version>
-		<junit-jupiter.version>5.13.0</junit-jupiter.version>
+		<junit-jupiter.version>5.13.1</junit-jupiter.version>
 		<mockito.version>5.18.0</mockito.version>
-		<postgresql.version>42.7.6
+		<postgresql.version>42.7.7
 		</postgresql.version> <!-- Upon change, make sure it is still compatible with the postgres database version defined in infrastructure -->
 		<testcontainers.version>1.21.1</testcontainers.version>
 

@@ -18,7 +18,7 @@
 	<name>Voting Server</name>
 
 	<properties>
-		<caffeine.version>3.2.0</caffeine.version>
+		<caffeine.version>3.2.1</caffeine.version>
 	</properties>
 
 	<dependencies>
