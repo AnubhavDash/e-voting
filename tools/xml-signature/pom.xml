@@ -192,6 +192,7 @@
 					<!-- Use PropertiesLauncher to load additional classpath -->
 					<layout>ZIP</layout>
 					<mainClass>ch.post.it.evoting.tools.xmlsignature.XmlSignatureApplication</mainClass>
+					<classifier>runnable</classifier>
 					<layers>
 						<enabled>false</enabled>
 					</layers>
