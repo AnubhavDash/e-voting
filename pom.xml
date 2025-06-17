@@ -25,6 +25,7 @@
 		<module>tools/file-cryptor</module>
 		<module>tools/dispute-resolver</module>
 		<module>architecture-rules</module>
+		<module>reproducible-build</module>
 	</modules>
 
 	<properties>
