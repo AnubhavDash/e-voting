@@ -6,7 +6,8 @@
 	"version": "1.5.0-0-SNAPSHOT",
 	"scripts": {
 		"build": "npx webpack --config webpack.config.js",
-		"test": "jest --runInBand --coverage --colors --logHeapUsage"
+		"test": "jest --runInBand --coverage --colors --logHeapUsage",
+		"install:vendor": "npm install crypto-primitives-ts e-voting-libraries-ui-kit"
 	},
 	"files": [
 		"dist",

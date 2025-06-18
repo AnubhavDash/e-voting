@@ -29,7 +29,8 @@
 		"generate:ui": "nx g @nx/angular:library --tags scope:shared,type:ui --directory libs/shared",
 		"generate:feature": "nx g @nx/angular:library --tags scope:shared,type:feature --directory libs/shared",
 		"graph": "nx graph",
-		"reset": "nx reset"
+		"reset": "nx reset",
+		"install:vendor": "npm install e-voting-libraries-ui-kit"
 	},
 	"private": true,
 	"dependencies": {
