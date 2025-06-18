@@ -15,7 +15,7 @@ process_voter_portal() {
     local file="$1"
     local unzippedFile=$(basename "$file" .zip)
     local targetPath="../voter-portal/target"
-    local webappsPath="$targetPath/$unzippedFile/webapps/ROOT"
+    local webappsPath="$targetPath/$unzippedFile/voter-portal"
 
     rm -rf "$targetPath/$unzippedFile"
     unzip -q "$file" -d "$targetPath/$unzippedFile"
@@ -30,7 +30,7 @@ process_voter_portal() {
             echo "| --> $target_file | $version | $sha256_checksum |" >> "$hash_path/$hash_filename"
 
             if [[ "$target_file" != "index.html" ]]; then
-                local sha384_checksum=$(sha384sum "$file_path" | awk '{print $1}')
+                local sha384_checksum=$(sha384sum "$file_path" | xxd -r -p | base64 | awk '{print $1}')
                 echo "| --> $target_file | $version | sha384-$sha384_checksum |" >> "$hash_path/$hash_filename"
             fi
         else
