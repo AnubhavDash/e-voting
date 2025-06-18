@@ -206,7 +206,6 @@
 									<executable>sed</executable>
 									<arguments>
 										<argument>-i</argument>
-										<argument></argument> <!-- empty backup suffix (correct for Git Bash) -->
 										<argument>/\"resolved\": \"http.*/d</argument>
 										<argument>package-lock.json</argument>
 									</arguments>
