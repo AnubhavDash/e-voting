@@ -56,6 +56,10 @@ for file in ../tools/direct-trust-tool/direct-trust-tool-package/target/direct-t
     [[ -f "$file" ]] && write_checksum "$file"
 done
 
+for file in ../tools/dispute-resolver/target/dispute-resolver-*-runnable.jar; do
+    [[ -f "$file" ]] && write_checksum "$file"
+done
+
 for file in ../tools/xml-signature/target/xml-signature-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
@@ -82,3 +86,4 @@ done
 for file in ../voting-server/target/voting-server-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
+```
