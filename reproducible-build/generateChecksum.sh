@@ -86,4 +86,3 @@ done
 for file in ../voting-server/target/voting-server-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
-```
