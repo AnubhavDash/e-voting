@@ -67,7 +67,7 @@ docker run -v <SHARED_VOLUME>:/home/baseuser/data -it registry.gitlab.com/swissp
 
 When running the Docker image, you need to specify a shared volume between your machine and the Docker container. **This shared volume must be empty**.
 
-For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.4.5 on a Windows machine, you need to run
+For example, if you want to share `C:/tmp` and use the evoting-build Docker image 1.5.0 on a Windows machine, you need to run
 
 ```sh
 winpty docker run -v c:\\tmp:/home/baseuser/data -it registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/e-voting/evoting-build:1.5.0
