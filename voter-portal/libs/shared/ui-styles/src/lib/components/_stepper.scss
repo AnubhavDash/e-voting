@@ -6,7 +6,7 @@
 @use "sass:color";
 @use "../bootstrap-overrides" as app;
 
-$breakpoint: md;
+$breakpoint: lg;
 
 :root {
   --stepper-indicator-size: 28px;

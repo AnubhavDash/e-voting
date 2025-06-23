@@ -5,16 +5,16 @@
 <vp-answer [isActive]="!isPositionEmpty">
 	@if (chosenWriteInPosition) {
 		<vp-choose-election-candidate-write-in
-			[electionInformation]="electionInformation"
-			[emptyPosition]="emptyPosition"
-			[writeInControl]="writeInControl"
-			[writeInsChosenInPrimaryElection]="writeInsChosenInPrimaryElection"
+				[electionInformation]="electionInformation"
+				[emptyPosition]="emptyPosition"
+				[writeInControl]="writeInControl"
+				[writeInsChosenInPrimaryElection]="writeInsChosenInPrimaryElection"
 		>
-			<ng-container [ngTemplateOutlet]="candidateButtons" />
+			<ng-container [ngTemplateOutlet]="candidateButtons"/>
 		</vp-choose-election-candidate-write-in>
 	} @else {
-		<div class="row gx-2 align-items-center">
-			<div class="col">
+		<div class="row g-3 align-items-center justify-content-between">
+			<div class="col-12 col-sm-5">
 				@if (chosenCandidate?.displayCandidateLine4; as displayCandidateLine4) {
 					<p class="fs-small mb-0">
 						<small>{{ displayCandidateLine4 | translateText }}</small>
@@ -25,14 +25,12 @@
 					<span class="visually-hidden">
 						{{
 							'listandcandidates.candidatepositionof'
-								| translate: { positionOnList, numberOfMandates }
+								| translate: {positionOnList, numberOfMandates}
 						}}
 					</span>
 
-					@if (
-						chosenCandidate?.displayCandidateLine1;
-						as displayCandidateLine1
-					) {
+					@if (chosenCandidate?.displayCandidateLine1;
+						as displayCandidateLine1) {
 						{{ displayCandidateLine1 | translateText }}
 					} @else {
 						{{ emptyPosition.emptyPositionText | translateText }}
@@ -51,28 +49,28 @@
 					</p>
 				}
 			</div>
-			<div class="col">
-				<ng-container [ngTemplateOutlet]="candidateButtons" />
+			<div class="col-12" [ngClass]="isPositionEmpty ? 'col-sm-6 col-md-5' : 'col-sm-auto'">
+				<ng-container [ngTemplateOutlet]="candidateButtons"/>
 			</div>
 		</div>
 	}
 </vp-answer>
 
 <ng-template #candidateButtons>
-	<div class="d-flex align-items-center justify-content-end gap-3">
+	<div class="d-flex flex-wrap align-items-center justify-content-sm-end gap-1">
 		<!-- Candidate modal opening button -->
 		<button
-			(blur)="removeScreenReaderFeedbacks()"
-			(click)="openCandidateSelectionModal()"
-			[ngClass]="isPositionEmpty ? 'btn-outline-dark w-100' : 'btn-link'"
-			aria-describedby="feedback-{{
+				(blur)="removeScreenReaderFeedbacks()"
+				(click)="openCandidateSelectionModal()"
+				[ngClass]="isPositionEmpty ? 'btn-outline-dark w-100' : 'btn-link my-n2'"
+				aria-describedby="feedback-{{
 				positionOnList
 			}}-candidateSelected feedback-{{ positionOnList }}-candidateDeleted"
-			class="btn"
-			id="candidate-{{ positionOnList }}-election-{{
+				class="btn"
+				id="candidate-{{ positionOnList }}-election-{{
 				electionIdentification
 			}}-selection"
-			type="button"
+				type="button"
 		>
 			@if (isPositionEmpty) {
 				<span aria-hidden="true">
@@ -81,11 +79,11 @@
 				<span class="visually-hidden">
 					{{
 						'listandcandidates.noteligibleinsecondary.screenreader'
-							| translate: { positionOnList }
+							| translate: {positionOnList}
 					}}
 				</span>
 			} @else {
-				<vp-icon name="pencil-fill" />
+				<vp-icon name="pencil-fill"/>
 				{{ 'listandcandidates.change' | translate }}
 				@if (candidateDescription) {
 					<span class="visually-hidden">
@@ -99,7 +97,7 @@
 		<div aria-live="polite" class="visually-hidden">
 			@if (isFeedbackShown.selection) {
 				<p
-					id="feedback-{{ positionOnList }}-election-{{
+						id="feedback-{{ positionOnList }}-election-{{
 						electionIdentification
 					}}-candidateSelected"
 				>
@@ -109,7 +107,7 @@
 
 			@if (isFeedbackShown.deletion) {
 				<p
-					id="feedback-{{ positionOnList }}-election-{{
+						id="feedback-{{ positionOnList }}-election-{{
 						electionIdentification
 					}}-candidateDeleted"
 				>
@@ -120,26 +118,24 @@
 
 		@if (!isPositionEmpty) {
 			<!-- Accumulation button -->
-			@if (
-				chosenCandidate &&
-				electionInformation.election.candidateAccumulation > 1
-			) {
+			@if (chosenCandidate &&
+			electionInformation.election.candidateAccumulation > 1) {
 				<button
-					(blur)="removeScreenReaderFeedbacks()"
-					(click)="accumulateCandidate()"
-					[disabled]="!isAccumulationPossible"
-					aria-describedby="feedback-{{
+						(blur)="removeScreenReaderFeedbacks()"
+						(click)="accumulateCandidate()"
+						[disabled]="!isAccumulationPossible"
+						aria-describedby="feedback-{{
 						positionOnList
 					}}-candidateAccumulated feedback-{{
 						positionOnList
 					}}-notEligible feedback-{{ positionOnList }}-noMoreSeats feedback-{{
 						positionOnList
 					}}-maxAccumulationReached"
-					class="btn btn-link"
-					id="candidate-{{ positionOnList }}-election-{{
+						class="btn btn-link my-n2"
+						id="candidate-{{ positionOnList }}-election-{{
 						electionIdentification
 					}}-accumulation"
-					type="button"
+						type="button"
 				>
 					<vp-icon name="plus-lg"></vp-icon>
 					{{ 'listandcandidates.cumulate' | translate }}
@@ -154,7 +150,7 @@
 				<div aria-live="polite" class="visually-hidden">
 					@if (isFeedbackShown.accumulation) {
 						<p
-							id="feedback-{{ positionOnList }}-election-{{
+								id="feedback-{{ positionOnList }}-election-{{
 								electionIdentification
 							}}-candidateAccumulated"
 						>
@@ -166,7 +162,7 @@
 
 					@if (!isCandidateEligible) {
 						<p
-							id="feedback-{{ positionOnList }}-election-{{
+								id="feedback-{{ positionOnList }}-election-{{
 								electionIdentification
 							}}-notEligible"
 						>
@@ -179,7 +175,7 @@
 
 					@if (nextAvailablePosition < 0) {
 						<p
-							id="feedback-{{ positionOnList }}-election-{{
+								id="feedback-{{ positionOnList }}-election-{{
 								electionIdentification
 							}}-noMoreSeats"
 						>
@@ -191,7 +187,7 @@
 
 					@if (isMaximumAccumulationReached) {
 						<p
-							id="feedback-{{ positionOnList }}-election-{{
+								id="feedback-{{ positionOnList }}-election-{{
 								electionIdentification
 							}}-maxAccumulationReached"
 						>
@@ -204,7 +200,7 @@
 			<button
 				#clearButton
 				(click)="unselectCandidate()"
-				class="btn btn-link"
+				class="btn btn-link my-n2"
 				id="candidate-{{ positionOnList }}-election-{{
 					electionIdentification
 				}}-deletion"

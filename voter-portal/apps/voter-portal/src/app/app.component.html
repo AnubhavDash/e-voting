@@ -9,12 +9,12 @@
 	<vp-compatibility-check/>
 }
 
-<div class="container-lg grid px-0 px-sm-3 py-3 py-md-5 container-size">
-	<div class="g-col-5 g-col-md-1 py-3 overflow-x-hidden">
+<div class="container-md grid px-0 px-sm-3 pt-3 pt-lg-5 pb-5 container-size">
+	<aside class="g-col-5 g-col-lg-1 py-3 overflow-x-hidden">
 		<vp-stepper [childRouteSnapshot]="childRouteSnapshot" [class.invisible]="showHeaderOnly || noHeader"/>
-	</div>
+	</aside>
 
-	<main class="g-col-5 g-col-md-4 g-col-xl-3 bg-white rounded shadow p-3 p-sm-4 h-content" id="main" tabindex="-1">
+	<main class="g-col-5 g-col-lg-4 g-col-xl-3 bg-white rounded shadow p-3 p-sm-4 h-content" id="main" tabindex="-1">
 		<router-outlet/>
 	</main>
 </div>
