@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.collectdataverifier;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -10,10 +12,8 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
 import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -29,6 +29,7 @@ import ch.ech.xmlns.ech_0155._5.ExtensionType;
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
@@ -45,8 +46,6 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "E0AB2F31CDB7FF071A52EFF0BB20CDF2";
-	private static final String SEED = "NE_20231124_TT05";
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
@@ -60,30 +59,39 @@ class TallyComponentFilesServiceTest {
 	private static XMLSignatureService xmlSignatureService;
 	private static TallyComponentEch0222Service tallyComponentEch0222Service;
 	private static TallyComponentFilesService tallyComponentFilesService;
+	private static String electionEventId;
+	private static String seed;
 
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws URISyntaxException, IOException {
 
-		testFolderPath = Paths.get(
-				Objects.requireNonNull(TallyComponentFilesServiceTest.class.getResource("/TallyComponentFilesServiceTest/")).toURI());
+		testFolderPath = Paths.get(Objects.requireNonNull(TallyComponentFilesServiceTest.class.getResource("/")).toURI());
+
+		final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(
+				testFolderPath.resolve(CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD).toFile(), ElectionEventContextPayload.class);
+		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+		seed = electionEventContextPayload.getSeed();
 
 		when(pathResolverTempMock.resolveConfigurationPath()).thenReturn(testFolderPath);
-		when(pathResolverTempMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(tempDir);
+		when(pathResolverTempMock.resolveElectionEventPath(electionEventId)).thenReturn(tempDir);
 
 		when(pathResolverMock.resolveConfigurationPath()).thenReturn(testFolderPath);
-		when(pathResolverMock.resolveElectionEventPath(ELECTION_EVENT_ID)).thenReturn(testFolderPath);
+		when(pathResolverMock.resolveElectionEventPath(electionEventId)).thenReturn(testFolderPath);
 
-		final ImmutableList<String> ballotBoxIds = ImmutableList.of(
-				"8AB71FB2AEC995635BD736ECFF0BC8F9",
-				"78EC7472AA13EB0A8638E95ECE381AD6",
-				"AC61FCFA93B041E4C6F82063F8058D24",
-				"EDC5CFC5ABCADC8317FFC2F87F15F822");
+		final ImmutableList<BallotBox> ballotBoxes = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
+				.map(verificationCardSetContext -> {
+					final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 
-		ballotBoxIds.forEach(
-				ballotBox -> when(pathResolverTempMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox)).thenReturn(
-						testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBox)));
+					when(pathResolverTempMock.resolveBallotBoxPath(electionEventId, ballotBoxId))
+							.thenReturn(testFolderPath.resolve(Constants.BALLOT_BOXES).resolve(ballotBoxId));
+
+					return new BallotBox(ballotBoxId, verificationCardSetContext.getVerificationCardSetDescription(),
+							verificationCardSetContext.getBallotBoxStartTime(), verificationCardSetContext.getBallotBoxFinishTime(),
+							verificationCardSetContext.isTestBallotBox(), verificationCardSetContext.getGracePeriod(), "DECRYPTED");
+				})
+				.collect(toImmutableList());
 
 		xmlSignatureService = new XMLSignatureService();
 		final Path keyStorePasswordPath = testFolderPath.resolve("local_direct_trust_pw_sdm_tally.txt");
@@ -91,19 +99,19 @@ class TallyComponentFilesServiceTest {
 		keystoreRepository = new KeystoreRepository(keyStorePath, keyStorePasswordPath, Alias.SDM_TALLY,
 				"direct_trust_keystore_sdm_", "direct_trust_pw_sdm_");
 
-		when(electionEventServiceMock.findElectionEventId()).thenReturn(ELECTION_EVENT_ID);
+		when(electionEventServiceMock.findElectionEventId()).thenReturn(electionEventId);
 		final EvotingConfigService evotingConfigService = new EvotingConfigService(electionEventServiceMock,
 				new TallyEvotingConfigFileRepository(pathResolverTempMock, electionEventServiceMock, keystoreRepository, xmlSignatureService));
 
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
 				evotingConfigService,
-				new TallyComponentEch0222FileRepository(pathResolverTempMock, keystoreRepository, xmlSignatureService, SEED),
+				new TallyComponentEch0222FileRepository(pathResolverTempMock, keystoreRepository, xmlSignatureService, seed),
 				XML_NORMALIZER);
 
 		final TallyComponentVotesService tallyComponentVotesService = new TallyComponentVotesService(
 				new TallyComponentVotesFileRepository(pathResolverTempMock, DomainObjectMapper.getNewInstance()));
 
-		when(ballotBoxServiceMock.getBallotBoxes(ELECTION_EVENT_ID)).thenReturn(getBallotBoxes());
+		when(ballotBoxServiceMock.getBallotBoxes(electionEventId)).thenReturn(ballotBoxes);
 
 		tallyComponentFilesService = new TallyComponentFilesService(ballotBoxServiceMock, evotingConfigService, tallyComponentVotesService,
 				tallyComponentEch0222Service);
@@ -114,12 +122,11 @@ class TallyComponentFilesServiceTest {
 		final Delivery original = new TallyComponentEch0222Service(
 				new EvotingConfigService(electionEventServiceMock,
 						new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository, xmlSignatureService)),
-				new TallyComponentEch0222FileRepository(pathResolverMock, keystoreRepository, xmlSignatureService, SEED),
-				XML_NORMALIZER)
-				.load(ELECTION_EVENT_ID);
+				new TallyComponentEch0222FileRepository(pathResolverMock, keystoreRepository, xmlSignatureService, seed), XML_NORMALIZER)
+				.load(electionEventId);
 
-		assertDoesNotThrow(() -> tallyComponentFilesService.generate(ELECTION_EVENT_ID));
-		final Delivery regenerated = tallyComponentEch0222Service.load(ELECTION_EVENT_ID);
+		assertDoesNotThrow(() -> tallyComponentFilesService.generate(electionEventId));
+		final Delivery regenerated = tallyComponentEch0222Service.load(electionEventId);
 
 		assertSameEch0222(original, regenerated);
 	}
@@ -136,12 +143,5 @@ class TallyComponentFilesServiceTest {
 		final String regeneratedDigestValue = regeneratedSignature.getFirstChild().getLastChild().getLastChild().getTextContent();
 
 		assertEquals(originalDigestValue, regeneratedDigestValue);
-	}
-
-	private static ImmutableList<BallotBox> getBallotBoxes() throws IOException {
-		final String bb = Files.readString(testFolderPath.resolve("ballotBoxes.json"));
-		final BallotBox[] ballotBoxes = objectMapper.readValue(bb, BallotBox[].class);
-		return ImmutableList.from(Arrays.asList(ballotBoxes));
-
 	}
 }

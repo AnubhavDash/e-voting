@@ -292,11 +292,27 @@
 							<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
 							<resources>
 								<resource>
-									<directory>${project.parent.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D1/data-integration-service
+									<directory>
+										${project.parent.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D2/secure-data-manager-setup/context
 									</directory>
 									<includes>
 										<include>configuration-anonymized.xml</include>
+										<include>electionEventContextPayload.json</include>
 									</includes>
+								</resource>
+								<resource>
+									<directory>
+										${project.parent.parent.build.testOutputDirectory}/testdata/election-events/Post_E2E_DEV/D3/secure-data-manager-tally/tally
+									</directory>
+									<includes>
+										<include>eCH-0222*.xml</include>
+										<include>ballotBoxes/*/tallyComponentVotesPayload.json</include>
+									</includes>
+								</resource>
+								<resource>
+									<directory>
+										${project.parent.parent.build.testOutputDirectory}/testdata/direct-trust/secure-data-manager-tally
+									</directory>
 								</resource>
 							</resources>
 						</configuration>
