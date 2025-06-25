@@ -9,9 +9,9 @@ import {environment} from "@sdm/shared-ui-config";
 	providedIn: 'root',
 })
 export class PreComputeService {
-	private url = `${environment.backendPath}/sdm-setup/pre-compute`;
+	private readonly url = `${environment.backendPath}/sdm-setup/pre-compute`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	preComputeVerificationCardSets(): void {

@@ -19,14 +19,10 @@ import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils
 import static ch.post.it.evoting.tools.xmlsignature.XmlSignatureCommandLineUtils.getKeystorePath;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.SignatureException;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -38,8 +34,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureGeneration;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
 import ch.post.it.evoting.tools.xmlsignature.keystore.KeystoreRepository;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -50,15 +44,12 @@ class XmlSignatureCommandLineTest {
 	private static final Logger LOGGER = (Logger) LoggerFactory.getLogger(XmlSignatureCommandLine.class);
 	private static final Path CONFIGURATION_ANONYMIZED_PATH = getConfigurationAnonymizedPath();
 	private static final Path EVOTING_PRINT_PATH = getEvotingPrintPath();
-
+	@TempDir(cleanup = CleanupMode.ALWAYS)
+	private static Path signFolder;
 	private final KeystoreRepository keystoreRepository = new KeystoreRepository(
 			getKeystorePath(SDM_KEYSTORE_PATH).toString(),
 			XmlSignatureCommandLineUtils.getKeystorePasswordPath(SDM_KEYSTORE_PASSWORD_PATH).toString());
 	private final XmlSignatureCommandLine xmlSignatureCommandLine = spy(new XmlSignatureCommandLine(keystoreRepository));
-
-	@TempDir(cleanup = CleanupMode.ALWAYS)
-	private static Path signFolder;
-
 	private ListAppender<ILoggingEvent> logAppender;
 
 	@BeforeEach
@@ -123,7 +114,7 @@ class XmlSignatureCommandLineTest {
 	}
 
 	@Test
-	void signWithSignatureExceptionLogsError() throws SignatureException {
+	void signWithSignatureExceptionLogsError() {
 		xmlSignatureCommandLine.run(SupportedFileType.CONFIG.name(), Action.SIGN.name(), CONFIGURATION_ANONYMIZED_PATH.toString());
 
 		assertTrue(logAppender.list.stream()

@@ -11,9 +11,9 @@ import {VoterPortalSdmConfig} from "@sdm/shared-util-types";
 	providedIn: 'root',
 })
 export class ConfigureVoterPortalService {
-	private url = `${environment.backendPath}/sdm-online/configure-voter-portal`;
+	private readonly url = `${environment.backendPath}/sdm-online/configure-voter-portal`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	configureVoterPortal(): void {

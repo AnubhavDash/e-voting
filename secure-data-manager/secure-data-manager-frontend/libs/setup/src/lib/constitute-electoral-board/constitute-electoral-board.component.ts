@@ -34,7 +34,7 @@ export class ConstituteElectoralBoardComponent {
 	passwords: string[] = [];
 
 	constructor(
-		private constituteElectoralBoardService: ConstituteElectoralBoardService,
+		private readonly constituteElectoralBoardService: ConstituteElectoralBoardService,
 		private readonly workflowStates: WorkflowStateService,
 	) {
 		this.constituteStatus$ = this.workflowStates

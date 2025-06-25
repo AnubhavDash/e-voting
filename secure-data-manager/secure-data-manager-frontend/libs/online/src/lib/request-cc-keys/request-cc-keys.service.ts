@@ -9,9 +9,9 @@ import {environment} from "@sdm/shared-ui-config";
 	providedIn: 'root',
 })
 export class RequestCcKeysService {
-	private url = `${environment.backendPath}/sdm-online/request-cc-keys`;
+	private readonly url = `${environment.backendPath}/sdm-online/request-cc-keys`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	requestCcKeys(): void {

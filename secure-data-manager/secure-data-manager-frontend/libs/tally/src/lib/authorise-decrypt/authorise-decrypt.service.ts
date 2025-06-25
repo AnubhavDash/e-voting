@@ -13,7 +13,7 @@ import {environment} from "@sdm/shared-ui-config";
 export class AuthoriseDecryptService {
 	url = `${environment.backendPath}/sdm-tally/validate-electoral-board`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	getElectoralBoardMembers(): Observable<BoardMember[]> {

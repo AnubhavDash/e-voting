@@ -36,7 +36,7 @@ export class MixAndDownloadComponent {
 	mixableBallotBoxes = new Set<BallotBox>();
 	exportableBallotBoxes = new Set<BallotBox>();
 	selectedBallotBoxes: BallotBox[] = [];
-	private ballotBoxById = new Map<BallotBox['id'], BallotBox>();
+	private readonly ballotBoxById = new Map<BallotBox['id'], BallotBox>();
 
 	constructor(
 		private readonly mixAndDownloadService: MixAndDownloadService,

@@ -11,9 +11,9 @@ import {environment} from "@sdm/shared-ui-config";
 	providedIn: 'root'
 })
 export class DecryptService {
-	private url = `${environment.backendPath}/sdm-tally/decrypt`;
+	private readonly url = `${environment.backendPath}/sdm-tally/decrypt`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	decrypt(ballotBoxes: BallotBox[], electoralBoardPasswords: string[]) {

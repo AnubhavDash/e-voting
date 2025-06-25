@@ -30,10 +30,10 @@ import {serializeImmutableBigInteger} from "../domain/primitives-serializer";
 
 export class AuthenticateVoterProcess {
 
-	private static START_VOTING_KEY_INVALID_ERROR_CODE: string = "START_VOTING_KEY_INVALID";
+	private static readonly START_VOTING_KEY_INVALID_ERROR_CODE: string = "START_VOTING_KEY_INVALID";
 
-	private sessionService: SessionService;
-	private votingServerService: VotingServerService;
+	private readonly sessionService: SessionService;
+	private readonly votingServerService: VotingServerService;
 
 	constructor() {
 		this.sessionService = SessionService.getInstance();

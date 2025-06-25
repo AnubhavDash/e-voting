@@ -14,7 +14,7 @@ import {Summary} from "e-voting-libraries-ui-kit";
 })
 export class SummaryService {
 
-	constructor(private httpClient: HttpClient,
+	constructor(private readonly httpClient: HttpClient,
 				private readonly workflowStates: WorkflowStateService) {
 	}
 

@@ -11,9 +11,9 @@ import {environment} from "@sdm/shared-ui-config";
 	providedIn: 'root',
 })
 export class MixAndDownloadService {
-	private url = `${environment.backendPath}/sdm-online/mix-download`;
+	private readonly url = `${environment.backendPath}/sdm-online/mix-download`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	mixAndDownload(ballotBoxes: BallotBox[]): void {

@@ -11,9 +11,9 @@ import {environment} from '@sdm/shared-ui-config';
 	providedIn: 'root',
 })
 export class DataCollectionService {
-	private urlSuffix = `collect-data-verifier`;
+	private readonly urlSuffix = `collect-data-verifier`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	getDatasetFilenameList(mode: string): Observable<DatasetInfo> {

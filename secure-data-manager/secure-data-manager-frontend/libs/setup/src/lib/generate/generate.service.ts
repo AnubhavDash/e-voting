@@ -9,9 +9,9 @@ import {environment} from "@sdm/shared-ui-config";
 	providedIn: 'root',
 })
 export class GenerateService {
-	private url = `${environment.backendPath}/sdm-setup/generate`;
+	private readonly url = `${environment.backendPath}/sdm-setup/generate`;
 
-	constructor(private http: HttpClient) {
+	constructor(private readonly http: HttpClient) {
 	}
 
 	generate(): void {

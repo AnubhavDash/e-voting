@@ -3,7 +3,7 @@
  */
 
 export class VotingClientTimeError extends Error {
-	private errorResponse: object;
+	private readonly errorResponse: object;
 
 	constructor() {
 		super("Voting Client time error.");

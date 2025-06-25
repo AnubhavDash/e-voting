@@ -8,18 +8,19 @@ import {Observable} from 'rxjs';
 import {PrintInfo} from '@sdm/shared-util-types';
 
 @Injectable({
-  providedIn: 'root',
+	providedIn: 'root',
 })
 export class GeneratePrintFileService {
-  private url = `${environment.backendPath}/sdm-setup/generate-print-file`;
+	private readonly url = `${environment.backendPath}/sdm-setup/generate-print-file`;
 
-  constructor(private http: HttpClient) {}
+	constructor(private readonly http: HttpClient) {
+	}
 
-  generatePrintFile() {
-    return this.http.post(this.url, null);
-  }
+	generatePrintFile() {
+		return this.http.post(this.url, null);
+	}
 
-  getPrintInfo(): Observable<PrintInfo> {
-    return this.http.get<PrintInfo>(this.url);
-  }
+	getPrintInfo(): Observable<PrintInfo> {
+		return this.http.get<PrintInfo>(this.url);
+	}
 }

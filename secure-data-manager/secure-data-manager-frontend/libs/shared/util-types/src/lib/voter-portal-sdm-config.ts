@@ -16,7 +16,7 @@ export interface VoterPortalConfig {
 
 export interface VoterPortalConfigState {
 	config: VoterPortalConfigStatus | undefined;
-	configInvalidMessage: String | undefined;
+	configInvalidMessage: string | undefined;
 	favicon: VoterPortalConfigStatus | undefined;
 	logo: VoterPortalConfigStatus | undefined;
 }

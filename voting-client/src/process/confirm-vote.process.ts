@@ -18,10 +18,10 @@ import {validateConfirmVoteResponsePayload} from "../domain/validations/confirm-
 
 export class ConfirmVoteProcess {
 
-	private static CONFIRMATION_KEY_INCORRECT_ERROR_CODE: string = "CONFIRMATION_KEY_INCORRECT";
+	private static readonly CONFIRMATION_KEY_INCORRECT_ERROR_CODE: string = "CONFIRMATION_KEY_INCORRECT";
 
-	private sessionService: SessionService;
-	private votingServerService: VotingServerService;
+	private readonly sessionService: SessionService;
+	private readonly votingServerService: VotingServerService;
 
 	constructor() {
 		this.sessionService = SessionService.getInstance();

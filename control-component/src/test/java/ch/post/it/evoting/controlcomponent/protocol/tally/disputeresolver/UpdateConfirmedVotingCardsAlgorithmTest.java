@@ -59,7 +59,7 @@ class UpdateConfirmedVotingCardsAlgorithmTest {
 	@BeforeEach
 	void setUp() {
 		final String electionEventId = UUID_GENERATOR.generate();
-		final ImmutableList<ResolvedConfirmedVote> rcvs = Stream.generate(UUID_GENERATOR::generate)
+		final ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes = Stream.generate(UUID_GENERATOR::generate)
 				.limit(3)
 				.map(vcId -> {
 					final String vcs = UUID_GENERATOR.generate();
@@ -70,18 +70,18 @@ class UpdateConfirmedVotingCardsAlgorithmTest {
 					return new ResolvedConfirmedVote(vcId, vcs, hashedLongVoteCastReturnCodeShares);
 				})
 				.collect(ImmutableList.toImmutableList());
-		final ImmutableMap<String, ImmutableList<String>> longVoteCastReturnCodesAllowLists = rcvs.stream()
-				.map(rcv_i -> {
-					final String verificationCardSetId = rcv_i.verificationCardSetId();
-					final String verificationCardId = rcv_i.verificationCardId();
-					final ImmutableList<String> hlVCCShares = rcv_i.hashedLongVoteCastReturnCodeShares();
+		final ImmutableMap<String, ImmutableList<String>> longVoteCastReturnCodesAllowLists = resolvedConfirmedVotes.stream()
+				.map(resolvedConfirmedVote -> {
+					final String verificationCardSetId = resolvedConfirmedVote.verificationCardSetId();
+					final String verificationCardId = resolvedConfirmedVote.verificationCardId();
+					final ImmutableList<String> hlVCCShares = resolvedConfirmedVote.hashedLongVoteCastReturnCodeShares();
 					final ImmutableList<String> lVCCAllowList = ImmutableList.of(
 							getValidLongVoteCastCodeHash(electionEventId, verificationCardSetId, verificationCardId, hlVCCShares));
 					return new ImmutableMap.Entry<>(verificationCardSetId, lVCCAllowList);
 				})
 				.collect(ImmutableMap.toImmutableMap());
 		context = new UpdateConfirmedVotingCardsContext(1, electionEventId, longVoteCastReturnCodesAllowLists);
-		input = new UpdateConfirmedVotingCardsInput(rcvs);
+		input = new UpdateConfirmedVotingCardsInput(resolvedConfirmedVotes);
 	}
 
 	@AfterEach
@@ -123,6 +123,7 @@ class UpdateConfirmedVotingCardsAlgorithmTest {
 		assertFalse(updateConfirmedVotingCardsAlgorithm.updateConfirmedVotingCards(context, input));
 	}
 
+	@SuppressWarnings("java:S117")
 	private String getValidLongVoteCastCodeHash(final String electionEventId, final String votingCardSetId, final String votingCardId,
 			final ImmutableList<String> hashedLongVoteCastReturnCodeShares) {
 		final AuxiliaryInformation i_aux = AuxiliaryInformation.of("VerifyLVCCHash", electionEventId, votingCardSetId, votingCardId);

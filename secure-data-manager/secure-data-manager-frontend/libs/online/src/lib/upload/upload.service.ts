@@ -10,9 +10,9 @@ import {Observable} from 'rxjs';
 	providedIn: 'root',
 })
 export class UploadService {
-	private url = `${environment.backendPath}/sdm-online/upload`;
+	private readonly url = `${environment.backendPath}/sdm-online/upload`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	upload(day: number): Observable<Object> {

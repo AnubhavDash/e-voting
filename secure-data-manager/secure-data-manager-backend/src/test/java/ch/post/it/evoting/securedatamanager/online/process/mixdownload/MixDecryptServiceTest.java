@@ -12,7 +12,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.security.SecureRandom;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.DisplayName;
@@ -37,11 +36,8 @@ import reactor.util.retry.RetryBackoffSpec;
 @DisplayName("Use MixDecryptOnlineService to ")
 class MixDecryptServiceTest extends TestGroupSetup {
 
-	private static final SecureRandom RANDOM = new SecureRandom();
-
 	private final String electionEventId = "426B2DE832AC4CF384AF0F68BB2B5D20";
 	private final String ballotBoxId = "64EA41B3881E4BEF81A2CDDAB7597ECB";
-	private final int l = RANDOM.nextInt(5) + 1;
 
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 	private final WebClientFactory webClientFactory = mock(WebClientFactory.class);

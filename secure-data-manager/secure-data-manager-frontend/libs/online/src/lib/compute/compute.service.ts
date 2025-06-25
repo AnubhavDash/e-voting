@@ -9,9 +9,9 @@ import {environment} from "@sdm/shared-ui-config";
 	providedIn: 'root',
 })
 export class ComputeService {
-	private url = `${environment.backendPath}/sdm-online/compute`;
+	private readonly url = `${environment.backendPath}/sdm-online/compute`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	compute(): void {

@@ -3,8 +3,8 @@
  */
 
 export class VotingServerResponseError extends Error {
-	private errorResponse: object;
-	private cause: string;
+	private readonly errorResponse: object;
+	private readonly cause: string;
 
 	constructor(httpStatus: number, errorJson: any) {
 		super("Voting Server response error.");

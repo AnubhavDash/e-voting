@@ -28,8 +28,8 @@ import {getShortChoiceReturnCodes} from "../domain/short-choice-return-code-buil
 import {validateSendVoteResponsePayload} from "../domain/validations/send-vote-validation";
 
 export class SendVoteProcess {
-	private sessionService: SessionService;
-	private votingServerService: VotingServerService;
+	private readonly sessionService: SessionService;
+	private readonly votingServerService: VotingServerService;
 
 	constructor() {
 		this.sessionService = SessionService.getInstance();

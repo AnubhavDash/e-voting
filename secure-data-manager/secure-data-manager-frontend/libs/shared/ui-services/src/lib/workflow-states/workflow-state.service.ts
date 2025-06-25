@@ -16,7 +16,7 @@ function getKey<T extends { step: WorkflowStep, contextId?: WorkflowState['conte
 })
 export class WorkflowStateService {
 	private readonly workflowStates!: Observable<Map<string, WorkflowState>>;
-	private workflowStateListSource = new ReplaySubject<WorkflowState[]>();
+	private readonly workflowStateListSource = new ReplaySubject<WorkflowState[]>();
 
 	constructor(
 		private readonly ngZone: NgZone,

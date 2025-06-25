@@ -11,9 +11,9 @@ import {environment} from "@sdm/shared-ui-config";
 	providedIn: 'root',
 })
 export class ConstituteElectoralBoardService {
-	private url = `${environment.backendPath}/sdm-setup/constitute-electoral-board`;
+	private readonly url = `${environment.backendPath}/sdm-setup/constitute-electoral-board`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	constitute(membersPasswords: string[]): void {

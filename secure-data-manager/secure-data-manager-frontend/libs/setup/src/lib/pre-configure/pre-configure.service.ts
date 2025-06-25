@@ -11,9 +11,9 @@ import {Summary} from "e-voting-libraries-ui-kit";
 	providedIn: 'root',
 })
 export class PreConfigureService {
-	private url = `${environment.backendPath}/sdm-setup/pre-configure`;
+	private readonly url = `${environment.backendPath}/sdm-setup/pre-configure`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	previewSummary(): Observable<Summary> {

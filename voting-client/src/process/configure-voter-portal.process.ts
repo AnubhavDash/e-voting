@@ -10,7 +10,7 @@ import {VotingClientTimeError} from "../domain/voting-client-time-error";
 
 export class ConfigureVoterPortalProcess {
 
-	private votingServerService: VotingServerService;
+	private readonly votingServerService: VotingServerService;
 
 	constructor() {
 		this.votingServerService = new VotingServerService();

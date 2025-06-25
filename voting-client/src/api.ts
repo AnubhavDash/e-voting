@@ -14,7 +14,7 @@ import {VoterAnswers} from "e-voting-libraries-ui-kit";
 
 // Expose the OvApi object on the global window object
 export class OnlineVotingApi {
-	private static workerWrapper: WorkerWrapper = WorkerWrapper.getInstance();
+	private static readonly workerWrapper: WorkerWrapper = WorkerWrapper.getInstance();
 
 	/**
 	 * Authenticates the voter to the Voting-Server.

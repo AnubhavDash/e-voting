@@ -9,9 +9,9 @@ import {environment} from "@sdm/shared-ui-config";
 	providedIn: 'root',
 })
 export class DownloadService {
-	private url = `${environment.backendPath}/sdm-online/download`;
+	private readonly url = `${environment.backendPath}/sdm-online/download`;
 
-	constructor(private httpClient: HttpClient) {
+	constructor(private readonly httpClient: HttpClient) {
 	}
 
 	download(): void {

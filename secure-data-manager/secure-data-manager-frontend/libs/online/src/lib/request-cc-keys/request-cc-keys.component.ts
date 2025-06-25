@@ -22,7 +22,7 @@ import {ProgressComponent} from "@sdm/shared-feature-progress";
 	templateUrl: './request-cc-keys.component.html',
 })
 export class RequestCcKeysComponent {
-	constructor(private requestCcKeysService: RequestCcKeysService) {
+	constructor(private readonly requestCcKeysService: RequestCcKeysService) {
 	}
 
 	requestCcKeys() {

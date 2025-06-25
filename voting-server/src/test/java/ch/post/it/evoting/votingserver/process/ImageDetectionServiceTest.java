@@ -16,7 +16,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
 class ImageDetectionServiceTest {
 
-	private final static ImageDetectionService imageDetectionService = new ImageDetectionService();
+	private static final ImageDetectionService imageDetectionService = new ImageDetectionService();
 
 	@Test
 	void isJpg() throws IOException {

@@ -22,7 +22,7 @@ import {DownloadService} from './download.service';
 	templateUrl: './download.component.html',
 })
 export class DownloadComponent {
-	constructor(private downloadService: DownloadService) {
+	constructor(private readonly downloadService: DownloadService) {
 	}
 
 	download() {

@@ -3,8 +3,8 @@
  */
 
 export class VotingServerConnectionError extends Error {
-	private errorResponse: object;
-	private cause: string;
+	private readonly errorResponse: object;
+	private readonly cause: string;
 
 	constructor(cause: string) {
 		super("Voting Server connection error.");

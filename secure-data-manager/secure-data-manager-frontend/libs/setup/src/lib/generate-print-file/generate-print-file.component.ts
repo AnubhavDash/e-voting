@@ -28,7 +28,7 @@ export class GeneratePrintFileComponent {
 	printInfo?: PrintInfo;
 
 	constructor(
-		private generateService: GeneratePrintFileService,
+		private readonly generateService: GeneratePrintFileService,
 		private readonly destroyRef: DestroyRef,
 	) {
 		this.generateService.getPrintInfo().subscribe((printInfo) => {

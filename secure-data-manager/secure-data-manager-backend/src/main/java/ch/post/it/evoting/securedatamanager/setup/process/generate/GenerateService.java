@@ -67,10 +67,10 @@ public class GenerateService {
 		// Prepare generate tasks.
 		final ImmutableList<WorkflowTask> generateWorkflowTasks = downloadedVerificationCardSetIds.stream()
 				.map(verificationCardSetId -> {
-					final Runnable generateTask = () -> {
-						// Generate the Return Codes payloads.
-						returnCodesPayloadsGenerateService.generate(electionEventId, verificationCardSetId);
-					};
+					final Runnable generateTask = () ->
+							// Generate the Return Codes payloads.
+							returnCodesPayloadsGenerateService.generate(electionEventId, verificationCardSetId);
+
 					final Runnable successAction = () -> LOGGER.info(
 							"Generation of verification card set successful. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 							verificationCardSetId);
