@@ -14,9 +14,9 @@ import {
 	MockStoreProvider,
 	RandomElectionEventId,
 	setState,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { isConfigLoaded } from './is-config-loaded.guard';
-import { ExtendedFactor } from '@vp/util-types';
+import { ExtendedFactor } from '@vp/voter-portal-util-types';
 
 describe('isConfigLoaded', () => {
 	let router: Router;

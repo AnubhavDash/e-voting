@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { ControlContainer } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FAQSection, FormArrayFrom, FormGroupFrom } from '@vp/util-types';
+import { FAQSection, FormArrayFrom, FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	Candidate,
 	CandidatePosition,
@@ -24,12 +24,12 @@ import {
 	List,
 	ReferencedElectionInformation,
 } from 'e-voting-libraries-ui-kit';
-import { FAQService } from '@vp/feature-faq';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import { ChooseFormService } from '../choose-form.service';
 import { debounceTime, distinctUntilChanged, Observable } from 'rxjs';
-import { getRawValueObservable } from '@vp/util-helpers';
+import { getRawValueObservable } from '@vp/voter-portal-util-helpers';
 import { Store } from '@ngrx/store';
-import { getHasSubmittedAnswer } from '@vp/ui-state';
+import { getHasSubmittedAnswer } from '@vp/voter-portal-ui-state';
 
 @Component({
 	selector: 'vp-choose-election',

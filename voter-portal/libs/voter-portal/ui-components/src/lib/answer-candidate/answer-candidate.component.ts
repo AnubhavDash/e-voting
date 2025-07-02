@@ -8,14 +8,14 @@ import {
 	Input,
 	Signal,
 } from '@angular/core';
-import { CandidateShortChoiceReturnCode } from '@vp/util-types';
+import { CandidateShortChoiceReturnCode } from '@vp/voter-portal-util-types';
 import {
 	Candidate,
 	ElectionInformation,
 	ElectionInformationAnswers,
 	EmptyPosition,
 } from 'e-voting-libraries-ui-kit';
-import { getCandidateShortChoiceReturnCode } from '@vp/ui-state';
+import { getCandidateShortChoiceReturnCode } from '@vp/voter-portal-ui-state';
 import { Store } from '@ngrx/store';
 
 @Component({

@@ -22,11 +22,11 @@ import {
 	MockElectionInformationAnswers,
 	MockEmptyPosition,
 	RandomString,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import {
 	AnswerCandidateComponent,
 	AnswerListComponent,
-} from '@vp/ui-components';
+} from '@vp/voter-portal-ui-components';
 import { VerifyElectionComponent } from './verify-election.component';
 
 @Component({

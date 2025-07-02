@@ -13,10 +13,10 @@
 		"build:voter-portal": "nx build voter-portal --skip-nx-cache",
 		"test:voter-portal": "jest --config=./jest-voter-portal.config.ts --coverage --colors --logHeapUsage",
 		"build:all": "nx run-many --target=build --projects=voter-portal,landing-page --skip-nx-cache",
-		"test:all": "jest --coverage --colors --logHeapUsage",
+		"test:all": "npm run test:landing-page && npm run test:voter-portal",
 		"lint": "nx run-many --target=lint --all",
 		"lint:fix": "nx run-many --target=lint --all --fix",
-		"test": "nx run-many --target=test --all",
+		"test:with-nx": "nx run-many --target=test --all",
 		"install:vendor": "npm install e-voting-libraries-ui-kit"
 	},
 	"private": true,

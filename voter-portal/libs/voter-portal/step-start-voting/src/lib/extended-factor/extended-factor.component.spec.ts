@@ -12,14 +12,15 @@ import {
 } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
-import { MockModule, MockProvider } from 'ng-mocks';
+import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ExtendedFactorComponent } from './extended-factor.component';
-import { UiComponentsModule } from '@vp/ui-components';
-import { ConfigurationService } from '@vp/ui-services';
-import { ExtendedFactor } from '@vp/util-types';
-import { RandomString } from '@vp/util-testing';
+import { UiComponentsModule } from '@vp/voter-portal-ui-components';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { ExtendedFactor } from '@vp/voter-portal-util-types';
+import { RandomString } from '@vp/shared-util-testing';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('ExtendedFactorComponent', () => {
 	let component: ExtendedFactorComponent;
@@ -45,6 +46,7 @@ describe('ExtendedFactorComponent', () => {
 				MockModule(UiComponentsModule),
 				MockModule(NgbDatepickerModule),
 				NgxMaskDirective,
+				MockComponent(IconComponent),
 			],
 			declarations: [ExtendedFactorComponent],
 			providers: [MockProvider(ConfigurationService), provideNgxMask()],

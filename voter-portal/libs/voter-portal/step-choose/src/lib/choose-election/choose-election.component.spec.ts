@@ -19,19 +19,20 @@ import {
 	SortByPipe,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { FAQSection } from '@vp/util-types';
+import { FAQSection } from '@vp/voter-portal-util-types';
 import {
 	MockElectionInformation,
 	mockSortBy,
 	MockStoreProvider,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { ChooseElectionListComponent } from '../choose-election-list/choose-election-list.component';
 import { ChooseElectionCandidateComponent } from '../choose-election-candidate/choose-election-candidate.component';
 import { ChooseElectionComponent } from './choose-election.component';
-import { AccordionElectionComponent, IconComponent } from '@vp/ui-components';
-import { FAQService } from '@vp/feature-faq';
+import { AccordionElectionComponent } from '@vp/voter-portal-ui-components';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import { DestroyRef } from '@angular/core';
 import { ChooseFormService } from '../choose-form.service';
+import {IconComponent} from "@vp/shared-ui-components";
 
 const MockChooseFormService = {
 	createElectionInformationAnswersFormGroup: jest.fn().mockReturnValue(
@@ -57,11 +58,10 @@ describe('ChooseElectionComponent', () => {
 				MockComponent(ChooseElectionListComponent),
 				MockComponent(ChooseElectionCandidateComponent),
 				MockComponent(AccordionElectionComponent),
-				MockComponent(IconComponent),
 				MockPipe(TranslateTextPipe),
 				MockPipe(SortByPipe, mockSortBy),
 			],
-			imports: [MockModule(ReactiveFormsModule), MockModule(TranslateModule)],
+			imports: [MockModule(ReactiveFormsModule), MockModule(TranslateModule), MockComponent(IconComponent),],
 			providers: [
 				MockProvider(DestroyRef),
 				MockProvider(ControlContainer, {

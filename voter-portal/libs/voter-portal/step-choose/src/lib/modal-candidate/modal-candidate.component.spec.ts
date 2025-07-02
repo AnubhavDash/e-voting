@@ -4,14 +4,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalCandidateComponent } from './modal-candidate.component';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
-import { ClearableInputComponent, IconComponent } from '@vp/ui-components';
+import { ClearableInputComponent } from '@vp/voter-portal-ui-components';
 import {
 	MockCandidate,
 	MockElectionInformation,
 	mockTranslateText,
 	RandomBetween,
 	RandomItem,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DestroyRef, SimpleChange } from '@angular/core';
@@ -23,6 +23,7 @@ import {
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
 import { ModalCandidateSelectorComponent } from '../modal-candidate-selector/modal-candidate-selector.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('ModalCandidateComponent', () => {
 	let component: ModalCandidateComponent;
@@ -32,14 +33,13 @@ describe('ModalCandidateComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				ModalCandidateComponent,
-				MockComponent(IconComponent),
 				MockComponent(ClearableInputComponent),
 				MockComponent(ModalCandidateSelectorComponent),
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(TranslatePipe),
 			],
-			imports: [FormsModule, ReactiveFormsModule],
-			providers: [MockProvider(DestroyRef), MockProvider(NgbActiveModal)],
+			imports: [FormsModule, ReactiveFormsModule, IconComponent],
+			providers: [MockProvider(DestroyRef), MockProvider(NgbActiveModal), MockComponent(IconComponent)],
 		})
 			.overrideComponent(ModalCandidateComponent, {
 				set: {

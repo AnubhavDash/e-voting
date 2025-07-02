@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 export default {
-	displayName: 'lp-data-access',
+	displayName: 'landing-page-data-access',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/landing-page/data-access',

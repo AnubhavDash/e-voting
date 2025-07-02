@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalCandidateSelectorDisabledComponent } from './modal-candidate-selector-disabled.component';
 import { MockModule, MockPipe } from 'ng-mocks';
 import { TranslatePipe } from '@ngx-translate/core';
-import { UiDirectivesModule } from '@vp/ui-directives';
+import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
 import { By } from '@angular/platform-browser';
 
 describe('ModalCandidateSelectorDisabledComponent', () => {

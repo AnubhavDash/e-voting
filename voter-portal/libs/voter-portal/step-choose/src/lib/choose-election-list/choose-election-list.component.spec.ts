@@ -13,9 +13,9 @@ import {
 	MockElectionInformation,
 	mockTranslateText,
 	RandomItem,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AnswerComponent } from '@vp/ui-components';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
 
 const MockChooseFormService = {
 	createChosenListFormGroup: jest.fn().mockReturnValue(

@@ -11,13 +11,13 @@ import {
 } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ProcessCancellationService } from '@vp/ui-services';
+import { ProcessCancellationService } from '@vp/voter-portal-ui-services';
 import { MockProvider } from 'ng-mocks';
-import { BackAction, VotingStep } from '@vp/util-types';
-import { getElectionEventId } from '@vp/ui-state';
+import { BackAction, VotingStep } from '@vp/voter-portal-util-types';
+import { getElectionEventId } from '@vp/voter-portal-ui-state';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { RandomElectionEventId } from '@vp/util-testing';
+import { RandomElectionEventId } from '@vp/shared-util-testing';
 import { confirmDeactivationIfNeeded } from './confirm-deactivation-if-needed.guard';
 
 describe('confirmDeactivationIfNeeded', () => {

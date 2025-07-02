@@ -14,8 +14,8 @@ import {
 	RandomInt,
 	RandomString,
 	setState,
-} from '@vp/util-testing';
-import { ExtendedFactor, VoterPortalConfig } from '@vp/util-types';
+} from '@vp/shared-util-testing';
+import { ExtendedFactor, VoterPortalConfig } from '@vp/voter-portal-util-types';
 import { MockStore } from '@ngrx/store/testing';
 
 import { ConfigurationService } from './configuration.service';

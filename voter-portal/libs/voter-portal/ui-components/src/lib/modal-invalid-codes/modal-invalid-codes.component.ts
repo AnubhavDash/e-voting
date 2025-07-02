@@ -3,8 +3,8 @@
  */
 import { Component, inject, Input } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { FAQService } from '@vp/feature-faq';
-import { FAQSection } from '@vp/util-types';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import { FAQSection } from '@vp/voter-portal-util-types';
 
 @Component({
 	selector: 'vp-modal-invalid-codes',

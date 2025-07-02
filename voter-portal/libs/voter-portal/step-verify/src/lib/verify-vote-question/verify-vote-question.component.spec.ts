@@ -15,11 +15,12 @@ import {
 	MockStandardAnswer,
 	MockStandardQuestion,
 	mockTranslateText,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { Store } from '@ngrx/store';
 import { Signal, signal } from '@angular/core';
-import { AnswerComponent, IconComponent } from '@vp/ui-components';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('VerifyVoteQuestionComponent', () => {
 	type TestAnswerType = StandardAnswer | TieBreakAnswer;
@@ -35,11 +36,10 @@ describe('VerifyVoteQuestionComponent', () => {
 			declarations: [
 				VerifyVoteQuestionComponent,
 				MockComponent(AnswerComponent),
-				MockComponent(IconComponent),
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(MarkdownPipe),
 			],
-			imports: [TranslateTestingModule.withTranslations({})],
+			imports: [TranslateTestingModule.withTranslations({}), MockComponent(IconComponent)],
 			providers: [
 				MockProvider(Store, {
 					selectSignal: <K>() => signal(<K>null) as Signal<K>,

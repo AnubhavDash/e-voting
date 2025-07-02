@@ -7,7 +7,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
-import { ReviewActions, StartVotingActions } from '@vp/ui-state';
+import { ReviewActions, StartVotingActions } from '@vp/voter-portal-ui-state';
 
 import { NavigationEffects } from './navigation.effects';
 

@@ -1,5 +1,5 @@
 {
-	"name": "step-choose",
+	"name": "voter-portal-step-choose",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/step-choose/src",
 	"prefix": "vp",

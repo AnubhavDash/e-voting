@@ -11,9 +11,9 @@ import {
 	RequestTimeout,
 	TranslatePlaceholders,
 	VoterPortalConfig,
-} from '@vp/util-types';
+} from '@vp/voter-portal-util-types';
 import { Store } from '@ngrx/store';
-import { getConfig } from '@vp/ui-state';
+import { getConfig } from '@vp/voter-portal-ui-state';
 import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({

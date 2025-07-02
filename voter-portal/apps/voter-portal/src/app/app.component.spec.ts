@@ -5,8 +5,8 @@ import {LocationStrategy} from '@angular/common';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {RouterTestingModule} from '@angular/router/testing';
 import {MockStore} from '@ngrx/store/testing';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {LanguageSelectorActions, SharedActions} from '@vp/ui-state';
+import {ProcessCancellationService} from '@vp/voter-portal-ui-services';
+import {LanguageSelectorActions, SharedActions} from '@vp/voter-portal-ui-state';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
@@ -14,7 +14,7 @@ import {AppComponent} from './app.component';
 import {HeaderComponent} from './header/header.component';
 import {StepperComponent} from './stepper/stepper.component';
 import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
-import {MockStoreProvider, RandomItem, setState} from "@vp/util-testing";
+import {MockStoreProvider, RandomItem, setState} from "@vp/shared-util-testing";
 import {ActivatedRoute} from "@angular/router";
 import {BehaviorSubject} from "rxjs";
 

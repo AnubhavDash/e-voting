@@ -11,20 +11,21 @@ import {
 	mockSortBy,
 	MockStoreProvider,
 	setState,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import {
 	AccordionVoteComponent,
 	ModalInvalidCodesComponent,
 	UiComponentsModule,
-} from '@vp/ui-components';
+} from '@vp/voter-portal-ui-components';
 import { DebugElement } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MockStore } from '@ngrx/store/testing';
-import { FAQService } from '@vp/feature-faq';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import { TranslateTestingModule } from 'ngx-translate-testing';
-import { FAQSection } from '@vp/util-types';
+import { FAQSection } from '@vp/voter-portal-util-types';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { VerifyVoteQuestionComponent } from '../verify-vote-question/verify-vote-question.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('VerifyComponent', () => {
 	let component: VerifyComponent;
@@ -46,6 +47,7 @@ describe('VerifyComponent', () => {
 			imports: [
 				MockModule(UiComponentsModule),
 				TranslateTestingModule.withTranslations({}),
+				MockComponent(IconComponent)
 			],
 			providers: [
 				MockStoreProvider(),

@@ -3,15 +3,15 @@
  */
 import { Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { FAQService } from '@vp/feature-faq';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import {
 	ConfirmActions,
 	getDefinedVoteCastReturnCode,
 	getVoteCastedInPreviousSession,
-} from '@vp/ui-state';
-import { FAQSection } from '@vp/util-types';
+} from '@vp/voter-portal-ui-state';
+import { FAQSection } from '@vp/voter-portal-util-types';
 import { map } from 'rxjs/operators';
-import { ModalInvalidCodesComponent } from '@vp/ui-components';
+import { ModalInvalidCodesComponent } from '@vp/voter-portal-ui-components';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({

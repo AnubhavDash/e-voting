@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, inject} from '@angular/core';
-import {BackendService} from "@vp/data-access";
+import {BackendService} from "@vp/voter-portal-data-access";
 import {from, Observable} from "rxjs";
 import {map, take} from "rxjs/operators";
 

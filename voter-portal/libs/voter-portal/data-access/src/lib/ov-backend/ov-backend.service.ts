@@ -9,8 +9,8 @@ import {
 	ShortChoiceReturnCode,
 	Voter,
 	VoterPortalConfig,
-} from '@vp/util-types';
-import { BackendService } from '@vp/data-access';
+} from '@vp/voter-portal-util-types';
+import { BackendService } from '@vp/voter-portal-data-access';
 import { VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 declare global {

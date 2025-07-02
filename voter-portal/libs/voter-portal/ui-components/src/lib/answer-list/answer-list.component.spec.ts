@@ -9,8 +9,8 @@ import {
 	mockTranslateText,
 	RandomItem,
 	RandomString,
-} from '@vp/util-testing';
-import { ShortChoiceReturnCode } from '@vp/util-types';
+} from '@vp/shared-util-testing';
+import { ShortChoiceReturnCode } from '@vp/voter-portal-util-types';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
 import { Store } from '@ngrx/store';
 import { signal } from '@angular/core';
@@ -19,8 +19,9 @@ import {
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AnswerComponent, IconComponent } from '@vp/ui-components';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import { AnswerListComponent } from './answer-list.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('AnswerListComponent', () => {
 	let component: AnswerListComponent;
@@ -28,9 +29,9 @@ describe('AnswerListComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
+			imports: [MockComponent(IconComponent)],
 			declarations: [
 				AnswerListComponent,
-				MockComponent(IconComponent),
 				MockComponent(AnswerComponent),
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(TranslatePipe, (value) => value),

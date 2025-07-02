@@ -9,7 +9,7 @@ import {
 	TranslationObject,
 } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
-import { getConfig } from '@vp/ui-state';
+import { getConfig } from '@vp/voter-portal-ui-state';
 import { TranslatableText } from 'e-voting-libraries-ui-kit';
 
 /**

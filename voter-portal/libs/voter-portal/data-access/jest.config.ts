@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'data-access',
+	displayName: 'voter-portal-data-access',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/voter-portal/data-access',

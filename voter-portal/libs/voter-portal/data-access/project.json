@@ -1,5 +1,5 @@
 {
-	"name": "data-access",
+	"name": "voter-portal-data-access",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/data-access/src",
 	"prefix": "vp",

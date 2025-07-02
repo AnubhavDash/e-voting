@@ -1,5 +1,5 @@
 {
-	"name": "util-helpers",
+	"name": "voter-portal-util-helpers",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/util-helpers/src",
 	"projectType": "library",

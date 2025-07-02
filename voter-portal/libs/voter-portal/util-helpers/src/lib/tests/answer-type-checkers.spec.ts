@@ -6,7 +6,7 @@ import {
 	StandardAnswer,
 	TieBreakAnswer,
 } from 'e-voting-libraries-ui-kit';
-import { isEmptyAnswer } from '@vp/util-helpers';
+import { isEmptyAnswer } from '@vp/voter-portal-util-helpers';
 
 const nonEmptyStandardAnswer = {
 	answerType: AnswerType.YES,

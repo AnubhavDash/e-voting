@@ -31,7 +31,7 @@ $spacers: map.merge($spacers, (5: $spacer * 2));
 // Typography
 $font-family-base: "Roboto", system-ui, sans-serif;
 $font-family-monospace: "Roboto Mono", ui-monospace, monospace;
-$h1-font-size: $font-size-base;
+$h1-font-size: $font-size-base * 2;
 $h2-font-size: $font-size-base * 1.75;
 $h3-font-size: $font-size-base * 1.125;
 $h6-font-size: $font-size-base * 1.125;

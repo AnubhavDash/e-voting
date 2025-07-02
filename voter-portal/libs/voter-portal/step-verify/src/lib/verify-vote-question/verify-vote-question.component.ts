@@ -3,9 +3,9 @@
  */
 import { AfterContentInit, Component, inject, Input } from '@angular/core';
 import { AnswerBase, QuestionBase } from 'e-voting-libraries-ui-kit';
-import { isEmptyAnswer } from '@vp/util-helpers';
+import { isEmptyAnswer } from '@vp/voter-portal-util-helpers';
 import { Store } from '@ngrx/store';
-import { getChosenAnswer, getVoteShortChoiceReturnCode } from '@vp/ui-state';
+import { getChosenAnswer, getVoteShortChoiceReturnCode } from '@vp/voter-portal-ui-state';
 
 @Component({
 	selector: 'vp-verify-vote-question',

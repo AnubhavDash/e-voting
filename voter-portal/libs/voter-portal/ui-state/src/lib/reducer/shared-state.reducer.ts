@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { Action, createReducer, on } from '@ngrx/store';
-import { ExtendedFactor, SharedState } from '@vp/util-types';
+import { ExtendedFactor, SharedState } from '@vp/voter-portal-util-types';
 import {
 	ChooseActions,
 	InitializationActions,
@@ -12,7 +12,7 @@ import {
 	SharedActions,
 	StartVotingActions,
 	VerifyActions,
-} from '@vp/ui-state';
+} from '@vp/voter-portal-ui-state';
 
 export const initialState: SharedState = {
 	// set initial required properties

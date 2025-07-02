@@ -22,12 +22,13 @@ import { DebugElement, DestroyRef, SimpleChange } from '@angular/core';
 import { ChooseElectionComponent } from '../choose-election/choose-election.component';
 import { ChooseFormService } from '../choose-form.service';
 import { TranslateModule } from '@ngx-translate/core';
-import { AnswerComponent, UiComponentsModule } from '@vp/ui-components';
-import { UiDirectivesModule } from '@vp/ui-directives';
+import { AnswerComponent, UiComponentsModule } from '@vp/voter-portal-ui-components';
+import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { By } from '@angular/platform-browser';
 import { ModalCandidateComponent } from '../modal-candidate/modal-candidate.component';
 import { ChooseElectionCandidateWriteInComponent } from '../choose-election-candidate-write-in/choose-election-candidate-write-in.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 const MockChooseFormService = {
 	createChosenCandidateFormGroup: jest.fn().mockReturnValue(
@@ -85,6 +86,7 @@ describe('ChooseElectionCandidateComponent', () => {
 				MockModule(UiComponentsModule),
 				MockModule(UiDirectivesModule),
 				MockModule(NgbModule),
+				MockComponent(IconComponent)
 			],
 			providers: [
 				MockProvider(NgbModal, {

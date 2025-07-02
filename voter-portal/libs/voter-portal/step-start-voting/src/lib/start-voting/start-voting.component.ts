@@ -15,20 +15,20 @@ import {
 	Validators,
 } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { FAQService } from '@vp/feature-faq';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import {
 	CancelState,
 	ConfigurationService,
 	ProcessCancellationService,
-} from '@vp/ui-services';
+} from '@vp/voter-portal-ui-services';
 import {
 	getBackendError,
 	getElectionEventId,
 	getLoading,
 	SharedActions,
 	StartVotingActions,
-} from '@vp/ui-state';
-import { ErrorStatus, FAQSection, Nullable } from '@vp/util-types';
+} from '@vp/voter-portal-ui-state';
+import { ErrorStatus, FAQSection, Nullable } from '@vp/voter-portal-util-types';
 import { Observable, take } from 'rxjs';
 
 function focusFirstInvalidControl() {

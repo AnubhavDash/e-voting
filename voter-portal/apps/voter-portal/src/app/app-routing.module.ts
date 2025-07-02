@@ -6,15 +6,15 @@ import {PreloadAllModules, RouterModule, Routes} from '@angular/router';
 import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
 import {FinalizationPageComponent} from "./finalization-page/finalization-page.component";
 import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
-import {BackAction, RouteData, VotingStep} from "@vp/util-types";
-import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/ui-guards";
-import {ChooseComponent} from "@vp/step-choose";
-import {ConfirmComponent} from "@vp/step-confirm";
-import {LegalTermsComponent} from "@vp/step-legal-terms";
-import {ReviewComponent} from "@vp/step-review";
-import {StartVotingComponent} from "@vp/step-start-voting";
-import {VerifyComponent} from "@vp/step-verify";
-import {CastComponent}from "@vp/step-cast";
+import {BackAction, RouteData, VotingStep} from "@vp/voter-portal-util-types";
+import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/voter-portal-ui-guards";
+import {ChooseComponent} from "@vp/voter-portal-step-choose";
+import {ConfirmComponent} from "@vp/voter-portal-step-confirm";
+import {LegalTermsComponent} from "@vp/voter-portal-step-legal-terms";
+import {ReviewComponent} from "@vp/voter-portal-step-review";
+import {StartVotingComponent} from "@vp/voter-portal-step-start-voting";
+import {VerifyComponent} from "@vp/voter-portal-step-verify";
+import {CastComponent}from "@vp/voter-portal-step-cast";
 
 export const routes: Routes = [
 	{

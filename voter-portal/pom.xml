@@ -44,9 +44,6 @@
 	<profiles>
 		<profile>
 			<id>voter-portal-only</id>
-			<activation>
-				<activeByDefault>true</activeByDefault>
-			</activation>
 			<properties>
 				<npmBuildArgument>build:voter-portal</npmBuildArgument>
 				<npmTestArgument>test:voter-portal</npmTestArgument>
@@ -61,6 +58,9 @@
 		</profile>
 		<profile>
 			<id>all</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
 			<properties>
 				<npmBuildArgument>build:all</npmBuildArgument>
 				<npmTestArgument>test:all</npmTestArgument>

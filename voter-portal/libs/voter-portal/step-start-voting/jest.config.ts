@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'step-start-voting',
+	displayName: 'voter-portal-step-start-voting',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/voter-portal/step-start-voting',

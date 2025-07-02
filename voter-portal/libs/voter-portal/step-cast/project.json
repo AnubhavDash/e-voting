@@ -1,5 +1,5 @@
 {
-	"name": "step-cast",
+	"name": "voter-portal-step-cast",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/step-cast/src",
 	"prefix": "vp",

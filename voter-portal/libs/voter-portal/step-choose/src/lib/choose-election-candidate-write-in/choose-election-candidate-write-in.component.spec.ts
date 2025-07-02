@@ -4,11 +4,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule } from '@angular/forms';
 import { provideMockStore } from '@ngrx/store/testing';
-import { FAQService } from '@vp/feature-faq';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import { MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ChooseElectionCandidateWriteInComponent } from './choose-election-candidate-write-in.component';
-import { MockElectionInformation, RandomItem } from '@vp/util-testing';
+import { MockElectionInformation, RandomItem } from '@vp/shared-util-testing';
 
 describe('ChooseElectionCandidateWriteInComponent', () => {
 	let component: ChooseElectionCandidateWriteInComponent;

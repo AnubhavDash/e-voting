@@ -15,15 +15,15 @@ import {
 } from '@angular/core';
 import { FormControl, ValidatorFn } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { FAQService } from '@vp/feature-faq';
-import { FAQSection } from '@vp/util-types';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import { FAQSection } from '@vp/voter-portal-util-types';
 import {
 	ChosenWriteIn,
 	ElectionInformation,
 	EmptyPosition,
 } from 'e-voting-libraries-ui-kit';
 import { WriteInValidators } from './choose-election-candidate-write-in.validators';
-import { getDefinedWriteInAlphabet, getHasSubmittedAnswer } from '@vp/ui-state';
+import { getDefinedWriteInAlphabet, getHasSubmittedAnswer } from '@vp/voter-portal-ui-state';
 import { take } from 'rxjs/operators';
 
 @Component({

@@ -7,9 +7,10 @@ import { CastComponent } from './cast/cast.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { TranslateModule } from '@ngx-translate/core';
-import { UiComponentsModule } from '@vp/ui-components';
-import { UiDirectivesModule } from '@vp/ui-directives';
+import { UiComponentsModule } from '@vp/voter-portal-ui-components';
+import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
 import { RouterLink } from '@angular/router';
+import {IconComponent} from "@vp/shared-ui-components";
 
 @NgModule({
 	imports: [
@@ -23,6 +24,7 @@ import { RouterLink } from '@angular/router';
 		UiComponentsModule,
 		UiDirectivesModule,
 		RouterLink,
+		IconComponent,
 	],
 	declarations: [CastComponent],
 	providers: [provideNgxMask({ validation: false })],

@@ -6,7 +6,7 @@ import {
 	ShortChoiceReturnCode,
 	Voter,
 	VoterPortalConfig,
-} from '@vp/util-types';
+} from '@vp/voter-portal-util-types';
 import { VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 export abstract class BackendService {

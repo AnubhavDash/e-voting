@@ -7,6 +7,8 @@ import type {Config} from 'jest';
 const config: Config = {
 	projects: [
 		'apps/voter-portal',
+		'libs/shared/ui-components',
+		'libs/shared/ui-services',
 		'libs/voter-portal/data-access',
 		'libs/voter-portal/feature-faq',
 		'libs/voter-portal/step-cast',
@@ -23,7 +25,6 @@ const config: Config = {
 		'libs/voter-portal/ui-services',
 		'libs/voter-portal/ui-state',
 		'libs/voter-portal/util-helpers',
-		'libs/voter-portal/util-testing',
 		'libs/voter-portal/util-types',
 	]
 };

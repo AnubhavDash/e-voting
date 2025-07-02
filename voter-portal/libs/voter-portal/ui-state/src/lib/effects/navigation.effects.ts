@@ -14,7 +14,7 @@ import {
 	SharedActions,
 	StartVotingActions,
 	VerifyActions,
-} from '@vp/ui-state';
+} from '@vp/voter-portal-ui-state';
 
 @Injectable()
 export class NavigationEffects {

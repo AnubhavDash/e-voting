@@ -9,8 +9,8 @@ import {
 	Signal,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { getListShortChoiceReturnCode } from '@vp/ui-state';
-import { ShortChoiceReturnCode } from '@vp/util-types';
+import { getListShortChoiceReturnCode } from '@vp/voter-portal-ui-state';
+import { ShortChoiceReturnCode } from '@vp/voter-portal-util-types';
 import {
 	ElectionInformation,
 	ElectionInformationAnswers,

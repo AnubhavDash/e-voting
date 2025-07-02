@@ -7,7 +7,7 @@ import {
 	SHARED_FEATURE_KEY,
 	SharedState,
 	VoteShortChoiceReturnCode,
-} from '@vp/util-types';
+} from '@vp/voter-portal-util-types';
 import { VoterAnswers } from 'e-voting-libraries-ui-kit';
 
 export const getSharedState =

@@ -1,0 +1,77 @@
+{
+	"headerConfiguration": {
+		"logo": {
+			"title": {
+				"DE": "Die Post",
+				"FR": "La Poste",
+				"IT": "La Posta",
+				"RM": "La Posta"
+			},
+			"height": {
+				"desktop": 84,
+				"mobile": 64
+			}
+		},
+		"reverse": true,
+		"bars": [
+			{
+				"height": {
+					"desktop": 7,
+					"mobile": 4
+				},
+				"color": "#ffec00"
+			},
+			{
+				"height": {
+					"desktop": 12,
+					"mobile": 5
+				},
+				"color": "#adc427"
+			},
+			{
+				"height": {
+					"desktop": 7,
+					"mobile": 3
+				},
+				"color": "#72a536"
+			},
+			{
+				"height": {
+					"desktop": 7,
+					"mobile": 3
+				},
+				"color": "#00a4e8"
+			},
+			{
+				"height": {
+					"desktop": 30,
+					"mobile": 12
+				},
+				"color": "#4ab1eb"
+			}
+		]
+	},
+	"layoutConfiguration": [
+		{
+			"heading": {
+				"level": 1,
+				"text": {
+					"DE": "E-Voting Kanton Post",
+					"FR": "E-Voting Poste Canton",
+					"IT": "E-Voting Posta Cantone",
+					"RM": "E-Voting Posta Chantun"
+				}
+			}
+		},
+		{
+			"paragraph": {
+				"text": {
+					"DE": "Die Erläuterungen des Bundesrates zu den eidgenössischen Abstimmungsvorlagen sowie die Erläuterungen zu den kantonalen, regionalen und kommunalen Vorlagen werden elektronisch bereitgestellt.",
+					"FR": "Les explications du Conseil fédéral sur les objets soumis au vote fédéral ainsi que les explications sur les objets cantonaux, régionaux et communaux sont mises à disposition par voie électronique.",
+					"IT": "Le spiegazioni del Consiglio federale sui temi sottoposti a votazione federale, nonché le spiegazioni sui temi cantonali, regionali e comunali sono messe a disposizione in forma elettronica.",
+					"RM": "Las explicaziuns dal Cussegl federal davart las propostas da votaziun federala sco er las explicaziuns davart las propostas chantunalas, regiunalas e communalas vegnan messas a disposiziun electronicamain."
+				}
+			}
+		}
+	]
+}

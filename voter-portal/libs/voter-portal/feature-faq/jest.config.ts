@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'feature-faq',
+	displayName: 'voter-portal-feature-faq',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/voter-portal/feature-faq',

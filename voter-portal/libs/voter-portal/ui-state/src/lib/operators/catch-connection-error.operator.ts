@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { BackendError, ErrorStatus } from '@vp/util-types';
+import { BackendError, ErrorStatus } from '@vp/voter-portal-util-types';
 import {
 	fromEvent,
 	ObservableInput,

@@ -6,9 +6,9 @@ import { ModalCandidateSelectorEnabledComponent } from './modal-candidate-select
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { MockCandidate } from '@vp/util-testing';
+import { MockCandidate } from '@vp/shared-util-testing';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { IconComponent } from '@vp/ui-components';
+import { IconComponent } from '@vp/shared-ui-components';
 import { By } from '@angular/platform-browser';
 
 describe('ModalCandidateSelectorEnabledComponent', () => {
@@ -22,10 +22,10 @@ describe('ModalCandidateSelectorEnabledComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				ModalCandidateSelectorEnabledComponent,
-				MockComponent(IconComponent),
 				MockPipe(TranslatePipe, (value) => value),
 				MockPipe(TranslateTextPipe),
 			],
+			imports: [MockComponent(IconComponent)],
 			providers: [MockProvider(NgbActiveModal, { close: modalClose })],
 		}).compileComponents();
 

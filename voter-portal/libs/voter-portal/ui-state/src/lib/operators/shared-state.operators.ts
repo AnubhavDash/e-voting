@@ -5,7 +5,7 @@ import { select } from '@ngrx/store';
 import { pipe } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import * as SharedSelectors from '../selectors/shared-state.selectors';
-import { Nullable } from '@vp/util-types';
+import { Nullable } from '@vp/voter-portal-util-types';
 
 function isDefined<T>(item: Nullable<T>): item is T {
 	return !!item;

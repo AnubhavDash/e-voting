@@ -6,8 +6,8 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { MockStore } from '@ngrx/store/testing';
 import { MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
-import { MockStoreProvider, setState } from '@vp/util-testing';
-import { BackendError } from '@vp/util-types';
+import { MockStoreProvider, setState } from '@vp/shared-util-testing';
+import { BackendError } from '@vp/voter-portal-util-types';
 
 import { SendVoteModalComponent } from './send-vote-modal.component';
 

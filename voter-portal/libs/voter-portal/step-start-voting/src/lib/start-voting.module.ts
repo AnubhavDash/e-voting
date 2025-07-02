@@ -6,13 +6,14 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
-import { UiComponentsModule } from '@vp/ui-components';
-import { SharedStateModule } from '@vp/ui-state';
+import { UiComponentsModule } from '@vp/voter-portal-ui-components';
+import { SharedStateModule } from '@vp/voter-portal-ui-state';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { ExtendedFactorComponent } from './extended-factor/extended-factor.component';
 import { StartVotingComponent } from './start-voting/start-voting.component';
-import { UiDirectivesModule } from '@vp/ui-directives';
+import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
 import { RouterModule } from '@angular/router';
+import {IconComponent} from "@vp/shared-ui-components";
 
 @NgModule({
 	imports: [
@@ -23,11 +24,12 @@ import { RouterModule } from '@angular/router';
 		FormsModule,
 		NgbDatepickerModule,
 		NgxMaskDirective,
+		IconComponent,
 		ReactiveFormsModule,
 		SharedStateModule,
 		TranslateModule,
 		UiComponentsModule,
-		UiDirectivesModule,
+		UiDirectivesModule
 	],
 	declarations: [StartVotingComponent, ExtendedFactorComponent],
 	providers: [provideNgxMask({ validation: false })],

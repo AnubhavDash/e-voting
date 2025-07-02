@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'util-helpers',
+	displayName: 'voter-portal-util-helpers',
 	preset: '../../../jest.preset.js',
 	testEnvironment: 'node',
 	transform: {

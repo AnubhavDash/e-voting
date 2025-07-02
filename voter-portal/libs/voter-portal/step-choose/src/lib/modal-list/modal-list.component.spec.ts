@@ -4,20 +4,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalListComponent } from './modal-list.component';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
-import { ClearableInputComponent, IconComponent } from '@vp/ui-components';
+import { ClearableInputComponent } from '@vp/voter-portal-ui-components';
 import {
 	MockElectionInformation,
 	MockList,
 	mockSortBy,
 	mockTranslateText,
 	RandomItem,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DestroyRef } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { List, SortByPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 import { ModalListSelectorComponent } from '../modal-list-selector/modal-list-selector.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('ModalListComponent', () => {
 	let component: ModalListComponent;
@@ -27,14 +28,13 @@ describe('ModalListComponent', () => {
 		await TestBed.configureTestingModule({
 			declarations: [
 				ModalListComponent,
-				MockComponent(IconComponent),
 				MockComponent(ClearableInputComponent),
 				MockComponent(ModalListSelectorComponent),
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(TranslatePipe),
 				MockPipe(SortByPipe, mockSortBy),
 			],
-			imports: [FormsModule, ReactiveFormsModule],
+			imports: [FormsModule, ReactiveFormsModule, MockComponent(IconComponent)],
 			providers: [MockProvider(DestroyRef), MockProvider(NgbActiveModal)],
 		})
 			.overrideComponent(ModalListComponent, {

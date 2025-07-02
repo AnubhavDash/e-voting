@@ -13,10 +13,11 @@ import {
 	TieBreakAnswer,
 	TranslateTextPipe,
 } from 'e-voting-libraries-ui-kit';
-import { AnswerComponent, IconComponent } from '@vp/ui-components';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
 import { TranslateModule } from '@ngx-translate/core';
 import { ChooseElectionComponent } from '../choose-election/choose-election.component';
 import { ChooseFormService } from '../choose-form.service';
+import {IconComponent} from "@vp/shared-ui-components";
 
 const MockChooseFormService = {
 	createChosenAnswerFormGroup: jest.fn().mockReturnValue(
@@ -40,12 +41,11 @@ describe('ChooseVoteQuestionComponent', () => {
 			declarations: [
 				ChooseVoteQuestionComponent,
 				MockComponent(AnswerComponent),
-				MockComponent(IconComponent),
 				MockPipe(MarkdownPipe),
 				MockPipe(SortByPipe),
 				MockPipe(TranslateTextPipe),
 			],
-			imports: [ReactiveFormsModule, MockModule(TranslateModule)],
+			imports: [ReactiveFormsModule, MockModule(TranslateModule), MockComponent(IconComponent),],
 		})
 			.overrideComponent(ChooseElectionComponent, {
 				set: {

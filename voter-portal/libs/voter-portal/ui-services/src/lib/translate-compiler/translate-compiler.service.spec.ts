@@ -7,9 +7,9 @@ import {
 	RandomItem,
 	RandomString,
 	setState,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { MockStore } from '@ngrx/store/testing';
-import { VoterPortalConfig } from '@vp/util-types';
+import { VoterPortalConfig } from '@vp/voter-portal-util-types';
 
 import { SwpTranslateCompiler } from './translate-compiler.service';
 

@@ -4,7 +4,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NgbModalRef } from '@ng-bootstrap/ng-bootstrap/modal/modal-ref';
-import { RandomBetween } from '@vp/util-testing';
+import { RandomBetween } from '@vp/shared-util-testing';
 import { MockProvider } from 'ng-mocks';
 import { ConfirmationModalComponent } from './confirmation-modal/confirmation-modal.component';
 

@@ -15,16 +15,17 @@ import {
 	MockStoreProvider,
 	MockVoteTexts,
 	RandomArray,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import {
 	ConcatPipe,
 	ElectionTexts,
 	SortByPipe,
 	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
-import { FooterComponentComponent, IconComponent } from '@vp/ui-components';
+import { FooterComponentComponent } from '@vp/voter-portal-ui-components';
 import { TranslateModule } from '@ngx-translate/core';
 import { ChooseFormService } from '../choose-form.service';
+import {IconComponent} from "@vp/shared-ui-components";
 
 class MockState {
 	votesTexts: VoteTexts[];
@@ -58,12 +59,12 @@ describe('ChooseComponent', () => {
 				ChooseComponent,
 				MockComponent(ChooseVoteComponent),
 				MockComponent(ChooseElectionGroupComponent),
-				MockComponent(IconComponent),
 				MockComponent(FooterComponentComponent),
 				MockPipe(SortByPipe, mockSortBy),
 				MockPipe(ConcatPipe, mockConcat),
 			],
-			imports: [ReactiveFormsModule, MockModule(TranslateModule)],
+			imports: [ReactiveFormsModule, MockModule(TranslateModule),
+				MockComponent(IconComponent)],
 			providers: [MockStoreProvider(initialState)],
 		})
 			.overrideComponent(ChooseComponent, {

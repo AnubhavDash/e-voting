@@ -10,9 +10,9 @@ import {
 } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
-import { ProcessCancellationService } from '@vp/ui-services';
-import { getElectionEventId } from '@vp/ui-state';
-import { BackAction, RouteData, VotingStep } from '@vp/util-types';
+import { ProcessCancellationService } from '@vp/voter-portal-ui-services';
+import { getElectionEventId } from '@vp/voter-portal-ui-state';
+import { BackAction, RouteData, VotingStep } from '@vp/voter-portal-util-types';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 

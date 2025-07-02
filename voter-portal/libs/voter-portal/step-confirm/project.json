@@ -1,5 +1,5 @@
 {
-	"name": "step-confirm",
+	"name": "voter-portal-step-confirm",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/step-confirm/src",
 	"prefix": "vp",

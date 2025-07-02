@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
-import { CandidateShortChoiceReturnCode } from '@vp/util-types';
+import { CandidateShortChoiceReturnCode } from '@vp/voter-portal-util-types';
 import {
 	ElectionInformationAnswers,
 	TranslateTextPipe,
@@ -18,13 +18,13 @@ import {
 	RandomArray,
 	RandomItem,
 	RandomString,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import {
 	AnswerCandidateComponent,
 	AnswerComponent,
-	IconComponent,
-} from '@vp/ui-components';
-import { DynamicHeadingComponent } from '../dynamic-heading/dynamic-heading.component';
+} from '@vp/voter-portal-ui-components';
+import {DynamicHeadingComponent, IconComponent} from "@vp/shared-ui-components";
+
 
 describe('AnswerCandidateComponent', () => {
 	let component: AnswerCandidateComponent;
@@ -32,10 +32,10 @@ describe('AnswerCandidateComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
+			imports: [MockComponent(IconComponent)],
 			declarations: [
 				AnswerCandidateComponent,
 				MockComponent(AnswerComponent),
-				MockComponent(IconComponent),
 				MockComponent(DynamicHeadingComponent),
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(TranslatePipe, (value) => value),

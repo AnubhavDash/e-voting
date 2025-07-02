@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import {
 	getDefinedBackendError,
 	getDefinedShortChoiceReturnCodes,
-} from '@vp/ui-state';
+} from '@vp/voter-portal-ui-state';
 import { merge } from 'rxjs';
 import { take } from 'rxjs/operators';
 

@@ -12,13 +12,13 @@ import {
 	MockElectionInformationAnswers,
 	MockEmptyPosition,
 	RandomString,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { ReviewElectionComponent } from './review-election.component';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import {
 	AnswerCandidateComponent,
 	AnswerListComponent,
-} from '@vp/ui-components';
+} from '@vp/voter-portal-ui-components';
 import { Store } from '@ngrx/store';
 import {
 	Component,

@@ -19,15 +19,16 @@ import {
 	CancelState,
 	ConfigurationService,
 	ProcessCancellationService,
-} from '@vp/ui-services';
-import { FAQService } from '@vp/feature-faq';
-import { UiComponentsModule } from '@vp/ui-components';
+} from '@vp/voter-portal-ui-services';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import { UiComponentsModule } from '@vp/voter-portal-ui-components';
 import {
 	RandomInt,
 	RandomStartVotingKey,
 	TranslationListTestingDirective,
-} from '@vp/util-testing';
-import { ExtendedFactor } from '@vp/util-types';
+} from '@vp/shared-util-testing';
+import { ExtendedFactor } from '@vp/voter-portal-util-types';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('StartVotingComponent', () => {
 	let fixture: ComponentFixture<StartVotingComponent>;
@@ -40,6 +41,7 @@ describe('StartVotingComponent', () => {
 			imports: [
 				ReactiveFormsModule,
 				MockModule(UiComponentsModule),
+				MockComponent(IconComponent),
 				MockModule(NgbDatepickerModule),
 				HttpClientTestingModule,
 				RouterTestingModule,

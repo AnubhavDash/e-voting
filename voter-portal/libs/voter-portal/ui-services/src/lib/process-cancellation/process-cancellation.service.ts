@@ -3,9 +3,9 @@
  */
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { ConfirmationService } from '@vp/ui-confirmation';
-import { SharedActions } from '@vp/ui-state';
-import { ConfirmationModalConfig } from '@vp/util-types';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
+import { SharedActions } from '@vp/voter-portal-ui-state';
+import { ConfirmationModalConfig } from '@vp/voter-portal-util-types';
 import { filter } from 'rxjs/operators';
 
 export enum CancelState {

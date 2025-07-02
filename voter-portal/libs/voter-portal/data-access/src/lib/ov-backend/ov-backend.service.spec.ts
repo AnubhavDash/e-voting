@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { TestBed } from '@angular/core/testing';
-import { BackendError, OvApi, Voter, VoterPortalConfig } from '@vp/util-types';
+import { BackendError, OvApi, Voter, VoterPortalConfig } from '@vp/voter-portal-util-types';
 import { OvBackendService } from './ov-backend.service';
 import { VoterAnswers } from 'e-voting-libraries-ui-kit';
 

@@ -7,7 +7,7 @@ import { NgModule } from '@angular/core';
 import { NgbAccordionModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
 import { FAQModalComponent } from './faq-modal/faq-modal.component';
-import { UiDirectivesModule } from '@vp/ui-directives';
+import { UiDirectivesModule } from '@vp/voter-portal-ui-directives';
 import { MarkdownPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
 
 @NgModule({

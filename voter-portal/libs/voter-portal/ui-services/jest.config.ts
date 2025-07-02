@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'ui-services',
+	displayName: 'voter-portal-ui-services',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/voter-portal/ui-services',

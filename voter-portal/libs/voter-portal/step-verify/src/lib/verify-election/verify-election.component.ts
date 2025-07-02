@@ -7,7 +7,7 @@ import {
 	ElectionInformationAnswers,
 } from 'e-voting-libraries-ui-kit';
 import { Store } from '@ngrx/store';
-import { getElectionInformationAnswer } from '@vp/ui-state';
+import { getElectionInformationAnswer } from '@vp/voter-portal-ui-state';
 
 @Component({
 	selector: 'vp-verify-election',

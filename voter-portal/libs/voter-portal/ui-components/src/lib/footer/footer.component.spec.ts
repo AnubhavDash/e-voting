@@ -2,8 +2,8 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProcessCancellationService } from '@vp/ui-services';
-import { IconComponent } from '@vp/ui-components';
+import { ProcessCancellationService } from '@vp/voter-portal-ui-services';
+import { IconComponent } from '@vp/shared-ui-components';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
 import { FooterComponentComponent } from './footer.component';
 import { By } from '@angular/platform-browser';
@@ -35,10 +35,10 @@ describe('FooterComponentComponent', () => {
 		} as any;
 
 		await TestBed.configureTestingModule({
+			imports: [MockComponent(IconComponent)],
 			declarations: [
 				TestingHostComponent,
 				FooterComponentComponent,
-				MockComponent(IconComponent),
 				MockPipe(TranslatePipe),
 			],
 			providers: [

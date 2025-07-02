@@ -10,7 +10,7 @@ import {
 	Input,
 	Output,
 } from '@angular/core';
-import { ConfirmationModalConfig, FormGroupFrom } from '@vp/util-types';
+import { ConfirmationModalConfig, FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	ChosenList,
 	ElectionInformation,
@@ -21,7 +21,7 @@ import { ChooseFormService } from '../choose-form.service';
 import { filter } from 'rxjs/operators';
 import { ModalListComponent } from '../modal-list/modal-list.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { ConfirmationService } from '@vp/ui-confirmation';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 
 @Component({
 	selector: 'vp-choose-election-list',

@@ -8,7 +8,7 @@ import { NgbAccordionModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 import { Component } from '@angular/core';
-import { RandomInt, RandomString } from '@vp/util-testing';
+import { RandomInt, RandomString } from '@vp/shared-util-testing';
 
 @Component({
 	standalone: false,

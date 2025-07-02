@@ -1,5 +1,5 @@
 {
-	"name": "ui-confirmation",
+	"name": "voter-portal-ui-confirmation",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/ui-confirmation/src",
 	"prefix": "vp",

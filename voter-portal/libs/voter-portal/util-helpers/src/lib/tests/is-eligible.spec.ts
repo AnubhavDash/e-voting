@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { Candidate, Eligibility } from 'e-voting-libraries-ui-kit';
-import { isEligible } from '@vp/util-helpers';
+import { isEligible } from '@vp/voter-portal-util-helpers';
 
 const candidate = {
 	candidateIdentification: 'test-candidate-identification',

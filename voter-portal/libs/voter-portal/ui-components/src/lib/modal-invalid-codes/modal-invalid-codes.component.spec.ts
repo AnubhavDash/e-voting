@@ -3,13 +3,13 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalInvalidCodesComponent } from './modal-invalid-codes.component';
-import { FAQService } from '@vp/feature-faq';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
-import { FAQSection } from '@vp/util-types';
+import { FAQSection } from '@vp/voter-portal-util-types';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '@vp/ui-components';
+import { IconComponent } from '@vp/shared-ui-components';
 
 describe('ModalInvalidCodesComponent', () => {
 	let component: ModalInvalidCodesComponent;
@@ -19,9 +19,9 @@ describe('ModalInvalidCodesComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
+			imports: [MockComponent(IconComponent)],
 			declarations: [
 				ModalInvalidCodesComponent,
-				MockComponent(IconComponent),
 				MockPipe(TranslatePipe),
 			],
 			providers: [

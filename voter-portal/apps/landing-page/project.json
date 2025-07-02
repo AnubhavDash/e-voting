@@ -20,11 +20,7 @@
 				"tsConfig": "apps/landing-page/tsconfig.app.json",
 				"inlineStyleLanguage": "scss",
 				"assets": [
-					"apps/landing-page/src/assets",
-					{
-						"glob": "**/*",
-						"input": "apps/landing-page/public"
-					}
+					"apps/landing-page/src/assets"
 				],
 				"styles": ["libs/shared/ui-styles/src/index.scss"],
 				"scripts": []
@@ -73,11 +69,19 @@
 					"namedChunks": true,
 					"fileReplacements": [
 						{
-							"replace": "./libs/landing-page/data-access/src/lib/landing-config.service.ts",
-							"with": "./libs/landing-page/data-access/src/lib/mock-config.service.ts"
+							"replace": "./libs/landing-page/data-access/src/lib/tenant-configuration.service.ts",
+							"with": "./libs/landing-page/data-access/src/lib/mock-configuration.service.ts"
 						}
 					],
-					"scripts": []
+					"scripts": [],
+					"assets": [
+						"apps/landing-page/src/assets",
+						{
+							"glob": "**/*",
+							"input": "apps/landing-page/src/mock-assets",
+							"output": "mock-assets"
+						}
+					]
 				}
 			},
 			"defaultConfiguration": "production"

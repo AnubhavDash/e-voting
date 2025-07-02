@@ -6,12 +6,13 @@ import {Component, inject} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Store} from '@ngrx/store';
 import {TranslateService} from '@ngx-translate/core';
-import {environment} from '@vp/data-access';
-import {FAQService} from '@vp/feature-faq';
-import {ConfigurationService, FaviconService} from '@vp/ui-services';
-import {getCurrentLanguage, LanguageSelectorActions} from '@vp/ui-state';
+import {environment} from '@vp/voter-portal-data-access';
+import {FAQService} from '@vp/voter-portal-feature-faq';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {getCurrentLanguage, LanguageSelectorActions} from '@vp/voter-portal-ui-state';
 import {Observable} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
+import {FaviconService} from "@vp/shared-ui-services";
 
 @Component({
 	selector: 'vp-header',

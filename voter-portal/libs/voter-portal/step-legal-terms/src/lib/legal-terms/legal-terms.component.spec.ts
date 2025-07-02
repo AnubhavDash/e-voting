@@ -5,19 +5,19 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ConfigurationService } from '@vp/ui-services';
-import { ExtendedFactor, VoterPortalConfig } from '@vp/util-types';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { ExtendedFactor, VoterPortalConfig } from '@vp/voter-portal-util-types';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { FormsModule } from '@angular/forms';
 
 import { LegalTermsComponent } from './legal-terms.component';
-import { RandomElectionEventId } from '@vp/util-testing';
+import { RandomElectionEventId } from '@vp/shared-util-testing';
 import {
 	AnswerComponent,
 	FooterComponentComponent,
-	IconComponent,
-} from '@vp/ui-components';
+} from '@vp/voter-portal-ui-components';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('LegalTermsComponent', () => {
 	let component: LegalTermsComponent;
@@ -49,11 +49,11 @@ describe('LegalTermsComponent', () => {
 				RouterTestingModule,
 				HttpClientTestingModule,
 				TranslateTestingModule.withTranslations({}),
+				MockComponent(IconComponent)
 			],
 			declarations: [
 				LegalTermsComponent,
 				MockComponent(AnswerComponent),
-				MockComponent(IconComponent),
 				MockComponent(FooterComponentComponent),
 			],
 			providers: [

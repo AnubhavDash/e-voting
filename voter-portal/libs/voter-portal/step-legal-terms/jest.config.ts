@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'step-legal-terms',
+	displayName: 'voter-portal-step-legal-terms',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/voter-portal/step-legal-terms',

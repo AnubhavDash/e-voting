@@ -9,13 +9,13 @@ import {
 	Signal,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { FormGroupFrom } from '@vp/util-types';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	ChooseActions,
 	getAnswers,
 	getElectionsTexts,
 	getVotesTexts,
-} from '@vp/ui-state';
+} from '@vp/voter-portal-ui-state';
 import { take } from 'rxjs/operators';
 import { ChooseFormService } from '../choose-form.service';
 import {

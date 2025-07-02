@@ -3,7 +3,7 @@
  */
 import { Component, inject, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { ErrorStatus, FAQSection } from '@vp/util-types';
+import { ErrorStatus, FAQSection } from '@vp/voter-portal-util-types';
 import {
 	ElectionTexts,
 	isElectionTexts,
@@ -15,10 +15,10 @@ import {
 	getLoading,
 	getSentButNotCast,
 	getVotesTexts,
-} from '@vp/ui-state';
-import { FAQService } from '@vp/feature-faq';
+} from '@vp/voter-portal-ui-state';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { ModalInvalidCodesComponent } from '@vp/ui-components';
+import { ModalInvalidCodesComponent } from '@vp/voter-portal-ui-components';
 
 @Component({
 	selector: 'vp-verify',

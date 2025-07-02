@@ -1,8 +1,8 @@
 {
-	"name": "lp-data-access",
+	"name": "landing-page-data-access",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/landing-page/data-access/src",
-	"prefix": "lp",
+	"prefix": "vp",
 	"projectType": "library",
 	"tags": [
 		"scope:landing-page",

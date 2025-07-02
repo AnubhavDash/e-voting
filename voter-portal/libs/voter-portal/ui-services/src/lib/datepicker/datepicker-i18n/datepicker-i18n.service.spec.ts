@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { TestBed } from '@angular/core/testing';
-import { RandomDate, RandomDateStruct } from '@vp/util-testing';
+import { RandomDate, RandomDateStruct } from '@vp/shared-util-testing';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 
 import { SwpDatepickerI18n } from './datepicker-i18n.service';

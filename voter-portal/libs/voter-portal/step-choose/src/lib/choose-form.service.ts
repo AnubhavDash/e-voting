@@ -8,7 +8,7 @@ import {
 	FormBuilder,
 	FormGroup,
 } from '@angular/forms';
-import { FormGroupFrom } from '@vp/util-types';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	AnswerBase,
 	ChosenAnswer,

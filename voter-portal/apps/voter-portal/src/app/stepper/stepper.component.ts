@@ -6,11 +6,11 @@ import {Title} from '@angular/platform-browser';
 import {ActivatedRouteSnapshot} from '@angular/router';
 import {concatLatestFrom} from '@ngrx/operators';
 import {TranslateService} from '@ngx-translate/core';
-import {VotingStep} from '@vp/util-types';
+import {VotingStep} from '@vp/voter-portal-util-types';
 import {Subscription} from 'rxjs';
-import {ConfigurationService} from '@vp/ui-services';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {VotingCardIconName} from "@vp/ui-components";
+import {VotingCardIconName} from "@vp/shared-ui-components";
 
 @Component({
 	selector: 'vp-stepper',

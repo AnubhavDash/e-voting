@@ -5,14 +5,15 @@ import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MockStore } from '@ngrx/store/testing';
-import { FAQService } from '@vp/feature-faq';
-import { UiComponentsModule } from '@vp/ui-components';
-import { ProcessCancellationService } from '@vp/ui-services';
-import { MockModule, MockProvider } from 'ng-mocks';
+import { FAQService } from '@vp/voter-portal-feature-faq';
+import { UiComponentsModule } from '@vp/voter-portal-ui-components';
+import { ProcessCancellationService } from '@vp/voter-portal-ui-services';
+import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ConfirmComponent } from './confirm.component';
-import { MockStoreProvider, setState } from '@vp/util-testing';
-import { ConfirmActions } from '@vp/ui-state';
+import { MockStoreProvider, setState } from '@vp/shared-util-testing';
+import { ConfirmActions } from '@vp/voter-portal-ui-state';
+import {IconComponent} from "@vp/shared-ui-components";
 
 class MockState {
 	voteCastReturnCode = '12345678';
@@ -32,6 +33,7 @@ describe('ConfirmComponent', () => {
 			imports: [
 				TranslateTestingModule.withTranslations({}),
 				MockModule(UiComponentsModule),
+				MockComponent(IconComponent)
 			],
 			providers: [
 				MockStoreProvider(initialState),

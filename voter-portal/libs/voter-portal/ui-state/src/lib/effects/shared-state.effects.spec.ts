@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { BackendService } from '@vp/data-access';
+import { BackendService } from '@vp/voter-portal-data-access';
 import {
 	AuthenticateVoterResponse,
 	BackendError,
@@ -13,15 +13,15 @@ import {
 	VerificationCardState,
 	Voter,
 	VoterPortalConfig,
-} from '@vp/util-types';
+} from '@vp/voter-portal-util-types';
 import { cold, hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
-import { StartVotingActions } from '@vp/ui-state';
+import { StartVotingActions } from '@vp/voter-portal-ui-state';
 
 import { SharedStateEffects } from './shared-state.effects';
 import { MockProvider } from 'ng-mocks';
-import { ConfigurationService } from '@vp/ui-services';
-import { RandomElectionEventId } from '@vp/util-testing';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { RandomElectionEventId } from '@vp/shared-util-testing';
 
 describe('SharedStateEffects', () => {
 	let actions$: Observable<Action>;

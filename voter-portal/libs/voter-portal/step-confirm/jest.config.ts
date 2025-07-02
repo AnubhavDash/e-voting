@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'step-confirm',
+	displayName: 'voter-portal-step-confirm',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/voter-portal/step-confirm',

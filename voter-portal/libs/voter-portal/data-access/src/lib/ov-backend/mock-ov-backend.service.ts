@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { RandomInt } from '@vp/util-testing';
+import { RandomInt } from '@vp/shared-util-testing';
 import {
 	AuthenticateVoterResponse,
 	BackendError,
@@ -10,10 +10,10 @@ import {
 	VerificationCardState,
 	Voter,
 	VoterPortalConfig,
-} from '@vp/util-types';
+} from '@vp/voter-portal-util-types';
 import { firstValueFrom, of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
-import { BackendService } from '@vp/data-access';
+import { BackendService } from '@vp/voter-portal-data-access';
 import * as mockVoteTexts from './mock-vote-texts.json';
 import * as mockElectionTexts from './mock-election-texts.json';
 import * as mockVoterPortalConfig from './mock-voter-portal-config.json';

@@ -1,7 +1,7 @@
-# ui-state
+# voter-portal-ui-state
 
 This library was generated with [Nx](https://nx.dev).
 
 ## Running unit tests
 
-Run `nx test ui-state` to execute the unit tests.
+Run `nx test voter-portal-ui-state` to execute the unit tests.

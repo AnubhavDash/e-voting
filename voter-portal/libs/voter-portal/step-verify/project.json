@@ -1,5 +1,5 @@
 {
-	"name": "step-verify",
+	"name": "voter-portal-step-verify",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/step-verify/src",
 	"prefix": "vp",

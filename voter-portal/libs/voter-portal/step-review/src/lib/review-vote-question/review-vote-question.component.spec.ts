@@ -19,7 +19,7 @@ import {
 } from 'e-voting-libraries-ui-kit';
 import { Store } from '@ngrx/store';
 import { Signal, signal } from '@angular/core';
-import { AnswerComponent } from '@vp/ui-components';
+import { AnswerComponent } from '@vp/voter-portal-ui-components';
 
 describe('ReviewVoteQuestionComponent', () => {
 	type TestAnswerType = StandardAnswer | TieBreakAnswer;

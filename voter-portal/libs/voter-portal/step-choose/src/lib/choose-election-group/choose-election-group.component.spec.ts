@@ -7,7 +7,7 @@ import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import { ChooseElectionComponent } from '../choose-election/choose-election.component';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { mockSortBy } from '@vp/util-testing';
+import { mockSortBy } from '@vp/shared-util-testing';
 import { ChooseFormService } from '../choose-form.service';
 import { ElectionTexts, SortByPipe } from 'e-voting-libraries-ui-kit';
 

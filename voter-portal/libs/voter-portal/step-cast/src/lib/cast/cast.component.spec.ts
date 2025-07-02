@@ -3,21 +3,22 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CastComponent } from './cast.component';
-import { MockDirective, MockModule, MockPipe, MockProvider } from 'ng-mocks';
-import { UiComponentsModule } from '@vp/ui-components';
+import {MockComponent, MockDirective, MockModule, MockPipe, MockProvider} from 'ng-mocks';
+import { UiComponentsModule } from '@vp/voter-portal-ui-components';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FAQService } from '@vp/feature-faq';
+import { FAQService } from '@vp/voter-portal-feature-faq';
 import { ReactiveFormsModule } from '@angular/forms';
 import {
 	MockStoreProvider,
 	setState,
 	TranslationListTestingDirective,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { By } from '@angular/platform-browser';
 import { DebugElement } from '@angular/core';
 import { MockStore } from '@ngrx/store/testing';
-import { VerifyActions } from '@vp/ui-state';
+import { VerifyActions } from '@vp/voter-portal-ui-state';
 import { RouterTestingModule } from '@angular/router/testing';
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('CastComponent', () => {
 	let component: CastComponent;
@@ -35,6 +36,7 @@ describe('CastComponent', () => {
 				ReactiveFormsModule,
 				RouterTestingModule,
 				MockModule(UiComponentsModule),
+				MockComponent(IconComponent)
 			],
 			providers: [
 				MockStoreProvider({ loading: false }),

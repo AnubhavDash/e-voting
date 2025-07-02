@@ -4,7 +4,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { getHasAcceptedLegalTerms } from '@vp/ui-state';
+import { getHasAcceptedLegalTerms } from '@vp/voter-portal-ui-state';
 
 export const areLegalTermsAccepted: CanActivateFn = () => {
 	const store = inject(Store);

@@ -4,8 +4,8 @@
 import { AfterViewInit, Component, inject, Input } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
-import { ConfigurationService } from '@vp/ui-services';
-import { ExtendedFactor, FAQSection, FAQSectionContent } from '@vp/util-types';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { ExtendedFactor, FAQSection, FAQSectionContent } from '@vp/voter-portal-util-types';
 import { Observable } from 'rxjs';
 
 @Component({

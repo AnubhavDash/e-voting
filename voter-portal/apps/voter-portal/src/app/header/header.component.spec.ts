@@ -8,20 +8,21 @@ import {RouterTestingModule} from '@angular/router/testing';
 import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
 import {TranslateService} from '@ngx-translate/core';
-import {environment} from '@vp/data-access';
-import {FAQService} from '@vp/feature-faq';
-import {UiComponentsModule} from '@vp/ui-components';
-import {ConfigurationService} from '@vp/ui-services';
-import {LanguageSelectorActions} from '@vp/ui-state';
-import {RandomArray, RandomElectionEventId, RandomItem, setState} from '@vp/util-testing';
-import {ExtendedFactor, Language, VoterPortalConfig} from '@vp/util-types';
-import {MockModule, MockProvider} from 'ng-mocks';
+import {environment} from '@vp/voter-portal-data-access';
+import {FAQService} from '@vp/voter-portal-feature-faq';
+import {UiComponentsModule} from '@vp/voter-portal-ui-components';
+import {ConfigurationService} from '@vp/voter-portal-ui-services';
+import {LanguageSelectorActions} from '@vp/voter-portal-ui-state';
+import {RandomArray, RandomElectionEventId, RandomItem, setState} from '@vp/shared-util-testing';
+import {ExtendedFactor, Language, VoterPortalConfig} from '@vp/voter-portal-util-types';
+import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {HeaderComponent} from './header.component';
+import {IconComponent} from "@vp/shared-ui-components";
 
 // Mock environment configuration
-jest.mock('@vp/data-access');
+jest.mock('@vp/voter-portal-data-access');
 environment.availableLanguages = RandomArray(
 	(i) => {
 		return {id: `lang-${i}`, label: `Language ${i}`};
@@ -62,6 +63,7 @@ describe('HeaderComponent', () => {
 				),
 				MockModule(NgbCollapseModule),
 				MockModule(UiComponentsModule),
+				MockComponent(IconComponent)
 			],
 			declarations: [HeaderComponent],
 			providers: [

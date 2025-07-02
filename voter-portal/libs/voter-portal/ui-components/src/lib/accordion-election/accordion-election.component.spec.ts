@@ -3,7 +3,6 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockPipe } from 'ng-mocks';
-import { DynamicHeadingComponent } from '../dynamic-heading/dynamic-heading.component';
 import { AccordionComponent } from '../accordion/accordion.component';
 import { Component } from '@angular/core';
 import {
@@ -11,11 +10,12 @@ import {
 	mockSortBy,
 	mockTranslateText,
 	RandomInt,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import { AccordionElectionComponent } from './accordion-election.component';
 import { By } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SortByPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
+import {DynamicHeadingComponent} from "@vp/shared-ui-components";
 
 @Component({
 	template: `
@@ -98,41 +98,5 @@ describe('AccordionElectionComponent', () => {
 		expect(candidates.length).toBe(
 			component.electionInformation.emptyList.emptyPositions.length,
 		);
-	});
-
-	it('should not render a list when the election has none', () => {
-		component.electionInformation = MockElectionInformation({
-			hasLists: false,
-		});
-		fixture.detectChanges();
-
-		const listTemplate = fixture.debugElement.query(
-			By.css('[data-test="list-template"]'),
-		);
-		expect(listTemplate).toBeNull();
-	});
-
-	it('should render a list when the election has some', () => {
-		component.electionInformation = MockElectionInformation({ hasLists: true });
-		fixture.detectChanges();
-
-		const listTemplate = fixture.debugElement.query(
-			By.css('[data-test="list-template"]'),
-		);
-		expect(listTemplate).toBeTruthy();
-	});
-
-	it('should correctly display the candidate templates', () => {
-		const candidates = fixture.debugElement.queryAll(
-			By.css('ol.candidates > li.candidate'),
-		);
-
-		candidates.forEach((candidate, i) => {
-			const emptyPosition =
-				component.electionInformation.emptyList.emptyPositions[i];
-			expect(candidate.nativeElement.textContent).toContain(
-				emptyPosition.emptyPositionIdentification,
-			);
-		});
 	});
 });

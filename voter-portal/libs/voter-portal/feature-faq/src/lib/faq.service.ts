@@ -3,7 +3,7 @@
  */
 import { Injectable, inject } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { FAQSection } from '@vp/util-types';
+import { FAQSection } from '@vp/voter-portal-util-types';
 import { FAQModalComponent } from './faq-modal/faq-modal.component';
 
 @Injectable({

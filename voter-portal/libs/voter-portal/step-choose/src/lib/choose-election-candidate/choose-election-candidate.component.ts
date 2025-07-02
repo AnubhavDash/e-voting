@@ -14,7 +14,7 @@ import {
 	SimpleChanges,
 	ViewChild,
 } from '@angular/core';
-import { FormGroupFrom } from '@vp/util-types';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	Candidate,
 	CandidatePosition,
@@ -29,7 +29,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChooseFormService } from '../choose-form.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ModalCandidateComponent } from '../modal-candidate/modal-candidate.component';
-import { getAccumulation, isEligible } from '@vp/util-helpers';
+import { getAccumulation, isEligible } from '@vp/voter-portal-util-helpers';
 import { FormControl } from '@angular/forms';
 
 @Component({

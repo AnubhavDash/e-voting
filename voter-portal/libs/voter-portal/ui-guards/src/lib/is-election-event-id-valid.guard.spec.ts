@@ -9,7 +9,7 @@ import {
 	Router,
 } from '@angular/router';
 import { MockProvider } from 'ng-mocks';
-import { RandomElectionEventId } from '@vp/util-testing';
+import { RandomElectionEventId } from '@vp/shared-util-testing';
 import { isElectionEventIdValid } from './is-election-event-id-valid.guard';
 
 describe('isElectionEventIdValid', () => {

@@ -18,7 +18,7 @@ import {
 	MockStandardQuestion,
 	MockVoteTexts,
 	RandomString,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import {
 	Component,
 	ContentChild,

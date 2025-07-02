@@ -12,7 +12,7 @@ import {
 	mockSortBy,
 	mockTranslateText,
 	MockVoteTexts,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import {
 	ConcatPipe,
 	SortByPipe,

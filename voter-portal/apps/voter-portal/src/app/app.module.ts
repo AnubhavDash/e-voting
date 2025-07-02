@@ -16,16 +16,16 @@ import {Store, StoreModule} from '@ngrx/store';
 import {StoreDevtoolsModule} from '@ngrx/store-devtools';
 import {TranslateCompiler, TranslateLoader, TranslateModule,} from '@ngx-translate/core';
 import {TranslateHttpLoader} from '@ngx-translate/http-loader';
-import {environment} from '@vp/data-access';
-import {ChooseModule} from '@vp/step-choose';
-import {ConfirmModule} from '@vp/step-confirm';
-import {LegalTermsModule} from '@vp/step-legal-terms';
-import {ReviewModule} from '@vp/step-review';
-import {StartVotingModule} from '@vp/step-start-voting';
-import {VerifyModule} from '@vp/step-verify';
-import {UiComponentsModule} from '@vp/ui-components';
-import {SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n, SwpTranslateCompiler,} from '@vp/ui-services';
-import {metaReducers} from '@vp/ui-state';
+import {environment} from '@vp/voter-portal-data-access';
+import {ChooseModule} from '@vp/voter-portal-step-choose';
+import {ConfirmModule} from '@vp/voter-portal-step-confirm';
+import {LegalTermsModule} from '@vp/voter-portal-step-legal-terms';
+import {ReviewModule} from '@vp/voter-portal-step-review';
+import {StartVotingModule} from '@vp/voter-portal-step-start-voting';
+import {VerifyModule} from '@vp/voter-portal-step-verify';
+import {UiComponentsModule} from '@vp/voter-portal-ui-components';
+import {SwpDateAdapter, SwpDateParserFormatter, SwpDatepickerI18n, SwpTranslateCompiler,} from '@vp/voter-portal-ui-services';
+import {metaReducers} from '@vp/voter-portal-ui-state';
 import {AppRoutingModule} from './app-routing.module';
 
 import {AppComponent} from './app.component';
@@ -35,8 +35,9 @@ import {FinalizationPageComponent} from "./finalization-page/finalization-page.c
 import {StepperComponent} from './stepper/stepper.component';
 import {CompatibilityCheckComponent} from "./compatibility-check/compatibility-check.component";
 import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
-import {CastModule} from "@vp/step-cast";
+import {CastModule} from "@vp/voter-portal-step-cast";
 import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
+import {IconComponent} from "@vp/shared-ui-components";
 
 registerLocaleData(localeDeCH, 'DE');
 registerLocaleData(localeItCH, 'IT');
@@ -100,6 +101,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 		UiComponentsModule,
 		AppRoutingModule,
 		TranslateTextPipe,
+		IconComponent,
 		// keep after all page modules for correct rooting
 	],
 	providers: [

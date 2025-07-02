@@ -1,15 +1,15 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { SharedState } from '@vp/util-types';
+import { SharedState } from '@vp/voter-portal-util-types';
 import {
 	AnswerType,
 	ElectionTexts,
 	Eligibility,
 	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
-import * as SharedStateSelectors from '@vp/ui-state';
-import { initialState } from '@vp/ui-state';
+import * as SharedStateSelectors from '@vp/voter-portal-ui-state';
+import { initialState } from '@vp/voter-portal-ui-state';
 
 describe('SharedState Selectors', () => {
 	let state: SharedState;

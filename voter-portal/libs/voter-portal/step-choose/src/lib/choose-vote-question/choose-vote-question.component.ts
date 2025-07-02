@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import { AfterContentInit, Component, inject, Input } from '@angular/core';
-import { FormGroupFrom } from '@vp/util-types';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import {
 	AnswerBase,
 	Ballot,
@@ -10,7 +10,7 @@ import {
 	QuestionBase,
 	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
-import { isEmptyAnswer } from '@vp/util-helpers';
+import { isEmptyAnswer } from '@vp/voter-portal-util-helpers';
 import { ChooseFormService } from '../choose-form.service';
 
 @Component({

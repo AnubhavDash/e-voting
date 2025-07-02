@@ -11,8 +11,8 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { ConfigurationService } from '@vp/ui-services';
-import { getHasAcceptedLegalTerms, LegalTermsActions } from '@vp/ui-state';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { getHasAcceptedLegalTerms, LegalTermsActions } from '@vp/voter-portal-ui-state';
 import { NgForm } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 

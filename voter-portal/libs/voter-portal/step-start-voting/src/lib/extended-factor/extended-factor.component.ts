@@ -11,8 +11,8 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { NgbCalendar, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
-import { ConfigurationService, SwpDateAdapter } from '@vp/ui-services';
-import { ErrorStatus, ExtendedFactor } from '@vp/util-types';
+import { ConfigurationService, SwpDateAdapter } from '@vp/voter-portal-ui-services';
+import { ErrorStatus, ExtendedFactor } from '@vp/voter-portal-util-types';
 import { NgxMaskPipe } from 'ngx-mask';
 
 @Component({

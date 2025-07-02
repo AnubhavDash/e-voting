@@ -6,9 +6,9 @@ import { ModalCandidateWriteInSelectorComponent } from './modal-candidate-write-
 import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SortByPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import { mockSortBy, mockTranslateText } from '@vp/util-testing';
+import { mockSortBy, mockTranslateText } from '@vp/shared-util-testing';
 import { NgbActiveModal, NgbCollapseModule } from '@ng-bootstrap/ng-bootstrap';
-import { IconComponent } from '@vp/ui-components';
+import { IconComponent } from '@vp/shared-ui-components';
 import { By } from '@angular/platform-browser';
 
 describe('ModalCandidateWriteInSelectorComponent', () => {
@@ -20,10 +20,9 @@ describe('ModalCandidateWriteInSelectorComponent', () => {
 		modalClose = jest.fn();
 
 		await TestBed.configureTestingModule({
-			imports: [MockModule(NgbCollapseModule)],
+			imports: [MockModule(NgbCollapseModule), MockComponent(IconComponent)],
 			declarations: [
 				ModalCandidateWriteInSelectorComponent,
-				MockComponent(IconComponent),
 				MockPipe(TranslatePipe, (value) => value),
 				MockPipe(TranslateTextPipe, mockTranslateText),
 				MockPipe(SortByPipe, mockSortBy),

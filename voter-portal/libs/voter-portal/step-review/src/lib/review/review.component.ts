@@ -7,9 +7,9 @@ import {
 	getLoading,
 	getVotesTexts,
 	ReviewActions,
-} from '@vp/ui-state';
+} from '@vp/voter-portal-ui-state';
 import { Store } from '@ngrx/store';
-import { ConfirmationModalConfig } from '@vp/util-types';
+import { ConfirmationModalConfig } from '@vp/voter-portal-util-types';
 import {
 	ElectionTexts,
 	isElectionTexts,
@@ -17,7 +17,7 @@ import {
 	VoteTexts,
 } from 'e-voting-libraries-ui-kit';
 import { partition } from 'rxjs';
-import { ConfirmationService } from '@vp/ui-confirmation';
+import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.component';
 

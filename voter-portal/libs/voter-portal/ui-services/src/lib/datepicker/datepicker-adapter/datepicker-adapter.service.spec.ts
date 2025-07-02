@@ -4,7 +4,7 @@
 import { formatDate } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
-import { RandomDate, RandomDateStruct, RandomInt } from '@vp/util-testing';
+import { RandomDate, RandomDateStruct, RandomInt } from '@vp/shared-util-testing';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 
 import { SwpDateAdapter } from './datepicker-adapter.service';

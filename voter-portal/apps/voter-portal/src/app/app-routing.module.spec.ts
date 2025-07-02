@@ -6,16 +6,16 @@ import {TestBed} from '@angular/core/testing';
 import {Router, RouterModule, RouterOutlet} from '@angular/router';
 
 import {AppRoutingModule, routes} from './app-routing.module';
-import {LegalTermsComponent} from "@vp/step-legal-terms";
+import {LegalTermsComponent} from "@vp/voter-portal-step-legal-terms";
 import {MockComponent} from "ng-mocks";
-import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/ui-guards";
-import {VotingStep} from "@vp/util-types";
-import {RandomElectionEventId, RandomString} from "@vp/util-testing";
+import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/voter-portal-ui-guards";
+import {VotingStep} from "@vp/voter-portal-util-types";
+import {RandomElectionEventId, RandomString} from "@vp/shared-util-testing";
 import {Component} from "@angular/core";
 import {By} from "@angular/platform-browser";
 import {PageNotFoundComponent} from "./page-not-found/page-not-found.component";
 
-jest.mock('@vp/ui-guards', () => ({
+jest.mock('@vp/voter-portal-ui-guards', () => ({
 	isConfigLoaded: jest.fn(),
 	isElectionEventIdValid: jest.fn(),
 	areLegalTermsAccepted: jest.fn(),

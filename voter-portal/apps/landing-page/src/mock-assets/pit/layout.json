@@ -1,0 +1,155 @@
+{
+	"headerConfiguration": {
+		"logo": {
+			"title": {
+				"DE": "Die Post",
+				"FR": "La Poste",
+				"IT": "La Posta",
+				"RM": "La Posta"
+			},
+			"height": {
+				"desktop": 86,
+				"mobile": 56
+			}
+		}
+	},
+	"layoutConfiguration": [
+		{
+			"heading": {
+				"level": 1,
+				"text": {
+					"DE": "Public Intrusion Test",
+					"FR": "Test d'intrusion Public",
+					"IT": "Test di Intrusione Pubblico",
+					"RM": "Test d'intrusiun publica"
+				}
+			}
+		},
+		{
+			"heading": {
+				"level": 2,
+				"text": {
+					"DE": "Wie teste ich das E-Voting?",
+					"FR": "Comment tester l'E-Voting ?",
+					"IT": "Come testare l'E-Voting?",
+					"RM": "Co tgei tesitar l'E-Voting?"
+				}
+			}
+		},
+		{
+			"paragraph": {
+				"text": {
+					"DE": "Die Post stellt eine Testplattform zur Verfügung, auf des alle interessierten ausprobieren können, wie die elektronische Stimmabgabe funktioniert. Dazu stehen auf der Testplattform fiktive Abstimmungsfragen und ein vereinfachter Musterstimmrechtausweis bereit.",
+					"FR": "La Poste met à disposition une plateforme de test sur laquelle tous les intéressés peuvent essayer le fonctionnement du vote électronique. Des questions de vote fictives et un modèle simplifié de carte de droit de vote sont disponibles sur la plateforme de test.",
+					"IT": "La Posta mette a disposizione una piattaforma di prova su cui tutti gli interessati possono provare il funzionamento della votazione elettronica. Sulla piattaforma di prova sono disponibili domande di voto fittizie e un modello semplificato di documento d'identità elettorale.",
+					"RM": "La Posta metta a disposiziun ina plattafurma da prova sin la quala tuts interessads pon empruvar co funcziuna la votaziun electronica. Sin la plattafurma da prova èn disponiblas dumondas da votaziun fittizi e in model simplifitgà da legitimaziun da dretg da votar."
+				}
+			}
+		},
+		{
+			"alert": {
+				"level": "info",
+				"contentElements": [
+					{
+						"paragraph": {
+							"text": {
+								"DE": "Bei einer realen Wahl oder Abstimmung erhalten die Stimmberechtigten den Stimmrechtsausweis für E-Voting mit den übrigen Stimmrechtsunterlagen per Post. Die Stimmrechtsausweise sehen in jedem Kanton unterschiedlich aus. Auch können sich die Stimmberechtigten je nach Kanton mit ihrem Geburtsdatum oder Geburtsjahr und dem Initialisierungscode anmelden.",
+								"FR": "Lors d'une élection ou d'un vote réel, les électeurs reçoivent le document d'identité électorale pour le vote électronique avec les autres documents électoraux par la poste. Les documents d'identité électorale varient d'un canton à l'autre. De plus, les électeurs peuvent se connecter selon leur canton avec leur date de naissance ou leur année de naissance et le code d'initialisation.",
+								"IT": "In occasione di un'elezione o di una votazione reale, gli aventi diritto al voto ricevono il documento d'identità elettorale per il voto elettronico insieme agli altri documenti elettorali per posta. I documenti d'identità elettorale variano da un cantone all'altro. Inoltre, gli aventi diritto al voto possono accedere a seconda del cantone con la loro data di nascita o l'anno di nascita e il codice di inizializzazione.",
+								"RM": "En in'elecziun u votaziun reala, ils dretgads da votar retschan la legitimaziun da dretg da votar per il vot electronic ensemen cun ils auters documents da dretg da votar per posta. Las legitimaziuns da dretg da votar differeschan da chantun a chantun. Er pon ils dretgads da votar sa registrar tenor il chantun cun sia data da naschientscha u l'onn da naschientscha e cun il code d'inizialisaziun."
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"paragraph": {
+				"text": {
+					"DE": "Bitte folgen Sie den unten aufgelisteten Schritten, um testweise die Stimme elektronisch abzugeben.",
+					"FR": "Veuillez suivre les étapes énumérées ci-dessous pour voter électroniquement à titre d'essai.",
+					"IT": "Si prega di seguire i passaggi elencati di seguito per votare elettronicamente a titolo di prova.",
+					"RM": "Per plaschair suandai ils pass che vegnan elencads sut per votar electronicamain a moda da prova."
+				}
+			}
+		},
+		{
+			"event": {
+				"type": "PIT",
+				"text": {
+					"DE": "Test PIT DE",
+					"FR": "Test PIT FR",
+					"IT": "Test PIT IT",
+					"RM": "Test PIT RM"
+				},
+				"contentElements": [
+					{
+						"alert": {
+							"level": "warning",
+							"contentElements": [
+								{
+									"paragraph": {
+										"text": {
+											"DE": "Für die versuchsweise Stimmabgabe auf der Testplattform verwenden Sie zur Anmeldung das fiktive **Geburtsjahr 1980**.",
+											"FR": "Pour voter à titre d'essai sur la plateforme de test, utilisez pour vous connecter l'**année de naissance fictive 1980**.",
+											"IT": "Per votare a titolo di prova sulla piattaforma di prova, utilizzare per l'accesso l'**anno di nascita fittizio 1980**.",
+											"RM": "Per votar a moda da prova sin la plattafurma da prova, duvrain per la registraziun l'**onn da naschientscha fittizi 1980**."
+										}
+									}
+								}
+							]
+						}
+					}
+				],
+				"step": [
+					{
+						"number": 1,
+						"title": {
+							"DE": "Schritt 1: Stimmrechtsausweis",
+							"FR": "Étape 1 : Document d'identité électorale",
+							"IT": "Passaggio 1: Documento d'identità elettorale",
+							"RM": "Pass 1: Legitimaziun da dretg da votar"
+						},
+						"button": {
+							"text": {
+								"DE": "Stimmrechtsausweis herunterladen",
+								"FR": "Télécharger le document d'identité électorale",
+								"IT": "Scarica il documento d'identità elettorale",
+								"RM": "Dumandar legitimaziun da dretg da votar"
+							},
+							"url": "https://www.post.ch/de/e-voting/teilnehmen/e-voting-testplattform"
+						},
+						"contentElements": [
+							{
+								"alert": {
+									"level": "error",
+									"contentElements": [
+										{
+											"paragraph": {
+												"text": {
+													"DE": "Für die versuchsweise Stimmabgabe auf der Testplattform verwenden Sie zur Anmeldung das fiktive **Geburtsjahr 1980**.",
+													"FR": "Pour voter à titre d'essai sur la plateforme de test, utilisez pour vous connecter l'**année de naissance fictive 1980**.",
+													"IT": "Per votare a titolo di prova sulla piattaforma di prova, utilizzare per l'accesso l'**anno di nascita fittizio 1980**.",
+													"RM": "Per votar a moda da prova sin la plattafurma da prova, duvrain per la registraziun l'**onn da naschientscha fittizi 1980**."
+												}
+											}
+										}
+									]
+								}
+							}
+						]
+					},
+					{
+						"number": 2,
+						"title": {
+							"DE": "Schritt 1: Stimmrechtsausweis",
+							"FR": "Étape 1 : Document d'identité électorale",
+							"IT": "Passaggio 1: Documento d'identità elettorale",
+							"RM": "Pass 1: Legitimaziun da dretg da votar"
+						}
+					}
+				]
+			}
+		}
+	]
+}

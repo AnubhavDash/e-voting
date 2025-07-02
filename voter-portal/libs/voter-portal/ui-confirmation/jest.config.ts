@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'ui-confirmation',
+	displayName: 'voter-portal-ui-confirmation',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/voter-portal/ui-confirmation',

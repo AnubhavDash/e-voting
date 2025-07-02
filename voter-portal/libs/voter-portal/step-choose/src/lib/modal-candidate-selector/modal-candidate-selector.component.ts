@@ -7,7 +7,7 @@ import {
 	ChosenCandidate,
 	ElectionInformation,
 } from 'e-voting-libraries-ui-kit';
-import { getAccumulation, isEligible } from '@vp/util-helpers';
+import { getAccumulation, isEligible } from '@vp/voter-portal-util-helpers';
 
 @Component({
 	selector: 'vp-modal-candidate-selector',

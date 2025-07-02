@@ -4,9 +4,9 @@
 import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { ConfigurationService } from '@vp/ui-services';
-import { getBackendError, getLoading } from '@vp/ui-state';
-import { BackendError, ErrorStatus, Nullable } from '@vp/util-types';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { getBackendError, getLoading } from '@vp/voter-portal-ui-state';
+import { BackendError, ErrorStatus, Nullable } from '@vp/voter-portal-util-types';
 import { Observable, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 

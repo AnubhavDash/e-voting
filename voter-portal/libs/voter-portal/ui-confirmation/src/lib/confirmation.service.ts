@@ -3,7 +3,7 @@
  */
 import { Injectable, inject } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { ConfirmationModalConfig } from '@vp/util-types';
+import { ConfirmationModalConfig } from '@vp/voter-portal-util-types';
 import { from, Observable, of } from 'rxjs';
 import { catchError, filter } from 'rxjs/operators';
 import { ConfirmationModalComponent } from './confirmation-modal/confirmation-modal.component';

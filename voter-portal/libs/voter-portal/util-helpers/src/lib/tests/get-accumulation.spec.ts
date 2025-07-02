@@ -3,7 +3,7 @@
  */
 
 import { Candidate } from 'e-voting-libraries-ui-kit';
-import { getAccumulation } from '@vp/util-helpers';
+import { getAccumulation } from '@vp/voter-portal-util-helpers';
 
 const candidate = {
 	candidateIdentification: 'test-candidate-identification',

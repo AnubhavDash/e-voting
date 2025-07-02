@@ -3,8 +3,8 @@
  */
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {Store} from "@ngrx/store";
-import {getBackendError} from "@vp/ui-state";
-import {BackendError, ErrorStatus, Nullable} from "@vp/util-types";
+import {getBackendError} from "@vp/voter-portal-ui-state";
+import {BackendError, ErrorStatus, Nullable} from "@vp/voter-portal-util-types";
 import {filter} from "rxjs/operators";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 

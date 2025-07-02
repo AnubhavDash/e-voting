@@ -13,7 +13,7 @@ import {
 } from '@angular/forms';
 import { SortByPipe } from 'e-voting-libraries-ui-kit';
 import { By } from '@angular/platform-browser';
-import { MockElectionTexts, mockSortBy } from '@vp/util-testing';
+import { MockElectionTexts, mockSortBy } from '@vp/shared-util-testing';
 
 describe('VerifyElectionGroupComponent', () => {
 	let component: VerifyElectionGroupComponent;

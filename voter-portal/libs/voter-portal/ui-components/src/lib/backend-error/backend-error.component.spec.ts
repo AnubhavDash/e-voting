@@ -4,8 +4,8 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TranslationListDirective } from '@vp/ui-directives';
-import { ConfigurationService } from '@vp/ui-services';
+import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
 import { MockDirective, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 

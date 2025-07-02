@@ -19,7 +19,7 @@ import {
 	RandomArray,
 	RandomInt,
 	RandomString,
-} from '@vp/util-testing';
+} from '@vp/shared-util-testing';
 import {
 	ChosenCandidate,
 	ChosenList,
@@ -34,7 +34,7 @@ import {
 	VoteTexts,
 	WriteInPosition,
 } from 'e-voting-libraries-ui-kit';
-import { FormGroupFrom } from '@vp/util-types';
+import { FormGroupFrom } from '@vp/voter-portal-util-types';
 import { MockProvider } from 'ng-mocks';
 
 import { ChooseFormService } from './choose-form.service';

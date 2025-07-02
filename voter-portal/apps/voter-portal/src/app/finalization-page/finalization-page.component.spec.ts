@@ -5,7 +5,8 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {FinalizationPageComponent} from './finalization-page.component';
-import {UiComponentsModule} from "@vp/ui-components";
+import {UiComponentsModule} from "@vp/voter-portal-ui-components";
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('FinalizationPageComponent', () => {
 	let component: FinalizationPageComponent;
@@ -15,6 +16,7 @@ describe('FinalizationPageComponent', () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				UiComponentsModule,
+				IconComponent,
 				TranslateTestingModule.withTranslations({
 					FR: {
 						'finalization.clearbrowsercacherecommanded': 'Message with <strong>bold</strong> text.'

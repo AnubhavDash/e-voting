@@ -8,14 +8,14 @@ import {
 	NgbActiveModal,
 	NgbModal,
 } from '@ng-bootstrap/ng-bootstrap';
-import { TranslationListDirective } from '@vp/ui-directives';
-import { ConfigurationService } from '@vp/ui-services';
-import { RandomElectionEventId, RandomKey } from '@vp/util-testing';
-import { ExtendedFactor, FAQSection, VoterPortalConfig } from '@vp/util-types';
+import { TranslationListDirective } from '@vp/voter-portal-ui-directives';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import { RandomElectionEventId, RandomKey } from '@vp/shared-util-testing';
+import { ExtendedFactor, FAQSection, VoterPortalConfig } from '@vp/voter-portal-util-types';
 import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import { FAQModalComponent } from '@vp/feature-faq';
+import { FAQModalComponent } from '@vp/voter-portal-feature-faq';
 import { MarkdownPipe } from 'e-voting-libraries-ui-kit';
 
 describe('FAQModalComponent', () => {

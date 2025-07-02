@@ -3,7 +3,7 @@
  */
 import {Component, inject, OnInit} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
-import {InitializationActions} from "@vp/ui-state";
+import {InitializationActions} from "@vp/voter-portal-ui-state";
 import {Store} from "@ngrx/store";
 
 @Component({

@@ -5,11 +5,11 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { BackendModule } from '@vp/data-access';
+import { BackendModule } from '@vp/voter-portal-data-access';
 import { NavigationEffects } from './effects/navigation.effects';
 import { SharedStateEffects } from './effects/shared-state.effects';
 import * as fromSharedState from './reducer/shared-state.reducer';
-import { SHARED_FEATURE_KEY } from '@vp/util-types';
+import { SHARED_FEATURE_KEY } from '@vp/voter-portal-util-types';
 
 @NgModule({
 	imports: [

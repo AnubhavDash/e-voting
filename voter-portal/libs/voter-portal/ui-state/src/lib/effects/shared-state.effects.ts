@@ -5,7 +5,7 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { concatLatestFrom } from '@ngrx/operators';
 import { Store } from '@ngrx/store';
-import { BackendService } from '@vp/data-access';
+import { BackendService } from '@vp/voter-portal-data-access';
 import {
 	AuthenticateVoterResponseForCastVote,
 	AuthenticateVoterResponseForSentVote,
@@ -13,7 +13,7 @@ import {
 	BackendError,
 	SharedState,
 	VerificationCardState,
-} from '@vp/util-types';
+} from '@vp/voter-portal-util-types';
 import { from, merge, of } from 'rxjs';
 import { catchError, exhaustMap, filter, map, share } from 'rxjs/operators';
 import {
@@ -23,12 +23,12 @@ import {
 	SharedActions,
 	StartVotingActions,
 	VerifyActions,
-} from '@vp/ui-state';
+} from '@vp/voter-portal-ui-state';
 import { catchConnectionError } from '../operators/catch-connection-error.operator';
 
 import * as SharedOperators from '../operators/shared-state.operators';
 import * as SharedSelectors from '../selectors/shared-state.selectors';
-import { ConfigurationService } from '@vp/ui-services';
+import { ConfigurationService } from '@vp/voter-portal-ui-services';
 
 @Injectable()
 export class SharedStateEffects {

@@ -10,7 +10,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { MockStore } from '@ngrx/store/testing';
 import { MockProvider } from 'ng-mocks';
-import { MockStoreProvider, setState } from '@vp/util-testing';
+import { MockStoreProvider, setState } from '@vp/shared-util-testing';
 import { areLegalTermsAccepted } from './are-legal-terms-accepted.guard';
 
 describe('areLegalTermsAccepted', () => {

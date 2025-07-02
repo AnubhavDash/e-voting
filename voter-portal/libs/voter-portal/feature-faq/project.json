@@ -1,5 +1,5 @@
 {
-	"name": "feature-faq",
+	"name": "voter-portal-feature-faq",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/feature-faq/src",
 	"prefix": "vp",

@@ -12,11 +12,11 @@ import {
 	RandomBetween,
 	RandomInt,
 	RandomItem,
-} from '@vp/util-testing';
-import { getAccumulation, isEligible } from '@vp/util-helpers';
+} from '@vp/shared-util-testing';
+import { getAccumulation, isEligible } from '@vp/voter-portal-util-helpers';
 import { By } from '@angular/platform-browser';
 
-jest.mock('@vp/util-helpers', () => ({
+jest.mock('@vp/voter-portal-util-helpers', () => ({
 	getAccumulation: jest.fn(),
 	isEligible: jest.fn(),
 }));

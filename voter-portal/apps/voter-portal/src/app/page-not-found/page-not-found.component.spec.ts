@@ -5,8 +5,9 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
 import {PageNotFoundComponent} from './page-not-found.component';
-import {UiComponentsModule} from "@vp/ui-components";
+import {UiComponentsModule} from "@vp/voter-portal-ui-components";
 import {provideMockStore} from "@ngrx/store/testing";
+import {IconComponent} from "@vp/shared-ui-components";
 
 describe('PageNotFoundComponent', () => {
 	let component: PageNotFoundComponent;
@@ -16,6 +17,7 @@ describe('PageNotFoundComponent', () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				UiComponentsModule,
+				IconComponent,
 				TranslateTestingModule.withTranslations({
 					FR: {
 						'pagenotfound.explanation': 'Message with <strong>bold</strong> text.'

@@ -1,5 +1,5 @@
 {
-	"name": "ui-services",
+	"name": "voter-portal-ui-services",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/voter-portal/ui-services/src",
 	"prefix": "vp",

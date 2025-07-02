@@ -4,7 +4,7 @@
 
 /* eslint-disable */
 export default {
-	displayName: 'ui-directives',
+	displayName: 'voter-portal-ui-directives',
 	preset: '../../../jest.preset.js',
 	setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
 	coverageDirectory: '../../../coverage/libs/voter-portal/ui-directives',
