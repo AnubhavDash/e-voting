@@ -9,7 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-public record BallotSummary(String ballotId, int ballotPosition, ImmutableList<Description> ballotDescription,
+public record BallotSummary(String ballotId, int ballotPosition, ImmutableList<DescriptionSummary> ballotDescription,
 							ImmutableList<QuestionSummary> questions) {
 
 	public BallotSummary {

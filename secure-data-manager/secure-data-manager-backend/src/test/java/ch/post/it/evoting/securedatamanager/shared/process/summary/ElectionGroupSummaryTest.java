@@ -16,7 +16,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 class ElectionGroupSummaryTest {
 
 	private String electionGroupId;
-	private ImmutableList<Description> electionGroupDescription;
+	private ImmutableList<DescriptionSummary> electionGroupDescription;
 	private int electionGroupPosition;
 	private ImmutableList<AuthorizationSummary> authorizations;
 	private ImmutableList<ElectionSummary> elections;

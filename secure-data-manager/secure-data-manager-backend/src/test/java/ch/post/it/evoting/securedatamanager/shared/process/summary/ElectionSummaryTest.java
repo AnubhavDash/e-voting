@@ -19,12 +19,13 @@ class ElectionSummaryTest {
 	private int electionPosition;
 	private int electionType;
 	private int primarySecondaryType;
-	private ImmutableList<Description> electionDescription;
+	private ImmutableList<DescriptionSummary> electionDescription;
 	private int numberOfMandates;
 	private boolean writeInsAllowed;
 	private int candidateAccumulation;
 	private ImmutableList<CandidateSummary> candidates;
 	private ImmutableList<ListSummary> lists;
+	private ImmutableList<ListUnionSummary> listUnions;
 
 	@BeforeEach
 	void setUp() {
@@ -40,6 +41,7 @@ class ElectionSummaryTest {
 		candidateAccumulation = electionSummary.getCandidateAccumulation();
 		candidates = electionSummary.getCandidates();
 		lists = electionSummary.getLists();
+		listUnions = electionSummary.getListUnions();
 	}
 
 	@Test
@@ -56,6 +58,7 @@ class ElectionSummaryTest {
 				.candidateAccumulation(candidateAccumulation)
 				.candidates(candidates)
 				.lists(lists)
+				.listUnions(listUnions)
 				.build());
 	}
 

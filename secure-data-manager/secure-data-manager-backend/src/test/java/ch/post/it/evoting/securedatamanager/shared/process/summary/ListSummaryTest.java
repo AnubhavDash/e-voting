@@ -17,51 +17,51 @@ class ListSummaryTest {
 
 	private String listId;
 	private String listIndentureNumber;
-	private ImmutableList<Description> listDescription;
+	private ImmutableList<DescriptionSummary> listDescription;
 	private int listOrderOfPrecedence;
-	private ImmutableList<CandidateSummary> candidates;
+	private ImmutableList<CandidatePositionSummary> candidatePositions;
 
 	@BeforeEach
 	void setUp() {
 		final SummaryGenerator summaryGenerator = new SummaryGenerator();
 		final ListSummary listSummary = summaryGenerator.generateListSummary();
-		listId = listSummary.listId();
+		listId = listSummary.listIdentification();
 		listIndentureNumber = listSummary.listIndentureNumber();
 		listDescription = listSummary.listDescription();
 		listOrderOfPrecedence = listSummary.listOrderOfPrecedence();
-		candidates = listSummary.candidates();
+		candidatePositions = listSummary.candidatePositionsSummary();
 	}
 
 	@Test
 	@DisplayName("should create instance with valid inputs")
 	void shouldCreateInstanceWithValidInputs() {
-		assertDoesNotThrow(() -> new ListSummary(listId, listIndentureNumber, listDescription, listOrderOfPrecedence, candidates));
+		assertDoesNotThrow(() -> new ListSummary(listId, listIndentureNumber, listDescription, listOrderOfPrecedence, candidatePositions));
 	}
 
 	@Test
 	@DisplayName("should throw exception when listId is null")
 	void shouldThrowExceptionWhenListIdIsNull() {
 		assertThrows(NullPointerException.class,
-				() -> new ListSummary(null, listIndentureNumber, listDescription, listOrderOfPrecedence, candidates));
+				() -> new ListSummary(null, listIndentureNumber, listDescription, listOrderOfPrecedence, candidatePositions));
 	}
 
 	@Test
 	@DisplayName("should throw exception when listIndentureNumber is null")
 	void shouldThrowExceptionWhenListIndentureNumberIsNull() {
-		assertThrows(NullPointerException.class, () -> new ListSummary(listId, null, listDescription, listOrderOfPrecedence, candidates));
+		assertThrows(NullPointerException.class, () -> new ListSummary(listId, null, listDescription, listOrderOfPrecedence, candidatePositions));
 	}
 
 	@Test
 	@DisplayName("should throw exception when listDescription is null")
 	void shouldThrowExceptionWhenListDescriptionIsNull() {
-		assertThrows(NullPointerException.class, () -> new ListSummary(listId, listIndentureNumber, null, listOrderOfPrecedence, candidates));
+		assertThrows(NullPointerException.class, () -> new ListSummary(listId, listIndentureNumber, null, listOrderOfPrecedence, candidatePositions));
 	}
 
 	@Test
 	@DisplayName("should throw exception when listOrderOfPrecedence is negative")
 	void shouldThrowExceptionWhenListOrderOfPrecedenceIsNegative() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ListSummary(listId, listIndentureNumber, listDescription, -1, candidates));
+				() -> new ListSummary(listId, listIndentureNumber, listDescription, -1, candidatePositions));
 
 		final String expected = "The list order of precedence must be positive.";
 		assertEquals(expected, exception.getMessage());

@@ -17,7 +17,7 @@ class BallotSummaryTest {
 
 	private String ballotId;
 	private int ballotPosition;
-	private ImmutableList<Description> ballotDescription;
+	private ImmutableList<DescriptionSummary> ballotDescription;
 	private ImmutableList<QuestionSummary> questions;
 
 	@BeforeEach

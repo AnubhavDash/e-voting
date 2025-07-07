@@ -10,14 +10,15 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-public record ListSummary(String listId, String listIndentureNumber, ImmutableList<Description> listDescription, int listOrderOfPrecedence,
-						  ImmutableList<CandidateSummary> candidates) {
+public record ListSummary(String listIdentification, String listIndentureNumber, ImmutableList<DescriptionSummary> listDescription,
+						  int listOrderOfPrecedence,
+						  ImmutableList<CandidatePositionSummary> candidatePositionsSummary) {
 
 	public ListSummary {
-		validateXsToken(listId);
+		validateXsToken(listIdentification);
 		validateNonBlankUCS(listIndentureNumber);
 		checkNotNull(listDescription);
 		checkArgument(listOrderOfPrecedence >= 0, "The list order of precedence must be positive.");
-		checkNotNull(candidates);
+		checkNotNull(candidatePositionsSummary);
 	}
 }

@@ -208,9 +208,10 @@ public class SummaryService {
 				.filter(authorizationSummary -> authorizationSummary.getAuthorizationObjects().stream()
 						.anyMatch(authorizationObjectSummary -> authorizationObjectSummary.getDomainOfInfluenceId().equals(domainOfInfluence)))
 				.collect(toImmutableList());
-		final ImmutableList<Description> descriptionList = electionGroupBallotType.getElectionGroupDescription().getElectionGroupDescriptionInfo()
+		final ImmutableList<DescriptionSummary> descriptionList = electionGroupBallotType.getElectionGroupDescription()
+				.getElectionGroupDescriptionInfo()
 				.stream()
-				.map(electionGroupDescriptionInfo -> new Description(electionGroupDescriptionInfo.getLanguage().value(),
+				.map(electionGroupDescriptionInfo -> new DescriptionSummary(electionGroupDescriptionInfo.getLanguage().value(),
 						electionGroupDescriptionInfo.getElectionGroupDescriptionShort(),
 						electionGroupDescriptionInfo.getElectionGroupDescription()))
 				.collect(toImmutableList());
@@ -235,24 +236,44 @@ public class SummaryService {
 				.collect(toImmutableList());
 		final ImmutableList<ListSummary> lists = electionInformationType.getList().stream()
 				.map(listInformationType -> {
-							final ImmutableList<Description> descriptionList = listInformationType.getListDescription().getListDescriptionInfo().stream()
-									.map(listDescriptionInfo -> new Description(listDescriptionInfo.getLanguage().value(),
+					final ImmutableList<DescriptionSummary> descriptionList = listInformationType.getListDescription().getListDescriptionInfo()
+							.stream()
+							.map(listDescriptionInfo -> new DescriptionSummary(listDescriptionInfo.getLanguage().value(),
 											listDescriptionInfo.getListDescriptionShort(), listDescriptionInfo.getListDescription()))
 									.collect(toImmutableList());
 							final ImmutableList<String> candidateIdentifications = listInformationType.getCandidatePosition().stream()
 									.map(CandidatePositionType::getCandidateIdentification)
 									.collect(toImmutableList());
-							final ImmutableList<CandidateSummary> listCandidates = candidateList.stream()
-									.filter(candidate -> candidateIdentifications.contains(candidate.getCandidateId())).collect(toImmutableList());
+
+							final ImmutableList<CandidatePositionSummary> candidatePositions = candidateList.stream()
+									.map(candidate -> new CandidatePositionSummary(
+											candidate.getCandidateId()))
+									.collect(toImmutableList());
 
 							return new ListSummary(listInformationType.getListIdentification(), listInformationType.getListIndentureNumber(), descriptionList,
-									listInformationType.getListOrderOfPrecedence(), listCandidates);
+									listInformationType.getListOrderOfPrecedence(), candidatePositions);
 						}
 				)
 				.collect(toImmutableList());
 
-		final ImmutableList<Description> descriptionList = election.getElectionDescription().getElectionDescriptionInfo().stream()
-				.map(electionDescriptionInfo -> new Description(electionDescriptionInfo.getLanguage().value(),
+		final ImmutableList<ListUnionSummary> listUnions = electionInformationType.getListUnion().stream()
+				.map(listUnion -> {
+					final String listUnionIdentification = listUnion.getListUnionIdentification();
+					final ImmutableList<ListUnionDescriptionInfo> listUnionDescriptions = listUnion.getListUnionDescription().getListUnionDescriptionInfo().stream()
+							.map(descriptionInfo -> new ListUnionDescriptionInfo(
+									descriptionInfo.getLanguage().value(),
+									descriptionInfo.getListUnionDescription()))
+							.collect(toImmutableList());
+					final int listUnionType = listUnion.getListUnionType().intValueExact();
+					final ImmutableList<String> referencedLists = listUnion.getReferencedList().stream()
+							.collect(toImmutableList());
+
+					return new ListUnionSummary(listUnionIdentification, listUnionDescriptions, listUnionType, referencedLists);
+				})
+				.collect(toImmutableList());
+
+		final ImmutableList<DescriptionSummary> descriptionList = election.getElectionDescription().getElectionDescriptionInfo().stream()
+				.map(electionDescriptionInfo -> new DescriptionSummary(electionDescriptionInfo.getLanguage().value(),
 						electionDescriptionInfo.getElectionDescriptionShort(), electionDescriptionInfo.getElectionDescription()))
 				.collect(toImmutableList());
 
@@ -274,6 +295,7 @@ public class SummaryService {
 				.candidateAccumulation(election.getCandidateAccumulation().intValueExact())
 				.candidates(candidateList)
 				.lists(lists)
+				.listUnions(listUnions)
 				.build();
 
 	}
@@ -300,15 +322,15 @@ public class SummaryService {
 	private BallotSummary getBallotSummary(final BallotType ballotType) {
 		final String ballotIdentification = ballotType.getBallotIdentification();
 		final int ballotPosition = ballotType.getBallotPosition();
-		final ImmutableList<Description> ballotDescription = ballotType.getBallotDescription().getBallotDescriptionInfo().stream()
-				.map(ballotDescriptionInfo -> new Description(ballotDescriptionInfo.getLanguage().value(),
+		final ImmutableList<DescriptionSummary> ballotDescription = ballotType.getBallotDescription().getBallotDescriptionInfo().stream()
+				.map(ballotDescriptionInfo -> new DescriptionSummary(ballotDescriptionInfo.getLanguage().value(),
 						ballotDescriptionInfo.getBallotDescriptionShort(), ballotDescriptionInfo.getBallotDescriptionLong()))
 				.collect(toImmutableList());
 
 		final List<QuestionSummary> questions = new ArrayList<>();
 		final StandardBallotType standardBallot = ballotType.getStandardBallot();
 		if (standardBallot != null) {
-			final ImmutableList<Description> questionInfo = getQuestionInfo(standardBallot.getBallotQuestion());
+			final ImmutableList<DescriptionSummary> questionInfo = getQuestionInfo(standardBallot.getBallotQuestion());
 			final ImmutableList<AnswerSummary> answerList = getAnswerSummaries(standardBallot.getAnswer());
 
 			questions.add(new QuestionSummary(1, standardBallot.getQuestionNumber(), questionInfo, answerList));
@@ -317,14 +339,14 @@ public class SummaryService {
 		final VariantBallotType variantBallot = ballotType.getVariantBallot();
 		if (variantBallot != null) {
 			variantBallot.getStandardQuestion().forEach(standardQuestionType -> {
-				final ImmutableList<Description> questionInfo = getQuestionInfo(standardQuestionType.getBallotQuestion());
+				final ImmutableList<DescriptionSummary> questionInfo = getQuestionInfo(standardQuestionType.getBallotQuestion());
 				final ImmutableList<AnswerSummary> answerList = getAnswerSummaries(standardQuestionType.getAnswer());
 
 				questions.add(new QuestionSummary(standardQuestionType.getQuestionPosition(), standardQuestionType.getQuestionNumber(), questionInfo,
 						answerList));
 			});
 			variantBallot.getTieBreakQuestion().forEach(tieBreakQuestionType -> {
-				final ImmutableList<Description> questionInfo = getQuestionInfo(tieBreakQuestionType.getBallotQuestion());
+				final ImmutableList<DescriptionSummary> questionInfo = getQuestionInfo(tieBreakQuestionType.getBallotQuestion());
 				final ImmutableList<AnswerSummary> answerList = tieBreakQuestionType.getAnswer().stream()
 						.map(tiebreakAnswerType -> {
 							final ImmutableMap<String, String> answers = tiebreakAnswerType.getAnswerInfo().stream()
@@ -344,9 +366,10 @@ public class SummaryService {
 		return new BallotSummary(ballotIdentification, ballotPosition, ballotDescription, ImmutableList.from(questions));
 	}
 
-	private ImmutableList<Description> getQuestionInfo(final BallotQuestionType ballotQuestionType) {
+	private ImmutableList<DescriptionSummary> getQuestionInfo(final BallotQuestionType ballotQuestionType) {
 		return ballotQuestionType.getBallotQuestionInfo().stream()
-				.map(ballotQuestionInfo -> new Description(ballotQuestionInfo.getLanguage().value(), ballotQuestionInfo.getBallotQuestionTitle(),
+				.map(ballotQuestionInfo -> new DescriptionSummary(ballotQuestionInfo.getLanguage().value(),
+						ballotQuestionInfo.getBallotQuestionTitle(),
 						ballotQuestionInfo.getBallotQuestion()))
 				.collect(toImmutableList());
 	}

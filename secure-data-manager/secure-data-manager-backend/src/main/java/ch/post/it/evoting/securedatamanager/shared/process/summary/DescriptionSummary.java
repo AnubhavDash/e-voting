@@ -8,9 +8,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
-public record Description(String language, String shortDescription, String longDescription) {
+public record DescriptionSummary(String language, String shortDescription, String longDescription) {
 
-	public Description {
+	public DescriptionSummary {
 		Language.valueOfInsensitive(checkNotNull(language));
 		validateNonBlankUCS(shortDescription);
 		validateNonBlankUCS(longDescription);

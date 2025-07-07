@@ -17,7 +17,7 @@ class QuestionSummaryTest {
 
 	private int questionPosition;
 	private String questionNumber;
-	private ImmutableList<Description> questionInfo;
+	private ImmutableList<DescriptionSummary> questionInfo;
 	private ImmutableList<AnswerSummary> answers;
 
 	@BeforeEach

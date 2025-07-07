@@ -17,7 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
  * @param authorizations           the list of authorizations.
  * @param elections                the list of elections.
  */
-public record ElectionGroupSummary(String electionGroupId, ImmutableList<Description> electionGroupDescription, int electionGroupPosition,
+public record ElectionGroupSummary(String electionGroupId, ImmutableList<DescriptionSummary> electionGroupDescription, int electionGroupPosition,
 								   ImmutableList<AuthorizationSummary> authorizations, ImmutableList<ElectionSummary> elections) {
 
 	public ElectionGroupSummary {

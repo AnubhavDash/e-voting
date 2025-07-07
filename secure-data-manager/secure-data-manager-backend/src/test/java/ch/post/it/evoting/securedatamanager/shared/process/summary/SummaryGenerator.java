@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.shared.process.summary;
 
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
@@ -16,6 +17,7 @@ import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -94,7 +96,7 @@ public class SummaryGenerator {
 
 	public ElectionGroupSummary generateElectionGroupSummary() {
 		final String electionGroupId = "election-group-id";
-		final ImmutableList<Description> electionGroupDescription = generateDescriptions(ElectionGroupSummary.class.getName());
+		final ImmutableList<DescriptionSummary> electionGroupDescription = generateDescriptions(ElectionGroupSummary.class.getName());
 		final int electionGroupPosition = random.genRandomInteger(10) + 1;
 		final ImmutableList<AuthorizationSummary> authorizations = Stream.generate(this::generateAuthorizationSummary)
 				.limit(random.genRandomInteger(3) + 1)
@@ -149,7 +151,7 @@ public class SummaryGenerator {
 		final int electionPosition = random.genRandomInteger(10) + 1;
 		final int electionType = random.genRandomInteger(2);
 		final int primarySecondaryType = random.genRandomInteger(3);
-		final ImmutableList<Description> electionDescription = generateDescriptions(ElectionSummary.class.getName());
+		final ImmutableList<DescriptionSummary> electionDescription = generateDescriptions(ElectionSummary.class.getName());
 		final int numberOfMandates = random.genRandomInteger(6) + 1;
 		final boolean writeInsAllowed = random.genRandomInteger(10) % 2 == 0;
 		final int candidateAccumulation = random.genRandomInteger(2);
@@ -157,6 +159,9 @@ public class SummaryGenerator {
 				.limit(random.genRandomInteger(7) + 1)
 				.collect(ImmutableList.toImmutableList());
 		final ImmutableList<ListSummary> lists = Stream.generate(this::generateListSummary)
+				.limit(random.genRandomInteger(3) + 1)
+				.collect(ImmutableList.toImmutableList());
+		final ImmutableList<ListUnionSummary> listUnions = Stream.generate(this::generateListUnionSummary)
 				.limit(random.genRandomInteger(3) + 1)
 				.collect(ImmutableList.toImmutableList());
 
@@ -171,6 +176,7 @@ public class SummaryGenerator {
 				.candidateAccumulation(candidateAccumulation)
 				.candidates(candidates)
 				.lists(lists)
+				.listUnions(listUnions)
 				.build();
 	}
 
@@ -199,13 +205,25 @@ public class SummaryGenerator {
 	public ListSummary generateListSummary() {
 		final String listId = "list-id";
 		final String listIndentureNumber = String.format("%d", random.genRandomInteger(10));
-		final ImmutableList<Description> listDescription = generateDescriptions(ListSummary.class.getName());
+		final ImmutableList<DescriptionSummary> listDescription = generateDescriptions(ListSummary.class.getName());
 		final int listOrderOfPrecedence = random.genRandomInteger(10) + 1;
-		final ImmutableList<CandidateSummary> candidates = Stream.generate(this::generateCandidateSummary)
-				.limit(random.genRandomInteger(7) + 1)
+		final ImmutableList<CandidatePositionSummary> candidatePositions = Stream.generate(
+						() -> new CandidatePositionSummary("candidate-position-id"))
+				.limit(random.genRandomInteger(5) + 1)
 				.collect(ImmutableList.toImmutableList());
 
-		return new ListSummary(listId, listIndentureNumber, listDescription, listOrderOfPrecedence, candidates);
+		return new ListSummary(listId, listIndentureNumber, listDescription, listOrderOfPrecedence, candidatePositions);
+	}
+
+	public ListUnionSummary generateListUnionSummary() {
+		final String listUnionIdentification = "list-union-id";
+		final ImmutableList<ListUnionDescriptionInfo> listUnionDescriptionInfo = generateListUnionDescriptionInfo();
+		final int listUnionType = random.genRandomInteger(1) + 1;
+		final ImmutableList<String> referencedLists = Stream.generate(() -> "referenced-list-id")
+				.limit(random.genRandomInteger(3) + 1)
+				.collect(ImmutableList.toImmutableList());
+
+		return new ListUnionSummary(listUnionIdentification, listUnionDescriptionInfo, listUnionType, referencedLists);
 	}
 
 	public VoteSummary generateVoteSummary() {
@@ -231,7 +249,7 @@ public class SummaryGenerator {
 	public BallotSummary generateBallotSummary() {
 		final String ballotId = "ballot-id";
 		final int ballotPosition = random.genRandomInteger(8) + 1;
-		final ImmutableList<Description> ballotDescription = generateDescriptions(BallotSummary.class.getName());
+		final ImmutableList<DescriptionSummary> ballotDescription = generateDescriptions(BallotSummary.class.getName());
 		final ImmutableList<QuestionSummary> questions = Stream.generate(this::generateQuestionSummary)
 				.limit(random.genRandomInteger(3) + 1)
 				.collect(ImmutableList.toImmutableList());
@@ -242,7 +260,7 @@ public class SummaryGenerator {
 	public QuestionSummary generateQuestionSummary() {
 		final int questionPosition = random.genRandomInteger(10) + 1;
 		final String questionNumber = String.format("%d)", questionPosition);
-		final ImmutableList<Description> questionInfo = generateDescriptions(QuestionSummary.class.getName());
+		final ImmutableList<DescriptionSummary> questionInfo = generateDescriptions(QuestionSummary.class.getName());
 		final ImmutableList<AnswerSummary> answers = Stream.generate(this::generateAnswerSummary)
 				.limit(random.genRandomInteger(3) + 1)
 				.collect(ImmutableList.toImmutableList());
@@ -296,13 +314,29 @@ public class SummaryGenerator {
 				.build();
 	}
 
-	private ImmutableList<Description> generateDescriptions(final String type) {
+	private ImmutableList<DescriptionSummary> generateDescriptions(final String type) {
 		return Arrays.stream(Language.values())
-				.map(language -> new Description(
+				.map(language -> new DescriptionSummary(
 						language.name(),
 						String.format("%s: %s short description", language.name(), type),
 						String.format("%s: %s long description", language.name(), type)
 				))
 				.collect(ImmutableList.toImmutableList());
+	}
+
+	private ImmutableList<ListUnionDescriptionInfo> generateListUnionDescriptionInfo() {
+		return ImmutableList.of(
+				new ListUnionDescriptionInfo("de", "Vereinigte Subliste 1a: Partei 02 - Partei 03"),
+				new ListUnionDescriptionInfo("fr", "Sous-apparentement 1a : Partei 02 - Partei 03"),
+				new ListUnionDescriptionInfo("it", "Sublistino unito 1a: Partei 02 - Partei 03"),
+				new ListUnionDescriptionInfo("rm", "Sutglista unida 1a: Partei 02 - Partei 03")
+		);
+	}
+
+	public CandidatePositionSummary generateCandidatePositionSummary() {
+		final int length = random.genRandomInteger(MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH) + 1;
+		final String candidateIdentification = random.genRandomString(length, Base16Alphabet.getInstance());
+
+		return new CandidatePositionSummary(candidateIdentification);
 	}
 }
