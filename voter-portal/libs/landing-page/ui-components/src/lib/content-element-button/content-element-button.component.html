@@ -1,0 +1,16 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+<a class="btn btn-dark"
+   [ngClass]="{
+   'btn-dark': !secondary,
+   'btn-outline-dark': secondary,
+   'w-100': fill
+   }"
+   type="button"
+   [href]="element.link">
+	{{ element.text | translateText }}
+	@if (element.icon; as icon) {
+		<vp-icon [name]="icon"/>
+	}
+</a>

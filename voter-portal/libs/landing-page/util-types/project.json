@@ -2,19 +2,10 @@
 	"name": "landing-page-util-types",
 	"$schema": "../../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "libs/landing-page/util-types/src",
+	"prefix": "vp",
 	"projectType": "library",
 	"tags": ["scope:landing-page","type:util"],
 	"targets": {
-		"build": {
-			"executor": "@nx/js:tsc",
-			"outputs": ["{options.outputPath}"],
-			"options": {
-				"outputPath": "dist/libs/landing-page/util-types",
-				"main": "libs/landing-page/util-types/src/index.ts",
-				"tsConfig": "libs/landing-page/util-types/tsconfig.lib.json",
-				"assets": ["libs/landing-page/util-types/*.md"]
-			}
-		},
 		"lint": {
 			"executor": "@nx/eslint:lint",
 			"outputs": ["{options.outputFile}"],

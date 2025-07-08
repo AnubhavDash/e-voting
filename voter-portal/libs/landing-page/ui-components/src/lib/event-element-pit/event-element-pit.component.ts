@@ -1,9 +1,12 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, Input} from '@angular/core';
 import {EventElement} from "@vp/landing-page-utils-types";
-import {ContentElementComponent, ContentElementContainerComponent, ContentElementParagraphComponent} from "@vp/landing-page-ui-components";
+import {Component, Input} from '@angular/core';
+import {ContentElementComponent} from "../content-element/content-element.component";
+import {ContentElementContainerComponent} from "../content-element-container/content-element-container.component";
+import {ContentElementParagraphComponent} from "../content-element-paragraph/content-element-paragraph.component";
+
 
 @Component({
 	selector: 'vp-event-element-pit',

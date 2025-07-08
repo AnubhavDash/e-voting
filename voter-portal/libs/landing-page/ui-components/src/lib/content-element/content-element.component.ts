@@ -10,10 +10,14 @@ import {ContentElementParagraphComponent} from "../content-element-paragraph/con
 import {
 	ContentElement,
 	isAlertContentElement,
+	isButtonContentElement,
+	isButtonGridContentElement,
 	isContainerContentElement,
 	isHeadingContentElement,
 	isParagraphContentElement
 } from "@vp/landing-page-utils-types";
+import {ContentElementButtonGridComponent} from "../content-element-button-grid/content-element-button-grid.component";
+import {ContentElementButtonComponent} from "../content-element-button/content-element-button.component";
 
 
 @Component({
@@ -25,13 +29,17 @@ import {
 		TranslateTextPipe,
 		ContentElementAlertComponent,
 		ContentElementContainerComponent,
-		ContentElementParagraphComponent
+		ContentElementParagraphComponent,
+		ContentElementButtonGridComponent,
+		ContentElementButtonComponent
 	]
 })
 export class ContentElementComponent {
 	@Input({ required: true }) contentElement!: ContentElement;
-	protected readonly isHeadingContentElement = isHeadingContentElement;
-	protected readonly isParagraphContentElement = isParagraphContentElement;
-	protected readonly isAlertContentElement = isAlertContentElement;
-	protected readonly isContainerContentElement = isContainerContentElement;
+	readonly isHeadingContentElement = isHeadingContentElement;
+	readonly isParagraphContentElement = isParagraphContentElement;
+	readonly isAlertContentElement = isAlertContentElement;
+	readonly isContainerContentElement = isContainerContentElement;
+	readonly isButtonGridContentElement = isButtonGridContentElement;
+	readonly isButtonContentElement = isButtonContentElement;
 }

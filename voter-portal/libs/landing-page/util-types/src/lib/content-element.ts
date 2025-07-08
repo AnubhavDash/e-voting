@@ -2,12 +2,15 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {TranslatableText} from "e-voting-libraries-ui-kit";
+import {BootstrapIconName} from "@vp/shared-ui-components";
 
 export type ContentElement =
 	| { heading: HeadingContentElement }
 	| { paragraph: ParagraphContentElement }
 	| { alert: AlertContentElement }
-	| { container: ContainerContentElement };
+	| { container: ContainerContentElement }
+	| { buttonGrid: ButtonGridContentElement }
+	| { button: ButtonItemContentElement };
 
 export interface HeadingContentElement {
 	level: 1 | 2 | 3 | 4 | 5 | 6;
@@ -16,6 +19,16 @@ export interface HeadingContentElement {
 
 export interface ParagraphContentElement {
 	text: TranslatableText;
+}
+
+export type ButtonGridContentElement =
+	| { primary: ButtonItemContentElement; secondary?: ButtonItemContentElement }
+	| { primary?: ButtonItemContentElement; secondary: ButtonItemContentElement };
+
+export interface ButtonItemContentElement {
+	text: TranslatableText;
+	link: string;
+	icon?: BootstrapIconName;
 }
 
 export interface AlertContentElement {
@@ -43,11 +56,21 @@ export function isContainerContentElement(contentElement: ContentElement): conte
 	return 'container' in contentElement;
 }
 
+export function isButtonGridContentElement(contentElement: ContentElement): contentElement is { buttonGrid: ButtonGridContentElement } {
+	return 'buttonGrid' in contentElement;
+}
+
+export function isButtonContentElement(contentElement: ContentElement): contentElement is { button: ButtonItemContentElement } {
+	return 'button' in contentElement;
+}
+
 export function isContentElement(layoutElement: any): layoutElement is ContentElement {
 	return (
 		isHeadingContentElement(layoutElement) ||
 		isParagraphContentElement(layoutElement) ||
 		isAlertContentElement(layoutElement) ||
-		isContainerContentElement(layoutElement)
+		isContainerContentElement(layoutElement) ||
+		isButtonGridContentElement(layoutElement) ||
+		isButtonContentElement(layoutElement)
 	);
 }

@@ -2,8 +2,8 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {EventElement, isPitEventElement} from "@vp/landing-page-utils-types";
 import {EventElementPitComponent} from "../event-element-pit/event-element-pit.component";
+import {EventElement, isPitEventElement} from "@vp/landing-page-utils-types";
 
 @Component({
 	selector: 'vp-event-element',

@@ -7,7 +7,7 @@ import votingCardIcons from './voting-card-icons';
 import {NgClass} from "@angular/common";
 
 export type VotingCardIconName = keyof typeof votingCardIcons;
-type BootstrapIconName = keyof typeof bootstrapIcons;
+export type BootstrapIconName = keyof typeof bootstrapIcons;
 
 @Component({
 	selector: 'vp-icon',

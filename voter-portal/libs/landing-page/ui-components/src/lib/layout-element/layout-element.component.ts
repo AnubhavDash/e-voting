@@ -2,10 +2,9 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {isContentElement, isEventElement, LayoutElement} from "@vp/landing-page-utils-types";
-import {ContentElementComponent} from "@vp/landing-page-ui-components";
 import {EventElementComponent} from "../event-element/event-element.component";
-
+import {ContentElementComponent} from "../content-element/content-element.component";
+import {isContentElement, isEventElement, LayoutElement} from "@vp/landing-page-utils-types";
 
 @Component({
 	selector: 'vp-layout-element',

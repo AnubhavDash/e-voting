@@ -6,7 +6,7 @@
 	<vp-dynamic-heading [level]="headingContentElement.heading.level">{{ headingContentElement.heading.text | translateText }}</vp-dynamic-heading>
 }
 @if (isParagraphContentElement(contentElement) && contentElement; as paragraphContentElement) {
-	<vp-content-element-paragraph [text]="paragraphContentElement.paragraph.text"/>
+	<vp-content-element-paragraph [element]="paragraphContentElement.paragraph"/>
 }
 @if (isAlertContentElement(contentElement) && contentElement; as alertContentElement) {
 	<vp-content-element-alert [level]="alertContentElement.alert.level">
@@ -21,4 +21,10 @@
 			<vp-content-element [contentElement]="contentElement" ></vp-content-element>
 		}
 	</vp-content-element-container>
+}
+@if (isButtonGridContentElement(contentElement) && contentElement; as buttonContentElement) {
+	<vp-content-element-button-grid [element]="buttonContentElement.buttonGrid"/>
+}
+@if (isButtonContentElement(contentElement) && contentElement; as buttonContentElement) {
+	<vp-content-element-button [element]="buttonContentElement.button"/>
 }

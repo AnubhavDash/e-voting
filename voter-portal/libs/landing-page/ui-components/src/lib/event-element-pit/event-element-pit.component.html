@@ -2,7 +2,7 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 <vp-content-element-container>
-	<vp-content-element-paragraph [text]="eventElement.event.text"/>
+	<vp-content-element-paragraph [element]="eventElement.event"/>
 	@for (contentElement of eventElement.event.contentElements; track $index) {
 		<vp-content-element [contentElement]="contentElement" ></vp-content-element>
 	}
