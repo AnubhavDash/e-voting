@@ -36,7 +36,7 @@ describe('ContentElementButtonComponent', () => {
 	it('renders primary button with default values', () => {
 		fixture.detectChanges();
 		expect(component.secondary).toBeFalsy();
-		expect(component.fill).toBeFalsy();
+		expect(component.grid).toBeFalsy();
 		const button = fixture.nativeElement.querySelector('a');
 		expect(button).toBeTruthy();
 		expect(button.classList).toContain('btn-dark');
@@ -52,9 +52,9 @@ describe('ContentElementButtonComponent', () => {
 	});
 
 	it('applies fill style when fill input is true', () => {
-		component.fill = true;
+		component.grid = true;
 		fixture.detectChanges();
-		expect(component.fill).toBeTruthy();
+		expect(component.grid).toBeTruthy();
 		const button = fixture.nativeElement.querySelector('a');
 		expect(button).toBeTruthy();
 		expect(button.classList).toContain('w-100');

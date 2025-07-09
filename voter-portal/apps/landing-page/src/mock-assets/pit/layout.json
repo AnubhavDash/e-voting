@@ -18,10 +18,10 @@
 			"heading": {
 				"level": 1,
 				"text": {
-					"DE": "Public Intrusion Test",
-					"FR": "Test d'intrusion Public",
-					"IT": "Test di Intrusione Pubblico",
-					"RM": "Test d'intrusiun publica"
+					"DE": "Öffentliche Intrusionstest 2025",
+					"FR": "Test d’intrusion public 2025",
+					"IT": "Test di intrusione pubblico 2025",
+					"RM": "Test d'intrusiun publica 2025"
 				}
 			}
 		},
@@ -29,20 +29,20 @@
 			"heading": {
 				"level": 2,
 				"text": {
-					"DE": "Wie teste ich das E-Voting?",
-					"FR": "Comment tester l'E-Voting ?",
-					"IT": "Come testare l'E-Voting?",
-					"RM": "Co tgei tesitar l'E-Voting?"
+					"DE": "Der öffentlicher Intrusionstest 2025 findet vom 28. Juli bis zum 24. August statt.",
+					"FR": "Le test d’intrusion public 2025 aura lieu du 28 juillet au 24 août.",
+					"IT": "Il test di intrusione pubblico 2025 si svolgerà dal 28 luglio al 24 agosto.",
+					"RM": "Il test d'intrusiun publica 2025 ha lieu dal 28 da fanadur fin a la fin da fanadur."
 				}
 			}
 		},
 		{
 			"paragraph": {
 				"text": {
-					"DE": "Die Post stellt eine Testplattform zur Verfügung, auf des alle interessierten ausprobieren können, wie die elektronische Stimmabgabe funktioniert. Dazu stehen auf der Testplattform fiktive Abstimmungsfragen und ein vereinfachter Musterstimmrechtausweis bereit.",
-					"FR": "La Poste met à disposition une plateforme de test sur laquelle tous les intéressés peuvent essayer le fonctionnement du vote électronique. Des questions de vote fictives et un modèle simplifié de carte de droit de vote sont disponibles sur la plateforme de test.",
-					"IT": "La Posta mette a disposizione una piattaforma di prova su cui tutti gli interessati possono provare il funzionamento della votazione elettronica. Sulla piattaforma di prova sono disponibili domande di voto fittizie e un modello semplificato di documento d'identità elettorale.",
-					"RM": "La Posta metta a disposiziun ina plattafurma da prova sin la quala tuts interessads pon empruvar co funcziuna la votaziun electronica. Sin la plattafurma da prova èn disponiblas dumondas da votaziun fittizi e in model simplifitgà da legitimaziun da dretg da votar."
+					"DE": "Ethische Hackerinnen und Hacker aus der ganzen Welt können im Rahmen des öffentlichen Intrusionstests versuchen, in die E-Voting-Infrastruktur der Post einzudringen. Der Test dient dazu, Schwachstellen zu finden und die Sicherheit des Systems kontinuierlich zu verbessern.",
+					"FR": "Dans le cadre du test d’intrusion public, des hackeuses et des hackers éthiques du monde entier peuvent tenter de pénétrer dans l’infrastructure de vote électronique de la Poste. Ce test sert à déceler des failles et poursuivre l’amélioration de la sécurité du système.",
+					"IT": "Nel contesto del test di intrusione pubblico, hacker etici di tutto il mondo possono tentare di accedere all'infrastruttura di voto elettronico della Posta. Il test serve a individuare le vulnerabilità e a migliorare continuamente la sicurezza del sistema.",
+					"RM": "En il context dal test d'intrusiun publica, hackeras e hackers etics da tut il mund pon empruvar d'infiltrar l'infrastructura da votaziun electronic da la Posta. Il test serva per chattar las vulnerabilitads e per meglierar cuntinuadamain la segirezza dal sistem."
 				}
 			}
 		},
@@ -53,10 +53,10 @@
 					{
 						"paragraph": {
 							"text": {
-								"DE": "Bei einer realen Wahl oder Abstimmung erhalten die Stimmberechtigten den Stimmrechtsausweis für E-Voting mit den übrigen Stimmrechtsunterlagen per Post. Die Stimmrechtsausweise sehen in jedem Kanton unterschiedlich aus. Auch können sich die Stimmberechtigten je nach Kanton mit ihrem Geburtsdatum oder Geburtsjahr und dem Initialisierungscode anmelden.",
-								"FR": "Lors d'une élection ou d'un vote réel, les électeurs reçoivent le document d'identité électorale pour le vote électronique avec les autres documents électoraux par la poste. Les documents d'identité électorale varient d'un canton à l'autre. De plus, les électeurs peuvent se connecter selon leur canton avec leur date de naissance ou leur année de naissance et le code d'initialisation.",
-								"IT": "In occasione di un'elezione o di una votazione reale, gli aventi diritto al voto ricevono il documento d'identità elettorale per il voto elettronico insieme agli altri documenti elettorali per posta. I documenti d'identità elettorale variano da un cantone all'altro. Inoltre, gli aventi diritto al voto possono accedere a seconda del cantone con la loro data di nascita o l'anno di nascita e il codice di inizializzazione.",
-								"RM": "En in'elecziun u votaziun reala, ils dretgads da votar retschan la legitimaziun da dretg da votar per il vot electronic ensemen cun ils auters documents da dretg da votar per posta. Las legitimaziuns da dretg da votar differeschan da chantun a chantun. Er pon ils dretgads da votar sa registrar tenor il chantun cun sia data da naschientscha u l'onn da naschientscha e cun il code d'inizialisaziun."
+								"DE": "Die Post stellt vereinfachte Musterstimmrechtsausweise zur Verfügung, die Interessierte nutzen können, um den Prozess der Stimmabgabe durchzuspielen. <br>Das Portal, das die Stimmberechtigten zur Stimmabgabe nutzen (VoterPortal), ist in den Schweizer Landessprachen deutsch, französisch, italienisch und rätoromanisch verfügbar.",
+								"FR": "La Poste met à disposition des modèles de carte de vote simplifiés que les personnes intéressées peuvent utiliser pour simuler le processus de vote. <br>Le portail que les électeurs utilisent pour voter (VoterPortal) est disponible dans les langues nationales suisses, à savoir l’allemand, le français, l’italien et le romanche.",
+								"IT": "La Posta mette a disposizione dei modelli semplificati di documento d'identità elettorale che gli interessati possono utilizzare per simulare il processo di voto. <br>Il portale che gli elettori utilizzano per votare (VoterPortal) è disponibile nelle lingue nazionali svizzere, vale a dire tedesco, francese, italiano e romancio.",
+								"RM": "La Posta metta a disposiziun models simplificads da legitimaziun da dretg da votar che las persunas interessadas pon duvrar per tesitar il process da votaziun. <br>Il portal che las votantas e votants dovran per votar (VoterPortal) è disponibel en las linguas naziunals svizras, valeu a dir tudestg, franzos, talian e rumantsch."
 							}
 						}
 					}
@@ -75,77 +75,135 @@
 		},
 		{
 			"event": {
-				"type": "PIT",
-				"text": {
-					"DE": "Test PIT DE",
-					"FR": "Test PIT FR",
-					"IT": "Test PIT IT",
-					"RM": "Test PIT RM"
-				},
-				"contentElements": [
+				"steps": [
 					{
-						"alert": {
-							"level": "warning",
-							"contentElements": [
-								{
-									"paragraph": {
-										"text": {
-											"DE": "Für die versuchsweise Stimmabgabe auf der Testplattform verwenden Sie zur Anmeldung das fiktive **Geburtsjahr 1980**.",
-											"FR": "Pour voter à titre d'essai sur la plateforme de test, utilisez pour vous connecter l'**année de naissance fictive 1980**.",
-											"IT": "Per votare a titolo di prova sulla piattaforma di prova, utilizzare per l'accesso l'**anno di nascita fittizio 1980**.",
-											"RM": "Per votar a moda da prova sin la plattafurma da prova, duvrain per la registraziun l'**onn da naschientscha fittizi 1980**."
-										}
-									}
-								}
-							]
-						}
-					}
-				],
-				"step": [
-					{
-						"number": 1,
 						"title": {
-							"DE": "Schritt 1: Stimmrechtsausweis",
-							"FR": "Étape 1 : Document d'identité électorale",
-							"IT": "Passaggio 1: Documento d'identità elettorale",
-							"RM": "Pass 1: Legitimaziun da dretg da votar"
-						},
-						"button": {
-							"text": {
-								"DE": "Stimmrechtsausweis herunterladen",
-								"FR": "Télécharger le document d'identité électorale",
-								"IT": "Scarica il documento d'identità elettorale",
-								"RM": "Dumandar legitimaziun da dretg da votar"
-							},
-							"url": "https://www.post.ch/de/e-voting/teilnehmen/e-voting-testplattform"
+							"DE": "Stimmrechtsausweis (Muster) herunterladen",
+							"FR": "Télécharger la carte de vote (modèle)",
+							"IT": "Scaricare il documento d'identità elettorale (modello)",
+							"RM": "Scaricar la legitimaziun da dretg da votar (model)"
 						},
 						"contentElements": [
 							{
-								"alert": {
-									"level": "error",
-									"contentElements": [
-										{
-											"paragraph": {
-												"text": {
-													"DE": "Für die versuchsweise Stimmabgabe auf der Testplattform verwenden Sie zur Anmeldung das fiktive **Geburtsjahr 1980**.",
-													"FR": "Pour voter à titre d'essai sur la plateforme de test, utilisez pour vous connecter l'**année de naissance fictive 1980**.",
-													"IT": "Per votare a titolo di prova sulla piattaforma di prova, utilizzare per l'accesso l'**anno di nascita fittizio 1980**.",
-													"RM": "Per votar a moda da prova sin la plattafurma da prova, duvrain per la registraziun l'**onn da naschientscha fittizi 1980**."
-												}
-											}
-										}
-									]
+								"paragraph": {
+									"text": {
+										"DE": "Um E-Voting durchzuspielen, brauchen Sie einen Stimmrechtsausweis (Muster). Dieser enthählt Codes, die Sie für die elektronische Stimmabgabe benötigen.",
+										"FR": "Pour tester le vote électronique, vous avez besoin d’une carte de légitimation (modèle). Celui-ci contient les codes dont vous avez besoin pour le vote électronique.",
+										"IT": "Per provare il voto elettronico, è necessario un documento d'identità elettorale (modello). Questo contiene i codici necessari per la votazione elettronica.",
+										"RM": "Per tesitar il vot electronic, avete basegn d'ina legitimaziun da dretg da votar (model). Questa cuntegn ils codes che vos basegnan per la votaziun electronica."
+									}
+								}
+							},
+							{
+								"button": {
+									"text": {
+										"DE": "Stimmrechtsausweis (Muster)",
+										"FR": "Carte de vote (modèle)",
+										"IT": "Documento d'identità elettorale (modello)",
+										"RM": "Legitimaziun da dretg da votar (model)"
+									},
+									"link": "https://www.yeswehack.com/",
+									"icon": "box-arrow-up-right"
 								}
 							}
 						]
 					},
 					{
-						"number": 2,
 						"title": {
-							"DE": "Schritt 1: Stimmrechtsausweis",
-							"FR": "Étape 1 : Document d'identité électorale",
-							"IT": "Passaggio 1: Documento d'identità elettorale",
-							"RM": "Pass 1: Legitimaziun da dretg da votar"
+							"DE": "Ihre Stimme abgeben",
+							"FR": "Soumettre son vote",
+							"IT": "Inviare il proprio voto",
+							"RM": "Invitar il vot"
+						},
+						"phaseId": "PIT-1"
+					}
+				]
+			}
+		},
+		{
+			"heading": {
+				"level": 3,
+				"text": {
+					"DE": "Sicherheitshinweise",
+					"FR": "Conseils de sécurité",
+					"IT": "Avvertenze di sicurezza",
+					"RM": "Cunsegls da segirezza"
+				}
+			}
+		},
+		{
+			"container": {
+				"contentElements": [
+					{
+						"heading": {
+							"level": 2,
+							"text": {
+								"DE": "Scope",
+								"FR": "Scope",
+								"IT": "Scope",
+								"RM": "Scope"
+							}
+						}
+					},
+					{
+						"paragraph": {
+							"text": {
+								"DE": "Die Beschreibung des Scopes des öffentlichen Intrusionstests finden Sie über YesWeHack.",
+								"FR": "Vous trouverez le descriptif du scope du test d’intrusion public sur Yes We Hack.",
+								"IT": "The description of the scope of the public intrusion test on Yes We Hack.",
+								"RM": "La descripziun dal scope dal test d'intrusiun publica sin Yes We Hack."
+							}
+						}
+					},
+					{
+						"button": {
+							"text": {
+								"DE": "Zu YesWeHack",
+								"FR": "Vers YesWeHack",
+								"IT": "Verso YesWeHack",
+								"RM": "Vers YesWeHack"
+							},
+							"link": "https://www.yeswehack.com/",
+							"icon": "box-arrow-up-right"
+						}
+					}
+				]
+			}
+		},
+		{
+			"container": {
+				"contentElements": [
+					{
+						"heading": {
+							"level": 2,
+							"text": {
+								"DE": "Dokumentation",
+								"FR": "Documentation",
+								"IT": "Documentation",
+								"RM": "Documentaziun"
+							}
+						}
+					},
+					{
+						"paragraph": {
+							"text": {
+								"DE": "Alle wesentlichen Komponenten und Dokumente des E-Voting-Systems sind auf GitLab veröffentlicht.<br>Für den öffentlichen Intrusionstest ist der Softwarerelease **1.5.0.1** in Betrieb.",
+								"FR": "Tous les composants et documents essentiels du système de vote électronique sont publiés sur GitLab.<br>Le release **1.5.0.1** du logiciel est en service pour le test d’intrusion public.",
+								"IT": "The description of the scope of the public intrusion test on Yes We Hack.",
+								"RM": "La descripziun dal scope dal test d'intrusiun publica sin Yes We Hack."
+							}
+						}
+					},
+					{
+						"button": {
+							"text": {
+								"DE": "Zu Dokumentation",
+								"FR": "Vers la documentation",
+								"IT": "Verso la documentazione",
+								"RM": "Verso la documentaziun"
+							},
+							"link": "string",
+							"icon": "box-arrow-up-right"
 						}
 					}
 				]

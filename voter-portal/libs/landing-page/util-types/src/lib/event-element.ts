@@ -4,21 +4,35 @@
 import {TranslatableText} from "e-voting-libraries-ui-kit";
 import {ContentElement} from "./content-element";
 
-export type EventElement =
-	| { event: PitEventElement }
+export type EventElement = { event: EventTypeElement }
 
-export interface PitEventElement extends EventElementBase{
-	text: TranslatableText;
-	contentElements: ContentElement[];
+interface EventTypeElement {
+	steps?: StepEventElement[];
+	phaseId: string;
 }
 
-interface EventElementBase {
-	type: "PIT" | "DEMO";
+export type StepEventElement =
+	| { title: TranslatableText; contentElements: ContentElement[] }
+	| { title: TranslatableText; phaseId: string };
+
+export interface PhaseEventElement {
 	id: string;
+	level: 1 | 2 | 3 | 4;
+	active: boolean;
+	state: TranslatableText;
+	contentElements?: ContentElement[];
 }
 
-export function isPitEventElement(eventElement: EventElement): eventElement is { event: PitEventElement } {
-	return eventElement.event.type === "PIT";
+export function isStepEventElementWithPhase(stepEventElement: StepEventElement): stepEventElement is { title: TranslatableText; phaseId: string } {
+	return 'phaseId' in stepEventElement;
+}
+
+export function isEventElementWithSteps(eventElement: EventElement): eventElement is EventElement {
+	return 'steps' in eventElement.event;
+}
+
+export function isEventElementWithPhase(eventElement: EventElement): eventElement is EventElement {
+	return 'phaseId' in eventElement.event;
 }
 
 export function isEventElement(layoutElement: any): layoutElement is EventElement {
