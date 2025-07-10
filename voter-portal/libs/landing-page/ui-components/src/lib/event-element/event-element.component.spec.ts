@@ -4,9 +4,6 @@
 import {EventElement} from '@vp/landing-page-utils-types';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {EventElementComponent} from './event-element.component';
-import {EventElementStepComponent} from '../event-element-step/event-element-step.component';
-import {EventElementPhaseComponent} from '../event-element-phase/event-element-phase.component';
-import {ContentElementContainerComponent} from '@vp/landing-page-ui-components';
 
 describe('EventElementComponent', () => {
 	let component: EventElementComponent;
@@ -15,10 +12,7 @@ describe('EventElementComponent', () => {
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
 			imports: [
-				EventElementComponent,
-				EventElementPhaseComponent,
-				EventElementStepComponent,
-				ContentElementContainerComponent
+				EventElementComponent
 			]
 		}).compileComponents();
 

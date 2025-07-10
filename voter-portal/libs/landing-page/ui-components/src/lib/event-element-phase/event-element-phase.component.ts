@@ -32,10 +32,6 @@ export class EventElementPhaseComponent implements OnInit {
 	}
 
 	ngOnInit(): void {
-		this.filteredPhases = this.phases.filter(phase => phase.id === this.phaseId && phase.active === true);
-	}
-
-	isState(phase: PhaseEventElement): boolean {
-		return phase.state !== undefined && phase.state !== null;
+		this.filteredPhases = this.phases.filter(phase => phase.id === this.phaseId && phase.active);
 	}
 }

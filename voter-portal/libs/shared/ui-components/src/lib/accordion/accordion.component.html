@@ -3,7 +3,7 @@
   -->
 
 <section ngbAccordion>
-	<div [collapsed]="false" [ngClass]="containerClass" ngbAccordionItem>
+	<div [collapsed]="collapsed" [ngClass]="containerClass" ngbAccordionItem>
 		@switch (headingLevel) {
 			@case (1) {
 				<h1 ngbAccordionHeader>

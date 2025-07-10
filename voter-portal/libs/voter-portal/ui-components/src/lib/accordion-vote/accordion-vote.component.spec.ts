@@ -23,7 +23,7 @@ import {
 	VariantBallot,
 } from 'e-voting-libraries-ui-kit';
 import { AccordionVoteComponent } from './accordion-vote.component';
-import { AccordionComponent } from '../accordion/accordion.component';
+import {AccordionComponent} from "@vp/shared-ui-components";
 
 const standardBallot = {
 	ballotIdentification: 'standard-ballot',

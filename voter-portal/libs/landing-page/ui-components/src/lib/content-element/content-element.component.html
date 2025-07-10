@@ -3,7 +3,7 @@
   -->
 
 @if (isHeadingContentElement(contentElement) && contentElement; as headingContentElement) {
-	<vp-dynamic-heading [level]="headingContentElement.heading.level">{{ headingContentElement.heading.text | translateText }}</vp-dynamic-heading>
+	<vp-content-element-heading [element]="headingContentElement.heading"/>
 }
 @if (isParagraphContentElement(contentElement) && contentElement; as paragraphContentElement) {
 	<vp-content-element-paragraph [element]="paragraphContentElement.paragraph"/>
@@ -16,7 +16,7 @@
 	</vp-content-element-alert>
 }
 @if (isContainerContentElement(contentElement) && contentElement; as containerContentElement) {
-	<vp-content-element-container>
+	<vp-content-element-container [element]="containerContentElement.container">
 		@for (contentElement of containerContentElement.container.contentElements; track $index) {
 			<vp-content-element [contentElement]="contentElement" ></vp-content-element>
 		}
@@ -27,4 +27,11 @@
 }
 @if (isButtonContentElement(contentElement) && contentElement; as buttonContentElement) {
 	<vp-content-element-button [element]="buttonContentElement.button"/>
+}
+@if (isAccordionContentElement(contentElement) && contentElement; as accordionContentElement) {
+	<vp-content-element-accordion [element]="accordionContentElement.accordion">
+		@for (contentElement of accordionContentElement.accordion.contentElements; track $index) {
+			<vp-content-element [contentElement]="contentElement" ></vp-content-element>
+		}
+	</vp-content-element-accordion>
 }

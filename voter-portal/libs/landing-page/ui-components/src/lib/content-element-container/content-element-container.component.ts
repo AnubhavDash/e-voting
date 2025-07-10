@@ -1,7 +1,8 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { Component } from '@angular/core';
+import {Component, Input} from '@angular/core';
+import {ContainerContentElement} from "@vp/landing-page-utils-types";
 
 @Component({
 	selector: 'vp-content-element-container',
@@ -9,4 +10,5 @@ import { Component } from '@angular/core';
 	templateUrl: './content-element-container.component.html'
 })
 export class ContentElementContainerComponent {
+	@Input({ required: false }) element!: ContainerContentElement;
 }

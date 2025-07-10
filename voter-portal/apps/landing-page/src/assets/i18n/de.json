@@ -1,3 +1,4 @@
 {
-	"project.title.key" : "Projekt Titel"
+	"common.show": "Anzeigen",
+	"common.hide": "Ausblenden"
 }

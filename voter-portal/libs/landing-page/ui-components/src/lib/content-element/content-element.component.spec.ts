@@ -7,6 +7,8 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ContentElementComponent} from './content-element.component';
 import {ContentElementAlertComponent} from "../content-element-alert/content-element-alert.component";
 import {ContentElementButtonComponent} from "../content-element-button/content-element-button.component";
+import {ContentElementHeadingComponent} from "../content-element-heading/content-element-heading.component";
+import {ContentElementAccordionComponent} from "../content-element-accordion/content-element-accordion.component";
 import {ContentElementContainerComponent} from "../content-element-container/content-element-container.component";
 import {ContentElementParagraphComponent} from "../content-element-paragraph/content-element-paragraph.component";
 import {ContentElementButtonGridComponent} from "../content-element-button-grid/content-element-button-grid.component";
@@ -19,10 +21,12 @@ describe('ContentElementComponent', () => {
 		await TestBed.configureTestingModule({
 			imports: [ContentElementComponent,
 				MockComponent(ContentElementAlertComponent),
-				MockComponent(ContentElementContainerComponent),
-				MockComponent(ContentElementParagraphComponent),
-				MockComponent(ContentElementButtonGridComponent),
+				MockComponent(ContentElementAccordionComponent),
 				MockComponent(ContentElementButtonComponent),
+				MockComponent(ContentElementButtonGridComponent),
+				MockComponent(ContentElementContainerComponent),
+				MockComponent(ContentElementHeadingComponent),
+				MockComponent(ContentElementParagraphComponent),
 			],
 		}).compileComponents();
 
@@ -43,6 +47,19 @@ describe('ContentElementComponent', () => {
 		} as unknown as ContentElement;
 		fixture.detectChanges();
 		expect(component.isHeadingContentElement(component.contentElement)).toBeTruthy();
+	});
+
+	it('should render accordion content element', () => {
+		component.contentElement = {
+			accordion: {
+				level: 1,
+				title: {DE: 'DE', FR: 'FR', IT: 'IT', RM: 'RM'},
+				icon: 'arrow-right',
+				contentElements: []
+			}
+		} as unknown as ContentElement;
+		fixture.detectChanges();
+		expect(component.isAccordionContentElement(component.contentElement)).toBeTruthy();
 	});
 
 	it('should render button content element', () => {

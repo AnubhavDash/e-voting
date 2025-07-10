@@ -3,7 +3,6 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockPipe } from 'ng-mocks';
-import { AccordionComponent } from '../accordion/accordion.component';
 import { Component } from '@angular/core';
 import {
 	MockElectionInformation,
@@ -15,7 +14,7 @@ import { AccordionElectionComponent } from './accordion-election.component';
 import { By } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SortByPipe, TranslateTextPipe } from 'e-voting-libraries-ui-kit';
-import {DynamicHeadingComponent} from "@vp/shared-ui-components";
+import {AccordionComponent, DynamicHeadingComponent} from "@vp/shared-ui-components";
 
 @Component({
 	template: `

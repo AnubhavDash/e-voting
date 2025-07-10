@@ -52,3 +52,9 @@
 .accordion-header {
   margin: 0;
 }
+
+lp-root .accordion-button {
+  &.collapsed {
+    background-color: app.$accordion-button-active-bg;
+  }
+}

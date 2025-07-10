@@ -3,12 +3,11 @@
  */
 import {Component, Input} from '@angular/core';
 import {ContentElementAlertComponent} from "../content-element-alert/content-element-alert.component";
-import {DynamicHeadingComponent} from "@vp/shared-ui-components";
-import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
 import {ContentElementContainerComponent} from "../content-element-container/content-element-container.component";
 import {ContentElementParagraphComponent} from "../content-element-paragraph/content-element-paragraph.component";
 import {
 	ContentElement,
+	isAccordionContentElement,
 	isAlertContentElement,
 	isButtonContentElement,
 	isButtonGridContentElement,
@@ -18,6 +17,8 @@ import {
 } from "@vp/landing-page-utils-types";
 import {ContentElementButtonGridComponent} from "../content-element-button-grid/content-element-button-grid.component";
 import {ContentElementButtonComponent} from "../content-element-button/content-element-button.component";
+import {ContentElementAccordionComponent} from "../content-element-accordion/content-element-accordion.component";
+import {ContentElementHeadingComponent} from "../content-element-heading/content-element-heading.component";
 
 
 @Component({
@@ -25,13 +26,13 @@ import {ContentElementButtonComponent} from "../content-element-button/content-e
 	standalone: true,
 	templateUrl: './content-element.component.html',
 	imports: [
-		DynamicHeadingComponent,
-		TranslateTextPipe,
 		ContentElementAlertComponent,
 		ContentElementContainerComponent,
 		ContentElementParagraphComponent,
 		ContentElementButtonGridComponent,
-		ContentElementButtonComponent
+		ContentElementButtonComponent,
+		ContentElementAccordionComponent,
+		ContentElementHeadingComponent
 	]
 })
 export class ContentElementComponent {
@@ -42,4 +43,5 @@ export class ContentElementComponent {
 	readonly isContainerContentElement = isContainerContentElement;
 	readonly isButtonGridContentElement = isButtonGridContentElement;
 	readonly isButtonContentElement = isButtonContentElement;
+	readonly isAccordionContentElement = isAccordionContentElement;
 }

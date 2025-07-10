@@ -10,7 +10,8 @@ export type ContentElement =
 	| { alert: AlertContentElement }
 	| { container: ContainerContentElement }
 	| { buttonGrid: ButtonGridContentElement }
-	| { button: ButtonItemContentElement };
+	| { button: ButtonItemContentElement }
+	| { accordion: AccordionContentElement };
 
 export interface HeadingContentElement {
 	level: 1 | 2 | 3 | 4 | 5 | 6;
@@ -37,6 +38,14 @@ export interface AlertContentElement {
 }
 
 export interface ContainerContentElement {
+	logo?: string
+	contentElements: ContentElement[];
+}
+
+export interface AccordionContentElement {
+	level: 1 | 2 | 3 | 4 | 5 | 6;
+	title: TranslatableText;
+	icon: BootstrapIconName;
 	contentElements: ContentElement[];
 }
 
@@ -64,6 +73,10 @@ export function isButtonContentElement(contentElement: ContentElement): contentE
 	return 'button' in contentElement;
 }
 
+export function isAccordionContentElement(contentElement: ContentElement): contentElement is { accordion: AccordionContentElement } {
+	return 'accordion' in contentElement;
+}
+
 export function isContentElement(layoutElement: any): layoutElement is ContentElement {
 	return (
 		isHeadingContentElement(layoutElement) ||
@@ -71,6 +84,7 @@ export function isContentElement(layoutElement: any): layoutElement is ContentEl
 		isAlertContentElement(layoutElement) ||
 		isContainerContentElement(layoutElement) ||
 		isButtonGridContentElement(layoutElement) ||
-		isButtonContentElement(layoutElement)
+		isButtonContentElement(layoutElement) ||
+		isAccordionContentElement(layoutElement)
 	);
 }
