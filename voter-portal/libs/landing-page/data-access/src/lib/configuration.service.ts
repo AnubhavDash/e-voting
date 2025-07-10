@@ -7,6 +7,7 @@ import {ImageService} from "./image.service";
 import {ExternalHeaderConfiguration} from "e-voting-libraries-ui-kit";
 import {LayoutElement, PageConfiguration, PhaseEventElement} from "@vp/landing-page-utils-types";
 import {BehaviorSubject, combineLatest, map, Observable, ReplaySubject} from "rxjs";
+import {FooterElement} from "@vp/shared-util-types";
 
 export abstract class ConfigurationService {
 	private readonly http = inject(HttpClient);
@@ -50,6 +51,12 @@ export abstract class ConfigurationService {
 	getHeaderConfiguration(): Observable<ExternalHeaderConfiguration> {
 		return this.pageConfigurationSubject.asObservable().pipe(
 			map(pageConfiguration => pageConfiguration.headerConfiguration as ExternalHeaderConfiguration)
+		);
+	}
+
+	getFooterConfiguration(): Observable<FooterElement[]> {
+		return this.pageConfigurationSubject.asObservable().pipe(
+			map(pageConfiguration => pageConfiguration.footerConfiguration as FooterElement[])
 		);
 	}
 

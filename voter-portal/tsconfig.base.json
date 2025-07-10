@@ -22,6 +22,7 @@
 			"@vp/shared-ui-components": ["libs/shared/ui-components/src/index.ts"],
 			"@vp/shared-ui-services": ["libs/shared/ui-services/src/index.ts"],
 			"@vp/shared-util-testing": ["libs/shared/util-testing/src/index.ts"],
+			"@vp/shared-util-types": ["libs/shared/util-types/src/index.ts"],
 			"@vp/voter-portal-data-access": ["libs/voter-portal/data-access/src/index.ts"],
 			"@vp/voter-portal-feature-faq": ["libs/voter-portal/feature-faq/src/index.ts"],
 			"@vp/voter-portal-step-cast": ["libs/voter-portal/step-cast/src/index.ts"],

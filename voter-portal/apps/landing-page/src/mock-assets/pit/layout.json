@@ -401,5 +401,58 @@
 				]
 			}
 		}
+	],
+	"footerConfiguration":
+	[
+		{
+			"link": "#",
+			"text": {
+				"DE": "CH DIgital Services AG",
+				"FR": "CH Digital Services SA",
+				"IT": "CH Digital Services SA",
+				"RM": "CH Digital Services SA"
+			},
+			"type": "main"
+		},
+		{
+			"link": "#",
+			"text": {
+				"DE": "Kontakt",
+				"FR": "Contact",
+				"IT": "Contatto",
+				"RM": "Contact"
+			},
+			"type": "secondary"
+		},
+		{
+			"link": "#",
+			"text": {
+				"DE": "Impressum",
+				"FR": "Mentions légales",
+				"IT": "Note legali",
+				"RM": "Impressum"
+			},
+			"type": "secondary"
+		},
+		{
+			"link": "#",
+			"text": {
+				"DE": "Datenschutzerklärung",
+				"FR": "Déclaration de confidentialité",
+				"IT": "Informativa sulla privacy",
+				"RM": "Decleraziun da protecziun da datas"
+			},
+			"type": "secondary"
+		},
+		{
+			"link": "#",
+			"text": {
+				"DE": "Rechtliches",
+				"FR": "Informations juridiques",
+				"IT": "Informazioni legali",
+				"RM": "Infurmaziuns giuridicas"
+			},
+			"type": "secondary"
+		}
 	]
 }
