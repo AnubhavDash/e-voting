@@ -27,6 +27,7 @@ export interface Settings {
 	externalConfigurationFolder: string;
 	printFolder: string;
 	verifierFolder: string;
+	tallyFolder: string;
 	voterPortalConfigurationFolder: string;
 	exportPwd: string;
 	verifierDatasetPwd: string;

@@ -569,6 +569,7 @@
 				"externalConfigurationFolder": "Posizione della configurazione esterna (configuration-anonymized.xml).",
 				"printFolder": "Cartella dei Dati di Stampa",
 				"verifierFolder": "Cartella dei Dati del Verifier",
+				"tallyFolder": "Cartella dei Dati del Tally",
 				"voterPortalConfigurationFolder": "Cartella della Configurazione del Portale di Voto",
 				"disFolder": "Cartella dei Dati del DIS",
 				"password": "Password di cifratura per import/export SDM e insieme di dati del Verifier"

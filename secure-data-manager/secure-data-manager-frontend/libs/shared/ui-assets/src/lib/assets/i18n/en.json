@@ -570,6 +570,7 @@
 				"externalConfigurationFolder": "External configuration location (configuration-anonymized.xml).",
 				"printFolder": "Print data folder",
 				"verifierFolder": "Verifier data folder",
+				"tallyFolder": "Tally data folder",
 				"voterPortalConfigurationFolder": "Voter Portal configuration folder",
 				"disFolder": "DIS data folder",
 				"password": "Encryption password for SDM import/export and verifier dataset"

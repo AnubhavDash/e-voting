@@ -57,6 +57,7 @@ export class ManageSettingsComponent implements OnInit {
 		externalConfigurationFolder: FormControl<string>;
 		printFolder: FormControl<string>;
 		verifierFolder: FormControl<string>;
+		tallyFolder: FormControl<string>;
 		workspaceFolder: FormControl<string>;
 		voterPortalConfigurationFolder: FormControl<string>;
 		password: FormControl<string>;
@@ -86,6 +87,7 @@ export class ManageSettingsComponent implements OnInit {
 				externalConfigurationFolder: [''],
 				printFolder: [''],
 				verifierFolder: [''],
+				tallyFolder: [''],
 				voterPortalConfigurationFolder: [''],
 				password: [
 					'',
@@ -114,6 +116,7 @@ export class ManageSettingsComponent implements OnInit {
 			outputFolder: this.settings?.outputFolder,
 			printFolder: this.settings?.printFolder,
 			verifierFolder: this.settings?.verifierFolder,
+			tallyFolder: this.settings?.tallyFolder,
 			voterPortalConfigurationFolder: this.settings?.voterPortalConfigurationFolder,
 			password: this.settings?.exportPwd,
 			choiceCodeGenerationChunkSize:
@@ -278,6 +281,11 @@ export class ManageSettingsComponent implements OnInit {
 			return {verifierFolderRequired: true};
 		}
 
+		const tallyFolder = form.controls['tallyFolder'].value;
+		if (!tallyFolder || tallyFolder.trim() === '') {
+			return {tallyFolderRequired: true};
+		}
+
 		return null;
 	}
 
@@ -307,6 +315,7 @@ export class ManageSettingsComponent implements OnInit {
 			externalConfigurationFolder: this.settingsForm.controls['externalConfigurationFolder'].value,
 			printFolder: this.settingsForm.controls['printFolder'].value,
 			verifierFolder: this.settingsForm.controls['verifierFolder'].value,
+			tallyFolder: this.settingsForm.controls['tallyFolder'].value,
 			voterPortalConfigurationFolder: this.settingsForm.controls['voterPortalConfigurationFolder'].value,
 			exportPwd: this.settingsForm.controls['password'].value,
 			verifierDatasetPwd: this.settingsForm.controls['password'].value,

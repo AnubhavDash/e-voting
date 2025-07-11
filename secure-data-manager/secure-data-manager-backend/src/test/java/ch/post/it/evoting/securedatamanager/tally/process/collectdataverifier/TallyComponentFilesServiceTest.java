@@ -4,7 +4,10 @@
 package ch.post.it.evoting.securedatamanager.tally.process.collectdataverifier;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
+import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -73,12 +76,17 @@ class TallyComponentFilesServiceTest {
 				testFolderPath.resolve(CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD).toFile(), ElectionEventContextPayload.class);
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		seed = electionEventContextPayload.getSeed();
+		final String filename = String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, validateSeed(seed));
 
 		when(pathResolverTempMock.resolveConfigurationPath()).thenReturn(testFolderPath);
 		when(pathResolverTempMock.resolveElectionEventPath(electionEventId)).thenReturn(tempDir);
+		when(pathResolverTempMock.resolveTallyOutputPath()).thenReturn(tempDir);
+		when(pathResolverTempMock.resolveTallyOutputPath().resolve(filename)).thenReturn(tempDir);
 
 		when(pathResolverMock.resolveConfigurationPath()).thenReturn(testFolderPath);
 		when(pathResolverMock.resolveElectionEventPath(electionEventId)).thenReturn(testFolderPath);
+		when(pathResolverMock.resolveTallyOutputPath()).thenReturn(testFolderPath);
+		when(pathResolverMock.resolveTallyOutputPath().resolve(filename)).thenReturn(testFolderPath);
 
 		final ImmutableList<BallotBox> ballotBoxes = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
 				.map(verificationCardSetContext -> {

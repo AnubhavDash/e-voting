@@ -22,19 +22,25 @@ import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 public class TallyPathResolver extends PathResolver {
 
 	private final Path verifierOutput;
+	private final Path tallyOutput;
 
 	public TallyPathResolver(
 			@Value("${sdm.path.workspace}")
 			final Path workspace,
 			@Value("${sdm.path.verifier:}")
-			final Path verifierOutput) throws IOException {
+			final Path verifierOutput,
+			@Value("${sdm.path.tally:}")
+			final Path tallyOutput) throws IOException {
 		super(workspace);
 
 		checkNotNull(verifierOutput, "The verifier output path is required for tally.");
+		checkNotNull(tallyOutput, "The tally output path is required for tally.");
 
 		this.verifierOutput = verifierOutput.toRealPath(LinkOption.NOFOLLOW_LINKS);
+		this.tallyOutput = tallyOutput.toRealPath(LinkOption.NOFOLLOW_LINKS);
 
 		checkArgument(Files.isDirectory(this.verifierOutput), "The given verifier output path is not a directory. [path: %s]", this.verifierOutput);
+		checkArgument(Files.isDirectory(this.tallyOutput), "The given tally output path is not a directory. [path: %s]", this.tallyOutput);
 	}
 
 	@Override
@@ -50,6 +56,10 @@ public class TallyPathResolver extends PathResolver {
 	@Override
 	public Path resolveVerifierOutputPath() {
 		return verifierOutput;
+	}
+
+	public Path resolveTallyOutputPath() {
+		return tallyOutput;
 	}
 
 	@Override

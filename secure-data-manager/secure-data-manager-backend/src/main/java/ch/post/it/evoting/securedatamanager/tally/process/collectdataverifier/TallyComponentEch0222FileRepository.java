@@ -43,7 +43,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.X
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
-import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 
 @Repository
 @ConditionalOnProperty("role.isTally")
@@ -51,18 +51,18 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222FileRepository.class);
 
-	private final PathResolver pathResolver;
+	private final TallyPathResolver tallyPathResolver;
 	private final KeystoreRepository keystoreRepository;
 	private final XMLSignatureService xmlSignatureService;
 	private final String filename;
 
 	public TallyComponentEch0222FileRepository(
-			final PathResolver pathResolver,
+			final TallyPathResolver tallyPathResolver,
 			final KeystoreRepository keystoreRepository,
 			final XMLSignatureService xmlSignatureService,
 			@Value("${sdm.election-event-seed}")
 			final String electionEventSeed) {
-		this.pathResolver = pathResolver;
+		this.tallyPathResolver = tallyPathResolver;
 		this.keystoreRepository = keystoreRepository;
 		this.xmlSignatureService = xmlSignatureService;
 		this.filename = String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, validateSeed(electionEventSeed));
@@ -81,7 +81,7 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		checkNotNull(delivery);
 		validateUUID(electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
+		final Path xmlFilePath = tallyPathResolver.resolveTallyOutputPath().resolve(filename);
 
 		try (final PipedOutputStream eCH0222OutputStream = new PipedOutputStream();
 				final PipedInputStream eCH0222InputStream = new PipedInputStream(eCH0222OutputStream)) {
@@ -142,7 +142,7 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 
 		LOGGER.debug("Loading file... [filename: {}, electionEventId: {}]", filename, electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
+		final Path xmlFilePath = tallyPathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [path: {}, electionEventId: {}]", xmlFilePath, electionEventId);

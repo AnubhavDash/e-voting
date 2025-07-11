@@ -59,6 +59,13 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 			'sdm.path.export',
 		);
 	}
+	let tallyFolder = '';
+	if (rawSettings.mode === 'TALLY') {
+		tallyFolder = getValueFromKey(
+			rawSettings.properties,
+			'sdm.path.tally',
+		);
+	}
 
 	return {
 		id: rawSettings.id,
@@ -97,6 +104,7 @@ const convertRawSettingsToUISettings = (rawSettings) => {
 			rawSettings.properties,
 			'sdm.path.verifier',
 		),
+		tallyFolder	: tallyFolder,
 		workspaceFolder: getValueFromKey(rawSettings.properties, 'sdm.path.workspace'),
 		exportPwd: getValueFromKey(
 			rawSettings.properties,
@@ -236,6 +244,10 @@ const convertUISettingsToRawSettings = (UISettings) => {
 			rawSettings.properties.push({
 				key: 'direct-trust.password.location',
 				value: UISettings.directTrustPwdLocation,
+			});
+			rawSettings.properties.push({
+				key: 'sdm.path.tally',
+				value: UISettings.tallyFolder,
 			});
 		}
 	}

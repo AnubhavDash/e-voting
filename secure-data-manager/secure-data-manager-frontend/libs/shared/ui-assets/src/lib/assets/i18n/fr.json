@@ -571,6 +571,7 @@
 				"externalConfigurationFolder": "Emplacement du fichier de configuration externe (configuration-anonymized.xml).",
 				"printFolder": "Dossier du fichier d'impression",
 				"verifierFolder": "Dossier des données du Verifier",
+				"tallyFolder": "Dossier des données du Tally",
 				"voterPortalConfigurationFolder": "Dossier de configuration du portail de vote",
 				"disFolder": "Dossier des données du DIS",
 				"password": "Mot de passe de chiffrement pour l'import/export SDM et les datasets du Verifier"

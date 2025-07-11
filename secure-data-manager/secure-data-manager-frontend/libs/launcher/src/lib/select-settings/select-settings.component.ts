@@ -48,6 +48,7 @@ export class SelectSettingsComponent implements OnInit {
 					outputFolder: '',
 					printFolder: '',
 					verifierFolder: '',
+					tallyFolder: '',
 				},
 			},
 		});

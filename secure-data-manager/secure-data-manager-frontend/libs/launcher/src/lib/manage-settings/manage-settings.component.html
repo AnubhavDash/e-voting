@@ -210,6 +210,14 @@
 					</div>
 				}
 
+				@if (mode.value === 'TALLY') {
+					<div class="mb-3">
+						<label class="form-label"
+							   for="tallyFolderInput">{{ 'manageSettings.properties.dataSection.tallyFolder' | translate }}</label>
+						<input class="form-control form-control" formControlName="tallyFolder" id="tallyFolderInput" type="text"/>
+					</div>
+				}
+
 				@if (mode.value === 'ONLINE') {
 					<div class="mb-3">
 						<label class="form-label"
