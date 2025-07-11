@@ -7,7 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder.TE
 import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static ch.post.it.evoting.votingserver.process.Constants.DUMMY_ELECTION_EVENT_ID;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static java.lang.String.format;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -162,7 +161,9 @@ public class ContextWebFilter implements WebFilter {
 	private void checkTenantValidity(final String tenantId) {
 		validateTenantId(tenantId);
 		if (!tenantService.existTenant(tenantId)) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, format("Tenant non configured or invalid. [tenantId: %s]", tenantId));
+			final String message = String.format("Tenant non configured or invalid. [tenantId: %s]", tenantId);
+			LOGGER.warn(message);
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
 		}
 	}
 
