@@ -35,3 +35,6 @@
 		}
 	</vp-content-element-accordion>
 }
+@if (isCaptchaContentElement(contentElement) && contentElement; as captchaContentElement) {
+	<vp-content-element-captcha [element]="captchaContentElement.captcha"></vp-content-element-captcha>
+}

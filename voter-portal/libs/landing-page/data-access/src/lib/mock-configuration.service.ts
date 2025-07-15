@@ -12,7 +12,7 @@ export class MockConfigurationService extends ConfigurationService {
   protected getConfigurationPath(): string {
     const params = new URLSearchParams(window.location.search);
     const tenant = params.get('tenant') || 'pit';
-    return `mock-assets/${tenant}`;
+    return `mock-configuration/${tenant}`;
   }
 }
 

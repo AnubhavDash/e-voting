@@ -20,14 +20,15 @@
 				"tsConfig": "apps/landing-page/tsconfig.app.json",
 				"inlineStyleLanguage": "scss",
 				"assets": [
-					"apps/landing-page/src/assets"
+					"apps/landing-page/src/assets",
+					"apps/landing-page/src/environments"
 				],
 				"styles": ["libs/shared/ui-styles/src/index.scss"],
 				"scripts": []
 			},
 			"configurations": {
 				"production": {
-					"sourceMap": true,
+					"sourceMap": false,
 					"optimization": {
 						"scripts": true,
 						"styles": {
@@ -71,6 +72,10 @@
 						{
 							"replace": "./libs/landing-page/data-access/src/lib/tenant-configuration.service.ts",
 							"with": "./libs/landing-page/data-access/src/lib/mock-configuration.service.ts"
+						},
+						{
+							"replace": "./libs/landing-page/data-access/src/lib/environments/environment.ts",
+							"with": "./libs/landing-page/data-access/src/lib/environments/environment.mock.ts"
 						}
 					],
 					"scripts": [],
@@ -78,8 +83,13 @@
 						"apps/landing-page/src/assets",
 						{
 							"glob": "**/*",
-							"input": "apps/landing-page/src/mock-assets",
-							"output": "mock-assets"
+							"input": "apps/landing-page/src/mock-configuration",
+							"output": "mock-configuration"
+						},
+						{
+							"glob": "environment-mock.json",
+							"input": "libs/landing-page/data-access/src/lib/environments",
+							"output": "/environments"
 						}
 					]
 				}

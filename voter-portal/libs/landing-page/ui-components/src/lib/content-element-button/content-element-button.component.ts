@@ -22,4 +22,5 @@ export class ContentElementButtonComponent {
 	@Input({ required: true }) element!: ButtonItemContentElement;
 	@Input({ required: false }) secondary: boolean = false;
 	@Input({ required: false }) grid: boolean = false;
+	@Input({ required: false }) disabled: boolean = false;
 }

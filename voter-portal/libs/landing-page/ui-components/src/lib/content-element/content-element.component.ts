@@ -11,12 +11,14 @@ import {
 	isAlertContentElement,
 	isButtonContentElement,
 	isButtonGridContentElement,
+	isCaptchaContentElement,
 	isContainerContentElement,
 	isHeadingContentElement,
 	isParagraphContentElement
 } from "@vp/landing-page-utils-types";
 import {ContentElementButtonGridComponent} from "../content-element-button-grid/content-element-button-grid.component";
 import {ContentElementButtonComponent} from "../content-element-button/content-element-button.component";
+import {ContentElementCaptchaComponent} from "../content-element-captcha/content-element-captcha.component";
 import {ContentElementAccordionComponent} from "../content-element-accordion/content-element-accordion.component";
 import {ContentElementHeadingComponent} from "../content-element-heading/content-element-heading.component";
 
@@ -32,7 +34,8 @@ import {ContentElementHeadingComponent} from "../content-element-heading/content
 		ContentElementButtonGridComponent,
 		ContentElementButtonComponent,
 		ContentElementAccordionComponent,
-		ContentElementHeadingComponent
+		ContentElementHeadingComponent,
+		ContentElementCaptchaComponent
 	]
 })
 export class ContentElementComponent {
@@ -43,5 +46,6 @@ export class ContentElementComponent {
 	readonly isContainerContentElement = isContainerContentElement;
 	readonly isButtonGridContentElement = isButtonGridContentElement;
 	readonly isButtonContentElement = isButtonContentElement;
+	readonly isCaptchaContentElement = isCaptchaContentElement;
 	readonly isAccordionContentElement = isAccordionContentElement;
 }

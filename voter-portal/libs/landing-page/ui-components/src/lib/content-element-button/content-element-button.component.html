@@ -12,10 +12,10 @@
 <ng-template #buttonTemplate>
 	<a class="btn btn-dark"
 	   [ngClass]="{
-   'btn-dark': !secondary,
-   'btn-outline-dark': secondary,
-   'w-100': grid
-   }"
+		   'btn-dark': !secondary,
+		   'btn-outline-dark': secondary,
+		   'w-100': grid
+		   }"
 	   type="button"
 	   [href]="element.link">
 		{{ element.text | translateText }}

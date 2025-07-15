@@ -11,7 +11,8 @@ export type ContentElement =
 	| { container: ContainerContentElement }
 	| { buttonGrid: ButtonGridContentElement }
 	| { button: ButtonItemContentElement }
-	| { accordion: AccordionContentElement };
+	| { accordion: AccordionContentElement }
+	| { captcha: CaptchaContentElement };
 
 export interface HeadingContentElement {
 	level: 1 | 2 | 3 | 4 | 5 | 6;
@@ -49,6 +50,13 @@ export interface AccordionContentElement {
 	contentElements: ContentElement[];
 }
 
+export interface CaptchaContentElement {
+	url: string;
+	captchaResponseParameterName: string;
+	instructions: TranslatableText;
+	button: ButtonItemContentElement;
+}
+
 export function isHeadingContentElement(contentElement: ContentElement): contentElement is { heading: HeadingContentElement } {
 	return 'heading' in contentElement;
 }
@@ -77,6 +85,10 @@ export function isAccordionContentElement(contentElement: ContentElement): conte
 	return 'accordion' in contentElement;
 }
 
+export function isCaptchaContentElement(contentElement: ContentElement): contentElement is { captcha: CaptchaContentElement } {
+	return 'captcha' in contentElement;
+}
+
 export function isContentElement(layoutElement: any): layoutElement is ContentElement {
 	return (
 		isHeadingContentElement(layoutElement) ||
@@ -85,6 +97,7 @@ export function isContentElement(layoutElement: any): layoutElement is ContentEl
 		isContainerContentElement(layoutElement) ||
 		isButtonGridContentElement(layoutElement) ||
 		isButtonContentElement(layoutElement) ||
-		isAccordionContentElement(layoutElement)
+		isAccordionContentElement(layoutElement) ||
+		isCaptchaContentElement(layoutElement)
 	);
 }

@@ -2,7 +2,7 @@
  * (c) Copyright 2025 Swiss Post Ltd.
  */
 import {Component, Input} from '@angular/core';
-import {NgClass, NgTemplateOutlet} from "@angular/common";
+import {NgClass} from "@angular/common";
 import {FooterElement} from "@vp/shared-util-types";
 import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
 
@@ -10,7 +10,6 @@ import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
 	selector: 'vp-shared-footer',
 	standalone: true,
 	imports: [
-		NgTemplateOutlet,
 		NgClass,
 		TranslateTextPipe
 	],
