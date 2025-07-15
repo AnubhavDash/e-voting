@@ -37,7 +37,8 @@ export class HeaderComponent {
 		const translate = this.translate;
 
 		this.currentLang$ = this.store.select(getCurrentLanguage).pipe(
-			map((currentLanguage) => currentLanguage || translate.defaultLang),
+			map((currentLanguage) => currentLanguage && currentLanguage.trim() !== "" ? currentLanguage : translate.defaultLang),
+			tap((lang) => translate.reloadLang(lang)),
 			tap((lang) => translate.use(lang)),
 			tap((lang) => (document.documentElement.lang = lang))
 		);
