@@ -229,15 +229,12 @@ public class ControlComponentsConfig {
 
 	@Bean
 	public FlywayMigrationStrategy flywayMigrationStrategy(final TenantService tenantService) {
-		return new FlywayMigrationStrategy() {
-			@Override
-			public void migrate(final Flyway flyway) {
-				for (final Tenant tenant : tenantService.getTenants()) {
-					Flyway.configure().configuration(flyway.getConfiguration())
-							.dataSource(tenant.dataSource())
-							.load()
-							.migrate();
-				}
+		return flyway -> {
+			for (final Tenant tenant : tenantService.getTenants()) {
+				Flyway.configure().configuration(flyway.getConfiguration())
+						.dataSource(tenant.dataSource())
+						.load()
+						.migrate();
 			}
 		};
 	}

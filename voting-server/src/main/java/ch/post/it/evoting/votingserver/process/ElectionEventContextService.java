@@ -81,11 +81,10 @@ public class ElectionEventContextService {
 		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
 
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
+		final String startTime = electionEventContext.startTime().format(PATTERN_FORMATTER_DATE_TIME);
+		final String finishTime = electionEventContext.finishTime().format(PATTERN_FORMATTER_DATE_TIME);
 		LOGGER.info("Election event context successfully saved. [electionEventId: {}, alias: {}, startTime: {}, finishTime: {}]",
-				electionEventId,
-				electionEventContext.electionEventAlias(),
-				electionEventContext.startTime().format(PATTERN_FORMATTER_DATE_TIME),
-				electionEventContext.finishTime().format(PATTERN_FORMATTER_DATE_TIME));
+				electionEventId, electionEventContext.electionEventAlias(), startTime, finishTime);
 
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);

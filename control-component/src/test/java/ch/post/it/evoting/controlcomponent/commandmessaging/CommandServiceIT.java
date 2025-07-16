@@ -37,7 +37,7 @@ class CommandServiceIT {
 	private CommandService commandService;
 
 	@BeforeAll
-	public static void bootstrap(
+	static void bootstrap(
 			@Autowired
 			final CommandService commandService) {
 

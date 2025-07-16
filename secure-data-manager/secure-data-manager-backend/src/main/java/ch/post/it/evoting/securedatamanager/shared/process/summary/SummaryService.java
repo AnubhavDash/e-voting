@@ -31,7 +31,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Authorization
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestDescriptionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
@@ -236,13 +235,10 @@ public class SummaryService {
 				.collect(toImmutableList());
 		final ImmutableList<ListSummary> lists = electionInformationType.getList().stream()
 				.map(listInformationType -> {
-					final ImmutableList<DescriptionSummary> descriptionList = listInformationType.getListDescription().getListDescriptionInfo()
-							.stream()
-							.map(listDescriptionInfo -> new DescriptionSummary(listDescriptionInfo.getLanguage().value(),
+							final ImmutableList<DescriptionSummary> descriptionList = listInformationType.getListDescription().getListDescriptionInfo()
+									.stream()
+									.map(listDescriptionInfo -> new DescriptionSummary(listDescriptionInfo.getLanguage().value(),
 											listDescriptionInfo.getListDescriptionShort(), listDescriptionInfo.getListDescription()))
-									.collect(toImmutableList());
-							final ImmutableList<String> candidateIdentifications = listInformationType.getCandidatePosition().stream()
-									.map(CandidatePositionType::getCandidateIdentification)
 									.collect(toImmutableList());
 
 							final ImmutableList<CandidatePositionSummary> candidatePositions = candidateList.stream()
@@ -259,7 +255,8 @@ public class SummaryService {
 		final ImmutableList<ListUnionSummary> listUnions = electionInformationType.getListUnion().stream()
 				.map(listUnion -> {
 					final String listUnionIdentification = listUnion.getListUnionIdentification();
-					final ImmutableList<ListUnionDescriptionInfo> listUnionDescriptions = listUnion.getListUnionDescription().getListUnionDescriptionInfo().stream()
+					final ImmutableList<ListUnionDescriptionInfo> listUnionDescriptions = listUnion.getListUnionDescription()
+							.getListUnionDescriptionInfo().stream()
 							.map(descriptionInfo -> new ListUnionDescriptionInfo(
 									descriptionInfo.getLanguage().value(),
 									descriptionInfo.getListUnionDescription()))

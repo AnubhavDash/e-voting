@@ -110,7 +110,7 @@ class MixDecryptControllerIT extends ArtemisSupport {
 	private ElectionEventService electionEventService;
 
 	@BeforeAll
-	public static void setup(
+	static void setup(
 			@Autowired
 			final ElectionEventService electionEventService) {
 

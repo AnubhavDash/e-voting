@@ -21,17 +21,6 @@
 		</ng-template>
 	</div>
 	<div class="col-3">
-		<ng-template #memberName let-indicator="indicator" let-member="member">
-			<li
-					*ngIf="member !== activeMember"
-					class="rounded-0 border-0 px-4 py-2 mb-2"
-					data-test="member"
-			>
-				<i [ngClass]="indicator" class="bi me-2"></i>
-				<span>{{ member.name }}</span>
-			</li>
-		</ng-template>
-
 		<ul [attr.aria-label]="'passwords.boardMembers' | translate"
 			class="list-group gap-1"
 			data-test="boardMembers"

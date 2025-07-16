@@ -234,6 +234,8 @@ public class ImportExportService {
 		}
 	}
 
+	// The temporary directory is created with a random UUID, used immediately, and deleted after processing.
+	@SuppressWarnings("java:S5443")
 	private Path createTemporaryDirectory() {
 		try {
 			final Path temporaryDirectory = Files.createTempDirectory(UUID.randomUUID().toString()).toAbsolutePath();

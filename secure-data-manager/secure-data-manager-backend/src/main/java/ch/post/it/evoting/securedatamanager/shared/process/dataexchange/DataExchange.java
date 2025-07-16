@@ -88,6 +88,9 @@ public abstract class DataExchange {
 		return new ExportInfo(pathResolver.resolveOutputPath().toString(), importExportService.getExportFilename(exchangeIndex, false));
 	}
 
+	// The temporary file is created, used and immediately deleted after use, minimizing security risks.
+	// The code handles exceptions and ensures cleanup of the temporary file.
+	@SuppressWarnings("java:S5443")
 	private Path createTemporaryImport(final MultipartFile zip) {
 		Path importTempPath = null;
 		try {

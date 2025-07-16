@@ -34,6 +34,7 @@ class MixDecOfflineOutputTest {
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private GqGroup gqGroup;
+	@SuppressWarnings("java:S116") // Aligns with our algorithms coding conventions.
 	private int N;
 	private int l;
 	private VerifiableShuffle verifiableShuffle;
