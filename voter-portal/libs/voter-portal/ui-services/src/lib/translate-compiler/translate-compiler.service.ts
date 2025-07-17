@@ -35,7 +35,7 @@ export class SwpTranslateCompiler implements TranslateCompiler {
 			if (typeof translation === 'string') {
 				parsedTranslations[key] = translation.replace(
 					placeholderRegex,
-					this.replacePlaceholder(lang.toUpperCase()),
+					this.replacePlaceholder(lang.toUpperCase())
 				);
 			} else {
 				parsedTranslations[key] = this.compileTranslations(translation, lang);
@@ -54,9 +54,9 @@ export class SwpTranslateCompiler implements TranslateCompiler {
 				placeholderKey in placeholders &&
 				lang in placeholders[placeholderKey]
 			) {
-				return placeholders[placeholderKey][lang as keyof TranslatableText];
+				return placeholders[placeholderKey][lang as keyof TranslatableText] ?? "";
 			}
 
-			return match;
+			return match ?? "";
 		};
 }

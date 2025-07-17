@@ -5,7 +5,8 @@
 				"DE": "Die Post",
 				"FR": "La Poste",
 				"IT": "La Posta",
-				"RM": "La Posta"
+				"RM": "La Posta",
+				"EN": "Swiss Post"
 			},
 			"height": {
 				"desktop": 86,
@@ -21,7 +22,8 @@
 					"DE": "Öffentliche Intrusionstest 2025",
 					"FR": "Test d’intrusion public 2025",
 					"IT": "Test di intrusione pubblico 2025",
-					"RM": "Test d'intrusiun publica 2025"
+					"RM": "Test d'intrusiun publica 2025",
+					"EN": "Public intrusion test 2025"
 				}
 			}
 		},
@@ -32,7 +34,8 @@
 					"DE": "Der öffentlicher Intrusionstest 2025 findet vom 28. Juli bis zum 24. August statt.",
 					"FR": "Le test d’intrusion public 2025 aura lieu du 28 juillet au 24 août.",
 					"IT": "Il test di intrusione pubblico 2025 si svolgerà dal 28 luglio al 24 agosto.",
-					"RM": "Il test d'intrusiun publica 2025 ha lieu dal 28 da fanadur fin a la fin da fanadur."
+					"RM": "Il test d'intrusiun publica 2025 ha lieu dal 28 da fanadur fin a la fin da fanadur.",
+					"EN": "The 2025 public intrusion test will take place from 28 July to 24 August."
 				}
 			}
 		},
@@ -42,7 +45,8 @@
 					"DE": "Ethische Hackerinnen und Hacker aus der ganzen Welt können im Rahmen des öffentlichen Intrusionstests versuchen, in die E-Voting-Infrastruktur der Post einzudringen. Der Test dient dazu, Schwachstellen zu finden und die Sicherheit des Systems kontinuierlich zu verbessern.",
 					"FR": "Dans le cadre du test d’intrusion public, des hackeuses et des hackers éthiques du monde entier peuvent tenter de pénétrer dans l’infrastructure de vote électronique de la Poste. Ce test sert à déceler des failles et poursuivre l’amélioration de la sécurité du système.",
 					"IT": "Nel contesto del test di intrusione pubblico, hacker etici di tutto il mondo possono tentare di accedere all'infrastruttura di voto elettronico della Posta. Il test serve a individuare le vulnerabilità e a migliorare continuamente la sicurezza del sistema.",
-					"RM": "En il context dal test d'intrusiun publica, hackeras e hackers etics da tut il mund pon empruvar d'infiltrar l'infrastructura da votaziun electronic da la Posta. Il test serva per chattar las vulnerabilitads e per meglierar cuntinuadamain la segirezza dal sistem."
+					"RM": "En il context dal test d'intrusiun publica, hackeras e hackers etics da tut il mund pon empruvar d'infiltrar l'infrastructura da votaziun electronic da la Posta. Il test serva per chattar las vulnerabilitads e per meglierar cuntinuadamain la segirezza dal sistem.",
+					"EN": "Ethical hackers from around the world can try to access Swiss Post’s e-voting infrastructure as part of the public intrusion test. The purpose of the test is to find vulnerabilities and continually improve the system’s security."
 				}
 			}
 		},
@@ -52,7 +56,8 @@
 					"DE": "Die Post stellt vereinfachte Musterstimmrechtsausweise zur Verfügung, die Interessierte nutzen können, um den Prozess der Stimmabgabe durchzuspielen.",
 					"FR": "La Poste met à disposition des modèles de carte de vote simplifiés que les personnes intéressées peuvent utiliser pour simuler le processus de vote.",
 					"IT": "La Posta mette a disposizione dei modelli semplificati di documento d'identità elettorale che gli interessati possono utilizzare per simulare il processo di voto.",
-					"RM": "La Posta metta a disposiziun models simplificads da legitimaziun da dretg da votar che las persunas interessadas pon duvrar per tesitar il process da votaziun."
+					"RM": "La Posta metta a disposiziun models simplificads da legitimaziun da dretg da votar che las persunas interessadas pon duvrar per tesitar il process da votaziun.",
+					"EN": "Swiss Post provides simplified sample voting cards that interested parties can use to simulate the vote casting process."
 				}
 			}
 		},
@@ -62,7 +67,8 @@
 					"DE": "Das Portal, das die Stimmberechtigten zur Stimmabgabe nutzen (VoterPortal), ist in den Schweizer Landessprachen deutsch, französisch, italienisch und rätoromanisch verfügbar.",
 					"FR": "Le portail que les électeurs utilisent pour voter (VoterPortal) est disponible dans les langues nationales suisses, à savoir l’allemand, le français, l’italien et le romanche.",
 					"IT": "Il portale che gli elettori utilizzano per votare (VoterPortal) è disponibile nelle lingue nazionali svizzere, vale a dire tedesco, francese, italiano e romancio.",
-					"RM": "Il portal che las votantas e votants dovran per votar (VoterPortal) è disponibel en las linguas naziunals svizras, valeu a dir tudestg, franzos, talian e rumantsch."
+					"RM": "Il portal che las votantas e votants dovran per votar (VoterPortal) è disponibel en las linguas naziunals svizras, valeu a dir tudestg, franzos, talian e rumantsch.",
+					"EN": "The portal voters use to cast their votes (VoterPortal) is available in the Swiss national languages, namely German, French, Italian and Romansh."
 				}
 			}
 		},
@@ -72,7 +78,8 @@
 					"DE": "Bitte folgen Sie den unten aufgelisteten Schritten, um testweise die Stimme elektronisch abzugeben.",
 					"FR": "Veuillez suivre les étapes énumérées ci-dessous pour voter électroniquement à titre d'essai.",
 					"IT": "Si prega di seguire i passaggi elencati di seguito per votare elettronicamente a titolo di prova.",
-					"RM": "Per plaschair suandai ils pass che vegnan elencads sut per votar electronicamain a moda da prova."
+					"RM": "Per plaschair suandai ils pass che vegnan elencads sut per votar electronicamain a moda da prova.",
+					"EN": "Please follow the steps listed below to cast your vote electronically for the test."
 				}
 			}
 		},
@@ -84,7 +91,8 @@
 							"DE": "Stimmrechtsausweis (Muster) herunterladen",
 							"FR": "Télécharger la carte de vote (modèle)",
 							"IT": "Scaricare il documento d'identità elettorale (modello)",
-							"RM": "Scaricar la legitimaziun da dretg da votar (model)"
+							"RM": "Scaricar la legitimaziun da dretg da votar (model)",
+							"EN": "Download the voting card (sample)"
 						},
 						"contentElements": [
 							{
@@ -93,7 +101,8 @@
 										"DE": "Um E-Voting durchzuspielen, brauchen Sie einen Stimmrechtsausweis (Muster). Dieser enthählt Codes, die Sie für die elektronische Stimmabgabe benötigen.",
 										"FR": "Pour tester le vote électronique, vous avez besoin d’une carte de légitimation (modèle). Celui-ci contient les codes dont vous avez besoin pour le vote électronique.",
 										"IT": "Per provare il voto elettronico, è necessario un documento d'identità elettorale (modello). Questo contiene i codici necessari per la votazione elettronica.",
-										"RM": "Per tesitar il vot electronic, avete basegn d'ina legitimaziun da dretg da votar (model). Questa cuntegn ils codes che vos basegnan per la votaziun electronica."
+										"RM": "Per tesitar il vot electronic, avete basegn d'ina legitimaziun da dretg da votar (model). Questa cuntegn ils codes che vos basegnan per la votaziun electronica.",
+										"EN": "To run through e-voting, you need a voting card (sample). This contains codes that you need for electronic voting."
 									}
 								}
 							},
@@ -105,14 +114,16 @@
 										"DE": "Captcha lösen, um die Stimmrechtsausweis (Muster) herunterzuladen",
 										"FR": "Valider le captcha pour télécharger la carte de vote (modèle)",
 										"IT": "Risolvi il captcha per scaricare il documento d'identità elettorale (modello)",
-										"RM": "Valida il captcha per scaricar la legitimaziun da dretg da votar (model)"
+										"RM": "Valida il captcha per scaricar la legitimaziun da dretg da votar (model)",
+										"EN": "Solve the captcha to download the voting card (sample)"
 									},
 									"button": {
 										"text": {
 											"DE": "Stimmrechtsausweis (Muster)",
 											"FR": "Carte de vote (modèle)",
 											"IT": "Documento d'identità elettorale (modello)",
-											"RM": "Legitimaziun da dretg da votar (model)"
+											"RM": "Legitimaziun da dretg da votar (model)",
+											"EN": "Voting card (sample)"
 										},
 										"link": "",
 										"icon": "box-arrow-up-right"
@@ -126,7 +137,8 @@
 							"DE": "Ihre Stimme abgeben",
 							"FR": "Soumettre son vote",
 							"IT": "Inviare il proprio voto",
-							"RM": "Invitar il vot"
+							"RM": "Invitar il vot",
+							"EN": "Cast your vote"
 						},
 						"phaseId": "PIT-1"
 					}
@@ -140,7 +152,8 @@
 					"DE": "Sicherheitshinweise",
 					"FR": "Conseils de sécurité",
 					"IT": "Avvertenze di sicurezza",
-					"RM": "Cunsegls da segirezza"
+					"RM": "Cunsegls da segirezza",
+					"EN": "Security advices"
 				}
 			}
 		},
@@ -151,7 +164,8 @@
 					"DE": "Unterstütze Browser",
 					"FR": "Navigateurs supportés",
 					"IT": "Browser supportati",
-					"RM": "Browsers sustegnids"
+					"RM": "Browsers sustegnids",
+					"EN": "Supported browsers"
 				},
 				"icon": "globe2",
 				"contentElements": [
@@ -161,7 +175,8 @@
 								"DE": "Folgende Browser werden unterstützt (andere Versionen funktionieren möglicherweise auch, jedoch gibt es für diese keinen garantierten Support).",
 								"FR": "Les navigateurs suivants sont supportés (d’autres versions peuvent fonctionner correctement, mais le support n’est pas garanti).",
 								"IT": "I browser seguenti sono supportati (è possibile che funzionino anche altre versioni, ma il supporto non è garantito).",
-								"RM": "Ils suandants browsers vegnan sustegnids (autras versiuns funcziunan eventualmain er, ma per quellas na datti nagin support garantì)."
+								"RM": "Ils suandants browsers vegnan sustegnids (autras versiuns funcziunan eventualmain er, ma per quellas na datti nagin support garantì).",
+								"EN": "The following browsers are supported (other versions may also work, but there is no guaranteed support for them)."
 							}
 						}
 					},
@@ -172,7 +187,8 @@
 								"DE": "PC / Mac",
 								"FR": "PC / Mac",
 								"IT": "PC / Mac",
-								"RM": "PC / Mac"
+								"RM": "PC / Mac",
+								"EN": "PC / Mac"
 							}
 						}
 					},
@@ -182,7 +198,8 @@
 								"DE": "- Chrome (Aktuelle Version) / Windows 10, Windows 11 \n- Firefox (Aktuelle Version) / Windows 10, Windows 11 \n- Microsoft Edge (Aktuelle Version) / Windows 10, Windows 11 \n- Chrome (Aktuelle Version) / Mac OS \n- Firefox (Aktuelle Version) / Mac OS",
 								"FR": "- Chrome (Version actuelle) / Windows 10, Windows 11 \n- Firefox (Version actuelle) / Windows 10, Windows 11 \n- Microsoft Edge (Version actuelle) / Windows 10, Windows 11 \n- Chrome (Version actuelle) / Mac OS \n- Firefox (Version actuelle) / Mac OS",
 								"IT": "- Chrome (Versione attuale) / Windows 10, Windows 11 \n- Firefox (Versione attuale) / Windows 10, Windows 11 \n- Microsoft Edge (Versione attuale) / Windows 10, Windows 11 \n- Chrome (Versione attuale) / Mac OS \n- Firefox (Versione attuale) / Mac OS",
-								"RM": "- Chrome (versiun actuala) / Windows 10, Windows 11 \n- Firefox (versiun actuala) / Windows 10, Windows 11 \n- Microsoft Edge (versiun actuala) / Windows 10, Windows 11 \n- Chrome (versiun actuala) / Mac OS \n- Firefox (versiun actuala) / Mac OS"
+								"RM": "- Chrome (versiun actuala) / Windows 10, Windows 11 \n- Firefox (versiun actuala) / Windows 10, Windows 11 \n- Microsoft Edge (versiun actuala) / Windows 10, Windows 11 \n- Chrome (versiun actuala) / Mac OS \n- Firefox (versiun actuala) / Mac OS",
+								"EN": "- Chrome (Current version) / Windows 10, Windows 11 \n- Firefox (Current version) / Windows 10, Windows 11 \n- Microsoft Edge (Current version) / Windows 10, Windows 11 \n- Chrome (Current version) / Mac OS \n- Firefox (Current version) / Mac OS"
 							}
 						}
 					},
@@ -193,7 +210,8 @@
 								"DE": "Mobile / Tablets",
 								"FR": "Mobiles / Tablettes",
 								"IT": "Smartphone / Tablet",
-								"RM": "Telefonins / Tablets"
+								"RM": "Telefonins / Tablets",
+								"EN": "Mobile / Tablets"
 							}
 						}
 					},
@@ -203,7 +221,8 @@
 								"DE": "- Safari (Aktuelle Version) / iOS \n- Chrome (Aktuelle Version) / Android",
 								"FR": "- Safari (Version actuelle) / iOS \n- Chrome (Version actuelle) / Android",
 								"IT": "- Safari (Versione attuale) / iOS \n- Chrome (Versione attuale) / Android",
-								"RM": "- Safari (versiun actuala) / iOS \n- Chrome (versiun actuala) / Android"
+								"RM": "- Safari (versiun actuala) / iOS \n- Chrome (versiun actuala) / Android",
+								"EN": "- Safari (Current version) / iOS \n- Chrome (Current version) / Android"
 							}
 						}
 					}
@@ -217,17 +236,30 @@
 					"DE": "Überprüfung des Fingerabdrucks des Zertifikats",
 					"FR": "Vérification de l´empreinte numérique du certificat",
 					"IT": "Verificare il fingerprint del certificato",
-					"RM": "Examinar l’impronta dal certificat"
+					"RM": "Examinar l’impronta dal certificat",
+					"EN": "Verification of the fingerprint of the certificate"
 				},
 				"icon": "fingerprint",
 				"contentElements": [
 					{
 						"paragraph": {
 							"text": {
-								"DE": "Wenn Sie überprüfen möchten, ob Sie auf dem korrekten, offiziellen E-Voting-Portal sind, können Sie den Fingerabdruck des Zertifikats überprüfen. Auf diese Weise können Sie ausschliessen, dass Sie sich auf einer manipulierten oder gefälschten Seite befinden. Gleichen Sie dazu den Fingerabdruck (SHA-256) auf Ihrem Stimmrechtsausweis mit dem im Browser angezeigten Fingerabdruck ab. Eine Anleitung dafür finden Sie [hier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#%C3%BCberpr%C3%BCfung-des-fingerabdruck-des-zertifikats).",
-								"FR": "Si vous souhaitez vous assurer que vous vous trouvez sur le portail de vote électronique correct et officiel, vous pouvez vérifier l´empreinte numérique du certificat. De cette manière, vous pouvez exclure que vous vous trouvez sur un site manipulé ou falsifié. Il vous suffit de comparer l’empreinte numérique (SHA-256) figurant sur votre carte de légitimation avec celle qui s’affiche dans le navigateur. Vous trouverez des instructions détaillées [ici](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/fr#v%C3%A9rification-de-lempreinte-num%C3%A9rique-du-certificat).",
-								"IT": "Per assicurarvi che il portale su cui vi trovate sia quello corretto e ufficiale per il voto elettronico, potete verificare il fingerprint del certificato. In tal modo potrete escludere di trovarvi su un sito manipolato o contraffatto. Confrontate a tale scopo il fingerprint (SHA-256) sul vostro certificato elettorale con il fingerprint visualizzato nel browser. Le istruzioni sono disponibili [qui](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/it#verificare-il-fingerprint-del-certificato).",
-								"RM": "Sche Vus vulais controllar che Vus sajas sin il portal dad e-voting correct ed uffizial, pudais Vus examinar l’impronta dal certificat. Uschia pudais Vus excluder dad esser sin ina pagina manipulada u falsifitgada. Cumparegliai l’impronta (SHA-256) sin Voss attest da votar cun l’impronta visualisada en il navigatur. In’instrucziun chattais Vus [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/rm#examinar-limpronta-dal-certificat)."
+								"DE": "Wenn Sie überprüfen möchten, ob Sie auf dem korrekten, offiziellen E-Voting-Portal sind, können Sie den Fingerabdruck des Zertifikats überprüfen. Auf diese Weise können Sie ausschliessen, dass Sie sich auf einer manipulierten oder gefälschten Seite befinden.",
+								"FR": "Si vous souhaitez vous assurer que vous vous trouvez sur le portail de vote électronique correct et officiel, vous pouvez vérifier l´empreinte numérique du certificat. De cette manière, vous pouvez exclure que vous vous trouvez sur un site manipulé ou falsifié.",
+								"IT": "Per assicurarvi che il portale su cui vi trovate sia quello corretto e ufficiale per il voto elettronico, potete verificare il fingerprint del certificato. In tal modo potrete escludere di trovarvi su un sito manipolato o contraffatto.",
+								"RM": "Sche Vus vulais controllar che Vus sajas sin il portal dad e-voting correct ed uffizial, pudais Vus examinar l’impronta dal certificat. Uschia pudais Vus excluder dad esser sin ina pagina manipulada u falsifitgada.",
+								"EN": "If you want to check that you are on the correct, official e-voting portal, you can verify the fingerprint of the certificate. This way you can rule out that you are on a manipulated or counterfeit page."
+							}
+						}
+					},
+					{
+						"paragraph": {
+							"text": {
+								"DE": "Gleichen Sie dazu den Fingerabdruck (SHA-256) auf Ihrem Stimmrechtsausweis mit dem im Browser angezeigten Fingerabdruck ab. Eine Anleitung dafür finden Sie [hier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#%C3%BCberpr%C3%BCfung-des-fingerabdruck-des-zertifikats).",
+								"FR": "Il vous suffit de comparer l’empreinte numérique (SHA-256) figurant sur votre carte de légitimation avec celle qui s’affiche dans le navigateur. Vous trouverez des instructions détaillées [ici](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/fr#v%C3%A9rification-de-lempreinte-num%C3%A9rique-du-certificat).",
+								"IT": "Confrontate a tale scopo il fingerprint (SHA-256) sul vostro certificato elettorale con il fingerprint visualizzato nel browser. Le istruzioni sono disponibili [qui](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/it#verificare-il-fingerprint-del-certificato).",
+								"RM": "Cumparegliai l’impronta (SHA-256) sin Voss attest da votar cun l’impronta visualisada en il navigatur. In’instrucziun chattais Vus [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/rm#examinar-limpronta-dal-certificat).",
+								"EN": "To do this, compare the fingerprint (SHA-256) on your voting card with the fingerprint displayed in your browser. Instructions can be found [here](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md#checking-the-certificates-fingerprint)."
 							}
 						}
 					}
@@ -241,7 +273,8 @@
 					"DE": "Browserverlauf löschen",
 					"FR": "Effacer l’historique du navigateur",
 					"IT": "Cancellare la cronologia delle esplorazioni",
-					"RM": "Stizzar la cronologia dal navigatur"
+					"RM": "Stizzar la cronologia dal navigatur",
+					"EN": "Clear browser history"
 				},
 				"icon": "incognito",
 				"contentElements": [
@@ -251,7 +284,8 @@
 								"DE": "Wenn Sie sicher sein wollen, dass auf Ihrem Gerät (Computer, Tablet, Smartphone) keine Rückschlüsse auf Ihre Stimmabgabe getätigt werden können, empfehlen wir Ihnen, nach jeder Stimmabgabe den Browsercache zu leeren. Eine Anleitung dafür finden Sie [hier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#browserverlauf-l%C3%B6schen).",
 								"FR": "Si vous souhaitez vous assurer qu’aucune reconstitution de votre bulletin de vote et de son contenu ne puisse être faite sur votre appareil (ordinateur, tablette, smartphone), nous vous recommandons de vider le cache du navigateur après chaque vote. Vous trouverez des instructions détaillées [ici](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/fr#effacer-lhistorique-de-votre-navigateur).",
 								"IT": "Per essere sicuri che dal vostro dispositivo (computer, tablet, smartphone) non sia possibile risalire al voto da voi espresso, vi consigliamo di vuotare la cache del browser dopo ogni procedura di voto. Le istruzioni sono disponibili [qui](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/it#cancellare-la-cronologia-delle-esplorazioni).",
-								"RM": "Sche Vus vulais far la segira ch’i n’è betg pussaivel da trair eventualas conclusiuns davart Vossas votaziuns ed elecziuns sin l’apparat che Vus avais utilisà (computer, tablet, smartphone), cussegliain nus a Vus da svidar il cache dal navigatur suenter mintga votaziun/elecziun. In’instrucziun chattais Vus [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/rm#stizzar-la-cronologia-dal-navigatur)."
+								"RM": "Sche Vus vulais far la segira ch’i n’è betg pussaivel da trair eventualas conclusiuns davart Vossas votaziuns ed elecziuns sin l’apparat che Vus avais utilisà (computer, tablet, smartphone), cussegliain nus a Vus da svidar il cache dal navigatur suenter mintga votaziun/elecziun. In’instrucziun chattais Vus [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/rm#stizzar-la-cronologia-dal-navigatur).",
+								"EN": "If you want to ensure that no conclusions can be drawn about your vote on your device (computer, tablet, smartphone), we recommend clearing the browser cache after each vote. Instructions can be found [here](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Security-advices/en#deleting-browsing-history)."
 							}
 						}
 					}
@@ -265,7 +299,8 @@
 					"DE": "Trusted Build",
 					"FR": "Trusted Build",
 					"IT": "Trusted Build",
-					"RM": "Trusted Build"
+					"RM": "Trusted Build",
+					"EN": "Trusted Build"
 				},
 				"icon": "shield-check",
 				"contentElements": [
@@ -275,7 +310,8 @@
 								"DE": "Die Kantone und externe Expertinnen und Experten prüfen, ob die eingesetzte Software dem publizierten Quellcode entspricht. Die Protokolle sind [hier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.4.4.4/Protocols) nachzulesen.",
 								"FR": "Les cantons ainsi que des expertes et experts externes vérifient si le logiciel utilisé correspond au code source publié. Les protocoles peuvent être consultés [ici](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.4.4.4/Protocols).",
 								"IT": "I Cantoni, le esperte e gli esperti esterni verificano che il software impiegato corrisponda al codice sorgente pubblicato. I protocolli sono consultabili [qui](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.4.4.4/Protocols).",
-								"RM": "Ils chantuns ed expertas ed experts externs examineschan, sche la software utilisada correspunda al code da funtauna publitgà. Ils protocols pon ins leger [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.4.4.4/Protocols)."
+								"RM": "Ils chantuns ed expertas ed experts externs examineschan, sche la software utilisada correspunda al code da funtauna publitgà. Ils protocols pon ins leger [qua](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.4.4.4/Protocols).",
+								"EN": "The cantons and external experts check whether the software used corresponds to the published source code. The protocols can be read [here](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/tree/master/Trusted-Build/E-Voting/Release-1.4.4.4/Protocols)."
 							}
 						}
 					},
@@ -285,7 +321,8 @@
 								"DE": "Sie können die Hashwerte ebenfalls [überprüfen](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md#hashwerte-%C3%BCberpr%C3%BCfen-erweiterte-pr%C3%BCfung). Vergleichen Sie dazu die Hashwerte der Javascript und HTML Dateien im Wahl- und Abstimmungsportal mit den Werten aus den Protokollen. Zur besseren Übersicht finden Sie untenstehend zusätzlich die Hashwerte der Javascript und HTML Dateien.",
 								"FR": "Vous pouvez également [vérifier](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/fr/readme.md#contr%C3%B4le-des-valeurs-hash-contr%C3%B4le-%C3%A9largi) les valeurs hash. Pour cela, comparez les valeurs hash des fichiers Javascript et HTML dans le portail de vote avec celles des protocoles. Pour une meilleure vue d’ensemble, vous trouverez également ci-dessous les valeurs hash des fichiers Javascript et HTML.",
 								"IT": "Possono essere [verificati](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/it/readme.md#verificare-i-valori-hash-verifica-avanzata) anche i valori hash. Confrontate a tale scopo i valori hash dei file JavaScript e HTML nel portale di voto con i valori indicati nei protocolli. Di seguito troverete anche i valori hash dei file JavaScript e HTML per ottenere una panoramica migliore.",
-								"RM": "Vus pudais medemamain [examinar](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/rm/readme.md#controllar-las-valurs-hash-verificaziun-extendida) las valurs hash. Cumparegliai las valurs hash da las datotecas da Javascript e HTML en il portal d’elecziun e da votaziun cun las valurs dals protocols. Per Vossa survista chattais Vus sutvart las valurs hash da las datotecas da Javascript e HTML."
+								"RM": "Vus pudais medemamain [examinar](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/rm/readme.md#controllar-las-valurs-hash-verificaziun-extendida) las valurs hash. Cumparegliai las valurs hash da las datotecas da Javascript e HTML en il portal d’elecziun e da votaziun cun las valurs dals protocols. Per Vossa survista chattais Vus sutvart las valurs hash da las datotecas da Javascript e HTML.",
+								"EN": "You can also [check](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/en/readme.md#verify-hash-values-extended-check) the hash values. To do this, compare the hash values of the JavaScript and HTML files in the voting portal with the values from the protocols. For better clarity, you will also find the hash values of the JavaScript and HTML files below."
 							}
 						}
 					},
@@ -296,17 +333,19 @@
 								"DE": "SHA-384 Base64 (kann mit sha384- beginnen)",
 								"FR": "SHA-384 Base64 (peut commencer par sha384-)",
 								"IT": "SHA-384 Base64 (può iniziare con sha384-)",
-								"RM": "SHA-384 Base64 (po cumenzar cun sha384-)"
+								"RM": "SHA-384 Base64 (po cumenzar cun sha384-)",
+								"EN": "SHA-384 Base64 (can start with sha384-)"
 							}
 						}
 					},
 					{
 						"paragraph": {
 							"text": {
-								"DE": "- **crypto.ov-api.js** - 9alQr57CZH3awteoDnjYkHFhdgE7OQlCh+RWiTSx39sM989KfgIvmYiaB/QEmQ8J\n- **crypto.ov-worker.js** - AqfFbQGoWuNqQKdN5/yWUiSeBTcgTRKoFZjvGv6y54l2pb+goOGxKnqVrIIsCH11\n - **main.js** - XytkG89QKqR/DN9HyXd0w0GX5JT+hMvuxQoqZIi4EjRyMg/eaXG8E4+z1QK6hHUY\n - **polyfills.js** - ZIVSoFeZ4Rl8BJTsjulnwRKxIPbb9acPMCKPB1hC9gPCGaFd7jusR1B90wXapEKz\n - **runtime.js** - YwZU+M0RWirxGUXpR82bV38PfKIXCa1y7oI8xk3Xo3I+rHG5znVHx9+02CX0YUS6",
-								"FR": "- **crypto.ov-api.js** - 9alQr57CZH3awteoDnjYkHFhdgE7OQlCh+RWiTSx39sM989KfgIvmYiaB/QEmQ8J\n- **crypto.ov-worker.js** - AqfFbQGoWuNqQKdN5/yWUiSeBTcgTRKoFZjvGv6y54l2pb+goOGxKnqVrIIsCH11\n - **main.js** - XytkG89QKqR/DN9HyXd0w0GX5JT+hMvuxQoqZIi4EjRyMg/eaXG8E4+z1QK6hHUY\n - **polyfills.js** - ZIVSoFeZ4Rl8BJTsjulnwRKxIPbb9acPMCKPB1hC9gPCGaFd7jusR1B90wXapEKz\n - **runtime.js** - YwZU+M0RWirxGUXpR82bV38PfKIXCa1y7oI8xk3Xo3I+rHG5znVHx9+02CX0YUS6",
-								"IT": "- **crypto.ov-api.js** - 9alQr57CZH3awteoDnjYkHFhdgE7OQlCh+RWiTSx39sM989KfgIvmYiaB/QEmQ8J\n- **crypto.ov-worker.js** - AqfFbQGoWuNqQKdN5/yWUiSeBTcgTRKoFZjvGv6y54l2pb+goOGxKnqVrIIsCH11\n - **main.js** - XytkG89QKqR/DN9HyXd0w0GX5JT+hMvuxQoqZIi4EjRyMg/eaXG8E4+z1QK6hHUY\n - **polyfills.js** - ZIVSoFeZ4Rl8BJTsjulnwRKxIPbb9acPMCKPB1hC9gPCGaFd7jusR1B90wXapEKz\n - **runtime.js** - YwZU+M0RWirxGUXpR82bV38PfKIXCa1y7oI8xk3Xo3I+rHG5znVHx9+02CX0YUS6",
-								"RM": "- **crypto.ov-api.js** - 9alQr57CZH3awteoDnjYkHFhdgE7OQlCh+RWiTSx39sM989KfgIvmYiaB/QEmQ8J\n- **crypto.ov-worker.js** - AqfFbQGoWuNqQKdN5/yWUiSeBTcgTRKoFZjvGv6y54l2pb+goOGxKnqVrIIsCH11\n - **main.js** - XytkG89QKqR/DN9HyXd0w0GX5JT+hMvuxQoqZIi4EjRyMg/eaXG8E4+z1QK6hHUY\n - **polyfills.js** - ZIVSoFeZ4Rl8BJTsjulnwRKxIPbb9acPMCKPB1hC9gPCGaFd7jusR1B90wXapEKz\n - **runtime.js** - YwZU+M0RWirxGUXpR82bV38PfKIXCa1y7oI8xk3Xo3I+rHG5znVHx9+02CX0YUS6"
+								"DE": "- **crypto.ov-api.js** - FvhTIWnTZQWm/8phT2cLty3GxSPLUdu63VHsJEu/v7Ku3AxdnUhjZktC0ktBhsAD\n- **crypto.ov-worker.js** - Nov1a6yuiFGn7VswwOMJwGZl2yUfq1dhrpHkRN2OKDMBByhbrQM9jkLlA6BQalWQ\n - **main.js** - HrLN2TLZApsuv93A1lw3gHSWqQz+OsUKagc4eeyCWxJPoWQ1OZLC3mv5zlyItxIL\n - **polyfills.js** - 5j+GkO4pb4/zs6WxU091fhfV2BiN1QeYuW6DCmI+wP32h7XE7oxuyzY+bqawcZ59\n - **runtime.js** - zQa/M/8EU8d/UeOi4mp6TflcbLZh/P32t7Bw3q1b0s7iOxfSO/xprJKZKevne/bY",
+								"FR": "- **crypto.ov-api.js** - FvhTIWnTZQWm/8phT2cLty3GxSPLUdu63VHsJEu/v7Ku3AxdnUhjZktC0ktBhsAD\n- **crypto.ov-worker.js** - Nov1a6yuiFGn7VswwOMJwGZl2yUfq1dhrpHkRN2OKDMBByhbrQM9jkLlA6BQalWQ\n - **main.js** - HrLN2TLZApsuv93A1lw3gHSWqQz+OsUKagc4eeyCWxJPoWQ1OZLC3mv5zlyItxIL\n - **polyfills.js** - 5j+GkO4pb4/zs6WxU091fhfV2BiN1QeYuW6DCmI+wP32h7XE7oxuyzY+bqawcZ59\n - **runtime.js** - zQa/M/8EU8d/UeOi4mp6TflcbLZh/P32t7Bw3q1b0s7iOxfSO/xprJKZKevne/bY",
+								"IT": "- **crypto.ov-api.js** - FvhTIWnTZQWm/8phT2cLty3GxSPLUdu63VHsJEu/v7Ku3AxdnUhjZktC0ktBhsAD\n- **crypto.ov-worker.js** - Nov1a6yuiFGn7VswwOMJwGZl2yUfq1dhrpHkRN2OKDMBByhbrQM9jkLlA6BQalWQ\n - **main.js** - HrLN2TLZApsuv93A1lw3gHSWqQz+OsUKagc4eeyCWxJPoWQ1OZLC3mv5zlyItxIL\n - **polyfills.js** - 5j+GkO4pb4/zs6WxU091fhfV2BiN1QeYuW6DCmI+wP32h7XE7oxuyzY+bqawcZ59\n - **runtime.js** - zQa/M/8EU8d/UeOi4mp6TflcbLZh/P32t7Bw3q1b0s7iOxfSO/xprJKZKevne/bY",
+								"RM": "- **crypto.ov-api.js** - FvhTIWnTZQWm/8phT2cLty3GxSPLUdu63VHsJEu/v7Ku3AxdnUhjZktC0ktBhsAD\n- **crypto.ov-worker.js** - Nov1a6yuiFGn7VswwOMJwGZl2yUfq1dhrpHkRN2OKDMBByhbrQM9jkLlA6BQalWQ\n - **main.js** - HrLN2TLZApsuv93A1lw3gHSWqQz+OsUKagc4eeyCWxJPoWQ1OZLC3mv5zlyItxIL\n - **polyfills.js** - 5j+GkO4pb4/zs6WxU091fhfV2BiN1QeYuW6DCmI+wP32h7XE7oxuyzY+bqawcZ59\n - **runtime.js** - zQa/M/8EU8d/UeOi4mp6TflcbLZh/P32t7Bw3q1b0s7iOxfSO/xprJKZKevne/bY",
+								"EN": "- **crypto.ov-api.js** - FvhTIWnTZQWm/8phT2cLty3GxSPLUdu63VHsJEu/v7Ku3AxdnUhjZktC0ktBhsAD\n- **crypto.ov-worker.js** - Nov1a6yuiFGn7VswwOMJwGZl2yUfq1dhrpHkRN2OKDMBByhbrQM9jkLlA6BQalWQ\n - **main.js** - HrLN2TLZApsuv93A1lw3gHSWqQz+OsUKagc4eeyCWxJPoWQ1OZLC3mv5zlyItxIL\n - **polyfills.js** - 5j+GkO4pb4/zs6WxU091fhfV2BiN1QeYuW6DCmI+wP32h7XE7oxuyzY+bqawcZ59\n - **runtime.js** - zQa/M/8EU8d/UeOi4mp6TflcbLZh/P32t7Bw3q1b0s7iOxfSO/xprJKZKevne/bY"
 							}
 						}
 					},
@@ -317,17 +356,19 @@
 								"DE": "SHA-256",
 								"FR": "SHA-256",
 								"IT": "SHA-256",
-								"RM": "SHA-256"
+								"RM": "SHA-256",
+								"EN": "SHA-256"
 							}
 						}
 					},
 					{
 						"paragraph": {
 							"text": {
-								"DE": "- **index.html** - d96b7cdb46d3de04cca1257d151466df9d511cf78ad2abe250ff645acdc994cb\n- **crypto.ov-api.js** - bd32848a0e07e2dccef465d47d4e295ed079be1dbee43f652bec1294fadede48\n- **crypto.ov-worker.js** - 808104714101ddec957022f16c00f4aea7a5967f45da9d5512475db4c40fa5cc\n- **main.js** - 6f12c219ab543a03c73093a9b0c56ba14abe0cd83b7a5526b1b5c3e273f5c660\n- **polyfills.js** - 4c6def3377663b9a437cb43a981b4c36edf5cbb78b956fd7ebbe1754d362860f\n - **runtime.js** - ea965b429bb063139b86122fa981ec206efd2aa0834f13154580522967d0ecc5",
-								"FR": "- **index.html** - d96b7cdb46d3de04cca1257d151466df9d511cf78ad2abe250ff645acdc994cb\n- **crypto.ov-api.js** - bd32848a0e07e2dccef465d47d4e295ed079be1dbee43f652bec1294fadede48\n- **crypto.ov-worker.js** - 808104714101ddec957022f16c00f4aea7a5967f45da9d5512475db4c40fa5cc\n- **main.js** - 6f12c219ab543a03c73093a9b0c56ba14abe0cd83b7a5526b1b5c3e273f5c660\n- **polyfills.js** - 4c6def3377663b9a437cb43a981b4c36edf5cbb78b956fd7ebbe1754d362860f\n - **runtime.js** - ea965b429bb063139b86122fa981ec206efd2aa0834f13154580522967d0ecc5",
-								"IT": "- **index.html** - d96b7cdb46d3de04cca1257d151466df9d511cf78ad2abe250ff645acdc994cb\n- **crypto.ov-api.js** - bd32848a0e07e2dccef465d47d4e295ed079be1dbee43f652bec1294fadede48\n- **crypto.ov-worker.js** - 808104714101ddec957022f16c00f4aea7a5967f45da9d5512475db4c40fa5cc\n- **main.js** - 6f12c219ab543a03c73093a9b0c56ba14abe0cd83b7a5526b1b5c3e273f5c660\n- **polyfills.js** - 4c6def3377663b9a437cb43a981b4c36edf5cbb78b956fd7ebbe1754d362860f\n - **runtime.js** - ea965b429bb063139b86122fa981ec206efd2aa0834f13154580522967d0ecc5",
-								"RM": "- **index.html** - d96b7cdb46d3de04cca1257d151466df9d511cf78ad2abe250ff645acdc994cb\n- **crypto.ov-api.js** - bd32848a0e07e2dccef465d47d4e295ed079be1dbee43f652bec1294fadede48\n- **crypto.ov-worker.js** - 808104714101ddec957022f16c00f4aea7a5967f45da9d5512475db4c40fa5cc\n- **main.js** - 6f12c219ab543a03c73093a9b0c56ba14abe0cd83b7a5526b1b5c3e273f5c660\n- **polyfills.js** - 4c6def3377663b9a437cb43a981b4c36edf5cbb78b956fd7ebbe1754d362860f\n - **runtime.js** - ea965b429bb063139b86122fa981ec206efd2aa0834f13154580522967d0ecc5"
+								"DE": "- **index.html** - 6db0af0506bb643a8efad52a56401eda2c1d065b1a6334958d3387903b11c47e\n- **crypto.ov-api.js** - 015ddb626e13df63826bbe8fc19463795c02f490931a5ceb2e1d4bb43d3f9e7a\n- **crypto.ov-worker.js** - f20c86d12ff465e9b3e6e5b302905cf9c33d42619d41d8273a8d50e2650bc924\n- **main.js** - 796f3cbbaa87078925b2ae2e9d2a146d85b851c440b6083506204e7199af86c6\n- **polyfills.js** - f486323890233f1e2eb0b4dfe9ac06e458dda5b6e28e4c842993f553d37d514e\n - **runtime.js** - bef708accc43f74a960e5af60c942ccff2c554f51acfc4eb7b09eeb6390c8044",
+								"FR": "- **index.html** - 6db0af0506bb643a8efad52a56401eda2c1d065b1a6334958d3387903b11c47e\n- **crypto.ov-api.js** - 015ddb626e13df63826bbe8fc19463795c02f490931a5ceb2e1d4bb43d3f9e7a\n- **crypto.ov-worker.js** - f20c86d12ff465e9b3e6e5b302905cf9c33d42619d41d8273a8d50e2650bc924\n- **main.js** - 796f3cbbaa87078925b2ae2e9d2a146d85b851c440b6083506204e7199af86c6\n- **polyfills.js** - f486323890233f1e2eb0b4dfe9ac06e458dda5b6e28e4c842993f553d37d514e\n - **runtime.js** - bef708accc43f74a960e5af60c942ccff2c554f51acfc4eb7b09eeb6390c8044",
+								"IT": "- **index.html** - 6db0af0506bb643a8efad52a56401eda2c1d065b1a6334958d3387903b11c47e\n- **crypto.ov-api.js** - 015ddb626e13df63826bbe8fc19463795c02f490931a5ceb2e1d4bb43d3f9e7a\n- **crypto.ov-worker.js** - f20c86d12ff465e9b3e6e5b302905cf9c33d42619d41d8273a8d50e2650bc924\n- **main.js** - 796f3cbbaa87078925b2ae2e9d2a146d85b851c440b6083506204e7199af86c6\n- **polyfills.js** - f486323890233f1e2eb0b4dfe9ac06e458dda5b6e28e4c842993f553d37d514e\n - **runtime.js** - bef708accc43f74a960e5af60c942ccff2c554f51acfc4eb7b09eeb6390c8044",
+								"RM": "- **index.html** - 6db0af0506bb643a8efad52a56401eda2c1d065b1a6334958d3387903b11c47e\n- **crypto.ov-api.js** - 015ddb626e13df63826bbe8fc19463795c02f490931a5ceb2e1d4bb43d3f9e7a\n- **crypto.ov-worker.js** - f20c86d12ff465e9b3e6e5b302905cf9c33d42619d41d8273a8d50e2650bc924\n- **main.js** - 796f3cbbaa87078925b2ae2e9d2a146d85b851c440b6083506204e7199af86c6\n- **polyfills.js** - f486323890233f1e2eb0b4dfe9ac06e458dda5b6e28e4c842993f553d37d514e\n - **runtime.js** - bef708accc43f74a960e5af60c942ccff2c554f51acfc4eb7b09eeb6390c8044",
+								"EN": "- **index.html** - 6db0af0506bb643a8efad52a56401eda2c1d065b1a6334958d3387903b11c47e\n- **crypto.ov-api.js** - 015ddb626e13df63826bbe8fc19463795c02f490931a5ceb2e1d4bb43d3f9e7a\n- **crypto.ov-worker.js** - f20c86d12ff465e9b3e6e5b302905cf9c33d42619d41d8273a8d50e2650bc924\n- **main.js** - 796f3cbbaa87078925b2ae2e9d2a146d85b851c440b6083506204e7199af86c6\n- **polyfills.js** - f486323890233f1e2eb0b4dfe9ac06e458dda5b6e28e4c842993f553d37d514e\n - **runtime.js** - bef708accc43f74a960e5af60c942ccff2c554f51acfc4eb7b09eeb6390c8044"
 							}
 						}
 					}
@@ -345,7 +386,8 @@
 								"DE": "Scope",
 								"FR": "Scope",
 								"IT": "Scope",
-								"RM": "Scope"
+								"RM": "Scope",
+								"EN": "Scope"
 							}
 						}
 					},
@@ -355,7 +397,8 @@
 								"DE": "Die Beschreibung des Scopes des öffentlichen Intrusionstests finden Sie über YesWeHack.",
 								"FR": "Vous trouverez le descriptif du scope du test d’intrusion public sur Yes We Hack.",
 								"IT": "The description of the scope of the public intrusion test on Yes We Hack.",
-								"RM": "La descripziun dal scope dal test d'intrusiun publica sin Yes We Hack."
+								"RM": "La descripziun dal scope dal test d'intrusiun publica sin Yes We Hack.",
+								"EN": "The description of the scope of the public intrusion test on Yes We Hack."
 							}
 						}
 					},
@@ -365,9 +408,10 @@
 								"DE": "Zu YesWeHack",
 								"FR": "Vers YesWeHack",
 								"IT": "Verso YesWeHack",
-								"RM": "Vers YesWeHack"
+								"RM": "Vers YesWeHack",
+								"EN": "To YesWeHack"
 							},
-							"link": "",
+							"link": "https://yeswehack.com/programs/swiss-post-evoting",
 							"icon": "box-arrow-up-right"
 						}
 					}
@@ -385,7 +429,8 @@
 								"DE": "Dokumentation",
 								"FR": "Documentation",
 								"IT": "Documentation",
-								"RM": "Documentaziun"
+								"RM": "Documentaziun",
+								"EN": "Documentation"
 							}
 						}
 					},
@@ -394,8 +439,9 @@
 							"text": {
 								"DE": "Alle wesentlichen Komponenten und Dokumente des E-Voting-Systems sind auf GitLab veröffentlicht.<br>Für den öffentlichen Intrusionstest ist der Softwarerelease **1.5.0.1** in Betrieb.",
 								"FR": "Tous les composants et documents essentiels du système de vote électronique sont publiés sur GitLab.<br>Le release **1.5.0.1** du logiciel est en service pour le test d’intrusion public.",
-								"IT": "The description of the scope of the public intrusion test on Yes We Hack.",
-								"RM": "La descripziun dal scope dal test d'intrusiun publica sin Yes We Hack."
+								"IT": "Tutti i componenti e documenti essenziali del sistema di voto elettronico sono pubblicati su GitLab.<br>Per il test di intrusione pubblico è in funzione il rilascio del software **1.5.0.1**",
+								"RM": "Tut ils components e documents essenzials dal sistem da votaziun electronica èn publitgads sin GitLab.<br>Per il test d’intrusiun public è en funcziun il release dal software **1.5.0.1**",
+								"EN": "All essential components and documents of the e-voting system are published on GitLab.<br>The software release **1.5.0.1** is in operation for the public intrusion test."
 							}
 						}
 					},
@@ -405,9 +451,10 @@
 								"DE": "Zu Dokumentation",
 								"FR": "Vers la documentation",
 								"IT": "Verso la documentazione",
-								"RM": "Verso la documentaziun"
+								"RM": "Verso la documentaziun",
+								"EN": "To Documentation"
 							},
-							"link": "",
+							"link": "https://gitlab.com/swisspost-evoting/e-voting/e-voting",
 							"icon": "box-arrow-up-right"
 						}
 					}
@@ -423,7 +470,8 @@
 				"DE": "CH DIgital Services AG",
 				"FR": "CH Digital Services SA",
 				"IT": "CH Digital Services SA",
-				"RM": "CH Digital Services SA"
+				"RM": "CH Digital Services SA",
+				"EN": "CH Digital Services AG"
 			},
 			"type": "main"
 		},
@@ -433,7 +481,8 @@
 				"DE": "Kontakt",
 				"FR": "Contact",
 				"IT": "Contatto",
-				"RM": "Contact"
+				"RM": "Contact",
+				"EN": "Contact"
 			},
 			"type": "secondary"
 		},
@@ -443,7 +492,8 @@
 				"DE": "Impressum",
 				"FR": "Mentions légales",
 				"IT": "Note legali",
-				"RM": "Impressum"
+				"RM": "Impressum",
+				"EN": "Legal Notice"
 			},
 			"type": "secondary"
 		},
@@ -453,7 +503,8 @@
 				"DE": "Datenschutzerklärung",
 				"FR": "Déclaration de confidentialité",
 				"IT": "Informativa sulla privacy",
-				"RM": "Decleraziun da protecziun da datas"
+				"RM": "Decleraziun da protecziun da datas",
+				"EN": "Privacy Policy"
 			},
 			"type": "secondary"
 		},
@@ -463,7 +514,8 @@
 				"DE": "Rechtliches",
 				"FR": "Informations juridiques",
 				"IT": "Informazioni legali",
-				"RM": "Infurmaziuns giuridicas"
+				"RM": "Infurmaziuns giuridicas",
+				"EN": "Legal Information"
 			},
 			"type": "secondary"
 		}

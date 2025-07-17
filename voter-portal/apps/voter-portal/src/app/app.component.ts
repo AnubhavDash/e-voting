@@ -10,6 +10,7 @@ import {getIsAuthenticated, LanguageSelectorActions, SharedActions} from '@vp/vo
 import {Observable, partition} from 'rxjs';
 import {filter, map, take} from 'rxjs/operators';
 import {ActivatedRoute, ActivatedRouteSnapshot, RouterOutlet} from "@angular/router";
+import {environment} from "@vp/voter-portal-data-access";
 
 declare global {
 	interface Window {
@@ -58,7 +59,13 @@ export class AppComponent implements OnInit, AfterViewInit {
 		this.route.queryParamMap
 			.pipe(
 				map(params => params.get('lang')?.toUpperCase()),
-				filter((lang): lang is string => !!lang)
+				filter((lang): lang is string => !!lang),
+				map((lang) => {
+					if (environment.availableLanguages.map(av => av.id).includes(lang)){
+						return lang;
+					}
+					return environment.defaultLang;
+				}),
 			)
 			.subscribe(lang => {
 				this.store.dispatch(LanguageSelectorActions.languageSelected({lang}));

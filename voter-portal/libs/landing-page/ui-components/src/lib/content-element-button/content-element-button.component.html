@@ -17,7 +17,7 @@
 		   'w-100': grid
 		   }"
 	   type="button"
-	   [href]="element.link">
+	   [href]="element.link + ( element.addLanguageParameter ? ('?lang=' + currentLanguage) : '')">
 		{{ element.text | translateText }}
 		@if (element.icon; as icon) {
 			<vp-icon [name]="icon"/>

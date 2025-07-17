@@ -31,6 +31,7 @@ export interface ButtonItemContentElement {
 	text: TranslatableText;
 	link: string;
 	icon?: BootstrapIconName;
+	addLanguageParameter?: boolean;
 }
 
 export interface AlertContentElement {
