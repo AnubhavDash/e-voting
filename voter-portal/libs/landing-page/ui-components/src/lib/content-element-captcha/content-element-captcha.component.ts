@@ -1,8 +1,8 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, inject, Input} from '@angular/core';
-import {NgHcaptchaModule} from "ng-hcaptcha";
+import {Component, inject, Input, ViewChild} from '@angular/core';
+import {NgHcaptchaComponent, NgHcaptchaModule} from "ng-hcaptcha";
 import {CaptchaContentElement} from "@vp/landing-page-utils-types";
 import {TranslateTextPipe} from "e-voting-libraries-ui-kit";
 import {IconComponent} from "@vp/shared-ui-components";
@@ -20,6 +20,8 @@ import {DownloadService} from "@vp/landing-page-data-access";
 })
 export class ContentElementCaptchaComponent {
 	@Input({required: true}) element!: CaptchaContentElement;
+	@ViewChild(NgHcaptchaComponent)
+	hcaptchaComponent!: NgHcaptchaComponent;
 
 	private readonly downloadService: DownloadService = inject(DownloadService);
 	captchaToken: string | undefined = undefined;
@@ -39,6 +41,8 @@ export class ContentElementCaptchaComponent {
 	}
 
 	download() {
-		return this.downloadService.download(this.captchaToken!);
+		this.downloadService.download(this.captchaToken!);
+		this.hcaptchaComponent.reset();
+		this.captchaToken = undefined;
 	}
 }
