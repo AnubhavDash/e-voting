@@ -60,8 +60,36 @@
 	<build>
 		<plugins>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<inherited>false</inherited>
+				<executions>
+					<execution>
+						<id>copy-script-resource</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<encoding>UTF-8</encoding>
+							<outputDirectory>${project.parent.build.directory}/reproducible-build</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${project.basedir}</directory>
+									<includes>
+										<include>generateChecksum.sh</include>
+									</includes>
+									<filtering>true</filtering>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
+				<inherited>false</inherited>
 				<executions>
 					<execution>
 						<id>run-custom-script</id>
@@ -71,14 +99,15 @@
 						</goals>
 						<configuration>
 							<executable>bash</executable>
+							<workingDirectory>${project.parent.basedir}</workingDirectory>
 							<arguments>
-								<argument>${project.basedir}/generateChecksum.sh</argument>
-								<argument>${version}</argument>
+								<argument>${project.parent.build.directory}/reproducible-build/generateChecksum.sh</argument>
 							</arguments>
 						</configuration>
 					</execution>
 				</executions>
 			</plugin>
+
 		</plugins>
 	</build>
 </project>
