@@ -20,11 +20,13 @@
 					extendedFactorBackendError.error
 				"
 				[formControl]="extendedFactor"
-				[placeholder]="'datepicker.placeholder' | translate"
 				aria-describedby="dateOfBirth-required extended-factor-invalid"
 				class="form-control form-control-monospace"
 				id="dateOfBirth"
 				inputmode="numeric"
+				[showMaskTyped]="true"
+				[shownMaskExpression]="dateMaskExpression"
+				[specialCharacters]="dateSpecialCharacters"
 				mask="00.00.0000"
 				required
 				type="text"
@@ -82,6 +84,7 @@
 			id="yearOfBirth"
 			inputmode="numeric"
 			mask="0000"
+			[showMaskTyped]="true"
 			required
 			type="text"
 		/>

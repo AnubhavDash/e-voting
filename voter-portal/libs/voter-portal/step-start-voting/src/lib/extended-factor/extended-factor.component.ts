@@ -1,19 +1,14 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {
-	AfterViewInit,
-	Component,
-	ElementRef,
-	Input,
-	ViewChild,
-	inject,
-} from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { NgbCalendar, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
-import { ConfigurationService, SwpDateAdapter } from '@vp/voter-portal-ui-services';
-import { ErrorStatus, ExtendedFactor } from '@vp/voter-portal-util-types';
-import { NgxMaskPipe } from 'ngx-mask';
+import {AfterViewInit, Component, ElementRef, inject, Input, ViewChild,} from '@angular/core';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {NgbCalendar, NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
+import {ConfigurationService, SwpDateAdapter} from '@vp/voter-portal-ui-services';
+import {ErrorStatus, ExtendedFactor} from '@vp/voter-portal-util-types';
+import {NgxMaskPipe} from 'ngx-mask';
+import {TranslateService} from "@ngx-translate/core";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
 	selector: 'vp-extended-factor',
@@ -25,6 +20,7 @@ export class ExtendedFactorComponent implements AfterViewInit {
 	readonly configuration = inject(ConfigurationService);
 	private readonly dateAdapter = inject(SwpDateAdapter);
 	private readonly calendar = inject(NgbCalendar);
+	private readonly translate = inject(TranslateService);
 
 	@ViewChild('dateOfBirthInput') dateOfBirthInput:
 		| ElementRef<HTMLInputElement>
@@ -34,7 +30,8 @@ export class ExtendedFactorComponent implements AfterViewInit {
 	datepickerMinDate: NgbDateStruct;
 	datepickerMaxDate: NgbDateStruct;
 	datepickerDefaultDate: NgbDateStruct;
-	dateOfBirthMaskExpression = '';
+	dateMaskExpression = '';
+	dateSpecialCharacters: string[] = [];
 
 	readonly ExtendedFactor = ExtendedFactor;
 	readonly ErrorMessage = ErrorStatus;
@@ -44,6 +41,13 @@ export class ExtendedFactorComponent implements AfterViewInit {
 		this.datepickerMinDate = this.calendar.getPrev(today, 'y', 120);
 		this.datepickerMaxDate = this.calendar.getPrev(today, 'y', 16);
 		this.datepickerDefaultDate = this.calendar.getPrev(today, 'y', 40);
+
+		this.translate.stream('datepicker.placeholder')
+			.pipe(takeUntilDestroyed())
+			.subscribe((placeholder: string) => {
+				this.dateMaskExpression = placeholder.toUpperCase();
+				this.dateSpecialCharacters = this.dateMaskExpression.split('');
+			});
 	}
 
 	get extendedFactor(): FormControl {

@@ -36,7 +36,7 @@ function focusFirstInvalidControl() {
 		const firstInvalid = document.querySelector<HTMLInputElement>(
 			'.form-control.is-invalid',
 		);
-		firstInvalid?.focus();
+		firstInvalid?.click();
 	});
 }
 

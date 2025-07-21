@@ -71,7 +71,7 @@ export class ClearableInputComponent implements AfterViewInit, OnDestroy {
 		if (this.clearableInput) {
 			this.clearableInput.value = '';
 			this.clearableInput.dispatchEvent(new Event('input'));
-			this.clearableInput.focus();
+			this.clearableInput.click();
 		}
 	}
 

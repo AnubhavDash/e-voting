@@ -19,6 +19,7 @@ import { MockStore } from '@ngrx/store/testing';
 import { VerifyActions } from '@vp/voter-portal-ui-state';
 import { RouterTestingModule } from '@angular/router/testing';
 import {IconComponent} from "@vp/shared-ui-components";
+import {NgxMaskDirective, provideNgxMask} from "ngx-mask";
 
 describe('CastComponent', () => {
 	let component: CastComponent;
@@ -36,12 +37,14 @@ describe('CastComponent', () => {
 				ReactiveFormsModule,
 				RouterTestingModule,
 				MockModule(UiComponentsModule),
-				MockComponent(IconComponent)
+				MockComponent(IconComponent),
+				NgxMaskDirective,
 			],
 			providers: [
 				MockStoreProvider({ loading: false }),
 				MockProvider(FAQService),
 				MockProvider(TranslateService),
+				provideNgxMask(),
 			],
 		}).compileComponents();
 
