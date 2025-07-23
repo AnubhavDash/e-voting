@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.controlcomponent.process.ExtractedElectionEventHashService;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.generators.ExtractedElectionEventGenerator;
@@ -25,18 +26,15 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agr
 @DisplayName("getHashExtractedElectionEvent with")
 class GetHashExtractedElectionEventServiceTest {
 
-	private static ExtractElectionEventService extractElectionEventService;
+	private static ExtractedElectionEventHashService extractedElectionEventHashService;
 	private static GetHashExtractedElectionEventService getHashExtractedElectionEventService;
 
 	private String electionEventId;
 
 	@BeforeAll
 	static void setupAll() {
-		final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(
-				createBase64(), createHash());
-		extractElectionEventService = mock(ExtractElectionEventService.class);
-		getHashExtractedElectionEventService = new GetHashExtractedElectionEventService(getHashExtractedElectionEventAlgorithm,
-				extractElectionEventService);
+		extractedElectionEventHashService = mock(ExtractedElectionEventHashService.class);
+		getHashExtractedElectionEventService = new GetHashExtractedElectionEventService(extractedElectionEventHashService);
 	}
 
 	@BeforeEach
@@ -45,7 +43,10 @@ class GetHashExtractedElectionEventServiceTest {
 		final ExtractedElectionEvent extractedElectionEvent = generator.generate();
 		electionEventId = extractedElectionEvent.electionEventId();
 
-		when(extractElectionEventService.extractElectionEvent(electionEventId)).thenReturn(extractedElectionEvent);
+		final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(
+				createBase64(), createHash());
+		final String extractedElectionEventHash = getHashExtractedElectionEventAlgorithm.getHashExtractedElectionEvent(extractedElectionEvent);
+		when(extractedElectionEventHashService.getHashExtractedElectionEvent(electionEventId)).thenReturn(extractedElectionEventHash);
 	}
 
 	@Test

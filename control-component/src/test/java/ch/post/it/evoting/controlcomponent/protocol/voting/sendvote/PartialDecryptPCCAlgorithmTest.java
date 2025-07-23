@@ -28,8 +28,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.controlcomponent.process.ExtractedElectionEventHashService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardStateService;
-import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
 import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.GetHashExtractedElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -69,16 +69,14 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
-	private static final ExtractElectionEventService extractElectionEventService = mock(ExtractElectionEventService.class);
+	private static final ExtractedElectionEventHashService extractedElectionEventHashService = mock(ExtractedElectionEventHashService.class);
 
 	private static PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
-		final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(base64,
-				hash);
 		final GetHashExtractedElectionEventService getHashExtractedElectionEventService = new GetHashExtractedElectionEventService(
-				getHashExtractedElectionEventAlgorithm, extractElectionEventService);
+				extractedElectionEventHashService);
 		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService,
 				getHashExtractedElectionEventService);
 	}
@@ -128,7 +126,10 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setElectionEventId(electionEventId)
 					.build();
 
-			when(extractElectionEventService.extractElectionEvent(electionEventId)).thenReturn(extractedElectionEvent);
+			final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(base64,
+					hash);
+			final String extractedElectionEventHash = getHashExtractedElectionEventAlgorithm.getHashExtractedElectionEvent(extractedElectionEvent);
+			when(extractedElectionEventHashService.getHashExtractedElectionEvent(electionEventId)).thenReturn(extractedElectionEventHash);
 		}
 
 		@Test

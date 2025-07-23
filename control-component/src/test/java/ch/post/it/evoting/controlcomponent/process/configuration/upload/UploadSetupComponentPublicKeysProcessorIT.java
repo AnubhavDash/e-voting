@@ -11,6 +11,7 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_NODE_ID;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_TENANT_ID;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER_ADDRESS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -22,6 +23,7 @@ import java.io.IOException;
 import java.security.SignatureException;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
@@ -41,10 +43,21 @@ import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventContextService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.ExtractedElectionEventHashService;
+import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryEntity;
+import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryService;
+import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryEntity;
+import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCard;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
@@ -71,6 +84,9 @@ class UploadSetupComponentPublicKeysProcessorIT extends ArtemisSupport {
 	@Autowired
 	private SetupComponentPublicKeysService setupComponentPublicKeysService;
 
+	@Autowired
+	private ExtractedElectionEventHashService extractedElectionEventHashService;
+
 	@MockitoBean
 	private VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService;
 
@@ -79,9 +95,15 @@ class UploadSetupComponentPublicKeysProcessorIT extends ArtemisSupport {
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
+			final VerificationCardSetService verificationCardSetService,
+			@Autowired
 			final VerificationCardService verificationCardService,
 			@Autowired
-			final ElectionEventContextService electionEventContextService) throws SignatureException, IOException {
+			final ElectionEventContextService electionEventContextService,
+			@Autowired
+			final PCCAllowListEntryService pccAllowListEntryService,
+			@Autowired
+			final LVCCAllowListEntryService lvccAllowListEntryService) throws SignatureException, IOException {
 
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
@@ -105,6 +127,31 @@ class UploadSetupComponentPublicKeysProcessorIT extends ArtemisSupport {
 										verificationCardSetContext.getVerificationCardSetId(),
 										elGamalGenerator.genRandomPublicKey(10)))
 				).collect(toImmutableList())
+		);
+
+		// Save lVCC and pCC allow list.
+		final Random random = RandomFactory.createRandom();
+		final Base64Alphabet base64Alphabet = Base64Alphabet.getInstance();
+		electionEventContext.verificationCardSetContexts().forEach(
+				verificationCardSetContext -> {
+					final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(
+							verificationCardSetContext.getVerificationCardSetId());
+					final int numberOfEligibleVoters = verificationCardSetContext.getNumberOfEligibleVoters();
+
+					final ImmutableList<PCCAllowListEntryEntity> partialChoiceReturnCodesAllowList = Stream
+							.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
+							.limit(numberOfEligibleVoters)
+							.map(partialChoiceReturnCode -> new PCCAllowListEntryEntity(verificationCardSetEntity, partialChoiceReturnCode, 1))
+							.collect(toImmutableList());
+					pccAllowListEntryService.saveAll(partialChoiceReturnCodesAllowList);
+
+					final ImmutableList<LVCCAllowListEntryEntity> longVoteCastReturnCodesAllowList = Stream
+							.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
+							.limit(numberOfEligibleVoters)
+							.map(longVoteCastReturnCode -> new LVCCAllowListEntryEntity(verificationCardSetEntity, longVoteCastReturnCode))
+							.collect(toImmutableList());
+					lvccAllowListEntryService.saveAll(longVoteCastReturnCodesAllowList);
+				}
 		);
 
 		// Request payload.

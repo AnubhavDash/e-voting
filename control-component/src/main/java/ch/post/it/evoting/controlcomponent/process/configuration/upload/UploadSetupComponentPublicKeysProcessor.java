@@ -24,6 +24,7 @@ import ch.post.it.evoting.controlcomponent.process.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.process.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.process.ExtractedElectionEventHashService;
 import ch.post.it.evoting.controlcomponent.process.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.process.VerificationCardSetService;
@@ -53,6 +54,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 	private final VerificationCardSetService verificationCardSetService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
+	private final ExtractedElectionEventHashService extractedElectionEventHashService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService;
 	private final ObjectMapper objectMapper;
@@ -66,6 +68,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 			final VerificationCardSetService verificationCardSetService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
+			final ExtractedElectionEventHashService extractedElectionEventHashService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService,
 			final ObjectMapper objectMapper) {
@@ -74,6 +77,7 @@ public class UploadSetupComponentPublicKeysProcessor {
 		this.verificationCardSetService = verificationCardSetService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
+		this.extractedElectionEventHashService = extractedElectionEventHashService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.verifySetupComponentPublicKeysService = verifySetupComponentPublicKeysService;
 		this.objectMapper = objectMapper;
@@ -153,6 +157,11 @@ public class UploadSetupComponentPublicKeysProcessor {
 		verifySetupComponentPublicKeysService.verifySetupComponentPublicKeys(electionEventId, setupComponentPublicKeys);
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 		LOGGER.info("Saved setup component public keys. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
+
+		// For performance reasons, the control-component precomputes the result of the algorithms ExtractElectionEvent and
+		// GetHashExtractedElectionEvent to avoid recalculating it for each vote.
+		extractedElectionEventHashService.computeAndSave(electionEventId);
+		LOGGER.info("Computed and saved the hash of the extracted election event. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		// Update election state to CONFIGURED.
 		final ElectionEventState configuredState = ElectionEventState.CONFIGURED;

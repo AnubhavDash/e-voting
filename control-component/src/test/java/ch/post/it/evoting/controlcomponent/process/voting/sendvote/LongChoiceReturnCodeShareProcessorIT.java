@@ -58,6 +58,7 @@ import ch.post.it.evoting.controlcomponent.process.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponent.process.ExtractedElectionEventHashService;
 import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryEntity;
@@ -191,6 +192,8 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 	private GetHashExtractedElectionEventService getHashExtractedElectionEventService;
 	@Autowired
 	private LVCCAllowListEntryService lvccAllowListEntryService;
+	@Autowired
+	private ExtractedElectionEventHashService extractedElectionEventHashService;
 
 	@BeforeEach
 	void setUp() {
@@ -482,6 +485,9 @@ class LongChoiceReturnCodeShareProcessorIT extends ArtemisSupport {
 		final GenKeysCCROutput genKeysCCROutput = new GenKeysCCROutput(ccrEncryptionKeyPairs.get(0), zqGroupGenerator.genRandomZqElementMember(),
 				schnorrProofs);
 		ccrjReturnCodesKeysService.save(electionEventId, genKeysCCROutput);
+
+		// Save extracted election event hash, which is normally done in the UploadSetupComponentPublicKeysProcessor
+		extractedElectionEventHashService.computeAndSave(electionEventId);
 
 		// PartialDecryptPCC
 		final ImmutableList<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = genControlComponentPartialDecryptPayloads(

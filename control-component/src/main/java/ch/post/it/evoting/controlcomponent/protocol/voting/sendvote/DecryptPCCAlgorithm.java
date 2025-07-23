@@ -77,7 +77,7 @@ public class DecryptPCCAlgorithm {
 		final String vc_id = context.getVerificationCardId();
 		final int psi = context.getNumberOfSelections();
 		final int delta = context.getNumberOfWriteInsPlusOne();
-		// For performance reasons, we extract the ExtractedElectionEvent eee in getHashExtractedElectionEventService#getHashExtractedElectionEvent.
+		// For performance reasons, we extract the ExtractedElectionEvent eee in ExtractedElectionEventHashService#computeAndSave.
 		final GqGroup p_q_g = context.getEncryptionGroup();
 		final GqElement g = p_q_g.getGenerator();
 		final String ee = context.getElectionEventId();

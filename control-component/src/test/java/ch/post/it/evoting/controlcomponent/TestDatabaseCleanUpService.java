@@ -15,6 +15,7 @@ import ch.post.it.evoting.controlcomponent.process.ElectionContextRepository;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventRepository;
 import ch.post.it.evoting.controlcomponent.process.ElectionEventStateRepository;
 import ch.post.it.evoting.controlcomponent.process.EncryptedVerifiableVoteRepository;
+import ch.post.it.evoting.controlcomponent.process.ExtractedElectionEventHashRepository;
 import ch.post.it.evoting.controlcomponent.process.HashedLVCCSharesRepository;
 import ch.post.it.evoting.controlcomponent.process.LVCCAllowListEntryRepository;
 import ch.post.it.evoting.controlcomponent.process.PCCAllowListEntryRepository;
@@ -33,6 +34,9 @@ public class TestDatabaseCleanUpService {
 
 	@Autowired
 	private ElectionContextRepository electionContextRepository;
+
+	@Autowired
+	private ExtractedElectionEventHashRepository extractedElectionEventHashRepository;
 
 	@Autowired
 	private SetupComponentPublicKeysRepository setupComponentPublicKeysRepository;
@@ -116,6 +120,7 @@ public class TestDatabaseCleanUpService {
 		ccrjReturnCodesKeysRepository.deleteAll();
 		ccmjElectionKeysRepository.deleteAll();
 		setupComponentPublicKeysRepository.deleteAll();
+		extractedElectionEventHashRepository.deleteAll();
 		electionContextRepository.deleteAll();
 		electionEventStateRepository.deleteAll();
 		electionEventRepository.deleteAll();

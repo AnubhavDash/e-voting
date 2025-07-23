@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
+import ch.post.it.evoting.controlcomponent.process.ExtractedElectionEventHashService;
 import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.GetHashExtractedElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -101,19 +101,20 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
 				.build();
 
-		final Hash hash = HashFactory.createHash();
-		final Base64 base64 = BaseEncodingFactory.createBase64();
-		final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(base64,
-				hash);
-		final ExtractElectionEventService extractElectionEventService = mock(ExtractElectionEventService.class);
+		final ExtractedElectionEventHashService extractedElectionEventHashService = mock(ExtractedElectionEventHashService.class);
 		final GetHashExtractedElectionEventService getHashExtractedElectionEventService = new GetHashExtractedElectionEventService(
-				getHashExtractedElectionEventAlgorithm, extractElectionEventService);
+				extractedElectionEventHashService);
 
 		final ControlComponentExtractedElectionEventPayloadGenerator generator = new ControlComponentExtractedElectionEventPayloadGenerator(
 				gqGroup);
 		final ExtractedElectionEvent extractedElectionEvent = generator.generate(electionEventId, ControlComponentNode.THREE.id())
 				.getExtractedElectionEvent();
-		when(extractElectionEventService.extractElectionEvent(electionEventId)).thenReturn(extractedElectionEvent);
+		final Hash hash = HashFactory.createHash();
+		final Base64 base64 = BaseEncodingFactory.createBase64();
+		final GetHashExtractedElectionEventAlgorithm getHashExtractedElectionEventAlgorithm = new GetHashExtractedElectionEventAlgorithm(base64,
+				hash);
+		final String extractedElectionEventHash = getHashExtractedElectionEventAlgorithm.getHashExtractedElectionEvent(extractedElectionEvent);
+		when(extractedElectionEventHashService.getHashExtractedElectionEvent(electionEventId)).thenReturn(extractedElectionEventHash);
 
 		zeroKnowledgeProofMock = spy(ZeroKnowledgeProof.class);
 		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, getHashExtractedElectionEventService);
