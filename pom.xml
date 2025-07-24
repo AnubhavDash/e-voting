@@ -75,6 +75,7 @@
 						<nodeAuditAnalyzerEnabled>false</nodeAuditAnalyzerEnabled>
 						<assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>
 						<nvdApiServerId>owasp-nvd-server</nvdApiServerId>
+						<failBuildOnCVSS>9</failBuildOnCVSS>
 					</configuration>
 				</plugin>
 			</plugins>
