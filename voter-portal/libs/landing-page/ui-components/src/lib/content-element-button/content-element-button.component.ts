@@ -32,9 +32,15 @@ export class ContentElementButtonComponent implements OnInit {
 		if (!this.element.addLanguageParameter) {
 			return;
 		}
-		this.currentLanguage = this.translateService.currentLang || this.translateService.getDefaultLang();
+
+		if (this.translateService.currentLang === 'en') {
+			this.currentLanguage = this.translateService.getDefaultLang();
+		} else {
+			this.currentLanguage = this.translateService.currentLang || this.translateService.getDefaultLang();
+		}
+
 		this.translateService.onLangChange.subscribe((event: LangChangeEvent) => {
-			this.currentLanguage = event.lang;
+			this.currentLanguage = event.lang !== 'en' ? event.lang : this.translateService.getDefaultLang();
 		});
 
 	}
