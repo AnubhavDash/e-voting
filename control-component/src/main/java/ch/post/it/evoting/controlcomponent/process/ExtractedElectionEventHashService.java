@@ -8,6 +8,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventAlgorithm;
 import ch.post.it.evoting.controlcomponent.protocol.preliminaries.agreementalgorithms.ExtractElectionEventService;
@@ -41,6 +42,7 @@ public class ExtractedElectionEventHashService {
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 */
+	@Transactional // Required otherwise foreign entity is detached during the save operation.
 	public void computeAndSave(final String electionEventId) {
 		validateUUID(electionEventId);
 
