@@ -3,9 +3,9 @@
   -->
 <div class="row column-gap-5 row-gap-2">
 	<div class="col">
-		@if (candidate.displayCandidateLine4) {
+		@if (candidate.displayCandidateLine4; as displayCandidateLine4) {
 			<p class="text-black mb-0">
-				{{ candidate.displayCandidateLine4 | translateText }}
+				{{ displayCandidateLine4 | translateText }}
 			</p>
 		}
 
@@ -18,9 +18,9 @@
 				{{ candidate.displayCandidateLine2 | translateText }}
 			</p>
 
-			@if (candidate.displayCandidateLine3) {
+			@if (candidate.displayCandidateLine3; as displayCandidateLine3) {
 				<p class="col-auto mb-0">
-					{{ candidate.displayCandidateLine3 | translateText }}
+					{{ displayCandidateLine3 | translateText }}
 				</p>
 			}
 		</div>

@@ -42,12 +42,6 @@
 						{{ displayCandidateLine2 | translateText }}
 					</p>
 				}
-
-				@if (chosenCandidate?.displayCandidateLine3; as displayCandidateLine3) {
-					<p class="fs-small mb-0">
-						{{ displayCandidateLine3 | translateText }}
-					</p>
-				}
 			</div>
 			<div class="col-12" [ngClass]="isPositionEmpty ? 'col-sm-6 col-md-5' : 'col-sm-auto'">
 				<ng-container [ngTemplateOutlet]="candidateButtons"/>
