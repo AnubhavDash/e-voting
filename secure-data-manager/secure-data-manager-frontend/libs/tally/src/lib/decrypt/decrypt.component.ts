@@ -103,7 +103,7 @@ export class DecryptComponent implements OnInit {
 
 		if (state.status === WorkflowStatus.Complete) {
 			this.decryptableBallotBoxes.delete(ballotBox);
-			this.exportableBallotBoxes.add(ballotBox);
+			this.exportableBallotBoxes = new Set(this.exportableBallotBoxes).add(ballotBox);
 		}
 	}
 }

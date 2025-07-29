@@ -108,7 +108,7 @@ export class MixAndDownloadComponent {
 			this.mixableBallotBoxes.add(ballotBox);
 		} else {
 			this.mixableBallotBoxes.delete(ballotBox);
-			this.exportableBallotBoxes.add(ballotBox);
+			this.exportableBallotBoxes = new Set(this.exportableBallotBoxes).add(ballotBox);
 		}
 	}
 
