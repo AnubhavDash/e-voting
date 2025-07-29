@@ -106,8 +106,7 @@
 		"typescript": "5.8.3"
 	},
 	"overrides": {
-		"js-yaml": "4.1.0",
-		"stylus": "github:stylus/stylus#0.64.0"
+		"js-yaml": "4.1.0"
 	},
 	"builders": "builders.json"
 }
