@@ -29,14 +29,15 @@ public class CheckExtractedElectionEventConsistencyService {
 	/**
 	 * Invokes the CheckExtractedElectionEventConsistency algorithm.
 	 *
-	 * @param disputeResolverInput the dispute resolver input containing the control component extracted election events payloads. Must be non-null.
+	 * @param disputeResolverInput the {@link DisputeResolverInput} containing the control component extracted election events payloads. Must be
+	 *                             non-null.
 	 * @return true if the extracted election events are consistent, false otherwise.
 	 */
 	public boolean checkExtractedElectionEventConsistency(final DisputeResolverInput disputeResolverInput) {
 		checkNotNull(disputeResolverInput);
 
-		// Prepare context.
-		final ImmutableList<ExtractedElectionEvent> context = disputeResolverInput.controlComponentExtractedElectionEventPayloads()
+		// Prepare input.
+		final ImmutableList<ExtractedElectionEvent> input = disputeResolverInput.controlComponentExtractedElectionEventPayloads()
 				.stream()
 				.map(ControlComponentExtractedElectionEventPayload::getExtractedElectionEvent)
 				.collect(toImmutableList());
@@ -44,6 +45,6 @@ public class CheckExtractedElectionEventConsistencyService {
 		LOGGER.debug("Performing CheckExtractedElectionEventConsistency algorithm...");
 
 		// Call the algorithm.
-		return checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(context);
+		return checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(input);
 	}
 }

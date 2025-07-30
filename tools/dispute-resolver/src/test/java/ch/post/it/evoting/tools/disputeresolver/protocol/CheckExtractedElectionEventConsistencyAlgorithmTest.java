@@ -27,14 +27,14 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agr
 @DisplayName("CheckExtractedElectionEventConsistencyAlgorithm with")
 class CheckExtractedElectionEventConsistencyAlgorithmTest {
 
-	private static ImmutableList<ExtractedElectionEvent> context;
+	private static ImmutableList<ExtractedElectionEvent> input;
 	private static CheckExtractedElectionEventConsistencyAlgorithm checkExtractedElectionEventConsistencyAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
 		final ControlComponentExtractedElectionEventPayloadGenerator generator = new ControlComponentExtractedElectionEventPayloadGenerator();
 
-		context = generator.generate().stream()
+		input = generator.generate().stream()
 				.map(ControlComponentExtractedElectionEventPayload::getExtractedElectionEvent)
 				.collect(toImmutableList());
 
@@ -44,15 +44,15 @@ class CheckExtractedElectionEventConsistencyAlgorithmTest {
 	}
 
 	@Test
-	@DisplayName("null context throws NullPointerException.")
-	void nullContextThrows() {
+	@DisplayName("null input throws NullPointerException.")
+	void nullInputThrows() {
 		assertThrows(NullPointerException.class, () -> checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(null));
 	}
 
 	@Test
 	@DisplayName("not enough extracted election events throws IllegalArgumentException.")
 	void notEnoughExtractedElectionEventThrows() {
-		final ImmutableList<ExtractedElectionEvent> notEnoughExtractedElectionEvent = context.subList(0, 3);
+		final ImmutableList<ExtractedElectionEvent> notEnoughExtractedElectionEvent = input.subList(0, 3);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(notEnoughExtractedElectionEvent));
@@ -64,7 +64,7 @@ class CheckExtractedElectionEventConsistencyAlgorithmTest {
 	@Test
 	@DisplayName("too many extracted election events throws IllegalArgumentException.")
 	void tooManyExtractedElectionEventThrows() {
-		final ImmutableList<ExtractedElectionEvent> tooManyExtractedElectionEvent = context.append(context.getFirst());
+		final ImmutableList<ExtractedElectionEvent> tooManyExtractedElectionEvent = input.append(input.getFirst());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(tooManyExtractedElectionEvent));
@@ -77,14 +77,14 @@ class CheckExtractedElectionEventConsistencyAlgorithmTest {
 	@DisplayName("inconsistent extracted election event returns false.")
 	void invalidReturnsFalse() {
 		final ExtractedElectionEvent otherExtractedElectionEvent = new ExtractedElectionEventGenerator().generate();
-		final ImmutableList<ExtractedElectionEvent> inconsistentContext = context.subList(0, 3).append(otherExtractedElectionEvent);
+		final ImmutableList<ExtractedElectionEvent> inconsistentInput = input.subList(0, 3).append(otherExtractedElectionEvent);
 
-		assertFalse(() -> checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(inconsistentContext));
+		assertFalse(() -> checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(inconsistentInput));
 	}
 
 	@Test
 	@DisplayName("consistent extracted election event returns true.")
 	void validReturnsTrue() {
-		assertTrue(() -> checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(context));
+		assertTrue(() -> checkExtractedElectionEventConsistencyAlgorithm.checkExtractedElectionEventConsistency(input));
 	}
 }

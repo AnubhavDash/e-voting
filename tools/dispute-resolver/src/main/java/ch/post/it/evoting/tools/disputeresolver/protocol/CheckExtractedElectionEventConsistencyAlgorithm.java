@@ -27,17 +27,16 @@ public class CheckExtractedElectionEventConsistencyAlgorithm {
 	/**
 	 * Checks the consistency of the CCR's extracted election events.
 	 *
-	 * @param context (eee<sub>1</sub>, eee<sub>2</sub>, eee<sub>3</sub>, eee<sub>4</sub>), the CCR's {@link ExtractedElectionEvent}. Must be
-	 *                non-null.
+	 * @param input (eee<sub>1</sub>, eee<sub>2</sub>, eee<sub>3</sub>, eee<sub>4</sub>), the CCR's {@link ExtractedElectionEvent}. Must be non-null.
 	 * @return true if the extracted election events are consistent, false otherwise.
-	 * @throws NullPointerException     if the context is null.
+	 * @throws NullPointerException     if the input is null.
 	 * @throws IllegalArgumentException if the number of extracted election events differs from the number of node ids.
 	 */
 	@SuppressWarnings("java:S117")
-	public boolean checkExtractedElectionEventConsistency(final ImmutableList<ExtractedElectionEvent> context) {
+	public boolean checkExtractedElectionEventConsistency(final ImmutableList<ExtractedElectionEvent> input) {
 
-		// Context.
-		final ImmutableList<ExtractedElectionEvent> eee_vector = checkNotNull(context);
+		// Input.
+		final ImmutableList<ExtractedElectionEvent> eee_vector = checkNotNull(input);
 
 		checkArgument(eee_vector.size() == ControlComponentNode.ids().size(),
 				"There must be as many CCR's extracted election events as node ids.");

@@ -29,9 +29,10 @@ public class CheckVoteConsistencyService {
 	/**
 	 * Invokes the CheckVoteConsistency algorithm.
 	 *
-	 * @param disputeResolverInput the dispute resolver input containing the control component extracted verification cards payloads. Must be non-null.
-	 * @throws NullPointerException     if the dispute resolver input is null.
+	 * @param disputeResolverInput the {@link DisputeResolverInput} containing the control component extracted verification cards payloads. Must be
+	 *                             non-null.
 	 * @return true if the CheckVoteConsistency algorithm returns true, false otherwise.
+	 * @throws NullPointerException if the dispute resolver input is null.
 	 */
 	public boolean checkVoteConsistency(final DisputeResolverInput disputeResolverInput) {
 		checkNotNull(disputeResolverInput);

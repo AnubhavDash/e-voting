@@ -34,8 +34,8 @@ public class CheckVoteConfirmationConsistencyService {
 	/**
 	 * Invokes the CheckVoteConfirmationConsistency algorithm.
 	 *
-	 * @param disputeResolverInput the dispute resolver input containing the control component extracted verification cards payloads and the control
-	 *                             component extracted election event payloads. Must be non-null.
+	 * @param disputeResolverInput the {@link DisputeResolverInput} containing the control component extracted verification cards payloads and the
+	 *                             control component extracted election event payloads. Must be non-null.
 	 * @return the dispute resolver’s resolved confirmed votes.
 	 * @throws NullPointerException     if the dispute resolver input is null.
 	 * @throws IllegalArgumentException if any verification card set id in the control component extracted verification cards payloads is not present
