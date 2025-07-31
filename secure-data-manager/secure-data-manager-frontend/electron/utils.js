@@ -139,8 +139,14 @@ function getValueFromKey(properties, key) {
 const convertUISettingsToRawSettings = (UISettings) => {
 	const rawSettings = {};
 
+	// Sanitize id
+	if (isNaN(UISettings.id)) {
+		throw Error('Settings id must be a number.');
+	}
 	rawSettings.id = UISettings.id;
-	rawSettings.mode = UISettings.mode;
+
+	// Sanitize mode
+	rawSettings.mode = getModeConfig(UISettings.mode).mode;
 
 	// Properties
 	rawSettings.properties = [];
