@@ -49,7 +49,7 @@ cat > "$hash_path/$hash_filename" << 'EOF'
 |----------|---------|----------|
 EOF
 
-for file in control-component/target/control-component-runnable*.jar; do
+for file in control-component/target/control-component-*-runnable.jar; do
     [[ -f "$file" ]] && write_checksum "$file"
 done
 

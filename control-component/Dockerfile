@@ -6,7 +6,7 @@ ENV TZ Europe/Zurich
 ENV SPRING_RABBITMQ_SSL_ENABLED=true
 ENV LD_LIBRARY_PATH=/home/evote/libs://${LD_LIBRARY_PATH}
 
-COPY ./target/control-component-runnable.jar /home/evote/control-component.jar
+COPY ./target/*-runnable.jar /home/evote/control-component.jar
 
 RUN chown -R evote:evote /home/evote/
 USER evote
