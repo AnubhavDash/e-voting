@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.disputeresolver;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -26,14 +27,6 @@ class UpdateConfirmedVotingCardsInputTest {
 	private static final Random RANDOM = RandomFactory.createRandom();
 
 	@Test
-	@DisplayName("empty list throws an IllegalArgumentException")
-	void updateConfirmedVotingCardsWithEmptyListThrows() {
-		final ImmutableList<ResolvedConfirmedVote> emptyList = ImmutableList.emptyList();
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new UpdateConfirmedVotingCardsInput(emptyList));
-		assertEquals("The list of resolved confirmed votes must not be empty.", exception.getMessage());
-	}
-
-	@Test
 	@DisplayName("duplicates in list throws an IllegalArgumentException")
 	void updateConfirmedVotingCardsWithDuplicatesInListThrows() {
 		final String verificationCardId = UUID_GENERATOR.generate();
@@ -49,5 +42,12 @@ class UpdateConfirmedVotingCardsInputTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new UpdateConfirmedVotingCardsInput(listWithDuplicates));
 		assertEquals("The list of resolved confirmed votes must not contain duplicate verification card ids.", exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("empty list does not throw")
+	void updateConfirmedVotingCardsWithEmptyListDoesNotThrow() {
+		final ImmutableList<ResolvedConfirmedVote> emptyList = ImmutableList.emptyList();
+		assertDoesNotThrow(() -> new UpdateConfirmedVotingCardsInput(emptyList));
 	}
 }

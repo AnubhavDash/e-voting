@@ -89,7 +89,6 @@ public class DisputeResolverService {
 		LOGGER.debug("Checking vote confirmation consistency... [electionEventId: {}]", electionEventId);
 		final ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes = checkVoteConfirmationConsistencyService.checkVoteConfirmationConsistency(
 				disputeResolverInput);
-		checkState(!resolvedConfirmedVotes.isEmpty(), "The resolved confirmed votes must not be empty. [electionEventId: %s]", electionEventId);
 		checkState(resolvedConfirmedVotes.size() <= disputeResolverInput.controlComponentExtractedVerificationCardsPayloads().getFirst()
 						.getExtractedVerificationCards().size(),
 				"The resolved confirmed votes must not be larger than the extracted verification cards. [electionEventId: %s]", electionEventId);
@@ -100,7 +99,5 @@ public class DisputeResolverService {
 				new DisputeResolverResolvedConfirmedVotesPayload(electionEventId, resolvedConfirmedVotes)
 		);
 	}
-
-
 
 }

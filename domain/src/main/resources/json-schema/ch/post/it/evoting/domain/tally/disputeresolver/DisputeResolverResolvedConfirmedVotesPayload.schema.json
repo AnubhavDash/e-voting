@@ -16,7 +16,6 @@
 				"$ref": "https://evoting.ch/domain/tally/disputeresolver/ResolvedConfirmedVote.schema.json",
 				"description": "The resolved confirmed vote. Corresponds to rcv in the specification."
 			},
-			"minItems": 1,
 			"description": "The resolved confirmed votes. Corresponds to (rcv_0,...,rcv_N_C) in the specification."
 		},
 		"signature": {

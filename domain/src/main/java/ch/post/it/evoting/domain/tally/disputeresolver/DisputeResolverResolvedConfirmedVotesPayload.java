@@ -51,7 +51,6 @@ public class DisputeResolverResolvedConfirmedVotesPayload implements SignedPaylo
 				.sorted(Comparator.comparing(ResolvedConfirmedVote::verificationCardId))
 				.collect(toImmutableList());
 
-		checkArgument(!resolvedConfirmedVotes.isEmpty(), "The resolved confirmed votes must not be empty.");
 		checkArgument(hasNoDuplicates(resolvedConfirmedVotes.stream().map(ResolvedConfirmedVote::verificationCardId).collect(toImmutableList())),
 				"The verification card ids must be unique.");
 	}

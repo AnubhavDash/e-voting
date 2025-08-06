@@ -47,16 +47,14 @@ class DisputeResolverServiceTest {
 
 	private final ControlComponentExtractedElectionEventPayloadGenerator controlComponentExtractedElectionEventPayloadGenerator = new ControlComponentExtractedElectionEventPayloadGenerator();
 	private final ControlComponentExtractedVerificationCardsPayloadGenerator controlComponentExtractedVerificationCardsPayloadGenerator = new ControlComponentExtractedVerificationCardsPayloadGenerator();
-	private ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes;
-	private long numberOfExtractedVerificationCards;
-
 	private final DisputeResolverService disputeResolverService = new DisputeResolverService(
 			disputeResolverInputService,
 			checkVoteConsistencyService,
 			disputeResolverOutputService,
 			checkVoteConfirmationConsistencyService,
 			checkExtractedElectionEventConsistencyService);
-
+	private ImmutableList<ResolvedConfirmedVote> resolvedConfirmedVotes;
+	private long numberOfExtractedVerificationCards;
 	private DisputeResolverInput disputeResolverInput;
 	private String electionEventId;
 
@@ -128,20 +126,6 @@ class DisputeResolverServiceTest {
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class, disputeResolverService::run);
 
 		assertEquals(String.format("The votes are not consistent. [electionEventId: %s]", electionEventId), illegalStateException.getMessage());
-	}
-
-	@Test
-	@DisplayName("throws an IllegalStateException when CheckVoteConfirmationConsistency returns empty resolved confirmed votes.")
-	void runThrowsWhenCheckVoteConfirmationConsistencyReturnsEmptyResolvedConfirmedVotes() {
-		when(disputeResolverInputService.read()).thenReturn(disputeResolverInput);
-		when(checkExtractedElectionEventConsistencyService.checkExtractedElectionEventConsistency(disputeResolverInput)).thenReturn(true);
-		when(checkVoteConsistencyService.checkVoteConsistency(disputeResolverInput)).thenReturn(true);
-		when(checkVoteConfirmationConsistencyService.checkVoteConfirmationConsistency(any())).thenReturn(ImmutableList.of());
-
-		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class, disputeResolverService::run);
-
-		assertEquals(String.format("The resolved confirmed votes must not be empty. [electionEventId: %s]", electionEventId),
-				illegalStateException.getMessage());
 	}
 
 	@Test

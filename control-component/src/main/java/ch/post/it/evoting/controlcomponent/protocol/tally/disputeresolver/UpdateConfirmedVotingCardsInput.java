@@ -19,7 +19,6 @@ public record UpdateConfirmedVotingCardsInput(ImmutableList<ResolvedConfirmedVot
 
 	public UpdateConfirmedVotingCardsInput {
 		checkNotNull(resolvedConfirmedVotes);
-		checkArgument(!resolvedConfirmedVotes.isEmpty(), "The list of resolved confirmed votes must not be empty.");
 		final ImmutableList<String> verificationCardIds = resolvedConfirmedVotes.stream().map(ResolvedConfirmedVote::verificationCardId)
 				.collect(ImmutableList.toImmutableList());
 		checkArgument(hasNoDuplicates(verificationCardIds),

@@ -92,18 +92,6 @@ class DisputeResolverResolvedConfirmedVotesPayloadTest {
 	}
 
 	@Test
-	@DisplayName("constructed with empty resolved confirmed votes throws an exception")
-	void emptyResolvedConfirmedVotesThrows() {
-		final ImmutableList<ResolvedConfirmedVote> emptyList = ImmutableList.emptyList();
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new DisputeResolverResolvedConfirmedVotesPayload(electionEventId, emptyList));
-
-		final String expected = "The resolved confirmed votes must not be empty.";
-		assertEquals(expected, exception.getMessage());
-	}
-
-	@Test
 	@DisplayName("constructed with duplicated verification card ids throws an exception")
 	void duplicatedConfirmedVerificationCardIdsThrows() {
 		final ImmutableList<ResolvedConfirmedVote> duplicatedVerificationCardIds = resolvedConfirmedVotes.stream()
