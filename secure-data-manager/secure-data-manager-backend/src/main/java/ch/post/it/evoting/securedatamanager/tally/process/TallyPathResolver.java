@@ -44,22 +44,8 @@ public class TallyPathResolver extends PathResolver {
 	}
 
 	@Override
-	public Path resolveVoterPortalConfigurationPath() {
-		throw new UnsupportedOperationException("The voter portal configuration path is not available in the tally SDM.");
-	}
-
-	@Override
 	public Path resolveOutputPath() {
 		throw new UnsupportedOperationException("The output path is not available in the tally SDM.");
-	}
-
-	@Override
-	public Path resolveVerifierOutputPath() {
-		return verifierOutput;
-	}
-
-	public Path resolveTallyOutputPath() {
-		return tallyOutput;
 	}
 
 	@Override
@@ -68,8 +54,23 @@ public class TallyPathResolver extends PathResolver {
 	}
 
 	@Override
+	public Path resolveTallyOutputPath() {
+		return tallyOutput;
+	}
+
+	@Override
+	public Path resolveVerifierOutputPath() {
+		return verifierOutput;
+	}
+
+	@Override
 	public Path resolveExternalConfigurationPath() {
 		throw new UnsupportedOperationException("The external configuration path is not available in the tally SDM.");
+	}
+
+	@Override
+	public Path resolveVoterPortalConfigurationPath() {
+		throw new UnsupportedOperationException("The voter portal configuration path is not available in the tally SDM.");
 	}
 
 }

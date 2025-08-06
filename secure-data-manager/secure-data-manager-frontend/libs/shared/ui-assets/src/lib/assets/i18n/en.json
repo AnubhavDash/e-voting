@@ -58,7 +58,7 @@
 		"EXPORT_TO_TALLY_5": "Export [5]",
 		"IMPORT_FROM_ONLINE_5": "Import [5]",
 		"DECRYPT": "Decrypt",
-		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier and Tally File"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -350,13 +350,13 @@
 	"dataCollection": {
 		"title": {
 			"setup": "Collecting Data for the Verifier (Setup)",
-			"tally": "Collecting Data for the Verifier (Tally)"
+			"tally": "Generating Tally File and Collecting Data for the Verifier (Tally)"
 		},
-		"instruction": "Please start the collection of the Verifier dataset.",
+		"instruction": "Please start the generation of the tally file and the collection of the Verifier dataset.",
 		"pageActions": {
 			"collect": "Collect",
-			"complete": "Dataset has been successfully created.",
-			"instruction": "Please start the collection of the Verifier dataset.",
+			"complete": "Dataset and tally file has been successfully created.",
+			"instruction": "Please start the generation of the tally file and the collection of the Verifier dataset.",
 			"inProgress": "Data collection in progress...",
 			"error": {
 				"DEFAULT": "The data collection has failed.",
@@ -367,6 +367,11 @@
 		"datasetInfo": {
 			"title": "Dataset info",
 			"targetFolder": "Target folder",
+			"filename": "Filename"
+		},
+		"tallyFileInfo": {
+			"title": "Tally File Information",
+			"targetFolder": "Target Folder",
 			"filename": "Filename"
 		}
 	},

@@ -57,18 +57,23 @@ public class SetupPathResolver extends PathResolver {
 	}
 
 	@Override
-	public Path resolveVoterPortalConfigurationPath() {
-		throw new UnsupportedOperationException("The voter portal configuration path is not available in the setup SDM.");
-	}
-
-	@Override
 	public Path resolveOutputPath() {
 		return output;
 	}
 
+	/**
+	 * Provides the printing output path.
+	 *
+	 * @return the printing output directory path.
+	 * @throws UnsupportedOperationException if the printing output path is not available.
+	 */
+	public Path resolvePrintingOutputPath() {
+		return printOutput;
+	}
+
 	@Override
-	public Path resolveExternalConfigurationPath() {
-		return externalConfiguration.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
+	public Path resolveTallyOutputPath() {
+		return null; // The tally output path is not available in the setup SDM.
 	}
 
 	/**
@@ -82,14 +87,14 @@ public class SetupPathResolver extends PathResolver {
 		return verifierOutput;
 	}
 
-	/**
-	 * Provides the printing output path.
-	 *
-	 * @return the printing output directory path.
-	 * @throws UnsupportedOperationException if the printing output path is not available.
-	 */
-	public Path resolvePrintingOutputPath() {
-		return printOutput;
+	@Override
+	public Path resolveVoterPortalConfigurationPath() {
+		throw new UnsupportedOperationException("The voter portal configuration path is not available in the setup SDM.");
+	}
+
+	@Override
+	public Path resolveExternalConfigurationPath() {
+		return externalConfiguration.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
 	}
 
 }

@@ -58,7 +58,7 @@
 		"EXPORT_TO_TALLY_5": "Exporter [5]",
 		"IMPORT_FROM_ONLINE_5": "Importer [5]",
 		"DECRYPT": "Déchiffrer",
-		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier et fichier de dépouillement"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -350,13 +350,13 @@
 	"dataCollection": {
 		"title": {
 			"setup": "Collecte de données pour le Verifier (Setup)",
-			"tally": "Collecte de données pour le Verifier (Tally)"
+			"tally": "Génération du fichier de dépouillement et collecte de données pour le Verifier (Tally)"
 		},
-		"instruction": "Veuillez commencer la collecte de données pour le Verifier.",
+		"instruction": "Veuillez commencer la génération du fichier de dépouillement et la collecte de données pour le Verifier.",
 		"pageActions": {
 			"collect": "Collecter",
-			"complete": "Le jeu de données a été créé avec succès.",
-			"instruction": "Veuillez commencer la collecte de données pour le Verifier.",
+			"complete": "Le jeu de données et le fichier de dépouillement ont été créés avec succès.",
+			"instruction": "Veuillez commencer la génération du fichier de dépouillement et la collecte de données pour le Verifier.",
 			"inProgress": "Collecte de données en cours...",
 			"error": {
 				"DEFAULT": "La collecte de données a échoué.",
@@ -368,6 +368,11 @@
 			"title": "Informations sur le jeu de données",
 			"targetFolder": "Dossier cible",
 			"filename": "Nom de fichier"
+		},
+		"tallyFileInfo": {
+			"title": "Informations sur le fichier de tally",
+			"targetFolder": "Dossier cible",
+			"filename": "Nom du fichier"
 		}
 	},
 	"download": {
@@ -409,7 +414,7 @@
 			"inProgress": "Transfert de la configuration en cours...",
 			"processCompleted": "La configuration a été transféré avec succès.",
 			"submit": "Transférer",
-			"error" : {
+			"error": {
 				"DEFAULT": "Le transfert de la configuration du portail de vote a échoué.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "Les fichiers fournis ne sont pas au bon format."
 			}
@@ -587,7 +592,7 @@
 				"normalElectionEvent": "100 (Scrutin normal)",
 				"bigElectionEvent": "20 (Scrutin important)"
 			},
-			"proxy" : {
+			"proxy": {
 				"title": "Proxy",
 				"config": "Configuration du proxy selon les paramètres Spring habituels. Un paramètre par ligne. Exemple : http.proxyHost=proxy.example.com"
 			}

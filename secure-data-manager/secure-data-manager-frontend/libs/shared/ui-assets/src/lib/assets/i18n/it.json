@@ -58,7 +58,7 @@
 		"EXPORT_TO_TALLY_5": "Esporta [5]",
 		"IMPORT_FROM_ONLINE_5": "Importa [5]",
 		"DECRYPT": "Decritta",
-		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier e file di conteggio"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -350,13 +350,13 @@
 	"dataCollection": {
 		"title": {
 			"setup": "Raccolta dati per il Verifier (Setup)",
-			"tally": "Raccolta dati per il Verifier (Tally)"
+			"tally": "Generazione del file di conteggio e raccolta dati per il Verifier (Tally)"
 		},
-		"instruction": "Si prega di avviare la raccolta del dataset del Verifier.",
+		"instruction": "Si prega di avviare la generazione del file di conteggio e la raccolta del dataset del verificatore.",
 		"pageActions": {
 			"collect": "Raccogli",
-			"complete": "Il dataset è stato creato con successo.",
-			"instruction": "Si prega di avviare la raccolta del dataset del Verifier.",
+			"complete": "Il dataset e il file di conteggio sono stati creati con successo.",
+			"instruction": "Si prega di avviare la generazione del file di conteggio e la raccolta del dataset del verificatore.",
 			"inProgress": "Raccolta dati in corso...",
 			"error": {
 				"DEFAULT": "La raccolta dati non è riuscita.",
@@ -367,6 +367,11 @@
 			"title": "Informazioni sul dataset",
 			"targetFolder": "Cartella di destinazione",
 			"filename": "Nome del file"
+		},
+		"tallyFileInfo": {
+			"title": "Informationen zur Tally-Datei",
+			"targetFolder": "Zielordner",
+			"filename": "Dateiname"
 		}
 	},
 	"download": {
@@ -408,7 +413,7 @@
 			"inProgress": "Caricamento della configurazione in corso...",
 			"processCompleted": "La configurazione è stata caricata con successo.",
 			"submit": "Carica",
-			"error" : {
+			"error": {
 				"DEFAULT": "Il caricamento della configurazione del portale di voto è fallito.",
 				"CONFIGURE_VOTER_PORTAL_INVALID": "I file forniti non sono nel formato corretto."
 			}

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.TallyFileInfo;
 
 @RestController
 @RequestMapping("/sdm-tally/collect-data-verifier")
@@ -42,8 +43,14 @@ public class CollectDataVerifierController {
 		LOGGER.info("Data collection for the Verifier (Tally) has been started. [electionEventId: {}]", electionEventId);
 	}
 
-	@GetMapping()
+	@GetMapping("/dataset-info")
 	public DatasetInfo getFilenames() {
 		return collectDataVerifierService.getDatasetFilenameList();
 	}
+
+	@GetMapping("/tally-file-info")
+	public TallyFileInfo getTallyFileInfo() {
+		return collectDataVerifierService.getTallyFileInfo();
+	}
+
 }

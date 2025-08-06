@@ -58,7 +58,7 @@
 		"EXPORT_TO_TALLY_5": "Exportieren [5]",
 		"IMPORT_FROM_ONLINE_5": "Importieren [5]",
 		"DECRYPT": "Entschlüsseln",
-		"COLLECT_DATA_VERIFIER_TALLY": "Verifier (Tally)"
+		"COLLECT_DATA_VERIFIER_TALLY": "Verifier und Auszählungsdatei"
 	},
 	"passwords": {
 		"boardMembers": {
@@ -350,13 +350,13 @@
 	"dataCollection": {
 		"title": {
 			"setup": "Datensammlung für den Verifier (Setup)",
-			"tally": "Datensammlung für den Verifier (Tally)"
+			"tally": "Generating Tally File and Collecting Data for the Verifier (Tally)"
 		},
-		"instruction": "Bitte starten Sie die Datensammlung für den Verifier.",
+		"instruction": "Bitte starten Sie die Generierung der Auszählungsdatei und die Datensammlung für den Verifier.",
 		"pageActions": {
 			"collect": "Daten sammeln",
-			"complete": "Dataset wurde erfolgreich erstellt.",
-			"instruction": "Bitte starten Sie die Datensammlung für den Verifier.",
+			"complete": "Dataset und Auszählungsdatei wurde erfolgreich erstellt.",
+			"instruction": "Bitte starten Sie die Generierung der Auszählungsdatei und die Datensammlung für den Verifier.",
 			"inProgress": "Datensammlung läuft...",
 			"error": {
 				"DEFAULT": "Die Datensammlung ist fehlgeschlagen.",
@@ -366,6 +366,11 @@
 		},
 		"datasetInfo": {
 			"title": "Dataset-Info",
+			"targetFolder": "Zielordner",
+			"filename": "Dateiname"
+		},
+		"tallyFileInfo": {
+			"title": "Informationen zur Tally-Datei",
 			"targetFolder": "Zielordner",
 			"filename": "Dateiname"
 		}

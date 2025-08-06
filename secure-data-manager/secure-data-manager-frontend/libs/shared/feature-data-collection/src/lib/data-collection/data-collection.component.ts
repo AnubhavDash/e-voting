@@ -6,7 +6,7 @@ import {Component} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {NextButtonComponent, PageActionsComponent, PageTitleComponent} from '@sdm/shared-ui-components';
-import {DatasetInfo} from '@sdm/shared-util-types';
+import {DatasetInfo, TallyFileInfo} from '@sdm/shared-util-types';
 import {DataCollectionService} from './data-collection.service';
 import {ProgressComponent} from "@sdm/shared-feature-progress";
 
@@ -26,6 +26,7 @@ import {ProgressComponent} from "@sdm/shared-feature-progress";
 export class DataCollectionComponent {
 	mode = '';
 	datasetInfo?: DatasetInfo;
+	tallyFileInfo?: TallyFileInfo;
 
 	constructor(
 		private readonly dataCollectionService: DataCollectionService,
@@ -38,6 +39,13 @@ export class DataCollectionComponent {
 			.subscribe((datasetInfo) => {
 				this.datasetInfo = datasetInfo;
 			});
+
+		this.dataCollectionService
+			.getTallyFileInfo()
+			.subscribe((tallyFileInfo) => {
+				this.tallyFileInfo = tallyFileInfo;
+			});
+
 	}
 
 	collect() {
@@ -48,4 +56,9 @@ export class DataCollectionComponent {
 		if (!this.datasetInfo) return [];
 		return this.datasetInfo.filenames;
 	}
+
+	get tallyFilenameList(): string[] {
+		return this.tallyFileInfo?.filenames ?? [];
+	}
+
 }

@@ -5,6 +5,7 @@ sdm:
   path:
     workspace: ${sdm.base.path}/_EE_${sdm.election-event-seed}/SDM-workspace
     verifier: ${dc.sticks.base.path}/_EE_${sdm.election-event-seed}/VERIFIER-Output
+    tally: ${dc.sticks.base.path}/_EE_${sdm.election-event-seed}/TALLY-Output
 
   process:
     data-exchange:

@@ -38,6 +38,22 @@ public abstract class PathResolver {
 	public abstract Path resolveOutputPath();
 
 	/**
+	 * Provides the printing output path.
+	 *
+	 * @return the printing output directory path.
+	 * @throws UnsupportedOperationException if the printing output path is not
+	 */
+	public abstract Path resolvePrintingOutputPath();
+
+	/**
+	 * Provides the tally output path.
+	 *
+	 * @return the tally output directory path.
+	 * @throws UnsupportedOperationException if the tally output path is not available.
+	 */
+	public abstract Path resolveTallyOutputPath();
+
+	/**
 	 * Provides the verifier output path.
 	 *
 	 * @return the verifier output directory path.
@@ -46,12 +62,20 @@ public abstract class PathResolver {
 	public abstract Path resolveVerifierOutputPath();
 
 	/**
-	 * Provides the printing output path.
+	 * Provides the configuration directory path in the workspace.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#CONFIGURATION}.
 	 *
-	 * @return the printing output directory path.
-	 * @throws UnsupportedOperationException if the printing output path is not
+	 * @return the configuration directory path.
 	 */
-	public abstract Path resolvePrintingOutputPath();
+	@Cacheable(value = "configurationPaths", sync = true)
+	public Path resolveConfigurationPath() {
+		final Path configurationPath = resolveWorkspacePath().resolve(Constants.CONFIGURATION);
+
+		createFolderIfNotExists(configurationPath);
+
+		return configurationPath;
+	}
 
 	/**
 	 * Provides the external configuration path where the configuration-anonymized file lies.
@@ -74,22 +98,6 @@ public abstract class PathResolver {
 	 */
 	public Path resolveWorkspacePath() {
 		return workspace;
-	}
-
-	/**
-	 * Provides the configuration directory path in the workspace.
-	 * <p>
-	 * The path corresponds to the location {@value Constants#CONFIGURATION}.
-	 *
-	 * @return the configuration directory path.
-	 */
-	@Cacheable(value = "configurationPaths", sync = true)
-	public Path resolveConfigurationPath() {
-		final Path configurationPath = resolveWorkspacePath().resolve(Constants.CONFIGURATION);
-
-		createFolderIfNotExists(configurationPath);
-
-		return configurationPath;
 	}
 
 	/**

@@ -50,13 +50,18 @@ public class OnlinePathResolver extends PathResolver {
 	}
 
 	@Override
-	public Path resolveVerifierOutputPath() {
-		throw new UnsupportedOperationException("The verifier output path is not available in the online SDM.");
+	public Path resolvePrintingOutputPath() {
+		throw new UnsupportedOperationException("The printing output path is not available in the online SDM.");
 	}
 
 	@Override
-	public Path resolvePrintingOutputPath() {
-		throw new UnsupportedOperationException("The printing output path is not available in the online SDM.");
+	public Path resolveTallyOutputPath() {
+		return null; // The online output path is not available in the setup SDM.
+	}
+
+	@Override
+	public Path resolveVerifierOutputPath() {
+		throw new UnsupportedOperationException("The verifier output path is not available in the online SDM.");
 	}
 
 	@Override

@@ -67,3 +67,25 @@
 		</dl>
 	</div>
 </div>
+
+<div class="card mb-5">
+	<div class="card-header">
+		{{ 'dataCollection.tallyFileInfo.title' | translate }}
+	</div>
+	<div class="card-body">
+		<dl class="row mb-0">
+			<dt class="col-2">
+				{{ 'dataCollection.tallyFileInfo.targetFolder' | translate }}
+			</dt>
+			<dd class="col-10">{{ tallyFileInfo?.outputFolder }}</dd>
+			<dt class="col-2">
+				{{ 'dataCollection.tallyFileInfo.filename' | translate }}
+			</dt>
+			<dd class="col-10">
+				<ul class="row">
+					<li *ngFor="let filename of tallyFilenameList">{{ filename }}</li>
+				</ul>
+			</dd>
+		</dl>
+	</div>
+</div>

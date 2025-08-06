@@ -14,10 +14,12 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.securedatamanager.shared.process.DatasetInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
+import ch.post.it.evoting.securedatamanager.shared.process.TallyFileInfo;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierCollectorService;
 import ch.post.it.evoting.securedatamanager.shared.process.VerifierExportType;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStepRunner;
 import ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowTask;
+import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 
 @Service
 @ConditionalOnProperty("role.isTally")
@@ -26,16 +28,19 @@ public class CollectDataVerifierService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CollectDataVerifierService.class);
 
 	private final PathResolver pathResolver;
+	private final TallyPathResolver tallyPathResolver;
 	private final WorkflowStepRunner workflowStepRunner;
 	private final VerifierCollectorService verifierCollectorService;
 	private final TallyComponentFilesService tallyComponentFilesService;
 
 	public CollectDataVerifierService(
 			final PathResolver pathResolver,
+			final TallyPathResolver tallyPathResolver,
 			final WorkflowStepRunner workflowStepRunner,
 			final VerifierCollectorService verifierCollectorService,
 			final TallyComponentFilesService tallyComponentFilesService) {
 		this.pathResolver = pathResolver;
+		this.tallyPathResolver = tallyPathResolver;
 		this.workflowStepRunner = workflowStepRunner;
 		this.verifierCollectorService = verifierCollectorService;
 		this.tallyComponentFilesService = tallyComponentFilesService;
@@ -60,6 +65,13 @@ public class CollectDataVerifierService {
 
 		return new DatasetInfo(verifierOutputFolderPath,
 				ImmutableList.of(verifierCollectorService.getExportFilename(VerifierExportType.TALLY, false)));
+	}
+
+	public TallyFileInfo getTallyFileInfo() {
+		final String tallyOutputFolderPath = tallyPathResolver.resolveTallyOutputPath().toString();
+
+		return new TallyFileInfo(tallyOutputFolderPath,
+				ImmutableList.of(verifierCollectorService.getExportECH0222Filename(VerifierExportType.TALLY)));
 	}
 
 	private void performCollect(final String electionEventId) {

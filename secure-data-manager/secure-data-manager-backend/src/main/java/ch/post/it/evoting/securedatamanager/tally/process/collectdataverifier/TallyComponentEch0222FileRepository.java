@@ -81,30 +81,37 @@ public class TallyComponentEch0222FileRepository extends XmlFileRepository<Deliv
 		checkNotNull(delivery);
 		validateUUID(electionEventId);
 
-		final Path xmlFilePath = tallyPathResolver.resolveTallyOutputPath().resolve(filename);
+		final Path xmlElectionEventPath = tallyPathResolver.resolveElectionEventPath(electionEventId).resolve(filename);
+		final Path xmlTallyOutputPath = tallyPathResolver.resolveTallyOutputPath().resolve(filename);
 
-		try (final PipedOutputStream eCH0222OutputStream = new PipedOutputStream();
-				final PipedInputStream eCH0222InputStream = new PipedInputStream(eCH0222OutputStream)) {
-			final Thread t = new Thread(() -> {
-				write(eCH0222OutputStream, delivery, TALLY_COMPONENT_ECH_0222);
-				try {
-					eCH0222OutputStream.close();
-				} catch (final IOException e) {
-					throw new UncheckedIOException("Unable to finish writing to eCH-0222", e);
+		try {
+			try (final PipedOutputStream eCH0222OutputStream = new PipedOutputStream();
+					final PipedInputStream eCH0222InputStream = new PipedInputStream(eCH0222OutputStream)) {
+				final Thread writerThread = new Thread(() -> {
+					write(eCH0222OutputStream, delivery, TALLY_COMPONENT_ECH_0222);
+					try {
+						eCH0222OutputStream.close();
+					} catch (final IOException e) {
+						throw new UncheckedIOException("Unable to finish writing to eCH-0222", e);
+					}
+				});
+				writerThread.start();
+
+				LOGGER.debug("Signing tally component eCH-0222... [electionEventId: {}]", electionEventId);
+				try (final OutputStream signedEch0222Output = Files.newOutputStream(xmlElectionEventPath)) {
+					xmlSignatureService.genXMLSignature(eCH0222InputStream, signedEch0222Output, getSigningKey(), "eCH-0222:rawDataDelivery",
+							"eCH-0222:extension");
+					LOGGER.debug("Tally component eCH-0222 successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
+							electionEventId);
 				}
-			});
-			t.start();
-
-			LOGGER.debug("Signing tally component eCH-0222... [electionEventId: {}]", electionEventId);
-			try (final OutputStream signedEch0222Output = Files.newOutputStream(xmlFilePath)) {
-				xmlSignatureService.genXMLSignature(eCH0222InputStream, signedEch0222Output, getSigningKey(), "eCH-0222:rawDataDelivery",
-						"eCH-0222:extension");
-				LOGGER.debug("Tally component eCH-0222 successfully signed. Saving file... [filename: {}, electionEventId: {}]", filename,
-						electionEventId);
 			}
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Could not save tally component eCH-0222 file.", e);
 
+			Files.copy(xmlElectionEventPath, xmlTallyOutputPath);
+			LOGGER.debug("Tally component eCH-0222 successfully copied. [source: {}, destination: {}, electionEventId: {}]",
+					xmlElectionEventPath, xmlTallyOutputPath, electionEventId);
+
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Could not save or copy tally component eCH-0222 file.", e);
 		}
 
 		LOGGER.debug("File successfully saved. [filename: {}, electionEventId: {}]", filename, electionEventId);

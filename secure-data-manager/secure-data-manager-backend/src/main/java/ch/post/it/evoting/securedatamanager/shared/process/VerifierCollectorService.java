@@ -5,7 +5,9 @@ package ch.post.it.evoting.securedatamanager.shared.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222_VERSION;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.DATE_TIME_FORMAT_PATTERN;
+import static ch.post.it.evoting.securedatamanager.shared.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.VERIFIER_DATASET_MANIFEST;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -124,6 +126,11 @@ public class VerifierCollectorService {
 		}
 
 		return String.format(FILE_NAME_PATTERN, verifierExportTypeName, electionEventSeed, exportTime);
+	}
+
+	public String getExportECH0222Filename(final VerifierExportType verifierExportType) {
+		checkNotNull(verifierExportType);
+		return String.format(TALLY_COMPONENT_ECH_0222_XML, TALLY_COMPONENT_ECH_0222_VERSION, electionEventSeed);
 	}
 
 	private void createManifest(final String electionEventId, final VerifierExportType exportType, final Path zipDirectory) {
