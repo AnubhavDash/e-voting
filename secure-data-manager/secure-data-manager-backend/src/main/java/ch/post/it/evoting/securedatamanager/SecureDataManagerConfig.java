@@ -67,7 +67,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
@@ -359,12 +358,6 @@ public class SecureDataManagerConfig {
 	@Bean
 	Argon2 argon2LessMemory() {
 		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY);
-	}
-
-	@Bean
-	@ConditionalOnProperty("role.isTally")
-	XmlNormalizer xmlNormalizer() {
-		return new XmlNormalizer();
 	}
 
 	@Bean

@@ -56,7 +56,7 @@ public class OnlinePathResolver extends PathResolver {
 
 	@Override
 	public Path resolveTallyOutputPath() {
-		return null; // The online output path is not available in the setup SDM.
+		throw new UnsupportedOperationException("The tally output path is not available in the online SDM.");
 	}
 
 	@Override

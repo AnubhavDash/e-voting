@@ -73,7 +73,7 @@ public class SetupPathResolver extends PathResolver {
 
 	@Override
 	public Path resolveTallyOutputPath() {
-		return null; // The tally output path is not available in the setup SDM.
+		throw new UnsupportedOperationException("The tally output path is not available in the setup SDM.");
 	}
 
 	/**

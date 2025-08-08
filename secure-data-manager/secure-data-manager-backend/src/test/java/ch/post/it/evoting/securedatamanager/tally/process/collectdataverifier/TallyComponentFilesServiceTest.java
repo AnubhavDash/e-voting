@@ -35,7 +35,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
-import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.shared.process.BallotBox;
@@ -49,7 +48,6 @@ import ch.post.it.evoting.securedatamanager.tally.process.TallyPathResolver;
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
 
-	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	private static final TallyPathResolver pathResolverTempMock = mock(TallyPathResolver.class);
@@ -113,8 +111,7 @@ class TallyComponentFilesServiceTest {
 
 		tallyComponentEch0222Service = new TallyComponentEch0222Service(
 				evotingConfigService,
-				new TallyComponentEch0222FileRepository(pathResolverTempMock, keystoreRepository, xmlSignatureService, seed),
-				XML_NORMALIZER);
+				new TallyComponentEch0222FileRepository(pathResolverTempMock, keystoreRepository, xmlSignatureService, seed));
 
 		final TallyComponentVotesService tallyComponentVotesService = new TallyComponentVotesService(
 				new TallyComponentVotesFileRepository(pathResolverTempMock, DomainObjectMapper.getNewInstance()));
@@ -130,7 +127,7 @@ class TallyComponentFilesServiceTest {
 		final Delivery original = new TallyComponentEch0222Service(
 				new EvotingConfigService(electionEventServiceMock,
 						new TallyEvotingConfigFileRepository(pathResolverMock, electionEventServiceMock, keystoreRepository, xmlSignatureService)),
-				new TallyComponentEch0222FileRepository(pathResolverMock, keystoreRepository, xmlSignatureService, seed), XML_NORMALIZER)
+				new TallyComponentEch0222FileRepository(pathResolverMock, keystoreRepository, xmlSignatureService, seed))
 				.load(electionEventId);
 
 		assertDoesNotThrow(() -> tallyComponentFilesService.generate(electionEventId));
