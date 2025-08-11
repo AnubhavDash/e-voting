@@ -58,7 +58,7 @@ export const MockElectionInformation = (
 
 	return {
 		election: MockElection(options),
-		candidates: RandomArray(() => MockCandidate(), 2),
+		candidates: RandomArray(() => MockCandidate(), 100, 2),
 		lists: options.hasLists ? RandomArray(() => MockList()) : [],
 		emptyList,
 		writeInPositions: writeInPositions,
@@ -102,7 +102,7 @@ export const MockEmptyList = (
 				key: 'listDescription',
 				position: emptyListPosition,
 			}),
-		emptyPositions: RandomArray(MockEmptyPosition),
+		emptyPositions: RandomArray(MockEmptyPosition, 100, 2),
 	};
 };
 
