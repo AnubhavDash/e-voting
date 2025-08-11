@@ -9,8 +9,9 @@ import {ProcessCancellationService} from '@vp/voter-portal-ui-services';
 import {getIsAuthenticated, LanguageSelectorActions, SharedActions} from '@vp/voter-portal-ui-state';
 import {Observable, partition} from 'rxjs';
 import {filter, map, take} from 'rxjs/operators';
-import {ActivatedRoute, ActivatedRouteSnapshot, RouterOutlet} from "@angular/router";
+import {ActivatedRoute, ActivatedRouteSnapshot, Router, RouterOutlet} from "@angular/router";
 import {environment} from "@vp/voter-portal-data-access";
+import {VOTING_FINISHED} from "./app-routing.module";
 
 declare global {
 	interface Window {
@@ -30,6 +31,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 	private readonly translate = inject(TranslateService);
 	private readonly cancellationService = inject(ProcessCancellationService);
 	private readonly location = inject(LocationStrategy);
+	private readonly router = inject(Router);
 
 	@ViewChild(RouterOutlet) routerOutlet!: RouterOutlet;
 	childRouteSnapshot!: ActivatedRouteSnapshot;
@@ -61,7 +63,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 				map(params => params.get('lang')?.toUpperCase()),
 				filter((lang): lang is string => !!lang),
 				map((lang) => {
-					if (environment.availableLanguages.map(av => av.id).includes(lang)){
+					if (environment.availableLanguages.map(av => av.id).includes(lang)) {
 						return lang;
 					}
 					return environment.defaultLang;
@@ -83,6 +85,8 @@ export class AppComponent implements OnInit, AfterViewInit {
 	@HostListener('window:beforeunload', ['$event']) beforeUnload(
 		$event: BeforeUnloadEvent
 	) {
+		if (this.router.url === '/' + VOTING_FINISHED) return;
+
 		const [isAuthenticated$, isNotAuthenticated$] = partition(
 			this.isCurrentlyAuthenticated$,
 			Boolean

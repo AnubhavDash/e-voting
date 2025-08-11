@@ -34,6 +34,7 @@
 	"stepper.confirm": "Votato",
 	"stepper.stepindex": "Passo {{index}}:",
 	"stepper.completed": "(terminato)",
+	"stepper.end": "Grazie per aver votato",
 	"compatibilityCheck.browserNotCompatible": "Il Suo browser sembra non essere compatibile con il portale di voto. La preghiamo di seguire le raccomandazioni del Suo cantone riguardo ai browser supportati.",
 	"datepicker.placeholder": "gg.mm.aaaa",
 	"datepicker.open": "Aprire il calendario",

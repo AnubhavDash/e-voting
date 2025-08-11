@@ -10,6 +10,7 @@ import static ch.post.it.evoting.tools.disputeresolver.process.PathService.getNo
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -59,8 +60,10 @@ class PathServiceTest {
 			final PathService pathService = assertDoesNotThrow(() -> new PathService(inputDirectory, outputDirectory));
 
 			assertEquals(controlComponentExtractedElectionEventPayloadsPaths, pathService.getControlComponentExtractedElectionEventPayloadsPaths());
-			assertEquals(controlComponentExtractedVerificationCardsPayloadsPaths,
-					pathService.getControlComponentExtractedVerificationCardsPayloadsPaths());
+			assertEquals(controlComponentExtractedVerificationCardsPayloadsPaths.size(),
+					pathService.getControlComponentExtractedVerificationCardsPayloadsPaths().size());
+			assertTrue(controlComponentExtractedVerificationCardsPayloadsPaths.containsAll(pathService.getControlComponentExtractedVerificationCardsPayloadsPaths()));
+			assertTrue(pathService.getControlComponentExtractedVerificationCardsPayloadsPaths().containsAll(controlComponentExtractedVerificationCardsPayloadsPaths));
 		}
 
 		@Test

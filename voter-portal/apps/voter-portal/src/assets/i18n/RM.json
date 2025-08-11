@@ -34,6 +34,7 @@
 	"stepper.confirm": "Votà",
 	"stepper.stepindex": "Pass {{index}}:",
 	"stepper.completed": "(terminà)",
+	"stepper.end": "Grazia fitg che Vus avais votà",
 	"compatibilityCheck.browserNotCompatible": "Voss navigatur parais da betg esser compatibel cun il portal dals votants. Supplitgain da suandar las recumandaziuns dal Voss chantun davart ils navigaturs sustegnids.",
 	"datepicker.placeholder": "dd.mm.oooo",
 	"datepicker.open": "Avrir il chalender",

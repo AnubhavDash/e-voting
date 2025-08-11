@@ -14,7 +14,9 @@ import {LegalTermsComponent} from "@vp/voter-portal-step-legal-terms";
 import {ReviewComponent} from "@vp/voter-portal-step-review";
 import {StartVotingComponent} from "@vp/voter-portal-step-start-voting";
 import {VerifyComponent} from "@vp/voter-portal-step-verify";
-import {CastComponent}from "@vp/voter-portal-step-cast";
+import {CastComponent} from "@vp/voter-portal-step-cast";
+
+export const VOTING_FINISHED = 'end';
 
 export const routes: Routes = [
 	{
@@ -97,7 +99,7 @@ export const routes: Routes = [
 		]
 	},
 	{
-		path: 'end',
+		path: VOTING_FINISHED,
 		canActivate: [areLegalTermsAccepted],
 		component: FinalizationPageComponent,
 		data: {headerOnly: true}
