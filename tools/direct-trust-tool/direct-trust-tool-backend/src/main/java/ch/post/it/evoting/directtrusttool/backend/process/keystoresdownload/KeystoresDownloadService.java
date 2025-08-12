@@ -11,13 +11,8 @@ import static ch.post.it.evoting.directtrusttool.backend.process.session.Session
 import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
-import java.security.cert.CertificateEncodingException;
 import java.util.Arrays;
-import java.util.HexFormat;
-import java.util.Locale;
 import java.util.NoSuchElementException;
 
 import org.slf4j.Logger;
@@ -27,6 +22,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.directtrusttool.backend.CertificateHashCalculator;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.directtrusttool.backend.process.NameService;
 import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
@@ -116,23 +112,6 @@ public class KeystoresDownloadService {
 				.orElseThrow(() -> new NoSuchElementException("Missing public key."));
 		final Certificate certificate = pemConverterService.fromPem(new String(certificateBytes.elements(), StandardCharsets.UTF_8));
 
-		final byte[] encodedCertificate;
-		try {
-			encodedCertificate = certificate.getEncoded();
-		} catch (final CertificateEncodingException e) {
-			throw new IllegalStateException(String.format("Failed to get encoded certificate. [alias: %s]", component.get()), e);
-		}
-
-		final MessageDigest messageDigest;
-		try {
-			messageDigest = MessageDigest.getInstance("SHA-256");
-		} catch (final NoSuchAlgorithmException e) {
-			throw new IllegalStateException("Failed to get message digest instance.", e);
-		}
-
-		final byte[] digest = messageDigest.digest(encodedCertificate);
-		final String sha256Fingerprint = HexFormat.of().formatHex(digest);
-
-		return sha256Fingerprint.toLowerCase(Locale.ENGLISH);
+		return CertificateHashCalculator.calculateFingerprintForCertificate(certificate);
 	}
 }

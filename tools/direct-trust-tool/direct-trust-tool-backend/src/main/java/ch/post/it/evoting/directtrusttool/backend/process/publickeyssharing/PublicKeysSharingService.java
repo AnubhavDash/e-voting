@@ -4,6 +4,7 @@
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
+import static ch.post.it.evoting.directtrusttool.backend.CertificateHashCalculator.calculateFingerprintForCertificate;
 import static ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository.Type.PUBLIC_KEY;
 import static ch.post.it.evoting.directtrusttool.backend.process.session.SessionIdValidator.validateSessionId;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -12,6 +13,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.security.cert.Certificate;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.NoSuchElementException;
 
 import org.slf4j.Logger;
@@ -77,6 +79,12 @@ public class PublicKeysSharingService {
 						e -> nameService.getAliasFromFileName(e.key()),
 						e -> pemConverterService.fromPem(e.value())));
 
+		// Print received value for audit
+		componentKeys.entrySet().stream()
+				.sorted(Comparator.comparing(ImmutableMap.Entry::key))
+				.forEach(entry -> LOGGER.info("Received public key. [component: {} fingerprint: {}]", entry.key(), calculateFingerprintForCertificate(entry.value())));
+
+		// Import public keys into the keystores of the owned components
 		final ImmutableSet<Alias> selectedComponents = componentStorageRepository.selectedComponents(sessionId);
 		selectedComponents.forEach(component -> {
 			final ImmutableByteArray keystore = componentStorageRepository.getBytes(
@@ -97,6 +105,7 @@ public class PublicKeysSharingService {
 					updatedKeystore);
 		});
 
+		// Import public keys into the keystores the foreign components
 		Arrays.stream(Alias.values())
 				.filter(component -> !selectedComponents.contains(component))
 				.filter(Alias::hasPrivateKey)

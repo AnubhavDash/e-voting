@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
+import static ch.post.it.evoting.directtrusttool.backend.CertificateHashCalculator.calculateFingerprintForCertificate;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.ByteArrayInputStream;
@@ -29,6 +32,11 @@ public class KeystoreKeysImporter {
 
 	public static ImmutableByteArray importPublicKeys(final ImmutableByteArray keyStoreBytes, final char[] password, final Alias component,
 			final ImmutableMap<Alias, Certificate> componentKeys) {
+		checkNotNull(keyStoreBytes);
+		checkNotNull(password);
+		checkNotNull(component);
+		checkArgument(componentKeys.size() == Alias.values().length - 1);
+
 		try {
 			final KeyStore keystore = KeyStore.getInstance("PKCS12");
 
@@ -36,18 +44,19 @@ public class KeystoreKeysImporter {
 				keystore.load(keyStoreStream, password.clone());
 			}
 
-			componentKeys.entrySet().stream()
-					.filter(componentAndPublicKey -> {
-						try {
-							return !keystore.containsAlias(componentAndPublicKey.key().get());
-						} catch (final KeyStoreException e) {
-							throw new KeystoreImportException(e);
-						}
-					})
-					.forEach(componentAndPublicKey -> saveCertificateInKeystore(
-							componentAndPublicKey.key(),
-							componentAndPublicKey.value(),
-							keystore));
+			componentKeys.entrySet().forEach(componentAndPublicKey -> {
+
+				try {
+					if (keystore.containsAlias(componentAndPublicKey.key().get())) {
+						compareCertificateInKeystore(componentAndPublicKey.key(), componentAndPublicKey.value(), keystore);
+					} else {
+						saveCertificateInKeystore(componentAndPublicKey.key(), componentAndPublicKey.value(), keystore);
+					}
+				} catch (final KeyStoreException e) {
+					throw new KeystoreImportException(e);
+				}
+
+			});
 
 			final Alias signingAlias = component.hasPrivateKey() ? component : null;
 			final VerificationResult result = KeystoreValidator.validateKeystore(keystore, signingAlias, password.clone());
@@ -63,6 +72,23 @@ public class KeystoreKeysImporter {
 		} finally {
 			Arrays.fill(password, '0');
 		}
+	}
+
+	private static void compareCertificateInKeystore(final Alias component, final Certificate certificateFromExchange, final KeyStore keystore) {
+
+		final Certificate certificateFromKeystore;
+
+		try {
+			certificateFromKeystore = keystore.getCertificate(component.get());
+		} catch (final KeyStoreException e) {
+			throw new KeystoreImportException(e);
+		}
+		final String keystoreCertificateFingerprint = calculateFingerprintForCertificate(certificateFromKeystore);
+		final String exchangeCertificateFingerprint = calculateFingerprintForCertificate(certificateFromExchange);
+
+		checkState(certificateFromKeystore.equals(certificateFromExchange),
+				"Certificate from exchange does not match the one in keystore. [component: %s, keystore_certificate_hash: %s, exchange_certificate_hash: %s]",
+				component.get(), keystoreCertificateFingerprint, exchangeCertificateFingerprint);
 	}
 
 	private static void saveCertificateInKeystore(final Alias component, final Certificate key, final KeyStore keystore) {
