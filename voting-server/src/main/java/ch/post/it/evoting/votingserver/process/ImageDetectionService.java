@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.process;
 
-import static org.apache.activemq.artemis.utils.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Optional;
 
