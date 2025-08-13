@@ -1,25 +1,27 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProcessCancellationService } from '@vp/voter-portal-ui-services';
-import { IconComponent } from '@vp/shared-ui-components';
-import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
-import { FooterComponentComponent } from './footer.component';
-import { By } from '@angular/platform-browser';
-import { Component, DebugElement } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {ProcessCancellationService} from '@vp/voter-portal-ui-services';
+import {IconComponent} from '@vp/shared-ui-components';
+import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
+import {FooterComponentComponent} from './footer.component';
+import {By} from '@angular/platform-browser';
+import {Component, DebugElement} from '@angular/core';
+import {TranslatePipe} from '@ngx-translate/core';
+import {CancelMode, FooterCancelMode} from "@vp/voter-portal-util-types";
 
 @Component({
 	standalone: false,
 	template: `
-		<vp-footer [hasCancelButton]="showCancelButton">
+		<vp-footer [cancelMode]="footerCancelMode">
 			<button type="button" id="host-button">Click me</button>
 		</vp-footer>
 	`,
 })
 class TestingHostComponent {
-	showCancelButton!: boolean;
+	footerCancelMode!: FooterCancelMode;
+	protected readonly CancelMode = CancelMode;
 }
 
 describe('FooterComponentComponent', () => {
@@ -31,6 +33,7 @@ describe('FooterComponentComponent', () => {
 
 	beforeEach(async () => {
 		mockProcessCancellationService = {
+			cancelVote: jest.fn(),
 			leaveProcess: jest.fn(),
 		} as any;
 
@@ -53,8 +56,8 @@ describe('FooterComponentComponent', () => {
 		component = fixture.componentInstance;
 	});
 
-	function setShowCancelButton(showCancelButton: boolean) {
-		component.showCancelButton = showCancelButton;
+	function setFooterCancelMode(cancelMode: FooterCancelMode) {
+		component.footerCancelMode = cancelMode;
 
 		fixture.detectChanges();
 
@@ -62,9 +65,9 @@ describe('FooterComponentComponent', () => {
 		hostButton = fixture.debugElement.query(By.css('#host-button'));
 	}
 
-	describe('showCancelButton is true', () => {
+	describe('mode is CancelVote', () => {
 		beforeEach(() => {
-			setShowCancelButton(true);
+			setFooterCancelMode(CancelMode.CancelVote);
 		});
 
 		it('should display the host content as first element', () => {
@@ -77,15 +80,36 @@ describe('FooterComponentComponent', () => {
 			expect(cancelButton.nativeElement.matches(':last-child')).toBeTruthy();
 		});
 
-		it('should call leaveProcess on when the cancel button is clicked', () => {
+		it('should call cancelVote when the cancel button is clicked', () => {
+			cancelButton.nativeElement.click();
+			expect(mockProcessCancellationService.cancelVote).toHaveBeenCalled();
+		});
+	});
+
+	describe('mode is LeaveProcess', () => {
+		beforeEach(() => {
+			setFooterCancelMode(CancelMode.LeaveProcess);
+		});
+
+		it('should display the host content as first element', () => {
+			expect(hostButton).toBeTruthy();
+			expect(hostButton.nativeElement.matches(':first-child')).toBeTruthy();
+		});
+
+		it('should display the cancel button as last element', () => {
+			expect(cancelButton).toBeTruthy();
+			expect(cancelButton.nativeElement.matches(':last-child')).toBeTruthy();
+		});
+
+		it('should call leaveProcess when the cancel button is clicked', () => {
 			cancelButton.nativeElement.click();
 			expect(mockProcessCancellationService.leaveProcess).toHaveBeenCalled();
 		});
 	});
 
-	describe('showCancelButton is false', () => {
+	describe('mode is false', () => {
 		beforeEach(() => {
-			setShowCancelButton(false);
+			setFooterCancelMode(false);
 		});
 
 		it('should only display the host content', () => {

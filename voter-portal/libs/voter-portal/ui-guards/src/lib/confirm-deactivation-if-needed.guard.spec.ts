@@ -7,28 +7,20 @@ import {
 	ActivatedRouteSnapshot,
 	Router,
 	RouterStateSnapshot,
-	UrlTree,
 } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ProcessCancellationService } from '@vp/voter-portal-ui-services';
 import { MockProvider } from 'ng-mocks';
-import { BackAction, VotingStep } from '@vp/voter-portal-util-types';
-import { getElectionEventId } from '@vp/voter-portal-ui-state';
-import { Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
-import { RandomElectionEventId } from '@vp/shared-util-testing';
+import { NavigateAwayAction, VotingStep } from '@vp/voter-portal-util-types';
 import { confirmDeactivationIfNeeded } from './confirm-deactivation-if-needed.guard';
 
 describe('confirmDeactivationIfNeeded', () => {
 	let cancellationService: ProcessCancellationService;
-	let store: MockStore;
 	let modalService: NgbModal;
 
 	beforeEach(() => {
 		TestBed.configureTestingModule({
 			providers: [
-				provideMockStore({}),
 				MockProvider(Router, {
 					createUrlTree: jest.fn().mockImplementation((commands) => {
 						return commands.join('/');
@@ -40,7 +32,6 @@ describe('confirmDeactivationIfNeeded', () => {
 		});
 
 		cancellationService = TestBed.inject(ProcessCancellationService);
-		store = TestBed.inject(MockStore);
 		modalService = TestBed.inject(NgbModal);
 
 		cancellationService.backButtonPressed = true;
@@ -53,7 +44,7 @@ describe('confirmDeactivationIfNeeded', () => {
 				confirmDeactivationIfNeeded(
 					{} as Component,
 					{
-						data: { reachableSteps: ['authorized-url'] },
+						data: { reachablePaths: ['authorized-url'] },
 					} as unknown as ActivatedRouteSnapshot,
 					{} as RouterStateSnapshot,
 					{ url: nextURL } as RouterStateSnapshot,
@@ -90,13 +81,13 @@ describe('confirmDeactivationIfNeeded', () => {
 		});
 	});
 
-	describe('route data with backAction', () => {
-		function runDeactivationGuard(backAction: BackAction) {
+	describe('route data with navigateAwayAction', () => {
+		function runDeactivationGuard(navigateAwayAction: NavigateAwayAction) {
 			return TestBed.runInInjectionContext(() =>
 				confirmDeactivationIfNeeded(
 					{} as Component,
 					{
-						data: { reachableSteps: ['authorized-url'], backAction },
+						data: { reachablePaths: ['authorized-url'], navigateAwayAction: navigateAwayAction },
 					} as unknown as ActivatedRouteSnapshot,
 					{} as RouterStateSnapshot,
 					{ url: 'unauthorized-url' } as RouterStateSnapshot,
@@ -108,7 +99,7 @@ describe('confirmDeactivationIfNeeded', () => {
 			jest.spyOn(cancellationService, 'cancelVote');
 
 			const deactivationAllowed = runDeactivationGuard(
-				BackAction.ShowCancelVoteDialog,
+				NavigateAwayAction.ShowCancelVoteDialog,
 			);
 
 			expect(deactivationAllowed).toBe(false);
@@ -119,33 +110,38 @@ describe('confirmDeactivationIfNeeded', () => {
 			jest.spyOn(cancellationService, 'leaveProcess');
 
 			const deactivationAllowed = runDeactivationGuard(
-				BackAction.ShowLeaveProcessDialog,
+				NavigateAwayAction.ShowLeaveProcessDialog,
 			);
 
 			expect(deactivationAllowed).toBe(false);
 			expect(cancellationService.leaveProcess).toBeCalled();
 		});
 
+		it('should show the "Quit Process" dialog', () => {
+			jest.spyOn(cancellationService, 'quitProcess');
+
+			const deactivationAllowed = runDeactivationGuard(
+				NavigateAwayAction.ShowQuitProcessDialog,
+			);
+
+			expect(deactivationAllowed).toBe(false);
+			expect(cancellationService.quitProcess).toBeCalled();
+		});
+
 		it('should go back to the start voting page', () => {
 			const deactivationUrlTree = runDeactivationGuard(
-				BackAction.GoToStartVotingPage,
+				NavigateAwayAction.GoToStartVotingPage,
 			);
 
 			expect(deactivationUrlTree).toBe(VotingStep.StartVoting);
 		});
 
-		it('should go back to the legal terms page', (done) => {
-			const mockElectionEventId = RandomElectionEventId();
-			store.overrideSelector(getElectionEventId, mockElectionEventId);
+		it('should go back to the legal terms page', () => {
+			const deactivationUrlTree = runDeactivationGuard(
+				NavigateAwayAction.GoToLegalTermsPage,
+			);
 
-			const deactivationUrlTree$ = runDeactivationGuard(
-				BackAction.GoToLegalTermsPage,
-			) as Observable<UrlTree>;
-
-			deactivationUrlTree$.pipe(take(1)).subscribe((urlTree) => {
-				expect(urlTree).toBe(`legal-terms/${mockElectionEventId}`);
-				done();
-			});
+			expect(deactivationUrlTree).toBe(VotingStep.LegalTerms);
 		});
 	});
 });

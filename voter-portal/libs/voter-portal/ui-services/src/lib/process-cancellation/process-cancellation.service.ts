@@ -25,6 +25,7 @@ export class ProcessCancellationService {
 	public cancelState = CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS;
 	public backButtonPressed = false;
 
+	// Cancel vote can be used until the user has sent their vote.
 	public cancelVote() {
 		const processCancellationModalConfig: ConfirmationModalConfig = {
 			title: 'cancelvote.title',
@@ -42,6 +43,7 @@ export class ProcessCancellationService {
 			});
 	}
 
+	// Leave process vote can be used until the user has confirmed their vote.
 	public leaveProcess() {
 		const processExitModalConfig: ConfirmationModalConfig = {
 			title: 'leaveprocess.title',
@@ -59,8 +61,21 @@ export class ProcessCancellationService {
 			});
 	}
 
-	public quit() {
-		this.goToStartVoting(CancelState.QUIT);
+	public quitProcess() {
+		const processQuitModalConfig: ConfirmationModalConfig = {
+			title: 'quitprocess.title',
+			content: 'quitprocess.note',
+			confirmLabel: 'quitprocess.yes',
+			cancelLabel: 'quitprocess.no',
+			modalOptions: { size: 'lg' },
+		};
+
+		this.confirmationService
+			.confirm(processQuitModalConfig)
+			.pipe(filter((wasQuitConfirmed) => wasQuitConfirmed))
+			.subscribe(() => {
+				this.goToStartVoting(CancelState.QUIT);
+			});
 	}
 
 	public reset() {

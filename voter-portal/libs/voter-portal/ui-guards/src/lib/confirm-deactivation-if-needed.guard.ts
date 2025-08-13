@@ -9,22 +9,17 @@ import {
 	UrlTree,
 } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { Store } from '@ngrx/store';
 import { ProcessCancellationService } from '@vp/voter-portal-ui-services';
-import { getElectionEventId } from '@vp/voter-portal-ui-state';
-import { BackAction, RouteData, VotingStep } from '@vp/voter-portal-util-types';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import {NavigateAwayAction, RouteData, VotingRoutePath} from '@vp/voter-portal-util-types';
 
 export const confirmDeactivationIfNeeded = (
 	_component: Component,
 	currentRoute: ActivatedRouteSnapshot,
 	_currentState: RouterStateSnapshot,
 	nextState?: RouterStateSnapshot | undefined,
-): boolean | UrlTree | Observable<UrlTree> => {
+): boolean | UrlTree => {
 	const cancellationService = inject(ProcessCancellationService);
 	const router = inject(Router);
-	const store = inject(Store);
 	const modalService = inject(NgbModal);
 
 	if (!cancellationService.backButtonPressed) {
@@ -39,33 +34,31 @@ export const confirmDeactivationIfNeeded = (
 	}
 
 	const routeData = currentRoute.data as RouteData;
-	if (routeData?.reachableSteps && nextState?.url) {
-		const isBackPathAllowed = routeData.reachableSteps.includes(
-			nextState.url.replace(/^\//, '') as VotingStep,
+	if (routeData?.reachablePaths && nextState?.url) {
+		// Check in the list of reachable steps if the next state URL starts with one of the reachable steps
+		const isPathAllowed = routeData.reachablePaths.find((path) =>
+			nextState.url.replace(/^\//, '').startsWith(`${path}`),
 		);
 
-		if (isBackPathAllowed) {
+		if (isPathAllowed) {
 			return true;
 		}
 	}
 
-	switch (routeData?.backAction) {
-		case BackAction.ShowCancelVoteDialog:
+	switch (routeData?.navigateAwayAction) {
+		case NavigateAwayAction.ShowCancelVoteDialog:
 			cancellationService.cancelVote();
 			return false;
-		case BackAction.ShowLeaveProcessDialog:
+		case NavigateAwayAction.ShowLeaveProcessDialog:
 			cancellationService.leaveProcess();
 			return false;
-		case BackAction.GoToStartVotingPage:
-			return router.createUrlTree([VotingStep.StartVoting]);
-		case BackAction.GoToLegalTermsPage:
-			return store.select(getElectionEventId).pipe(
-				map((electionEventId) => {
-					return router.createUrlTree(
-						electionEventId ? [VotingStep.LegalTerms, electionEventId] : [''],
-					);
-				}),
-			);
+		case NavigateAwayAction.ShowQuitProcessDialog:
+			cancellationService.quitProcess();
+			return false;
+		case NavigateAwayAction.GoToStartVotingPage:
+			return router.createUrlTree([VotingRoutePath.StartVoting]);
+		case NavigateAwayAction.GoToLegalTermsPage:
+			return router.createUrlTree([VotingRoutePath.LegalTerms]);
 		default:
 			history.pushState(null, '', location.href);
 			return false;

@@ -9,7 +9,7 @@ import {
 	Signal,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { FormGroupFrom } from '@vp/voter-portal-util-types';
+import {CancelMode, FormGroupFrom} from '@vp/voter-portal-util-types';
 import {
 	ChooseActions,
 	getAnswers,
@@ -35,7 +35,7 @@ import {
 export class ChooseComponent implements AfterViewInit {
 	private readonly store = inject(Store);
 	private readonly chooseFormService = inject(ChooseFormService);
-
+	protected readonly CancelMode = CancelMode;
 	protected readonly isVoteTexts = isVoteTexts;
 	protected readonly isElectionTexts = isElectionTexts;
 

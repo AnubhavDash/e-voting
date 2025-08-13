@@ -112,7 +112,7 @@
 		</div>
 	</div>
 
-	<vp-footer [hasCancelButton]="true">
+	<vp-footer [cancelMode]="CancelMode.LeaveProcess">
 		<section aria-live="polite" class="visually-hidden">
 			@if (isLoading()) {
 				<p>{{ 'common.loadingnextpage' | translate }}</p>

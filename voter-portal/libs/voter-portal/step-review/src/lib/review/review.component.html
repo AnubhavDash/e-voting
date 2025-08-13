@@ -60,7 +60,7 @@
 	</div>
 </div>
 
-<vp-footer [hasCancelButton]="true">
+<vp-footer [cancelMode]="CancelMode.CancelVote">
 	<button
 		(click)="confirmSeal()"
 		[disabled]="isLoading()"

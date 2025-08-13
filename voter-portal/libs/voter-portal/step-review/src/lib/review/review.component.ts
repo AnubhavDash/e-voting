@@ -9,7 +9,7 @@ import {
 	ReviewActions,
 } from '@vp/voter-portal-ui-state';
 import { Store } from '@ngrx/store';
-import { ConfirmationModalConfig } from '@vp/voter-portal-util-types';
+import {CancelMode, ConfirmationModalConfig} from '@vp/voter-portal-util-types';
 import {
 	ElectionTexts,
 	isElectionTexts,
@@ -71,4 +71,6 @@ export class ReviewComponent {
 			keyboard: false,
 		});
 	}
+
+	protected readonly CancelMode = CancelMode;
 }

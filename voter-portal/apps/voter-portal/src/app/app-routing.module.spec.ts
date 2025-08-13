@@ -5,11 +5,11 @@ import {Location} from '@angular/common';
 import {TestBed} from '@angular/core/testing';
 import {Router, RouterModule, RouterOutlet} from '@angular/router';
 
-import {AppRoutingModule, routes} from './app-routing.module';
+import {routes} from './app-routing.module';
 import {LegalTermsComponent} from "@vp/voter-portal-step-legal-terms";
 import {MockComponent} from "ng-mocks";
 import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/voter-portal-ui-guards";
-import {VotingStep} from "@vp/voter-portal-util-types";
+import {VotingRoutePath} from "@vp/voter-portal-util-types";
 import {RandomElectionEventId, RandomString} from "@vp/shared-util-testing";
 import {Component} from "@angular/core";
 import {By} from "@angular/platform-browser";
@@ -34,6 +34,8 @@ class MockAppComponent {
 describe('AppRoutingModule', () => {
 	let router: Router;
 	let location: Location;
+	// all voting route paths except 'init' which required more complex path construction.
+	const votingRoutePaths = Object.values(VotingRoutePath).filter(votingRoutePath => votingRoutePath !== VotingRoutePath.Init);
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
@@ -77,20 +79,17 @@ describe('AppRoutingModule', () => {
 	describe('isConfigLoaded', () => {
 		it('should prevent navigation to "legal-terms" when the config is not loaded', async () => {
 			(isConfigLoaded as jest.Mock).mockReturnValueOnce(false);
-			expect(await canActivate(VotingStep.LegalTerms)).toBeFalsy();
+			expect(await canActivate(VotingRoutePath.LegalTerms)).toBeFalsy();
 		});
 
 		it('should allow navigation to "legal-terms" when the config is loaded', async () => {
 			(isConfigLoaded as jest.Mock).mockReturnValueOnce(true);
-			expect(await canActivate(VotingStep.LegalTerms)).toBeTruthy();
+			expect(await canActivate(VotingRoutePath.LegalTerms)).toBeTruthy();
 		});
 	});
 
 	describe('areLegalTermsAccepted', () => {
-		const guardedSteps = [
-			...Object.values(VotingStep).filter(votingStep => votingStep !== VotingStep.LegalTerms),
-			'end'
-		];
+		const guardedSteps = votingRoutePaths.filter(votingRoutePath => votingRoutePath !== VotingRoutePath.LegalTerms);
 
 		guardedSteps.forEach(step => {
 			it(`should prevent navigation to "${step}" when legal terms are not accepted`, async () => {
@@ -106,9 +105,7 @@ describe('AppRoutingModule', () => {
 	});
 
 	describe('confirmDeactivationIfNeeded', () => {
-		const guardedSteps = Object.values(VotingStep);
-
-		guardedSteps.forEach(step => {
+		votingRoutePaths.forEach(step => {
 			const path = step;
 
 			it(`should prevent navigation away from "${step}" when a confirmation is needed`, async () => {

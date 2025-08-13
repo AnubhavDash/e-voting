@@ -23,12 +23,11 @@ import {
 } from '@vp/voter-portal-ui-services';
 import {
 	getBackendError,
-	getElectionEventId,
 	getLoading,
 	SharedActions,
 	StartVotingActions,
 } from '@vp/voter-portal-ui-state';
-import { ErrorStatus, FAQSection, Nullable } from '@vp/voter-portal-util-types';
+import { ErrorStatus, FAQSection } from '@vp/voter-portal-util-types';
 import { Observable, take } from 'rxjs';
 
 function focusFirstInvalidControl() {
@@ -57,8 +56,6 @@ export class StartVotingComponent implements OnInit {
 	readonly CancelState = CancelState;
 	readonly ErrorMessage = ErrorStatus;
 	isLoading$: Observable<boolean> = this.store.select(getLoading);
-	electionEventId$: Observable<Nullable<string>> =
-		this.store.select(getElectionEventId);
 	voterForm: FormGroup;
 	formSubmitted = false;
 

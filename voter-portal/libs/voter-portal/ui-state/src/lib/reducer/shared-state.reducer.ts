@@ -41,7 +41,8 @@ export const initialState: SharedState = {
 const stateReducer = createReducer(
 	initialState,
 	on(InitializationActions.initializationLoaded, (state, { config }) => ({
-		...state,
+		...initialState,
+		currentLanguage: state.currentLanguage,
 		config,
 	})),
 	on(InitializationActions.initializationFailed, (state, { error }) => ({
@@ -67,6 +68,9 @@ const stateReducer = createReducer(
 		sentButNotCast: false,
 		cast: false,
 		error: null,
+		confirmationKey: null,
+		voteCastReturnCode: null,
+		hasSubmittedAnswer: false,
 		loading: true,
 	})),
 	on(
@@ -154,6 +158,13 @@ const stateReducer = createReducer(
 	on(VerifyActions.castVoteLoaded, (state, { voteCastReturnCode }) => ({
 		...state,
 		voteCastReturnCode,
+		confirmationKey: null,
+		votesTexts: null,
+		electionsTexts: null,
+		writeInAlphabet: null,
+		shortChoiceReturnCodes: null,
+		voteAnswers: null,
+		electionAnswers: null,
 		loading: false,
 		error: null,
 	})),
@@ -166,6 +177,7 @@ const stateReducer = createReducer(
 		...initialState,
 		config: state.config,
 		error: state.error,
+		currentLanguage: state.currentLanguage,
 		hasAcceptedLegalTerms: true,
 	})),
 	on(SharedActions.serverErrorCleared, (state) => ({

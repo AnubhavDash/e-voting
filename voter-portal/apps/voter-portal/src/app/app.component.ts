@@ -11,7 +11,7 @@ import {Observable, partition} from 'rxjs';
 import {filter, map, take} from 'rxjs/operators';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router, RouterOutlet} from "@angular/router";
 import {environment} from "@vp/voter-portal-data-access";
-import {VOTING_FINISHED} from "./app-routing.module";
+import {VotingRoutePath} from "@vp/voter-portal-util-types";
 
 declare global {
 	interface Window {
@@ -85,7 +85,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 	@HostListener('window:beforeunload', ['$event']) beforeUnload(
 		$event: BeforeUnloadEvent
 	) {
-		if (this.router.url === '/' + VOTING_FINISHED) return;
+		if (this.router.url === '/' + VotingRoutePath.End) return;
 
 		const [isAuthenticated$, isNotAuthenticated$] = partition(
 			this.isCurrentlyAuthenticated$,

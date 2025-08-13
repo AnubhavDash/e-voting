@@ -9,7 +9,7 @@ import {
 	ViewChild,
 } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { ErrorStatus, FAQSection } from '@vp/voter-portal-util-types';
+import {CancelMode, ErrorStatus, FAQSection} from '@vp/voter-portal-util-types';
 import { getBackendError, getLoading, VerifyActions } from '@vp/voter-portal-ui-state';
 import {
 	FormBuilder,
@@ -85,4 +85,6 @@ export class CastComponent {
 			firstInvalid?.click();
 		});
 	}
+
+	protected readonly CancelMode = CancelMode;
 }

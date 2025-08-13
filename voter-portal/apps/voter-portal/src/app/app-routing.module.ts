@@ -6,7 +6,7 @@ import {PreloadAllModules, RouterModule, Routes} from '@angular/router';
 import {PageNotFoundComponent} from './page-not-found/page-not-found.component';
 import {FinalizationPageComponent} from "./finalization-page/finalization-page.component";
 import {InitializationPageComponent} from "./intialization-page/initialization-page.component";
-import {BackAction, RouteData, VotingStep} from "@vp/voter-portal-util-types";
+import {NavigateAwayAction, RouteData, VotingRoutePath} from "@vp/voter-portal-util-types";
 import {areLegalTermsAccepted, confirmDeactivationIfNeeded, isConfigLoaded, isElectionEventIdValid} from "@vp/voter-portal-ui-guards";
 import {ChooseComponent} from "@vp/voter-portal-step-choose";
 import {ConfirmComponent} from "@vp/voter-portal-step-confirm";
@@ -16,29 +16,27 @@ import {StartVotingComponent} from "@vp/voter-portal-step-start-voting";
 import {VerifyComponent} from "@vp/voter-portal-step-verify";
 import {CastComponent} from "@vp/voter-portal-step-cast";
 
-export const VOTING_FINISHED = 'end';
-
 export const routes: Routes = [
 	{
 		path: '',
 		pathMatch: 'full',
 		component: PageNotFoundComponent,
-		data: {headerOnly: true}
+		data: {
+			headerOnly: true
+		} as RouteData
 	},
 	{
-		path: `init/:electionEventId`,
+		path: `${VotingRoutePath.Init}/:electionEventId`,
 		data: {
-			reachableSteps: [VotingStep.LegalTerms],
 			noHeader: true
 		} as RouteData,
 		canActivate: [isElectionEventIdValid],
-		canDeactivate: [confirmDeactivationIfNeeded],
 		component: InitializationPageComponent,
 	},
 	{
-		path: VotingStep.LegalTerms,
+		path: VotingRoutePath.LegalTerms,
 		data: {
-			reachableSteps: [VotingStep.StartVoting],
+			reachablePaths: [VotingRoutePath.Init],
 		} as RouteData,
 		canActivate: [isConfigLoaded],
 		canDeactivate: [confirmDeactivationIfNeeded],
@@ -47,62 +45,69 @@ export const routes: Routes = [
 	{
 		path: '',
 		canActivateChild: [areLegalTermsAccepted],
-		canDeactivate: [confirmDeactivationIfNeeded],
 		children: [
 			{
-				path: VotingStep.StartVoting,
+				path: VotingRoutePath.StartVoting,
 				data: {
-					reachableSteps: [VotingStep.LegalTerms],
-					backAction: BackAction.GoToLegalTermsPage,
+					reachablePaths: [VotingRoutePath.Init, VotingRoutePath.LegalTerms]
 				} as RouteData,
+				canDeactivate: [confirmDeactivationIfNeeded],
 				component: StartVotingComponent,
 			},
 			{
-				path: VotingStep.Choose,
+				path: VotingRoutePath.Choose,
 				data: {
-					reachableSteps: [VotingStep.Review],
-					backAction: BackAction.ShowCancelVoteDialog,
+					navigateAwayAction: NavigateAwayAction.ShowCancelVoteDialog,
 				} as RouteData,
+				canDeactivate: [confirmDeactivationIfNeeded],
 				component: ChooseComponent,
 			},
 			{
-				path: VotingStep.Review,
+				path: VotingRoutePath.Review,
 				data: {
-					reachableSteps: [VotingStep.Choose],
+					reachablePaths: [VotingRoutePath.Choose],
+					navigateAwayAction: NavigateAwayAction.ShowCancelVoteDialog,
 				} as RouteData,
+				canDeactivate: [confirmDeactivationIfNeeded],
 				component: ReviewComponent,
 			},
 			{
-				path: VotingStep.Verify,
+				path: VotingRoutePath.Verify,
 				data: {
-					reachableSteps: [VotingStep.Cast],
-					backAction: BackAction.ShowLeaveProcessDialog,
+					navigateAwayAction: NavigateAwayAction.ShowLeaveProcessDialog,
 				} as RouteData,
+				canDeactivate: [confirmDeactivationIfNeeded],
 				component: VerifyComponent,
 			},
 			{
-				path: VotingStep.Cast,
+				path: VotingRoutePath.Cast,
 				data: {
-					reachableSteps: [VotingStep.Verify],
-					backAction: BackAction.ShowLeaveProcessDialog,
+					reachablePaths: [VotingRoutePath.Verify],
+					navigateAwayAction: NavigateAwayAction.ShowLeaveProcessDialog,
 				} as RouteData,
+				canDeactivate: [confirmDeactivationIfNeeded],
 				component: CastComponent,
 			},
 			{
-				path: VotingStep.Confirm,
+				path: VotingRoutePath.Confirm,
 				data: {
-					reachableSteps: [],
-					backAction: BackAction.GoToStartVotingPage,
+					navigateAwayAction:  NavigateAwayAction.ShowQuitProcessDialog,
 				} as RouteData,
+				canDeactivate: [confirmDeactivationIfNeeded],
 				component: ConfirmComponent,
 			},
 		]
 	},
 	{
-		path: VOTING_FINISHED,
+		path: VotingRoutePath.End,
+		data: {
+			headerOnly: true,
+			reachablePaths: [VotingRoutePath.Init, VotingRoutePath.Confirm],
+			navigateAwayAction:  NavigateAwayAction.GoToStartVotingPage,
+		} as RouteData,
 		canActivate: [areLegalTermsAccepted],
-		component: FinalizationPageComponent,
-		data: {headerOnly: true}
+		canDeactivate: [confirmDeactivationIfNeeded],
+		component: FinalizationPageComponent
 	},
 	{path: '**', redirectTo: ''},
 ];

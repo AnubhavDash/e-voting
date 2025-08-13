@@ -11,7 +11,7 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { ConfigurationService } from '@vp/voter-portal-ui-services';
+import {ConfigurationService, ProcessCancellationService} from '@vp/voter-portal-ui-services';
 import { getHasAcceptedLegalTerms, LegalTermsActions } from '@vp/voter-portal-ui-state';
 import { NgForm } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +27,7 @@ export class LegalTermsComponent implements OnInit {
 	private readonly store = inject(Store);
 	private readonly translate = inject(TranslateService);
 	private readonly destroyRef = inject(DestroyRef);
+	private readonly cancelProcessService = inject(ProcessCancellationService);
 	protected readonly configuration = inject(ConfigurationService);
 
 	electionEventId!: string;
@@ -49,6 +50,7 @@ export class LegalTermsComponent implements OnInit {
 	}
 
 	agree(): void {
+		this.cancelProcessService.reset();
 		this.store.dispatch(LegalTermsActions.agreeClicked());
 	}
 }

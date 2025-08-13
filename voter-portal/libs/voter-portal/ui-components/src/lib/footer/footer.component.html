@@ -6,9 +6,9 @@
 >
 	<ng-content></ng-content>
 
-	@if (hasCancelButton()) {
+	@if (cancelMode()) {
 		<button
-				(click)="confirmCancel()"
+				(click)="confirmCancellation()"
 				class="btn btn-link flex-shrink-0 me-sm-auto"
 				id="cancel-process"
 				type="button"

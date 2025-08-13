@@ -3,7 +3,7 @@
  */
 import { Component, inject, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { ErrorStatus, FAQSection } from '@vp/voter-portal-util-types';
+import {CancelMode, ErrorStatus, FAQSection} from '@vp/voter-portal-util-types';
 import {
 	ElectionTexts,
 	isElectionTexts,
@@ -55,4 +55,6 @@ export class VerifyComponent {
 	showFAQ(section: FAQSection): void {
 		this.faqService.showFAQ(section);
 	}
+
+	protected readonly CancelMode = CancelMode;
 }
