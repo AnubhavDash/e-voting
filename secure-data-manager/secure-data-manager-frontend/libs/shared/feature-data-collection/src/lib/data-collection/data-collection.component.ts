@@ -40,11 +40,13 @@ export class DataCollectionComponent {
 				this.datasetInfo = datasetInfo;
 			});
 
-		this.dataCollectionService
-			.getTallyFileInfo()
-			.subscribe((tallyFileInfo) => {
-				this.tallyFileInfo = tallyFileInfo;
-			});
+		if (this.mode === 'tally') {
+			this.dataCollectionService
+				.getTallyFileInfo()
+				.subscribe((tallyFileInfo) => {
+					this.tallyFileInfo = tallyFileInfo;
+				});
+		}
 
 	}
 

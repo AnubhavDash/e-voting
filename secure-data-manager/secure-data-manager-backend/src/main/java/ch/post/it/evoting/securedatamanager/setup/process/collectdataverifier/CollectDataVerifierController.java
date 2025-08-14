@@ -42,7 +42,7 @@ public class CollectDataVerifierController {
 		LOGGER.info("Data collection for the Verifier (Setup) has been started. [electionEventId: {}]", electionEventId);
 	}
 
-	@GetMapping()
+	@GetMapping("/dataset-info")
 	public DatasetInfo getFilenames() {
 		return collectDataVerifierService.getDatasetFilenameList();
 	}
