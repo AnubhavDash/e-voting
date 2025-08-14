@@ -13,7 +13,9 @@
 
 <div class="modal-body">
 	@for (text of content; track text) {
-		<p>{{ text | translate }}</p>
+		<p *vpTranslationList="text; key as paragraph">
+			{{ paragraph | translate }}
+		</p>
 	}
 </div>
 

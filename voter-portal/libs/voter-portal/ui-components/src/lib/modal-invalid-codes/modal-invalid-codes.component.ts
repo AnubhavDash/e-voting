@@ -3,8 +3,8 @@
  */
 import { Component, inject, Input } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { FAQService } from '@vp/voter-portal-feature-faq';
-import { FAQSection } from '@vp/voter-portal-util-types';
+import { ProcessCancellationService } from "@vp/voter-portal-ui-services";
+import { CancelMode } from "@vp/voter-portal-util-types";
 
 @Component({
 	selector: 'vp-modal-invalid-codes',
@@ -12,13 +12,22 @@ import { FAQSection } from '@vp/voter-portal-util-types';
 	templateUrl: './modal-invalid-codes.component.html',
 })
 export class ModalInvalidCodesComponent {
-	@Input({ required: true }) text!: string;
-	@Input({ required: true }) buttonLabel!: string;
+	@Input({ required: true }) title!: string;
+	@Input({ required: true }) message!: string;
+	@Input({ required: true }) cancelMode!: CancelMode;
 
-	protected readonly activeModal = inject(NgbActiveModal);
-	private readonly faqService = inject(FAQService);
+	private readonly activeModal = inject(NgbActiveModal);
+	private readonly processCancellation = inject(ProcessCancellationService);
 
-	showFAQ() {
-		this.faqService.showFAQ(FAQSection.WhatIfCodesDoNotMatch);
+	checkAgain() {
+		this.activeModal.close();
+		setTimeout(() => {
+			document.documentElement.scrollTo({top: 0, behavior: 'smooth'});
+		});
+	}
+
+	quit() {
+		this.activeModal.close();
+		this.processCancellation.confirm(this.cancelMode);
 	}
 }

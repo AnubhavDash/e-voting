@@ -5,7 +5,7 @@ import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfirmationService } from '@vp/voter-portal-ui-confirmation';
 import { SharedActions } from '@vp/voter-portal-ui-state';
-import { ConfirmationModalConfig } from '@vp/voter-portal-util-types';
+import { CancelMode, ConfirmationModalConfig } from '@vp/voter-portal-util-types';
 import { filter } from 'rxjs/operators';
 
 export enum CancelState {
@@ -25,11 +25,25 @@ export class ProcessCancellationService {
 	public cancelState = CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS;
 	public backButtonPressed = false;
 
+	public confirm(cancelMode: CancelMode): void {
+		switch (cancelMode) {
+			case CancelMode.CancelVote:
+				this.cancelVote();
+				break;
+			case CancelMode.LeaveProcess:
+				this.leaveProcess();
+				break;
+			case CancelMode.QuitProcess:
+				this.quitProcess();
+				break;
+		}
+	}
+
 	// Cancel vote can be used until the user has sent their vote.
 	public cancelVote() {
 		const processCancellationModalConfig: ConfirmationModalConfig = {
 			title: 'cancelvote.title',
-			content: ['cancelvote.loosechoices', 'cancelvote.returnoptions'],
+			content: 'cancelvote.note',
 			confirmLabel: 'cancelvote.yes',
 			cancelLabel: 'cancelvote.no',
 			modalOptions: { size: 'lg' },

@@ -3,7 +3,7 @@
  */
 import { Component, inject, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
-import {CancelMode, ErrorStatus, FAQSection} from '@vp/voter-portal-util-types';
+import {CancelMode, FAQSection} from '@vp/voter-portal-util-types';
 import {
 	ElectionTexts,
 	isElectionTexts,
@@ -29,8 +29,8 @@ export class VerifyComponent {
 	private readonly store = inject(Store);
 	private readonly faqService = inject(FAQService);
 
+	protected readonly CancelMode = CancelMode;
 	protected readonly FAQSection = FAQSection;
-	protected readonly ErrorMessage = ErrorStatus;
 	protected readonly isVoteTexts = isVoteTexts;
 	protected readonly isElectionTexts = isElectionTexts;
 
@@ -45,16 +45,17 @@ export class VerifyComponent {
 	openInvalidCodesModal() {
 		const modalRef = this.modalService.open(ModalInvalidCodesComponent, {
 			size: 'lg',
+			backdrop: "static",
+			keyboard: false,
 		});
 		Object.assign(modalRef.componentInstance, {
-			text: 'verify.codesdonotmatch.docodesmatch',
-			buttonLabel: 'verify.codesdonotmatch.help',
+			title: 'verify.codesdonotmatch.title',
+			message: 'verify.codesdonotmatch.message',
+			cancelMode: CancelMode.LeaveProcess,
 		});
 	}
 
 	showFAQ(section: FAQSection): void {
 		this.faqService.showFAQ(section);
 	}
-
-	protected readonly CancelMode = CancelMode;
 }

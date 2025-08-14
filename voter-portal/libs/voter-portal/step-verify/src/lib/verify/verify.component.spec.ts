@@ -25,7 +25,7 @@ import { TranslateTestingModule } from 'ngx-translate-testing';
 import { FAQSection } from '@vp/voter-portal-util-types';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { VerifyVoteQuestionComponent } from '../verify-vote-question/verify-vote-question.component';
-import {IconComponent} from "@vp/shared-ui-components";
+import { IconComponent } from "@vp/shared-ui-components";
 
 describe('VerifyComponent', () => {
 	let component: VerifyComponent;

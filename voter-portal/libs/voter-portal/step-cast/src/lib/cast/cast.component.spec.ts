@@ -81,11 +81,6 @@ describe('CastComponent', () => {
 				confirmationKeyInputElement.dispatchEvent(new Event('input'));
 
 				fixture.detectChanges();
-				console.log(
-					confirmationKeyInputElement.value,
-					component.confirmationKey.value,
-					component.confirmationKey.valid,
-				);
 			};
 
 			it('should not validate with partial input', () => {

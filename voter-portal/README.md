@@ -281,7 +281,7 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 
 ### Additional FAQs (optional)
 
-By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections are added the top of the FAQ
+By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections are added at the top of the FAQ
 sections list in the order defined in this configuration.
 
 Here are the customizable keys in the `additionalFAQs` node.

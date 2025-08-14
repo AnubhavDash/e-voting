@@ -5,8 +5,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { RandomArray } from '@vp/shared-util-testing';
-import { MockProvider } from 'ng-mocks';
+import {MockDirective, MockProvider} from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
+import {TranslationListDirective} from "@vp/voter-portal-ui-directives";
 
 import { ConfirmationModalComponent } from './confirmation-modal.component';
 
@@ -22,7 +23,7 @@ describe('ConfirmationModalComponent', () => {
 
 		await TestBed.configureTestingModule({
 			imports: [TranslateTestingModule.withTranslations({})],
-			declarations: [ConfirmationModalComponent],
+			declarations: [ConfirmationModalComponent, MockDirective(TranslationListDirective)],
 			providers: [MockProvider(NgbActiveModal, { dismiss, close })],
 		}).compileComponents();
 	});
@@ -47,26 +48,6 @@ describe('ConfirmationModalComponent', () => {
 
 		it('should throw an error if no content is provided', () => {
 			expect(() => fixture.detectChanges()).toThrow();
-		});
-
-		it('should properly show string content', () => {
-			const content = 'String Content';
-
-			setContent(content);
-
-			expect(modalBody.children.length).toBe(1);
-			expect(modalBody.firstChild?.textContent).toBe(content);
-		});
-
-		it('should properly show array of strings content', () => {
-			const content = RandomArray((i) => `Content ${i}`);
-
-			setContent(content);
-
-			expect(modalBody.children.length).toBe(content.length);
-			content.forEach((text, i) => {
-				expect(modalBody.children.item(i)?.textContent).toBe(text);
-			});
 		});
 	});
 

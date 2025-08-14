@@ -3,43 +3,32 @@
   -->
 <div class="modal-header">
 	<h4 class="modal-title" id="invalid-codes-modal-title">
-		{{ 'modalinvalidcodes.pleasereport' | translate }}
+		{{ title | translate }}
 	</h4>
-	<button
-		(click)="activeModal.dismiss()"
-		[attr.aria-label]="'common.close' | translate"
-		class="btn-close"
-		type="button"
-	></button>
 </div>
 <div class="modal-body">
-	<p>
-		{{ text | translate }}
+	<p *vpTranslationList="message; key as paragraph">
+		{{ paragraph | translate }}
 	</p>
-	<button
-		(click)="showFAQ()"
-		class="btn btn-link btn-faq align-with-text"
-		id="show-faq-codes-do-not-match-link"
-		type="button"
-	>
-		<vp-icon name="question-circle"></vp-icon>
-		<span>{{ buttonLabel | translate }}</span>
-	</button>
 </div>
 <div
 	class="modal-footer flex-column flex-sm-row-reverse align-items-stretch justify-content-start gap-3"
 >
 	<button
-		(click)="showFAQ(); activeModal.close()"
-		class="btn btn-dark"
-		ngbAutofocus
-		type="button"
+			ngbAutofocus
+			(click)="quit()"
+			class="btn btn-dark"
+			type="button"
 	>
-		{{ 'modalinvalidcodes.report' | translate }}
+		<vp-icon name="box-arrow-in-right"></vp-icon>
+		<span>{{ 'common.cancelprocess' | translate }}</span>
 	</button>
 
-	<button (click)="activeModal.close()" class="btn btn-link">
-		<vp-icon name="x-lg" />
-		{{ 'common.cancel' | translate }}
+	<button
+		(click)="checkAgain()"
+		class="btn btn-link"
+		type="button"
+	>
+		{{ 'modalinvalidcodes.checkagain' | translate }}
 	</button>
 </div>

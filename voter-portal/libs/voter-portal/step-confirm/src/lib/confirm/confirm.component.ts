@@ -9,7 +9,7 @@ import {
 	getDefinedVoteCastReturnCode,
 	getVoteCastedInPreviousSession,
 } from '@vp/voter-portal-ui-state';
-import { FAQSection } from '@vp/voter-portal-util-types';
+import { CancelMode, FAQSection } from '@vp/voter-portal-util-types';
 import { map } from 'rxjs/operators';
 import { ModalInvalidCodesComponent } from '@vp/voter-portal-ui-components';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -48,10 +48,13 @@ export class ConfirmComponent {
 	openInvalidCodesModal() {
 		const modalRef = this.modalService.open(ModalInvalidCodesComponent, {
 			size: 'lg',
+			backdrop: "static",
+			keyboard: false,
 		});
 		Object.assign(modalRef.componentInstance, {
-			text: 'confirm.main.dogeneratedcodesmatch',
-			buttonLabel: 'confirm.main.help.codesdonotmatch',
+			title: 'confirm.codesdonotmatch.title',
+			message: 'confirm.codesdonotmatch.message',
+			cancelMode: CancelMode.QuitProcess,
 		});
 	}
 

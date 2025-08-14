@@ -8,7 +8,7 @@ export * from './lib/environment';
 export * from './lib/error-status';
 export * from './lib/extended-factor';
 export * from './lib/faq-section';
-export * from './lib/footer-cancel-mode';
+export * from './lib/cancel-mode';
 export * from './lib/forms';
 export * from './lib/header-config';
 export * from './lib/nullable';
