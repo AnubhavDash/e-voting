@@ -83,7 +83,9 @@ java -jar direct-trust-tool-cli-<VERSION>-runnable.jar \
 
 This will initialize a keystore for each component you own.
 
-Note that you can add the optional parameter `--platfrom`. By default, it will be blank.
+Note that you can add the optional parameter `--platfrom` that will be appended to the name of the keystore, for instance to define its scope, like
+TEST, PROD, etc.
+By default, it will be blank.
 
 ## 3.2. Downloading Public Keys
 
@@ -125,11 +127,8 @@ After importing the public keys, you can download the keystores by running a com
 ```shell
 java -jar direct-trust-tool-cli-<VERSION>-runnable.jar \
      keystores-download \
-     --suffix <string> \
      --output <path> 
 ```
-
-The suffix is a string that will be appended to the name of the keystore, for instance to define it scope, like TEST, PROD, etc.
 
 The output path is the directory where the keystores will be saved as zip.
 
