@@ -124,7 +124,6 @@
 	"review.main.review": "Review your choices and seal your ballot.",
 	"review.main.reviewandseal": "Review and seal",
 	"review.main.sealballot": "Seal ballot",
-	"review.main.informationonsealing": "Information on sealing",
 	"review.main.changechoices": "Change choices",
 	"review.main.warning.aftersealingnochange.1": "After sealing the ballot you will not be able to change your choices",
 	"review.main.warning.aftersealingnochange.2": "As long as you have not entered the confirmation code in the following step 5, you can cancel the process at any time and instead vote by mail or at the ballot box. {{config:voting_card_remark_2}}",

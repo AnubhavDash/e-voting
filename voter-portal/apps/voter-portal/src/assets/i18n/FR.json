@@ -124,7 +124,6 @@
 	"review.main.review": "Contrôlez votre choix.",
 	"review.main.reviewandseal": "Contrôler et chiffrer",
 	"review.main.sealballot": "Chiffrer et transmettre le bulletin de vote",
-	"review.main.informationonsealing": "Information sur la transmission sécurisée du vote",
 	"review.main.changechoices": "Modifier",
 	"review.main.warning.aftersealingnochange.1": "Une fois le vote chiffré et transmis, vous ne pourrez plus le modifier.",
 	"review.main.warning.aftersealingnochange.2": "Tant que vous n’avez pas saisi le code de confirmation à l’étape 5 suivante, vous pouvez interrompre la procédure de vote électronique en tout temps et voter par correspondance ou à l’urne. {{config:voting_card_remark_2}}",

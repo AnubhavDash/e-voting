@@ -124,7 +124,6 @@
 	"review.main.review": "Controllai Vossa tscherna.",
 	"review.main.reviewandseal": "Controllar e sigillar",
 	"review.main.sealballot": "Sigillar e transmetter",
-	"review.main.informationonsealing": "Infurmaziuns davart la controlla e la transmissiun segira da Vossa vusch",
 	"review.main.changechoices": "Modifitgar",
 	"review.main.warning.aftersealingnochange.1": "Suenter che Vus avais sigillà e transmess Vossa vusch, na pudais Vus betg pli midar quella.",
 	"review.main.warning.aftersealingnochange.2": "Uschè ditg che Vus n'avais anc betg endatà il code da conferma en il pass 5 suandant, pudais interrumper da tut temp il process e votar per correspundenza u a l'urna. {{config:voting_card_remark_2}}",

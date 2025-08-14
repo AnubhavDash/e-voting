@@ -60,6 +60,10 @@ class WorkerApi {
  */
 self.onmessage = function handleRequestFromApi(workerMessage: MessageEvent): void {
 	const {operation, args} = workerMessage.data;
+	// Validate operation
+	if (!operation || !WorkerApi[operation]) {
+		return;
+	}
 	let response;
 	try {
 		response = WorkerApi[operation](...args);

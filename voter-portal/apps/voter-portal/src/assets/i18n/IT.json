@@ -124,7 +124,6 @@
 	"review.main.review": "Controlli la sua scelta.",
 	"review.main.reviewandseal": "Controllare e crittografare",
 	"review.main.sealballot": "Crittografare e trasmettere",
-	"review.main.informationonsealing": "Informazioni sul controllo e sulla crittografia del voto",
 	"review.main.changechoices": "Modificare",
 	"review.main.warning.aftersealingnochange.1": "Una volta che avrà crittografato e trasmesso il Suo voto, non potrà più modificarlo.",
 	"review.main.warning.aftersealingnochange.2": "Finché non avrà immesso il codice di conferma nella fase 5, potrà abbandonare la procedura di voto elettronico in ogni momento e votare per corrispondenza o alle urne. {{config:voting_card_remark_2}}",

@@ -124,7 +124,6 @@
 	"review.main.review": "Kontrollieren Sie Ihre Auswahl.",
 	"review.main.reviewandseal": "Kontrollieren und verschlüsseln",
 	"review.main.sealballot": "Verschlüsseln und übermitteln",
-	"review.main.informationonsealing": "Informationen zum Kontrollieren und Verschlüsseln der Stimme",
 	"review.main.changechoices": "Ändern",
 	"review.main.warning.aftersealingnochange.1": "Nach der Verschlüsselung und Übermittlung der Stimme können Sie diese nicht mehr ändern.",
 	"review.main.warning.aftersealingnochange.2": "Solange Sie den Bestätigungscode im folgenden Schritt 5 noch nicht eingegeben haben, können Sie den Prozess jederzeit abbrechen und stattdessen brieflich oder an der Urne wählen oder abstimmen. {{config:voting_card_remark_2}}",
