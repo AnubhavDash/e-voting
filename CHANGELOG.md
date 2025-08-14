@@ -1,14 +1,33 @@
 # Changelog
 
-## Release 1.5.0
+## Release 1.5.1
 
-Release 1.5.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+Release 1.5.1 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
 We want to thank the experts for their high-quality, constructive remarks:
 
 * Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
 * Johannes Müller (University of Luxembourg)
+* Orange Cyberdefense
+
+Release 1.5.1 includes the following functionalities and improvements:
+
+* Added a consistency check of the certificates when importing them in the direct trust tool (feedback from Thomas Haines).
+* Changed extracted election event from context to input in CheckExtractedElectionEventConsistency (feedback from Thomas Haines).
+* Included an edge case for handling an empty list of confirmed votes in the dispute resolver (feedback from Thomas Haines).
+* Added sanitization of parameters in electron application (feedback from Orange Cyberdefense).
+* Improved performance by caching and saving the hashed extracted election event in the control components.
+* Improved translations in the voter portal.
+* Improved certain exceptional workflows in the voter portal.
+* Added tally output containing the eCH-0222.xml in the Tally SDM.
+* Fixed various display issues in the voter portal.
+* Various small improvements and bug fixes.
+* Updated dependencies and third-party libraries.
+
+## Release 1.5.0
+
+Release 1.5.0 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
 
 Release 1.5.0 includes the following functionalities and improvements:
 
