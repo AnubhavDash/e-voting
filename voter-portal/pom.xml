@@ -19,9 +19,9 @@
 
 	<properties>
 		<skipTests>false</skipTests>
-		<sonar.sources>src,libs</sonar.sources>
+		<sonar.sources>apps/landing-page/src,apps/voter-portal/src,libs</sonar.sources>
 		<sonar.exclusions>**/*.spec.ts,**/test-setup.ts,**/jest.config.js</sonar.exclusions>
-		<sonar.tests>src,libs</sonar.tests>
+		<sonar.tests>apps/landing-page/src,apps/voter-portal/src,libs</sonar.tests>
 		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
 		<voting-client.version>${project.version}</voting-client.version>
 	</properties>
