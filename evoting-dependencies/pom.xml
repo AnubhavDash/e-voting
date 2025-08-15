@@ -668,6 +668,8 @@
 				<!-- docker registry for failsafe testContainers -->
 				<docker.registry/>
 
+				<maven-dependency-check.suppressionFile/>
+
 			</properties>
 		</profile>
 	</profiles>

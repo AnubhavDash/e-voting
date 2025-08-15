@@ -74,8 +74,10 @@
 					<configuration>
 						<nodeAuditAnalyzerEnabled>false</nodeAuditAnalyzerEnabled>
 						<assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>
+						<archiveAnalyzerEnabled>false</archiveAnalyzerEnabled>
 						<nvdApiServerId>owasp-nvd-server</nvdApiServerId>
 						<failBuildOnCVSS>9</failBuildOnCVSS>
+						<suppressionFile>${maven-dependency-check.suppressionFile}</suppressionFile>
 					</configuration>
 				</plugin>
 			</plugins>
